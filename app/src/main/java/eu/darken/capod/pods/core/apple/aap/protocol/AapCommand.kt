@@ -35,6 +35,7 @@ sealed class AapCommand {
     data class SetStemConfig(val claimedPressMask: Int) : AapCommand()
     data class SetSleepDetection(val enabled: Boolean) : AapCommand()
     data class SetDynamicEndOfCharge(val enabled: Boolean) : AapCommand()
+    data class SetCustomEq(val enabled: Boolean, val low: Int, val mid: Int, val high: Int) : AapCommand()
     data class SetDeviceName(val name: String) : AapCommand()
 
     /** Control 0x30. Pro 3 reports it as 0x01 on connect. */
