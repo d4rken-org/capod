@@ -4,7 +4,7 @@ description: "Kimlik ve şifreleme anahtarlarının CAPod'da ne işe yaradığı
 permalink: /tr/airpod-keys
 lang: tr
 translation_key: airpod-keys
-source_hash: 379c347cc8a6f3a7
+source_hash: 3ffbf3c2b56ea34a
 ---
 # AirPods anahtarları
 {: #airpods-keys }
@@ -171,6 +171,63 @@ main "$@"
 
 [@akshaynexus](https://github.com/akshaynexus) tarafından [#597](https://github.com/d4rken-org/capod/pull/597) ile katkıda bulunuldu.
 
+### Daha kısa bir betik ile macOS
+{: #macos-posix-script }
+
+Bu daha kısa alternatif düz `sh` ile çalışır ve `python3` gerektirir. **Bağlı** ilk AirPods veya Beats cihazının anahtarlarını okur, bu yüzden önce onları Mac'e bağlayın. `sh airpod_key_retrieval_posix.sh` ile çalıştırın. Anahtar alanları boş çıkarsa macOS anahtar zinciri erişimini reddetmiştir ya da AirPods bu Mac ile eşleştirilmemiştir.
+
+<details markdown="1">
+<summary>airpod_key_retrieval_posix.sh</summary>
+
+```sh
+ADDR="$(
+  system_profiler SPBluetoothDataType -json 2>/dev/null |
+  python3 -c '
+import json, sys, re
+
+data = json.load(sys.stdin)
+
+for controller in data.get("SPBluetoothDataType", []):
+    for item in controller.get("device_connected", []):
+        for name, info in item.items():
+            if re.search(r"AirPods|Beats", name, re.I):
+                print(info.get("device_address", ""))
+                raise SystemExit
+'
+)"
+
+if [ -z "$ADDR" ]; then
+  echo "No connected AirPods or Beats device found."
+  exit 1
+fi
+
+OUT="$(security find-generic-password \
+  -a "$ADDR" \
+  -s MobileBluetooth \
+  -g /Library/Keychains/System.keychain 2>&1)"
+
+IRK="$(printf '%s\n' "$OUT" |
+  sed -nE 's/.*<key>MagicAccIRK<\/key>[^<]*<string>([^<]+)<\/string>.*/\1/p')"
+
+ENC="$(printf '%s\n' "$OUT" |
+  sed -nE 's/.*<key>MagicAccEncKey<\/key>[^<]*<string>([^<]+)<\/string>.*/\1/p')"
+
+LOCAL="$(printf '%s\n' "$OUT" |
+  sed -nE 's/.*<key>LocalAddress<\/key>[^<]*<string>([^<]+)<\/string>.*/\1/p')"
+
+printf '\nAirPods Keys\n'
+printf '%s\n' '--------------------------------------------'
+printf 'AirPods Address : %s\n' "$ADDR"
+printf 'Mac Address     : %s\n' "$LOCAL"
+printf 'Identity Key    : %s\n' "$IRK"
+printf 'Encryption Key  : %s\n' "$ENC"
+printf '%s\n' '--------------------------------------------'
+```
+
+</details>
+
+[@ikcv](https://github.com/ikcv) tarafından [#597](https://github.com/d4rken-org/capod/pull/597#issuecomment-5877265267) ile katkıda bulunuldu.
+
 ### Anahtar Zinciri Erişimi ile macOS
 {: #macos-keychain }
 
@@ -267,7 +324,13 @@ if __name__ == "__main__":
 ### Windows
 {: #windows }
 
-[Home Assistant Private BLE Device entegrasyonu](https://www.home-assistant.io/integrations/private_ble_device/), Windows'ta kimlik anahtarını alabilir.
+AirPods ile çalıştığı henüz doğrulanmadı. [Home Assistant Private BLE Device kılavuzu](https://www.home-assistant.io/integrations/private_ble_device/#on-windows---for-any-devices-that-will-connect-to-a-computer), bir cihazın kimlik anahtarının Windows kayıt defterinden nasıl okunacağını gösterir.
+
+- `IRK` değerini AirPods'un adresiyle adlandırılmış klasörden kopyalayın. Adresle adlandırılmış tek bir değer klasik eşleştirme anahtarıdır, kimlik anahtarı değildir.
+- CAPod kimlik anahtarını ters bayt sırasıyla bekler. Girmeden önce 16 baytın sırasını ters çevirin (tek tek karakterleri değil, onaltılık rakam çiftlerini): `00112233445566778899AABBCCDDEEFF`, `FFEEDDCCBBAA99887766554433221100` olur.
+- Windows'ta şifreleme anahtarı için bilinen bir kaynak yok. O alanı boş bırakın.
+
+[#757](https://github.com/d4rken-org/capod/discussions/757) içinde bildirildi.
 
 ### Sanal makineyle herhangi bir bilgisayar
 {: #virtual-machine }
