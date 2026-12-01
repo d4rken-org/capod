@@ -1,0 +1,23 @@
+{
+  "skip": "Saltar al contenido",
+  "guide": "Guía de uso",
+  "language": "Idioma",
+  "language_name": "Español",
+  "help": "Obtener ayuda",
+  "security": "Verificar descargas",
+  "privacy": "Privacidad",
+  "tagline": "Una app complementaria para AirPods en Android.",
+  "suggest": "Leer esta página en español",
+  "dismiss": "Cerrar",
+  "stale": "Puede que esta traducción no esté actualizada.",
+  "stale_link": "Leer la versión en inglés.",
+  "sections": {"start": "Primeros pasos", "help": "Ayuda", "more": "Más"},
+  "nav": {
+    "setup": "Configuración y permisos",
+    "compatibility": "Compatibilidad",
+    "faq": "Preguntas frecuentes y solución de problemas",
+    "bugs": "Informar de problemas",
+    "airpod-keys": "Claves de los AirPods",
+    "changelog": "Historial de cambios"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "skip": "Zum Inhalt springen",
+  "guide": "Anleitung",
+  "language": "Sprache",
+  "language_name": "Deutsch",
+  "help": "Hilfe erhalten",
+  "security": "Downloads überprüfen",
+  "privacy": "Datenschutz",
+  "tagline": "Eine Begleit-App für AirPods auf Android.",
+  "suggest": "Diese Seite auf Deutsch lesen",
+  "dismiss": "Schließen",
+  "stale": "Diese Übersetzung ist möglicherweise nicht mehr aktuell.",
+  "stale_link": "Die englische Version lesen.",
+  "sections": {"start": "Einstieg", "help": "Hilfe", "more": "Mehr"},
+  "nav": {
+    "setup": "Einrichtung und Berechtigungen",
+    "compatibility": "Kompatibilität",
+    "faq": "Häufige Fragen und Fehlerbehebung",
+    "bugs": "Probleme melden",
+    "airpod-keys": "AirPods-Schlüssel",
+    "changelog": "Änderungsprotokoll"
+  }
+}

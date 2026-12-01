@@ -1,0 +1,12 @@
+- section: start
+  pages:
+    - setup
+    - compatibility
+- section: help
+  pages:
+    - faq
+    - bugs
+- section: more
+  pages:
+    - airpod-keys
+    - changelog
