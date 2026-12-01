@@ -69,8 +69,23 @@ jobs:
       - name: Setup project and build environment
         uses: ./.github/actions/common-setup
 
+      - name: Restore Robolectric android-all jars
+        uses: ./.github/actions/robolectric-jars
+        with:
+          mode: restore
+          group: app
+          instance: ${{ matrix.flavor }}
+
       - name: Test modules
         run: ./gradlew ${{ matrix.flavor }}${{ matrix.variant }}UnitTest
+
+      - name: Save new Robolectric android-all jars
+        if: always()
+        uses: ./.github/actions/robolectric-jars
+        with:
+          mode: save
+          group: app
+          instance: ${{ matrix.flavor }}
 
   check-fastlane-metadata:
     name: Fastlane metadata
