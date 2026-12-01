@@ -4,7 +4,7 @@ description: "CAPod 中身份密钥和加密密钥的作用，以及如何从 Ma
 permalink: /zh-hans/airpod-keys
 lang: zh-Hans
 translation_key: airpod-keys
-source_hash: 379c347cc8a6f3a7
+source_hash: 3ffbf3c2b56ea34a
 ---
 # AirPods 密钥
 {: #airpods-keys }
@@ -171,6 +171,63 @@ main "$@"
 
 由 [@akshaynexus](https://github.com/akshaynexus) 在 [#597](https://github.com/d4rken-org/capod/pull/597) 中贡献。
 
+### macOS：使用更短的脚本
+{: #macos-posix-script }
+
+这个更短的替代方案用普通的 `sh` 即可运行，需要 `python3`。它读取第一个 **已连接** 的 AirPods 或 Beats 设备的密钥，因此请先将其连接到 Mac。使用 `sh airpod_key_retrieval_posix.sh` 运行。如果密钥栏为空，说明 macOS 拒绝了钥匙串访问，或者 AirPods 未与这台 Mac 配对。
+
+<details markdown="1">
+<summary>airpod_key_retrieval_posix.sh</summary>
+
+```sh
+ADDR="$(
+  system_profiler SPBluetoothDataType -json 2>/dev/null |
+  python3 -c '
+import json, sys, re
+
+data = json.load(sys.stdin)
+
+for controller in data.get("SPBluetoothDataType", []):
+    for item in controller.get("device_connected", []):
+        for name, info in item.items():
+            if re.search(r"AirPods|Beats", name, re.I):
+                print(info.get("device_address", ""))
+                raise SystemExit
+'
+)"
+
+if [ -z "$ADDR" ]; then
+  echo "No connected AirPods or Beats device found."
+  exit 1
+fi
+
+OUT="$(security find-generic-password \
+  -a "$ADDR" \
+  -s MobileBluetooth \
+  -g /Library/Keychains/System.keychain 2>&1)"
+
+IRK="$(printf '%s\n' "$OUT" |
+  sed -nE 's/.*<key>MagicAccIRK<\/key>[^<]*<string>([^<]+)<\/string>.*/\1/p')"
+
+ENC="$(printf '%s\n' "$OUT" |
+  sed -nE 's/.*<key>MagicAccEncKey<\/key>[^<]*<string>([^<]+)<\/string>.*/\1/p')"
+
+LOCAL="$(printf '%s\n' "$OUT" |
+  sed -nE 's/.*<key>LocalAddress<\/key>[^<]*<string>([^<]+)<\/string>.*/\1/p')"
+
+printf '\nAirPods Keys\n'
+printf '%s\n' '--------------------------------------------'
+printf 'AirPods Address : %s\n' "$ADDR"
+printf 'Mac Address     : %s\n' "$LOCAL"
+printf 'Identity Key    : %s\n' "$IRK"
+printf 'Encryption Key  : %s\n' "$ENC"
+printf '%s\n' '--------------------------------------------'
+```
+
+</details>
+
+由 [@ikcv](https://github.com/ikcv) 在 [#597](https://github.com/d4rken-org/capod/pull/597#issuecomment-5877265267) 中贡献。
+
 ### macOS：使用钥匙串访问
 {: #macos-keychain }
 
@@ -267,7 +324,13 @@ if __name__ == "__main__":
 ### Windows
 {: #windows }
 
-[Home Assistant 的 Private BLE Device 集成](https://www.home-assistant.io/integrations/private_ble_device/) 可以在 Windows 上获取身份密钥。
+尚未确认此方法适用于 AirPods。[Home Assistant 的 Private BLE Device 指南](https://www.home-assistant.io/integrations/private_ble_device/#on-windows---for-any-devices-that-will-connect-to-a-computer) 介绍了如何从 Windows 注册表中读取设备的身份密钥。
+
+- 从以 AirPods 地址命名的文件夹中复制 `IRK` 值。以地址命名的单个值是经典配对密钥，而不是身份密钥。
+- CAPod 要求身份密钥采用相反的字节顺序。输入前请将这 16 个字节（成对的十六进制数字，而不是单个字符）的顺序反转：`00112233445566778899AABBCCDDEEFF` 变为 `FFEEDDCCBBAA99887766554433221100`。
+- Windows 上没有已知的加密密钥来源。请将该栏留空。
+
+在 [#757](https://github.com/d4rken-org/capod/discussions/757) 中报告。
 
 ### 任意电脑：使用虚拟机
 {: #virtual-machine }

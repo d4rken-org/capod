@@ -4,7 +4,7 @@ description: "À quoi servent les clés d’identité et de chiffrement dans CAP
 permalink: /fr/airpod-keys
 lang: fr
 translation_key: airpod-keys
-source_hash: 379c347cc8a6f3a7
+source_hash: 3ffbf3c2b56ea34a
 ---
 # Clés des AirPods
 {: #airpods-keys }
@@ -171,6 +171,63 @@ main "$@"
 
 Contribution de [@akshaynexus](https://github.com/akshaynexus) dans [#597](https://github.com/d4rken-org/capod/pull/597).
 
+### macOS avec un script plus court
+{: #macos-posix-script }
+
+Cette alternative plus courte s’exécute avec un simple `sh` et nécessite `python3`. Elle lit les clés du premier appareil AirPods ou Beats **connecté**, donc connectez-les d’abord au Mac. Lancez-la avec `sh airpod_key_retrieval_posix.sh`. Si les champs des clés sont vides, macOS a refusé l’accès au trousseau ou les AirPods ne sont pas jumelés avec ce Mac.
+
+<details markdown="1">
+<summary>airpod_key_retrieval_posix.sh</summary>
+
+```sh
+ADDR="$(
+  system_profiler SPBluetoothDataType -json 2>/dev/null |
+  python3 -c '
+import json, sys, re
+
+data = json.load(sys.stdin)
+
+for controller in data.get("SPBluetoothDataType", []):
+    for item in controller.get("device_connected", []):
+        for name, info in item.items():
+            if re.search(r"AirPods|Beats", name, re.I):
+                print(info.get("device_address", ""))
+                raise SystemExit
+'
+)"
+
+if [ -z "$ADDR" ]; then
+  echo "No connected AirPods or Beats device found."
+  exit 1
+fi
+
+OUT="$(security find-generic-password \
+  -a "$ADDR" \
+  -s MobileBluetooth \
+  -g /Library/Keychains/System.keychain 2>&1)"
+
+IRK="$(printf '%s\n' "$OUT" |
+  sed -nE 's/.*<key>MagicAccIRK<\/key>[^<]*<string>([^<]+)<\/string>.*/\1/p')"
+
+ENC="$(printf '%s\n' "$OUT" |
+  sed -nE 's/.*<key>MagicAccEncKey<\/key>[^<]*<string>([^<]+)<\/string>.*/\1/p')"
+
+LOCAL="$(printf '%s\n' "$OUT" |
+  sed -nE 's/.*<key>LocalAddress<\/key>[^<]*<string>([^<]+)<\/string>.*/\1/p')"
+
+printf '\nAirPods Keys\n'
+printf '%s\n' '--------------------------------------------'
+printf 'AirPods Address : %s\n' "$ADDR"
+printf 'Mac Address     : %s\n' "$LOCAL"
+printf 'Identity Key    : %s\n' "$IRK"
+printf 'Encryption Key  : %s\n' "$ENC"
+printf '%s\n' '--------------------------------------------'
+```
+
+</details>
+
+Contribution de [@ikcv](https://github.com/ikcv) dans [#597](https://github.com/d4rken-org/capod/pull/597#issuecomment-5877265267).
+
 ### macOS avec Trousseaux d’accès
 {: #macos-keychain }
 
@@ -267,7 +324,13 @@ Contribution de [@kavishdevar](https://github.com/kavishdevar) dans [#290](https
 ### Windows
 {: #windows }
 
-L’[intégration Private BLE Device de Home Assistant](https://www.home-assistant.io/integrations/private_ble_device/) peut récupérer la clé d’identité sous Windows.
+Le fonctionnement avec les AirPods n’est pas encore confirmé. Le [guide Private BLE Device de Home Assistant](https://www.home-assistant.io/integrations/private_ble_device/#on-windows---for-any-devices-that-will-connect-to-a-computer) explique comment lire la clé d’identité d’un appareil dans le registre Windows.
+
+- Copiez la valeur `IRK` du dossier qui porte le nom de l’adresse des AirPods. Une valeur isolée portant le nom de l’adresse est la clé de jumelage classique, pas une clé d’identité.
+- CAPod attend la clé d’identité dans l’ordre inverse des octets. Inversez l’ordre des 16 octets (paires de chiffres hexadécimaux, pas caractères individuels) avant de la saisir : `00112233445566778899AABBCCDDEEFF` devient `FFEEDDCCBBAA99887766554433221100`.
+- Windows n’a aucune source connue pour la clé de chiffrement. Laissez ce champ vide.
+
+Signalé dans [#757](https://github.com/d4rken-org/capod/discussions/757).
 
 ### N’importe quel ordinateur avec une machine virtuelle
 {: #virtual-machine }
