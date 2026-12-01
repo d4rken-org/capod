@@ -283,7 +283,7 @@ class DeviceProfileCreationViewModel @Inject constructor(
     }
 
     fun openKeyGuide() {
-        webpageTool.open("https://github.com/d4rken-org/capod/wiki/airpod-Keys")
+        webpageTool.open("https://capod.darken.eu/airpod-keys")
     }
 
     private fun loadProfile(profileId: String) {
