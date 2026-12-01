@@ -1,0 +1,24 @@
+title: CAPod
+description: "A companion app for AirPods on Android."
+url: https://capod.darken.eu
+baseurl: ""
+lang: en
+repository: d4rken-org/capod
+repository_url: https://github.com/d4rken-org/capod
+markdown: kramdown
+kramdown:
+  input: GFM
+plugins:
+  - jekyll-relative-links
+  - jekyll-github-metadata
+  - jemoji
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+      lang: en

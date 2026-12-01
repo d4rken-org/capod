@@ -50,7 +50,7 @@ fun SettingsScreenHost(vm: SettingsViewModel = hiltViewModel()) {
             onDeviceManager = { vm.navTo(Nav.Main.DeviceManager) },
             onUpgradeStatus = { vm.navTo(Nav.Main.Upgrade(manage = true)) },
             onSupport = { vm.navTo(Nav.Settings.Support) },
-            onWiki = { vm.openUrl("https://github.com/d4rken-org/capod/wiki") },
+            onWiki = { vm.openUrl("https://capod.darken.eu/setup") },
             onChangelog = { vm.openUrl("https://capod.darken.eu/changelog") },
             onHelpTranslate = { vm.openUrl("https://crowdin.com/project/capod") },
             onAcknowledgements = { vm.navTo(Nav.Settings.Acknowledgements) },

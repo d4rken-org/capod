@@ -29,3 +29,16 @@ _site/
 vendor/bundle/
 /.pi/*
 !/.pi/settings.json
+/docs/.bundle/
+/docs/vendor/
+/docs/CHANGELOG.md
+/docs/PRIVACY_POLICY.md
+/docs/SECURITY.md
+/docs/CNAME
+/docs/assets/banner.png
+/docs/assets/icon.png
+/docs/assets/dashboard.png
+/docs/assets/popup.png
+/docs/assets/device-settings.png
+/docs/_data/translation_status.json
+/tooling/docs/__pycache__/

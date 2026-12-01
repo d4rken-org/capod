@@ -4,10 +4,10 @@
 
 [![GitHub release (latest SemVer including pre-releases)](https://img.shields.io/github/v/release/d4rken-org/capod?include_prereleases)](https://github.com/d4rken-org/capod/releases/latest)
 [![RB Status](https://shields.rbtlog.dev/simple/eu.darken.capod)](https://shields.rbtlog.dev/eu.darken.capod)
-[![Code tests & eval](https://github.com/d4rken-org/capod/actions/workflows/code-checks.yml/badge.svg)](https://github.com/d4rken/capod/actions/workflows/code-checks.yml)
+[![Code tests & eval](https://github.com/d4rken-org/capod/actions/workflows/code-checks.yml/badge.svg)](https://github.com/d4rken-org/capod/actions/workflows/code-checks.yml)
 [![Crowdin](https://badges.crowdin.net/capod/localized.svg)](https://crowdin.com/project/capod)
-[![Github Downloads](https://img.shields.io/github/downloads/d4rken-org/capod/total.svg?label=GitHub%20Downloads&logo=github)](https://github.com/d4rken-org/capod/edit/main/README.md#download)
-[![Google Play Downloads](https://img.shields.io/endpoint?color=green&logo=google-play&logoColor=green&url=https%3A%2F%2Fplay.cuzi.workers.dev%2Fplay%3Fi%3Deu.darken.capod%26l%3DGoogle%2520Play%26m%3D%24totalinstalls)](https://github.com/d4rken-org/capod/edit/main/README.md#download)
+[![Github Downloads](https://img.shields.io/github/downloads/d4rken-org/capod/total.svg?label=GitHub%20Downloads&logo=github)](https://github.com/d4rken-org/capod#download)
+[![Google Play Downloads](https://img.shields.io/endpoint?color=green&logo=google-play&logoColor=green&url=https%3A%2F%2Fplay.cuzi.workers.dev%2Fplay%3Fi%3Deu.darken.capod%26l%3DGoogle%2520Play%26m%3D%24totalinstalls)](https://github.com/d4rken-org/capod#download)
 
 A companion app that adds support for AirPod specific features to Android:
 
@@ -22,43 +22,8 @@ A companion app that adds support for AirPod specific features to Android:
 
 CAPod is ad-free. Some additional features require an in-app purchase.
 
-Currently supported models:
-
-* AirPods 1. Generation
-* AirPods 2. Generation
-* AirPods 3. Generation
-* AirPods 4. Generation
-* AirPods 4. Generation with ANC
-* AirPods 5. Generation
-* AirPods 5. Generation (Wireless Charging Case)
-* AirPods Pro 1. Generation
-* AirPods Pro 2. Generation
-* AirPods Pro 2. Generation (USB-C)
-* AirPods Pro 3. Generation
-* AirPods Max
-* AirPods Max (USB-C)
-* AirPods Max 2. Generation
-* Power Beats Pro
-* Power Beats Pro 2
-* Power Beats 3
-* Power Beats 4
-* Beats Solo 3
-* Beats Solo Pro
-* Beats Solo 4
-* Beats Solo Buds
-* Beats Studio 3
-* Beats Studio Buds
-* Beats Studio Buds+
-* Beats Studio Pro
-* Beats 360
-* Beats X
-* Beats Flex
-* Beats Fit Pro
-* Fake AirPods 1. Generation 🎭
-* Fake AirPods 2. Generation 🎭
-* Fake AirPods 3. Generation 🎭
-* Fake AirPods Pro1 🎭
-* Fake AirPods Pro2 🎭
+See the [supported AirPods and Beats models](https://capod.darken.eu/compatibility) and the
+[user guide](https://capod.darken.eu/setup).
 
 ## Download
 
@@ -79,8 +44,9 @@ Currently supported models:
 
 ## Get help
 
+* [User guide & FAQ](https://capod.darken.eu/faq)
 * [Github Issues](https://github.com/d4rken-org/capod/issues)
-* [Discord](https://discord.gg/vHubYPp)
+* [Discord](https://discord.gg/rrxxng35jq)
 
 ## Screenshots
 

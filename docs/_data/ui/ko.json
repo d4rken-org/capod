@@ -1,0 +1,23 @@
+{
+  "skip": "본문으로 건너뛰기",
+  "guide": "사용자 가이드",
+  "language": "언어",
+  "language_name": "한국어",
+  "help": "도움 받기",
+  "security": "다운로드 검증",
+  "privacy": "개인정보 보호",
+  "tagline": "Android용 AirPods 컴패니언 앱.",
+  "suggest": "이 페이지를 한국어로 읽기",
+  "dismiss": "닫기",
+  "stale": "이 번역은 최신 내용이 아닐 수 있습니다.",
+  "stale_link": "영어 버전을 읽어 보세요.",
+  "sections": {"start": "시작하기", "help": "도움말", "more": "더 보기"},
+  "nav": {
+    "setup": "설정 및 권한",
+    "compatibility": "호환성",
+    "faq": "FAQ 및 문제 해결",
+    "bugs": "문제 신고",
+    "airpod-keys": "AirPods 키",
+    "changelog": "변경 사항"
+  }
+}

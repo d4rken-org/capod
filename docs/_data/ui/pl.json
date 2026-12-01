@@ -1,0 +1,23 @@
+{
+  "skip": "Przejdź do treści",
+  "guide": "Instrukcja",
+  "language": "Język",
+  "language_name": "Polski",
+  "help": "Pomoc",
+  "security": "Weryfikacja pobranych plików",
+  "privacy": "Prywatność",
+  "tagline": "Aplikacja towarzysząca dla AirPods na Androidzie.",
+  "suggest": "Przeczytaj tę stronę po polsku",
+  "dismiss": "Zamknij",
+  "stale": "To tłumaczenie może być nieaktualne.",
+  "stale_link": "Przeczytaj wersję angielską.",
+  "sections": {"start": "Na początek", "help": "Pomoc", "more": "Więcej"},
+  "nav": {
+    "setup": "Konfiguracja i uprawnienia",
+    "compatibility": "Kompatybilność",
+    "faq": "FAQ i rozwiązywanie problemów",
+    "bugs": "Zgłaszanie problemów",
+    "airpod-keys": "Klucze AirPods",
+    "changelog": "Lista zmian"
+  }
+}

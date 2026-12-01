@@ -1,0 +1,23 @@
+{
+  "skip": "İçeriğe geç",
+  "guide": "Kullanım kılavuzu",
+  "language": "Dil",
+  "language_name": "Türkçe",
+  "help": "Yardım al",
+  "security": "İndirmeleri doğrula",
+  "privacy": "Gizlilik",
+  "tagline": "Android'de AirPods için bir yardımcı uygulama.",
+  "suggest": "Bu sayfayı Türkçe okuyun",
+  "dismiss": "Kapat",
+  "stale": "Bu çeviri güncel olmayabilir.",
+  "stale_link": "İngilizce sürümü okuyun.",
+  "sections": {"start": "Buradan başlayın", "help": "Yardım", "more": "Daha fazla"},
+  "nav": {
+    "setup": "Kurulum ve izinler",
+    "compatibility": "Uyumluluk",
+    "faq": "SSS ve sorun giderme",
+    "bugs": "Sorun bildirme",
+    "airpod-keys": "AirPods anahtarları",
+    "changelog": "Değişiklik günlüğü"
+  }
+}
