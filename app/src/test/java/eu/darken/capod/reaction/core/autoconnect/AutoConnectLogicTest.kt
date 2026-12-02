@@ -1,5 +1,6 @@
 package eu.darken.capod.reaction.core.autoconnect
 
+import eu.darken.capod.common.bluetooth.NudgeAttemptResult
 import eu.darken.capod.pods.core.apple.ble.devices.DualApplePods
 import io.kotest.matchers.shouldBe
 import io.mockk.mockk
@@ -7,6 +8,8 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
+import testhelpers.TestTimeSource
+import java.time.Duration
 
 class AutoConnectLogicTest : BaseTest() {
 
@@ -18,6 +21,7 @@ class AutoConnectLogicTest : BaseTest() {
             bluetoothManager = mockk(relaxed = true),
             deviceMonitor = mockk(relaxed = true),
             nudgeCapabilityStore = mockk(relaxed = true),
+            timeSource = TestTimeSource(),
         )
     }
 
@@ -176,5 +180,64 @@ class AutoConnectLogicTest : BaseTest() {
                 supportsEarDetection = false,
             ).shouldConnect shouldBe true
         }
+    }
+
+    @Nested
+    inner class Backoff {
+
+        private val timeSource = TestTimeSource()
+        private val backoff = AutoConnect.NudgeBackoff(timeSource)
+
+        @Test
+        fun `first attempt is allowed`() {
+            backoff.mayAttempt(ADDRESS) shouldBe true
+        }
+
+        @Test
+        fun `rejected attempt blocks retries until the rejected backoff passes`() {
+            backoff.mayAttempt(ADDRESS) shouldBe true
+            backoff.onAttempt(ADDRESS, NudgeAttemptResult.Rejected)
+
+            timeSource.advanceBy(Duration.ofSeconds(59))
+            backoff.mayAttempt(ADDRESS) shouldBe false
+
+            timeSource.advanceBy(Duration.ofSeconds(1))
+            backoff.mayAttempt(ADDRESS) shouldBe true
+        }
+
+        @Test
+        fun `accepted attempt blocks retries for the shorter accepted backoff`() {
+            backoff.mayAttempt(ADDRESS) shouldBe true
+            backoff.onAttempt(ADDRESS, NudgeAttemptResult.Accepted)
+
+            timeSource.advanceBy(Duration.ofSeconds(14))
+            backoff.mayAttempt(ADDRESS) shouldBe false
+
+            timeSource.advanceBy(Duration.ofSeconds(1))
+            backoff.mayAttempt(ADDRESS) shouldBe true
+        }
+
+        @Test
+        fun `condition becoming met again allows an immediate attempt`() {
+            backoff.mayAttempt(ADDRESS) shouldBe true
+            backoff.onAttempt(ADDRESS, NudgeAttemptResult.Rejected)
+            backoff.mayAttempt(ADDRESS) shouldBe false
+
+            backoff.onConditionUnmet()
+            backoff.mayAttempt(ADDRESS) shouldBe true
+        }
+
+        @Test
+        fun `backoff is per address`() {
+            backoff.mayAttempt(ADDRESS) shouldBe true
+            backoff.onAttempt(ADDRESS, NudgeAttemptResult.Rejected)
+
+            backoff.mayAttempt(OTHER_ADDRESS) shouldBe true
+        }
+    }
+
+    companion object {
+        private const val ADDRESS = "AA:BB:CC:DD:EE:FF"
+        private const val OTHER_ADDRESS = "AA:BB:CC:DD:EE:F0"
     }
 }
