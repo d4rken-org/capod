@@ -29,8 +29,11 @@ import eu.darken.capod.common.permissions.Permission
 import eu.darken.capod.pods.core.apple.ble.protocol.ContinuityProtocol
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.callbackFlow
@@ -44,14 +47,15 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.timeout
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Duration.Companion.seconds
 
 @Singleton
 class BluetoothManager2 @Inject constructor(
@@ -94,15 +98,27 @@ class BluetoothManager2 @Inject constructor(
     fun getBluetoothProfile(profile: Int = BluetoothProfile.HEADSET): Flow<BluetoothProfile2> = callbackFlow {
         log(TAG, VERBOSE) { "getBluetoothProfile(profile=$profile)" }
 
+        val proxyLock = Any()
+        var isClosed = false
         var profileProxy: BluetoothProfile2? = null
         manager.adapter.getProfileProxy(context, object : BluetoothProfile.ServiceListener {
             override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
                 log(TAG, VERBOSE) { "onServiceConnected(profile=$profile, proxy=$proxy)" }
 
-                profileProxy = BluetoothProfile2(
+                val wrapped = BluetoothProfile2(
                     profileType = profile,
                     profileProxy = proxy,
-                ).also { trySend(it) }
+                )
+                val isOwned = synchronized(proxyLock) {
+                    if (!isClosed) profileProxy = wrapped
+                    !isClosed
+                }
+                if (!isOwned) {
+                    log(TAG, WARN) { "Profile proxy for $profile arrived after close, releasing it" }
+                    manager.adapter.closeProfileProxy(profile, proxy)
+                    return
+                }
+                trySend(wrapped)
             }
 
             override fun onServiceDisconnected(profile: Int) {
@@ -113,8 +129,12 @@ class BluetoothManager2 @Inject constructor(
         }, profile)
 
         awaitClose {
-            log(TAG) { "Closing BluetoothProfile: $profileProxy" }
-            profileProxy?.let {
+            val ownedProxy = synchronized(proxyLock) {
+                isClosed = true
+                profileProxy
+            }
+            log(TAG) { "Closing BluetoothProfile: $ownedProxy" }
+            ownedProxy?.let {
                 manager.adapter.closeProfileProxy(it.profileType, it.proxy)
             }
         }
@@ -446,16 +466,17 @@ class BluetoothManager2 @Inject constructor(
     }
 
     /**
-     * Asks Android to connect [device]'s audio profiles. A2DP goes first: its hidden `connect` only
-     * needs `BLUETOOTH_CONNECT`, and the system follows a media connection with HFP on its own.
-     * HEADSET's `connect` needs `MODIFY_PHONE_STATE` on modern Android and stays as the fallback.
+     * Asks Android to connect [device]'s audio profiles, A2DP first and HEADSET as the fallback.
+     * AOSP android-17.0.0_r1: `A2dpServiceBinder.connect` only enforces `BLUETOOTH_CONNECT`,
+     * `HeadsetServiceBinder.connect` enforces `MODIFY_PHONE_STATE`, and `PhonePolicy` requests HFP
+     * itself once A2DP is connected.
      */
     suspend fun nudgeConnection(device: BluetoothDevice2): NudgeAttemptResult {
         log(TAG) { "Nudging Android connection to $device" }
         val target = device.internal ?: return NudgeAttemptResult.Rejected
 
         val a2dp = requestA2dpConnection(device, target)
-        if (a2dp == NudgeRouteOutcome.ACCEPTED) return NudgeAttemptResult.Accepted
+        if (a2dp.outcome == NudgeRouteOutcome.ACCEPTED) return NudgeAttemptResult.Accepted
 
         val headset = requestHeadsetConnection(device, target)
 
@@ -466,16 +487,20 @@ class BluetoothManager2 @Inject constructor(
         val missingBtConnect = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             !Permission.BLUETOOTH_CONNECT.isGranted(context)
 
-        return combineNudgeOutcomes(a2dp, headset.outcome, missingBtConnect).also { result ->
+        return combineNudgeOutcomes(a2dp.outcome, headset.outcome, missingBtConnect).also { result ->
             when (result) {
                 NudgeAttemptResult.UnavailableMissingPermission -> {
                     log(TAG, WARN) { "nudgeConnection failed because BLUETOOTH_CONNECT is not granted" }
                 }
 
                 NudgeAttemptResult.UnavailableHiddenApi -> {
-                    log(TAG, ERROR) { "nudgeConnection is permanently unavailable on this device: ${headset.error}" }
-                    headset.error?.let {
-                        Bugs.report(tag = TAG, "BluetoothA2dp/BluetoothHeadset.connect(device) is unavailable", exception = it)
+                    log(TAG, ERROR) {
+                        "nudgeConnection is permanently unavailable on this device: A2DP=${a2dp.error}, HEADSET=${headset.error}"
+                    }
+                    val error = headset.error ?: a2dp.error
+                    if (error != null) {
+                        a2dp.error?.takeIf { it !== error }?.let { error.addSuppressed(it) }
+                        Bugs.report(tag = TAG, "BluetoothA2dp/BluetoothHeadset.connect(device) is unavailable", exception = error)
                     }
                 }
 
@@ -485,48 +510,48 @@ class BluetoothManager2 @Inject constructor(
     }
 
     @android.annotation.SuppressLint("MissingPermission")
-    private suspend fun requestA2dpConnection(device: BluetoothDevice2, target: BluetoothDevice): NudgeRouteOutcome {
-        val outcome = try {
-            withTimeoutOrNull(A2DP_PROXY_TIMEOUT_MS) {
-                getBluetoothProfile(BluetoothProfile.A2DP).map { bluetoothProfile ->
-                    when (val state = bluetoothProfile.proxy.getConnectionState(target)) {
-                        BluetoothProfile.STATE_CONNECTING -> {
-                            log(TAG) { "A2DP to $device is already connecting" }
-                            NudgeRouteOutcome.ACCEPTED
-                        }
-
-                        BluetoothProfile.STATE_CONNECTED -> {
-                            log(TAG) { "A2DP to $device is already connected, requesting HEADSET only" }
-                            NudgeRouteOutcome.SKIPPED
-                        }
-
-                        else -> {
-                            log(TAG) { "Requesting A2DP connection to $device (state=$state)" }
-                            val connectMethod = BluetoothA2dp::class.java.getDeclaredMethod(
-                                "connect", BluetoothDevice::class.java
-                            ).apply { isAccessible = true }
-
-                            val accepted = connectMethod.invoke(bluetoothProfile.proxy, target) as? Boolean ?: false
-                            log(TAG) { "Requested A2DP connection to $device — accepted=$accepted" }
-                            if (accepted) NudgeRouteOutcome.ACCEPTED else NudgeRouteOutcome.REFUSED
-                        }
+    private suspend fun requestA2dpConnection(device: BluetoothDevice2, target: BluetoothDevice): RouteAttempt = try {
+        getBluetoothProfile(BluetoothProfile.A2DP)
+            .timeout(A2DP_PROXY_TIMEOUT)
+            .map { bluetoothProfile ->
+                when (val state = bluetoothProfile.proxy.getConnectionState(target)) {
+                    BluetoothProfile.STATE_CONNECTING -> {
+                        log(TAG) { "A2DP to $device is already connecting" }
+                        RouteAttempt(NudgeRouteOutcome.ACCEPTED)
                     }
-                }.first()
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            log(TAG, WARN) { "A2DP connection request to $device failed: $e" }
-            return when {
-                e.isSecurityException() -> NudgeRouteOutcome.SECURITY_EXCEPTION
-                e is NoSuchMethodException -> NudgeRouteOutcome.METHOD_MISSING
-                else -> NudgeRouteOutcome.FAILED
-            }
-        }
 
-        return outcome ?: NudgeRouteOutcome.FAILED.also {
-            log(TAG, WARN) { "A2DP connection request to $device timed out after ${A2DP_PROXY_TIMEOUT_MS}ms" }
+                    BluetoothProfile.STATE_CONNECTED -> {
+                        log(TAG) { "A2DP to $device is already connected, requesting HEADSET only" }
+                        RouteAttempt(NudgeRouteOutcome.SKIPPED)
+                    }
+
+                    else -> {
+                        log(TAG) { "Requesting A2DP connection to $device (state=$state)" }
+                        val connectMethod = BluetoothA2dp::class.java.getDeclaredMethod(
+                            "connect", BluetoothDevice::class.java
+                        ).apply { isAccessible = true }
+
+                        val accepted = connectMethod.invoke(bluetoothProfile.proxy, target) as? Boolean ?: false
+                        log(TAG) { "Requested A2DP connection to $device — accepted=$accepted" }
+                        RouteAttempt(if (accepted) NudgeRouteOutcome.ACCEPTED else NudgeRouteOutcome.REFUSED)
+                    }
+                }
+            }
+            .first()
+    } catch (e: TimeoutCancellationException) {
+        currentCoroutineContext().ensureActive()
+        log(TAG, WARN) { "A2DP profile proxy for $device did not connect within $A2DP_PROXY_TIMEOUT" }
+        RouteAttempt(NudgeRouteOutcome.FAILED, e)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        log(TAG, WARN) { "A2DP connection request to $device failed: $e" }
+        val outcome = when {
+            e.isSecurityException() -> NudgeRouteOutcome.SECURITY_EXCEPTION
+            e is NoSuchMethodException -> NudgeRouteOutcome.METHOD_MISSING
+            else -> NudgeRouteOutcome.FAILED
         }
+        RouteAttempt(outcome, e)
     }
 
     private class RouteAttempt(val outcome: NudgeRouteOutcome, val error: Exception? = null)
@@ -556,7 +581,7 @@ class BluetoothManager2 @Inject constructor(
 
     companion object {
         private val TAG = logTag("Bluetooth", "Manager2")
-        private const val A2DP_PROXY_TIMEOUT_MS = 3_000L
+        private val A2DP_PROXY_TIMEOUT = 3.seconds
 
         /**
          * Folds the A2DP and HEADSET connect attempts into one result. Only a security refusal on
