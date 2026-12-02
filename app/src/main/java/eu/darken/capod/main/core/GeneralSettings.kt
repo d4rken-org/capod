@@ -75,9 +75,9 @@ class GeneralSettings @Inject constructor(
     val isOffloadedBatchingDisabled = dataStore.createValue("core.compat.offloaded.batching.disabled", false)
     val useIndirectScanResultCallback = dataStore.createValue("core.compat.indirectcallback.enabled", false)
 
-    /** Runtime-detected verdict for whether `BluetoothHeadset.connect()` reflection works on this device. */
+    /** Runtime-detected verdict for whether the connect request works on this device, via A2DP or HEADSET. */
     val nudgeAvailability = dataStore.createValue(
-        "core.bluetooth.nudge.availability", NudgeAvailability.UNKNOWN, json,
+        "core.bluetooth.nudge.availability.v2", NudgeAvailability.UNKNOWN, json,
         onErrorFallbackToDefault = true,
     )
 

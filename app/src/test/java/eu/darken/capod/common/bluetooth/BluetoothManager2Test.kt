@@ -113,6 +113,87 @@ class BluetoothManager2Test : BaseTest() {
         manager.bonded(ADDRESS_A).seenFirstAt shouldBe timeSource.now()
     }
 
+    @Test
+    fun `an accepted A2DP request is accepted`() {
+        combine(a2dp = NudgeRouteOutcome.ACCEPTED, headset = NudgeRouteOutcome.SKIPPED) shouldBe
+            NudgeAttemptResult.Accepted
+    }
+
+    @Test
+    fun `an accepted HEADSET request is accepted after an A2DP refusal`() {
+        combine(a2dp = NudgeRouteOutcome.REFUSED, headset = NudgeRouteOutcome.ACCEPTED) shouldBe
+            NudgeAttemptResult.Accepted
+    }
+
+    @Test
+    fun `an accepted HEADSET request is accepted while A2DP is connected`() {
+        combine(a2dp = NudgeRouteOutcome.SKIPPED, headset = NudgeRouteOutcome.ACCEPTED) shouldBe
+            NudgeAttemptResult.Accepted
+    }
+
+    @Test
+    fun `a security refusal without BLUETOOTH_CONNECT is a missing permission`() {
+        combine(
+            a2dp = NudgeRouteOutcome.SECURITY_EXCEPTION,
+            headset = NudgeRouteOutcome.SECURITY_EXCEPTION,
+            missingBluetoothConnect = true,
+        ) shouldBe NudgeAttemptResult.UnavailableMissingPermission
+        combine(
+            a2dp = NudgeRouteOutcome.FAILED,
+            headset = NudgeRouteOutcome.SECURITY_EXCEPTION,
+            missingBluetoothConnect = true,
+        ) shouldBe NudgeAttemptResult.UnavailableMissingPermission
+    }
+
+    @Test
+    fun `security refusals on both routes are a hidden API failure`() {
+        combine(a2dp = NudgeRouteOutcome.SECURITY_EXCEPTION, headset = NudgeRouteOutcome.SECURITY_EXCEPTION) shouldBe
+            NudgeAttemptResult.UnavailableHiddenApi
+    }
+
+    @Test
+    fun `a missing A2DP method and a HEADSET security refusal are a hidden API failure`() {
+        combine(a2dp = NudgeRouteOutcome.METHOD_MISSING, headset = NudgeRouteOutcome.SECURITY_EXCEPTION) shouldBe
+            NudgeAttemptResult.UnavailableHiddenApi
+    }
+
+    @Test
+    fun `an A2DP refusal and a HEADSET security refusal are only rejected`() {
+        combine(a2dp = NudgeRouteOutcome.REFUSED, headset = NudgeRouteOutcome.SECURITY_EXCEPTION) shouldBe
+            NudgeAttemptResult.Rejected
+    }
+
+    @Test
+    fun `a HEADSET security refusal while A2DP is connected is only rejected`() {
+        combine(a2dp = NudgeRouteOutcome.SKIPPED, headset = NudgeRouteOutcome.SECURITY_EXCEPTION) shouldBe
+            NudgeAttemptResult.Rejected
+    }
+
+    @Test
+    fun `a HEADSET security refusal after an A2DP proxy failure is only rejected`() {
+        combine(a2dp = NudgeRouteOutcome.FAILED, headset = NudgeRouteOutcome.SECURITY_EXCEPTION) shouldBe
+            NudgeAttemptResult.Rejected
+    }
+
+    @Test
+    fun `refusals and failures without a security exception are rejected`() {
+        combine(a2dp = NudgeRouteOutcome.REFUSED, headset = NudgeRouteOutcome.REFUSED) shouldBe
+            NudgeAttemptResult.Rejected
+        combine(a2dp = NudgeRouteOutcome.SECURITY_EXCEPTION, headset = NudgeRouteOutcome.FAILED) shouldBe
+            NudgeAttemptResult.Rejected
+        combine(
+            a2dp = NudgeRouteOutcome.METHOD_MISSING,
+            headset = NudgeRouteOutcome.REFUSED,
+            missingBluetoothConnect = true,
+        ) shouldBe NudgeAttemptResult.Rejected
+    }
+
+    private fun combine(
+        a2dp: NudgeRouteOutcome,
+        headset: NudgeRouteOutcome,
+        missingBluetoothConnect: Boolean = false,
+    ) = BluetoothManager2.combineNudgeOutcomes(a2dp, headset, missingBluetoothConnect)
+
     companion object {
         private const val ADDRESS_A = "AA:BB:CC:DD:EE:F1"
         private const val ADDRESS_B = "AA:BB:CC:DD:EE:F2"
