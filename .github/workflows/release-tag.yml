@@ -81,8 +81,10 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Setup project and build environment
-        uses: ./.github/actions/common-setup
+      - name: Set up Java, the Android SDK and Gradle
+        uses: d4rken-org/.github/actions/android-setup@76913f2f622f7c0f2e6fc020ee9aaf455753b29b
+        with:
+          java-version: '17'
 
       - name: Assemble beta APK
         if: contains(github.ref_name, '-beta')
@@ -166,8 +168,10 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Setup project and build environment
-        uses: ./.github/actions/common-setup
+      - name: Set up Java, the Android SDK and Gradle
+        uses: d4rken-org/.github/actions/android-setup@76913f2f622f7c0f2e6fc020ee9aaf455753b29b
+        with:
+          java-version: '17'
 
       - name: Set up ruby env
         uses: ruby/setup-ruby@4eb9f110bac952a8b68ecf92e3b5c7a987594ba6 #v1.292.0

@@ -27,8 +27,10 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd #v6.0.2
         with:
           persist-credentials: false
-      - name: Setup project and build environment
-        uses: ./.github/actions/common-setup
+      - name: Set up Java, the Android SDK and Gradle
+        uses: d4rken-org/.github/actions/android-setup@76913f2f622f7c0f2e6fc020ee9aaf455753b29b
+        with:
+          java-version: '17'
 
       - name: Check for fatal lint issues
         run: ./gradlew lintVital${{ matrix.flavor }}${{ matrix.variant }}
@@ -47,8 +49,10 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd #v6.0.2
         with:
           persist-credentials: false
-      - name: Setup project and build environment
-        uses: ./.github/actions/common-setup
+      - name: Set up Java, the Android SDK and Gradle
+        uses: d4rken-org/.github/actions/android-setup@76913f2f622f7c0f2e6fc020ee9aaf455753b29b
+        with:
+          java-version: '17'
 
       - name: Build modules
         run: ./gradlew ${{ matrix.module }}:assemble${{ matrix.flavor }}${{ matrix.variant }}
@@ -66,26 +70,13 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd #v6.0.2
         with:
           persist-credentials: false
-      - name: Setup project and build environment
-        uses: ./.github/actions/common-setup
-
-      - name: Restore Robolectric android-all jars
-        uses: ./.github/actions/robolectric-jars
+      - name: Set up Java, the Android SDK and Gradle
+        uses: d4rken-org/.github/actions/android-setup@76913f2f622f7c0f2e6fc020ee9aaf455753b29b
         with:
-          mode: restore
-          group: app
-          instance: ${{ matrix.flavor }}
+          java-version: '17'
 
       - name: Test modules
         run: ./gradlew ${{ matrix.flavor }}${{ matrix.variant }}UnitTest
-
-      - name: Save new Robolectric android-all jars
-        if: always()
-        uses: ./.github/actions/robolectric-jars
-        with:
-          mode: save
-          group: app
-          instance: ${{ matrix.flavor }}
 
   check-fastlane-metadata:
     name: Fastlane metadata
