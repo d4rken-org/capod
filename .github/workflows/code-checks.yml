@@ -75,8 +75,149 @@ jobs:
         with:
           java-version: '17'
 
+      # Temporary: measures dependency downloads and Maven Central requests of the unit tests.
+      - name: Snapshot dependency caches
+        shell: bash
+        run: |
+          snapshot() {
+            if [ -d "$1" ]; then
+              find "$1" -type f -print | LC_ALL=C sort > "$2.tmp"
+            else
+              : > "$2.tmp"
+            fi
+            mv "$2.tmp" "$2"
+          }
+          snapshot "$HOME/.gradle/caches/modules-2/files-2.1" "$RUNNER_TEMP/deps-before-files-2.1.txt"
+          snapshot "$HOME/.m2/repository" "$RUNNER_TEMP/deps-before-m2.txt"
+
       - name: Test modules
-        run: ./gradlew ${{ matrix.flavor }}${{ matrix.variant }}UnitTest
+        id: test
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/measure.init.gradle" <<'EOF'
+          allprojects {
+              tasks.withType(Test).configureEach {
+                  systemProperty 'robolectric.logging.enabled', 'true'
+                  testLogging {
+                      showStandardStreams = true
+                      debug { showStandardStreams = true }
+                  }
+              }
+          }
+          EOF
+          touch "$RUNNER_TEMP/gradle-started"
+          # The full debug log stays on the runner; the console keeps test events and LIFECYCLE and above.
+          ./gradlew ${{ matrix.flavor }}${{ matrix.variant }}UnitTest --debug --init-script "$RUNNER_TEMP/measure.init.gradle" 2>&1 | tee "$RUNNER_TEMP/gradle-debug.log" | awk '!/^[^ ]+ \[(DEBUG|INFO)\] / || /\] \[TestEventLogger\] / { print; fflush() }'
+
+      - name: Report downloads and Maven Central requests
+        if: always()
+        shell: bash
+        env:
+          FLAVOR: ${{ matrix.flavor }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          TEST_OUTCOME: ${{ steps.test.outcome }}
+        run: |
+          tmp=$RUNNER_TEMP
+          log=$tmp/gradle-debug.log
+          suffix="$FLAVOR, run $RUN_ID attempt $RUN_ATTEMPT"
+          esc_data() { local s=$1; s=${s//'%'/%25}; s=${s//$'\r'/%0D}; s=${s//$'\n'/%0A}; printf '%s' "$s"; }
+          esc_prop() { local s; s=$(esc_data "$1"); s=${s//':'/%3A}; s=${s//','/%2C}; printf '%s' "$s"; }
+          notice() { printf '::notice title=%s::%s\n' "$(esc_prop "$1")" "$(esc_data "$2")"; }
+          {
+            echo "### Dependency downloads: $FLAVOR"
+            echo
+            echo "Run $RUN_ID, attempt $RUN_ATTEMPT, test step outcome: $TEST_OUTCOME."
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ ! -f "$tmp/deps-before-files-2.1.txt" ] || [ ! -f "$tmp/deps-before-m2.txt" ] || [ ! -f "$tmp/gradle-started" ]; then
+            echo "All numbers unavailable: the cache snapshot or the Gradle start marker is missing." >> "$GITHUB_STEP_SUMMARY"
+            for title in "Downloads ($suffix)" "Maven Central requests ($suffix)"; do
+              notice "$title" "unavailable, no cache snapshot or Gradle never started; test step: $TEST_OUTCOME"
+            done
+            exit 0
+          fi
+          status="test step: $TEST_OUTCOME"
+          if [ "$TEST_OUTCOME" != success ]; then
+            status="partial, $status"
+            echo "These numbers are partial: the test step did not succeed." >> "$GITHUB_STEP_SUMMARY"
+            echo >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          # new_files <dir> <snapshot> <variable>: count and size of the files in dir that the snapshot does not list.
+          new_files() {
+            if [ -d "$1" ]; then
+              if ! find "$1" -type f -printf '%s %p\n' > "$tmp/deps-now.txt"; then
+                printf -v "$3" 'unavailable (listing failed)'
+                return 0
+              fi
+            else
+              : > "$tmp/deps-now.txt"
+            fi
+            local result count bytes
+            result=$(awk 'FILENAME == ARGV[1] { seen[$0] = 1; next }
+              !(substr($0, index($0, " ") + 1) in seen) { n++; s += $1 }
+              END { printf "%d %.0f\n", n, s }' "$2" "$tmp/deps-now.txt")
+            read -r count bytes <<< "$result"
+            printf -v "$3" '%s files, %s bytes (%s)' "$count" "$bytes" "$(numfmt --to=iec-i --suffix=B "$bytes")"
+          }
+          new_files "$HOME/.gradle/caches/modules-2/files-2.1" "$tmp/deps-before-files-2.1.txt" gradle_files
+          new_files "$HOME/.m2/repository" "$tmp/deps-before-m2.txt" m2_files
+
+          if [ -f "$log" ]; then
+            # Gradle's requests, Apache HttpClient's redirects and Robolectric's downloads, each logged before sending.
+            { grep -a -o -E "Performing HTTP [A-Z]+: [a-zA-Z][a-zA-Z0-9+.-]*://[^[:space:]]+|Redirecting to '[a-zA-Z][a-zA-Z0-9+.-]*://[^[:space:]']+'|Transferring [a-zA-Z][a-zA-Z0-9+.-]*://[^[:space:]]+" "$log" || [ $? -eq 1 ]; } > "$tmp/requests.txt"
+            sed -E "s/^Performing HTTP [A-Z]+: //; s/^Redirecting to '(.*)'\$/\1/; s/^Transferring //" "$tmp/requests.txt" |
+              awk '{ h = $0; sub(/^[^:]*:\/\//, "", h); sub(/[\/?#].*$/, "", h); sub(/^.*@/, "", h); sub(/:[0-9]+$/, "", h); print tolower(h) "\t" $0 }' > "$tmp/requests-by-host.txt"
+            total=$(wc -l < "$tmp/requests-by-host.txt")
+            cut -f1 "$tmp/requests-by-host.txt" | LC_ALL=C sort | uniq -c | sort -k1,1nr -k2,2 > "$tmp/requests-per-host.txt"
+            awk -F'\t' '$1 == "repo.maven.apache.org" || $1 == "repo1.maven.org" { print $2 }' "$tmp/requests-by-host.txt" |
+              LC_ALL=C sort | uniq -c | sort -k1,1nr -k2,2 > "$tmp/central.txt"
+            central=$(awk '{ s += $1 } END { printf "%d", s }' "$tmp/central.txt")
+            distinct=$(wc -l < "$tmp/central.txt")
+            per_host=$(awk '{ printf "%s%s: %s", (NR > 1 ? ", " : ""), $2, $1 }' "$tmp/requests-per-host.txt")
+            urls=$(head -n 20 "$tmp/central.txt" | awk '{ printf "%s%s", (NR > 1 ? " " : ""), $2 }')
+            if [ "$distinct" -gt 20 ]; then urls="$urls ($((distinct - 20)) more not shown)"; fi
+            central_note="$central request attempts ($status); ${urls:-none}"
+          else
+            total=unavailable central=unavailable per_host="no debug log"
+            central_note="request attempts unavailable, no debug log ($status)"
+          fi
+
+          {
+            echo "| Measure | Value |"
+            echo "|---|---|"
+            echo "| New files under ~/.gradle/caches/modules-2/files-2.1 | $gradle_files |"
+            echo "| New files under ~/.m2/repository | $m2_files |"
+            echo "| Request attempts, all hosts | $total |"
+            echo "| Request attempts to Maven Central | $central |"
+            echo
+            echo "Request attempts are counted from log lines written before each request is sent: failed attempts count, redirects only where logged."
+            echo
+            if [ ! -f "$log" ]; then
+              echo "No debug log, so no request attempts to show."
+            elif [ ! -s "$tmp/requests-per-host.txt" ]; then
+              echo "No request attempts were logged."
+            else
+              echo "| Host | Request attempts |"
+              echo "|---|---|"
+              awk '{ print "| " $2 " | " $1 " |" }' "$tmp/requests-per-host.txt"
+              echo
+              if [ -s "$tmp/central.txt" ]; then
+                echo "Maven Central URLs, with request attempts per URL:"
+                echo
+                echo '```text'
+                awk '{ print $1, $2 }' "$tmp/central.txt"
+                echo '```'
+              else
+                echo "No request attempts to Maven Central."
+              fi
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          notice "Downloads ($suffix)" "files-2.1: $gradle_files; ~/.m2/repository: $m2_files; request attempts: $total (${per_host:-none}); $status"
+          notice "Maven Central requests ($suffix)" "$central_note"
 
   check-fastlane-metadata:
     name: Fastlane metadata
