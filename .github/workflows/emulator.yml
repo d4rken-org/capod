@@ -39,8 +39,10 @@ jobs:
           persist-credentials: false
           # The upgrade test builds the previous release tag.
           fetch-depth: 0
-      - name: Setup project and build environment
-        uses: ./.github/actions/common-setup
+      - name: Set up Java, the Android SDK and Gradle
+        uses: d4rken-org/.github/actions/android-setup@76913f2f622f7c0f2e6fc020ee9aaf455753b29b
+        with:
+          java-version: '17'
 
       - name: Build device test APKs
         env: &beta-signing
