@@ -1,6 +1,9 @@
 package eu.darken.capod.reaction.core.autoconnect
 
+import eu.darken.capod.common.TimeSource
+import eu.darken.capod.common.bluetooth.BluetoothAddress
 import eu.darken.capod.common.bluetooth.BluetoothManager2
+import eu.darken.capod.common.bluetooth.NudgeAttemptResult
 import eu.darken.capod.common.bluetooth.NudgeAvailability
 import eu.darken.capod.common.bluetooth.NudgeCapabilityStore
 import eu.darken.capod.common.debug.logging.Logging.Priority.VERBOSE
@@ -23,15 +26,22 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Duration.Companion.seconds
 
 @Singleton
 class AutoConnect @Inject constructor(
     private val bluetoothManager: BluetoothManager2,
     private val deviceMonitor: DeviceMonitor,
     private val nudgeCapabilityStore: NudgeCapabilityStore,
+    private val timeSource: TimeSource,
 ) {
 
-    fun monitor(): Flow<Unit> = deviceMonitor.primaryDevice()
+    fun monitor(): Flow<Unit> {
+        val backoff = NudgeBackoff(timeSource)
+        return monitorWith(backoff)
+    }
+
+    private fun monitorWith(backoff: NudgeBackoff): Flow<Unit> = deviceMonitor.primaryDevice()
         .map { it?.reactions?.autoConnect == true }
         .distinctUntilChanged()
         .flatMapLatest { isAutoConnectEnabled ->
@@ -47,6 +57,7 @@ class AutoConnect @Inject constructor(
                     connectedDevices to mainDevice
                 }
             } else {
+                backoff.onConditionUnmet()
                 emptyFlow()
             }
         }
@@ -74,6 +85,7 @@ class AutoConnect @Inject constructor(
 
             if (isAlreadyConnected) {
                 log(TAG) { "We are already connected to the target device: $bondedDevice" }
+                backoff.onConditionUnmet()
                 return@map
             }
 
@@ -100,6 +112,7 @@ class AutoConnect @Inject constructor(
 
             if (!decision.shouldConnect) {
                 log(TAG) { "Auto connect condition ($condition) is not fullfilled: ${decision.reason}" }
+                backoff.onConditionUnmet()
                 return@map
             }
 
@@ -108,9 +121,15 @@ class AutoConnect @Inject constructor(
                 return@map
             }
 
+            if (!backoff.mayAttempt(bondedDevice.address)) {
+                log(TAG, VERBOSE) { "Backing off, last nudge for ${bondedDevice.address} was too recent" }
+                return@map
+            }
+
             val result = bluetoothManager.nudgeConnection(bondedDevice)
             log(TAG) { "nudgeConnection($bondedDevice) returned $result" }
             nudgeCapabilityStore.record(result)
+            backoff.onAttempt(bondedDevice.address, result)
         }
         .setupCommonEventHandlers(TAG) { "monitor" }
 
@@ -158,6 +177,41 @@ class AutoConnect @Inject constructor(
         val shouldConnect: Boolean,
         val reason: String,
     )
+
+    /**
+     * Spaces out nudges to one address while the connect condition stays met. A condition that becomes
+     * met again (lid reopened, pod back in ear) clears it, so each new trigger gets an immediate attempt.
+     */
+    internal class NudgeBackoff(private val timeSource: TimeSource) {
+        private var isConditionMet = false
+        private val nextAttemptAt = mutableMapOf<BluetoothAddress, Long>()
+
+        @Synchronized
+        fun onConditionUnmet() {
+            isConditionMet = false
+        }
+
+        @Synchronized
+        fun mayAttempt(address: BluetoothAddress): Boolean {
+            if (!isConditionMet) {
+                isConditionMet = true
+                nextAttemptAt.clear()
+            }
+            val next = nextAttemptAt[address] ?: return true
+            return timeSource.elapsedRealtime() >= next
+        }
+
+        @Synchronized
+        fun onAttempt(address: BluetoothAddress, result: NudgeAttemptResult) {
+            val delay = if (result == NudgeAttemptResult.Accepted) ACCEPTED_BACKOFF else REJECTED_BACKOFF
+            nextAttemptAt[address] = timeSource.elapsedRealtime() + delay.inWholeMilliseconds
+        }
+
+        companion object {
+            internal val ACCEPTED_BACKOFF = 15.seconds
+            internal val REJECTED_BACKOFF = 60.seconds
+        }
+    }
 
     companion object {
         private val TAG = logTag("Reaction", "AutoConnect")

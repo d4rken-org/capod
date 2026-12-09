@@ -16,3 +16,13 @@ enum class NudgeAttemptResult {
     UnavailableHiddenApi,
     UnavailableMissingPermission,
 }
+
+/** How one profile's connect request ended, before [BluetoothManager2] folds the routes together. */
+internal enum class NudgeRouteOutcome {
+    ACCEPTED,
+    REFUSED,
+    SKIPPED,
+    FAILED,
+    METHOD_MISSING,
+    SECURITY_EXCEPTION,
+}
