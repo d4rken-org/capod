@@ -42,7 +42,8 @@ class UpgradeDiagnosticsGplayTest : BaseTest() {
         ).debugInfo()
 
         info shouldContain
-            "BillingCache(lastProStateAt=never, lastProStateSku=unknown/legacy, proUnconfirmedSince=none)"
+            "BillingCache(lastProStateAt=never, lastProStateSku=unknown/legacy, proUnconfirmedSince=none, " +
+            "recoveredAt=never)"
     }
 
     @Test
@@ -183,5 +184,23 @@ class UpgradeDiagnosticsGplayTest : BaseTest() {
         ).debugInfo()
 
         info shouldContain "proUnconfirmedSince=2023-11-14T22:21:40Z"
+    }
+
+    @Test
+    fun `a recovered cache reports when it was replaced`() = runTest {
+        // A recovered cache reads empty; without the marker it would look like a never-bought install.
+        val info = create(
+            {
+                BillingCache.Snapshot(
+                    lastProStateAt = 0L,
+                    lastProStateSku = "",
+                    proUnconfirmedSince = 0L,
+                    recoveredAt = 1_700_000_000_000L,
+                )
+            }
+        ).debugInfo()
+
+        info shouldContain "lastProStateAt=never"
+        info shouldContain "recoveredAt=2023-11-14T22:13:20Z"
     }
 }

@@ -2,10 +2,12 @@ package eu.darken.capod.common.upgrade.core
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.preferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -27,6 +29,7 @@ import javax.inject.Singleton
 // state in the "settings_gplay" SharedPreferences file.
 private val Context.billingCacheDataStore by preferencesDataStore(
     name = "settings_gplay",
+    corruptionHandler = BillingCache.corruptionHandler(),
     produceMigrations = { ctx -> listOf(SharedPreferencesMigration(ctx, "settings_gplay")) },
 )
 
@@ -74,6 +77,7 @@ class BillingCache internal constructor(
         val lastProStateAt: Long,
         val lastProStateSku: String,
         val proUnconfirmedSince: Long,
+        val recoveredAt: Long = 0L,
     )
 
     // Bounded on purpose: a wedged DataStore file lock would otherwise hang the caller forever.
@@ -89,6 +93,7 @@ class BillingCache internal constructor(
             lastProStateAt = prefs[lastProStateAtKey] ?: 0L,
             lastProStateSku = prefs[lastProStateSkuKey] ?: "",
             proUnconfirmedSince = prefs[proUnconfirmedSinceKey] ?: 0L,
+            recoveredAt = prefs[RECOVERED_AT_KEY] ?: 0L,
         )
     }
 
@@ -124,5 +129,14 @@ class BillingCache internal constructor(
     companion object {
         private const val CACHE_TIMEOUT_MS = 2_000L
         private val TAG = logTag("Upgrade", "Gplay", "BillingCache")
+        private val RECOVERED_AT_KEY = longPreferencesKey("gplay.cache.recoveredAt")
+
+        // Replace instead of failing: an unreadable file would fail every read forever. Play stays
+        // the source of truth and re-stamps the cache; the marker tells the log header it happened.
+        internal fun corruptionHandler(now: () -> Long = System::currentTimeMillis) =
+            ReplaceFileCorruptionHandler<Preferences> { e ->
+                log(TAG, WARN) { "Billing cache is unreadable, replacing it: ${e.asLog()}" }
+                preferencesOf(RECOVERED_AT_KEY to now())
+            }
     }
 }
