@@ -176,9 +176,6 @@ internal class AapSettingsCoordinator(
                 AapSetting.DynamicEndOfCharge::class to AapSetting.DynamicEndOfCharge(enabled = command.enabled)
             }
 
-            // Written unconditionally: a device that has never pushed an EQ has no CustomEq to
-            // copy, and requiring one would make the first write return null, fail verification,
-            // retry and then be rejected.
             is AapCommand.SetCustomEq -> {
                 AapSetting.CustomEq::class to AapSetting.CustomEq(
                     enabled = command.enabled,

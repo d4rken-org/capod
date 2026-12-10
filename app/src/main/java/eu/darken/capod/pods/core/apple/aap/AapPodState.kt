@@ -30,6 +30,8 @@ data class AapPodState(
     /** Opcode 0x17 service id whose directory record names "HeartRateService". */
     val heartRateServiceId: Int? = null,
     val heartRate: HeartRateReading? = null,
+    /** Differs for every AAP session, so state from an earlier connection can be told apart. */
+    val sessionId: Long? = null,
 ) {
     data class HeartRateReading(val bpm: Int, val receivedAt: Instant)
 

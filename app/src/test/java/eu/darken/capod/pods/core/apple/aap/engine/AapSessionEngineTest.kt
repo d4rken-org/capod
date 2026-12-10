@@ -16,6 +16,7 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
@@ -409,6 +410,72 @@ class AapSessionEngineTest : BaseTest() {
         }
 
         @Test
+        fun `SetCustomEq is rejected while the device has not reported an equalizer`() =
+            runTest(UnconfinedTestDispatcher()) {
+                val engine = createEngine()
+                engine.startReady(this as TestScope)
+                val rejected = mutableListOf<AapCommand>()
+                val collector = launch { engine.settingRejected.collect { rejected.add(it) } }
+
+                val sent = mutableListOf<AapCommand>()
+                val command = AapCommand.SetCustomEq(enabled = true, low = 50, mid = 50, high = 50)
+                engine.send(command) { sent.add(it) }
+
+                sent shouldBe emptyList()
+                rejected shouldBe listOf(command)
+                engine.state.value.setting<AapSetting.CustomEq>() shouldBe null
+                engine.state.value.pendingSettingsCount shouldBe 0
+                collector.cancel()
+            }
+
+        @Test
+        fun `SetCustomEq is sent once the device reported an equalizer`() = runTest(UnconfinedTestDispatcher()) {
+            val reported = AapSetting.CustomEq(enabled = false, low = 50, mid = 50, high = 50)
+            val profile = mockProfile {
+                every { decodeSetting(any()) } returns (AapSetting.CustomEq::class as KClass<out AapSetting> to reported)
+            }
+            val engine = AapSessionEngine(profile, timeSource)
+            engine.startReady(this as TestScope)
+            engine.processMessage(dummyMessage())
+
+            val sent = mutableListOf<AapCommand>()
+            val command = AapCommand.SetCustomEq(enabled = true, low = 70, mid = 50, high = 50)
+            engine.send(command) { sent.add(it) }
+
+            sent shouldBe listOf(command)
+        }
+
+        @Test
+        fun `a send bound to another session is refused`() = runTest(UnconfinedTestDispatcher()) {
+            val engine = createEngine()
+            engine.startReady(this as TestScope)
+            val sessionId = engine.state.value.sessionId.shouldNotBeNull()
+
+            val sent = mutableListOf<AapCommand>()
+            val command = AapCommand.SetConversationalAwareness(true)
+            shouldThrow<IllegalStateException> {
+                engine.send(command, expectedSessionId = sessionId + 1) { sent.add(it) }
+            }
+            sent shouldBe emptyList()
+
+            engine.send(command, expectedSessionId = sessionId) { sent.add(it) }
+            sent shouldBe listOf(command)
+        }
+
+        @Test
+        fun `every session gets a new id and a reset clears it`() = runTest(UnconfinedTestDispatcher()) {
+            val engine = createEngine()
+            engine.startReady(this as TestScope)
+            val first = engine.state.value.sessionId.shouldNotBeNull()
+
+            engine.reset()
+            engine.state.value.sessionId shouldBe null
+
+            engine.startReady(this as TestScope)
+            engine.state.value.sessionId shouldNotBe first
+        }
+
+        @Test
         fun `flush with ANC plus later setting keeps ANC recent and verifies ANC first`() =
             runTest(UnconfinedTestDispatcher()) {
                 val ancSetting = AapSetting.AncMode(
@@ -439,8 +506,8 @@ class AapSessionEngineTest : BaseTest() {
                 val sentCommands = mutableListOf<AapCommand>()
                 val sendRaw: suspend (AapCommand) -> Unit = { sentCommands += it }
 
-                engine.send(AapCommand.SetAncMode(AapSetting.AncMode.Value.ADAPTIVE), sendRaw)
-                engine.send(AapCommand.SetConversationalAwareness(true), sendRaw)
+                engine.send(AapCommand.SetAncMode(AapSetting.AncMode.Value.ADAPTIVE), sendRaw = sendRaw)
+                engine.send(AapCommand.SetConversationalAwareness(true), sendRaw = sendRaw)
 
                 engine.state.value.pendingSettingsCount shouldBe 2
                 engine.state.value.pendingAncMode shouldBe AapSetting.AncMode.Value.ADAPTIVE

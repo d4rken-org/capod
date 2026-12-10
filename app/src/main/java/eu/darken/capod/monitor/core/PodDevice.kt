@@ -421,6 +421,9 @@ data class PodDevice(
     val customEq: AapSetting.CustomEq?
         get() = aap?.setting()
 
+    val aapSessionId: Long?
+        get() = aap?.sessionId
+
     val deviceInfo: AapDeviceInfo?
         get() = aap?.deviceInfo ?: cached?.deviceInfo
 
