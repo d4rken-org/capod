@@ -1,36 +1,47 @@
 package eu.darken.capod.main.ui.equalizer
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.ArrowBack
-import androidx.compose.material.icons.twotone.GraphicEq
 import androidx.compose.material.icons.twotone.RestartAlt
 import androidx.compose.material.icons.twotone.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -41,9 +52,7 @@ import eu.darken.capod.common.compose.preview.MockPodDataProvider
 import eu.darken.capod.common.navigation.NavigationEventHandler
 import eu.darken.capod.common.settings.InfoBoxType
 import eu.darken.capod.common.settings.SettingsInfoBox
-import eu.darken.capod.common.settings.SettingsSliderItem
-import eu.darken.capod.main.ui.devicesettings.cards.CUSTOM_EQ_NEUTRAL
-import eu.darken.capod.main.ui.devicesettings.components.SegmentedSettingRow
+import eu.darken.capod.common.settings.SettingsSwitchItem
 import eu.darken.capod.monitor.core.PodDevice
 import eu.darken.capod.pods.core.apple.aap.AapPodState
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
@@ -96,11 +105,12 @@ fun EqualizerScreenHost(
         onMidChange = { vm.setMid(it) },
         onHighChange = { vm.setHigh(it) },
         onReset = { vm.resetToNeutral() },
+        onPreset = { vm.applyPreset(it) },
         onUpgrade = { vm.upgrade() },
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun EqualizerScreen(
     state: EqualizerViewModel.State,
@@ -111,12 +121,14 @@ fun EqualizerScreen(
     onMidChange: (Int) -> Unit = {},
     onHighChange: (Int) -> Unit = {},
     onReset: () -> Unit = {},
+    onPreset: (EqPreset) -> Unit = {},
     onUpgrade: () -> Unit = {},
 ) {
     var showResetDialog by remember { mutableStateOf(false) }
 
     val draft = state.draft
-    val canEdit = state.isAapReady && state.isPro
+    val locked = state.isUpgradeLocked
+    val canEdit = state.isAapReady && !locked
     val bandsEnabled = canEdit && draft?.enabled == true
 
     LaunchedEffect(canEdit) {
@@ -180,62 +192,93 @@ fun EqualizerScreen(
                     )
                 }
             } else {
-                if (!state.isPro) {
-                    item("upgrade") {
-                        SettingsInfoBox(
-                            text = stringResource(R.string.common_feature_requires_pro_msg),
-                            action = {
-                                TextButton(onClick = onUpgrade) {
-                                    Text(stringResource(R.string.general_upgrade_action))
-                                }
+                val preset = draft.matchingPreset()
+                item("state") {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        tonalElevation = 2.dp,
+                    ) {
+                        SettingsSwitchItem(
+                            icon = Icons.TwoTone.Tune,
+                            title = stringResource(R.string.device_settings_equalizer_label),
+                            subtitle = when {
+                                !draft.enabled -> stringResource(R.string.device_settings_equalizer_caption_default)
+                                preset != null -> stringResource(
+                                    R.string.device_settings_equalizer_caption_preset,
+                                    stringResource(preset.labelRes),
+                                )
+                                else -> stringResource(R.string.device_settings_equalizer_caption_custom)
                             },
+                            checked = draft.enabled,
+                            onCheckedChange = onEnabledChange,
+                            enabled = state.isAapReady,
+                            requiresUpgrade = locked,
                         )
                     }
                 }
-                item("description") {
-                    Text(
-                        text = stringResource(R.string.device_settings_equalizer_description),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                    )
-                }
-                item("state") {
-                    SegmentedSettingRow(
-                        icon = Icons.TwoTone.Tune,
-                        title = stringResource(R.string.device_settings_equalizer_label),
-                        options = listOf(
-                            stringResource(R.string.device_settings_equalizer_state_off) to false,
-                            stringResource(R.string.device_settings_equalizer_state_custom) to true,
-                        ),
-                        selected = draft.enabled,
-                        onSelected = onEnabledChange,
-                        enabled = canEdit,
-                    )
-                }
-                item("band_low") {
-                    BandSlider(
-                        title = stringResource(R.string.device_settings_equalizer_band_low),
-                        level = draft.low,
-                        onLevelChange = onLowChange,
-                        enabled = bandsEnabled,
-                    )
-                }
-                item("band_mid") {
-                    BandSlider(
-                        title = stringResource(R.string.device_settings_equalizer_band_mid),
-                        level = draft.mid,
-                        onLevelChange = onMidChange,
-                        enabled = bandsEnabled,
-                    )
-                }
-                item("band_high") {
-                    BandSlider(
-                        title = stringResource(R.string.device_settings_equalizer_band_high),
-                        level = draft.high,
-                        onLevelChange = onHighChange,
-                        enabled = bandsEnabled,
-                    )
+                item("faders") {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        tonalElevation = 2.dp,
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Box {
+                                EqFaders(
+                                    levels = listOf(draft.low, draft.mid, draft.high),
+                                    names = listOf(
+                                        stringResource(R.string.device_settings_equalizer_band_low),
+                                        stringResource(R.string.device_settings_equalizer_band_mid),
+                                        stringResource(R.string.device_settings_equalizer_band_high),
+                                    ),
+                                    enabled = bandsEnabled,
+                                    active = draft.enabled,
+                                    dimmed = locked,
+                                    onLevelChange = { band, level ->
+                                        when (band) {
+                                            0 -> onLowChange(level)
+                                            1 -> onMidChange(level)
+                                            else -> onHighChange(level)
+                                        }
+                                    },
+                                )
+                                if (locked) {
+                                    // Read-only for free users: a drag would move a knob that never lands.
+                                    val upgradeLabel = stringResource(R.string.common_feature_requires_pro_msg)
+                                    Box(
+                                        modifier = Modifier
+                                            .matchParentSize()
+                                            .semantics { contentDescription = upgradeLabel }
+                                            .clickable(
+                                                onClickLabel = stringResource(R.string.general_upgrade_action),
+                                                role = Role.Button,
+                                                onClick = onUpgrade,
+                                            ),
+                                    )
+                                }
+                            }
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier
+                                    .padding(top = 8.dp)
+                                    .alpha(if (locked) 0.6f else 1f),
+                            ) {
+                                EqPreset.entries.forEach { entry ->
+                                    FilterChip(
+                                        selected = draft.enabled && entry == preset,
+                                        onClick = { onPreset(entry) },
+                                        enabled = state.isAapReady,
+                                        label = { Text(stringResource(entry.labelRes)) },
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
                 if (canEdit && state.hasPendingWrite) {
                     item("pending") {
@@ -254,30 +297,6 @@ fun EqualizerScreen(
     }
 }
 
-@Composable
-private fun BandSlider(
-    title: String,
-    level: Int,
-    onLevelChange: (Int) -> Unit,
-    enabled: Boolean,
-) {
-    var sliderValue by remember(level) { mutableIntStateOf(level) }
-    SettingsSliderItem(
-        icon = Icons.TwoTone.GraphicEq,
-        title = title,
-        value = sliderValue.toFloat(),
-        onValueChange = { sliderValue = it.toInt() },
-        onValueChangeFinished = { onLevelChange(sliderValue) },
-        valueRange = 0f..100f,
-        steps = 99,
-        enabled = enabled,
-        valueLabel = {
-            val offset = it.toInt() - CUSTOM_EQ_NEUTRAL
-            if (offset > 0) "+$offset" else "$offset"
-        },
-    )
-}
-
 internal fun previewEqualizerState(
     customEq: AapSetting.CustomEq?,
     isPro: Boolean = true,
@@ -294,7 +313,7 @@ internal fun previewEqualizerState(
             },
         ),
     ),
-    isPro = isPro,
+    isUpgradeLocked = !isPro,
     isAapReady = true,
     hasPendingWrite = hasPendingWrite,
     deviceState = customEq,

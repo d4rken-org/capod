@@ -1,7 +1,7 @@
 package eu.darken.capod.main.ui.equalizer
 
 import android.content.Context
-import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
@@ -46,6 +46,7 @@ class EqualizerScreenHostTest : BaseComposeRobolectricTest() {
     private val collectorScope = CoroutineScope(Dispatchers.Unconfined + Job())
 
     private lateinit var vm: EqualizerViewModel
+    private val upgradeInfo = MutableStateFlow<UpgradeRepo.Info>(mockk(relaxed = true))
 
     private fun device(aapConnected: Boolean, customEq: AapSetting.CustomEq? = null) = PodDevice(
         profileId = profileId,
@@ -69,7 +70,7 @@ class EqualizerScreenHostTest : BaseComposeRobolectricTest() {
             coEvery { getDeviceForProfile(profileId) } answers { devicesFlow.value.firstOrNull() }
         }
         val upgradeRepo = mockk<UpgradeRepo> {
-            every { upgradeInfo } returns MutableStateFlow(mockk(relaxed = true))
+            every { upgradeInfo } returns this@EqualizerScreenHostTest.upgradeInfo
         }
         vm = EqualizerViewModel(
             dispatcherProvider = TestDispatcherProvider(),
@@ -132,8 +133,27 @@ class EqualizerScreenHostTest : BaseComposeRobolectricTest() {
     }
 
     @Test
+    fun `billing that hasn't settled yet doesn't lock a paying user out`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        devicesFlow.value = listOf(
+            device(aapConnected = true, customEq = AapSetting.CustomEq(enabled = true, low = 70, mid = 50, high = 50)),
+        )
+
+        setContent()
+
+        composeRule
+            .onNodeWithContentDescription(context.getString(R.string.common_feature_requires_pro_msg))
+            .assertDoesNotExist()
+    }
+
+    @Test
     fun `a free user sees the reported equalizer read-only, with a way to upgrade`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
+        upgradeInfo.value = mockk(relaxed = true) {
+            every { isPro } returns false
+            every { isSettled } returns true
+            every { error } returns null
+        }
         devicesFlow.value = listOf(
             device(aapConnected = true, customEq = AapSetting.CustomEq(enabled = true, low = 70, mid = 50, high = 50)),
         )
@@ -143,11 +163,19 @@ class EqualizerScreenHostTest : BaseComposeRobolectricTest() {
         composeRule
             .onNodeWithText(context.getString(R.string.device_settings_equalizer_unavailable_description))
             .assertDoesNotExist()
+        composeRule.onNodeWithText(context.getString(R.string.upgrade_badge_label)).assertExists()
         composeRule
-            .onNodeWithText(context.getString(R.string.device_settings_equalizer_state_custom))
-            .assertIsNotEnabled()
+            .onNodeWithText(
+                context.getString(
+                    R.string.device_settings_equalizer_caption_preset,
+                    context.getString(R.string.device_settings_equalizer_preset_bass_boost),
+                ),
+            )
+            .assertExists()
+
+        // Touching the faders goes to the upgrade screen instead of moving a knob that never lands.
         composeRule
-            .onNodeWithText(context.getString(R.string.general_upgrade_action))
+            .onNodeWithContentDescription(context.getString(R.string.common_feature_requires_pro_msg))
             .performClick()
         composeRule.waitForIdle()
 

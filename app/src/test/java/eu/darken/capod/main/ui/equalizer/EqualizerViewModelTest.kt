@@ -286,6 +286,54 @@ class EqualizerViewModelTest : BaseTest() {
     }
 
     @Test
+    fun `a preset writes its bands and switches the equalizer on`() = runVmTest {
+        setDevice(eq(enabled = false, 60, 40, 55))
+        val vm = startedVm()
+
+        vm.applyPreset(EqPreset.VOCAL)
+
+        coVerify { aapManager.sendCommand(testProfileId, command(enabled = true, 40, 65, 50), SESSION) }
+        vm.state.first().draft shouldBe eq(enabled = true, 40, 65, 50)
+    }
+
+    @Test
+    fun `re-applying the active preset sends nothing`() = runVmTest {
+        setDevice(EqPreset.BASS_BOOST.toCustomEq())
+        val vm = startedVm()
+
+        vm.applyPreset(EqPreset.BASS_BOOST)
+
+        coVerify(exactly = 0) { aapManager.sendCommand(any(), any(), any()) }
+    }
+
+    @Test
+    fun `repeating an edit whose send failed retries it`() = runVmTest {
+        setDevice(eq(enabled = false, 50, 50, 50))
+        coEvery {
+            aapManager.sendCommand(testProfileId, command(enabled = true, 70, 50, 50), SESSION)
+        } throws IllegalStateException("socket closed") andThen Unit
+        val vm = startedVm()
+
+        vm.applyPreset(EqPreset.BASS_BOOST)
+        vm.applyPreset(EqPreset.BASS_BOOST)
+
+        coVerify(exactly = 2) { aapManager.sendCommand(testProfileId, command(enabled = true, 70, 50, 50), SESSION) }
+    }
+
+    @Test
+    fun `a failed send does not make the same edit a retry in the next session`() = runVmTest {
+        setDevice(eq(enabled = false, 50, 50, 50), sessionId = 1L)
+        coEvery { aapManager.sendCommand(any(), any(), 1L) } throws IllegalStateException("socket closed")
+        val vm = startedVm()
+        vm.applyPreset(EqPreset.BASS_BOOST)
+
+        setDevice(EqPreset.BASS_BOOST.toCustomEq(), sessionId = 2L)
+        vm.applyPreset(EqPreset.BASS_BOOST)
+
+        coVerify(exactly = 0) { aapManager.sendCommand(any(), any(), 2L) }
+    }
+
+    @Test
     fun `an edit does not carry over into a new session`() = runVmTest {
         setDevice(eq(enabled = true, 50, 50, 50), sessionId = 1L)
         val vm = startedVm()

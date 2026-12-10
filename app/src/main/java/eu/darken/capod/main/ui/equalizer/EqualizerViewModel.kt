@@ -79,6 +79,12 @@ class EqualizerViewModel @Inject constructor(
     /** The AAP session [draft] came from. Owned by the [draftActions] consumer. */
     private var draftSessionId: Long? = null
 
+    /**
+     * The session and equalizer of the last write that didn't reach the pods, so repeating that
+     * exact edit is a retry rather than a no-op. Owned by the [draftActions] consumer.
+     */
+    private var undelivered: Pair<Long?, AapSetting.CustomEq>? = null
+
     init {
         launch {
             for (action in draftActions) {
@@ -109,7 +115,9 @@ class EqualizerViewModel @Inject constructor(
         ) { device, currentDraft, upgrade ->
             State(
                 device = device,
-                isPro = upgrade.isPro,
+                // Settled, error-free and no entitlement. During the cold-start seed a paying user
+                // reads as non-Pro, which must not lock them out of their own equalizer.
+                isUpgradeLocked = upgrade.error == null && upgrade.isSettled && !upgrade.isPro,
                 isAapReady = device?.isAapReady == true,
                 hasPendingWrite = device?.hasPendingSettings == true,
                 deviceState = device?.customEq,
@@ -125,7 +133,10 @@ class EqualizerViewModel @Inject constructor(
      * An edit ends with its session: a different session, or none, is adopted regardless.
      */
     private fun reconcile(observed: AapSetting.CustomEq?, sessionId: Long?) {
-        if (observed == null || sessionId != draftSessionId) draftEdited = false
+        if (observed == null || sessionId != draftSessionId) {
+            draftEdited = false
+            undelivered = null
+        }
         if (draftEdited) return
         draft.value = observed
         draftSessionId = sessionId
@@ -139,7 +150,7 @@ class EqualizerViewModel @Inject constructor(
 
     data class State(
         val device: PodDevice? = null,
-        val isPro: Boolean = false,
+        val isUpgradeLocked: Boolean = false,
         val isAapReady: Boolean = false,
         /** A write is queued behind the ear-detection gate and hasn't reached the device yet. */
         val hasPendingWrite: Boolean = false,
@@ -171,6 +182,10 @@ class EqualizerViewModel @Inject constructor(
             return
         }
         val next = transform(current)
+        if (next == current && undelivered != (draftSessionId to current)) {
+            log(TAG) { "applyEdit(): $next is already applied" }
+            return
+        }
         draftEdited = true
         draft.value = next
         sendEq(next, draftSessionId)
@@ -188,8 +203,14 @@ class EqualizerViewModel @Inject constructor(
 
     fun setHigh(value: Int) = edit { it.copy(high = value.coerceIn(BAND_RANGE)) }
 
-    fun upgrade() {
-        navTo(Nav.Main.Upgrade())
+    fun upgrade() = launch {
+        if (!upgradeRepo.isProForUi()) navTo(Nav.Main.Upgrade())
+    }
+
+    /** Writes the preset's bands and switches the equalizer on. */
+    fun applyPreset(preset: EqPreset) {
+        log(TAG, INFO) { "applyPreset($preset)" }
+        edit { preset.toCustomEq() }
     }
 
     /** Flattens the bands while preserving whether the equalizer is on. */
@@ -205,13 +226,21 @@ class EqualizerViewModel @Inject constructor(
             mid = eq.mid,
             high = eq.high,
         )
-        val profileId = targetProfileId.value ?: return
-        val address = deviceMonitor.getDeviceForProfile(profileId)?.address ?: return
         try {
+            val address = targetProfileId.value?.let { deviceMonitor.getDeviceForProfile(it)?.address }
+            if (address == null) {
+                log(TAG, WARN) { "No device to send $command to" }
+                undelivered = sessionId to eq
+                return
+            }
             aapManager.sendCommand(address, command, expectedSessionId = sessionId)
+            undelivered = null
             log(TAG, INFO) { "Dispatched $command to $address" }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             log(TAG, WARN) { "Failed to send $command: ${e.message}" }
+            undelivered = sessionId to eq
             events.emit(Event.SendFailed(command, e.message))
         }
     }

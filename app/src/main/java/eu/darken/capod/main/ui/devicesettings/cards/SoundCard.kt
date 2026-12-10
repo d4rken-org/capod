@@ -23,6 +23,8 @@ import eu.darken.capod.common.settings.SettingsSection
 import eu.darken.capod.common.settings.SettingsSliderItem
 import eu.darken.capod.common.settings.SettingsSwitchItem
 import eu.darken.capod.main.ui.devicesettings.components.EqMiniBars
+import eu.darken.capod.main.ui.equalizer.customEqStateLabel
+import eu.darken.capod.main.ui.equalizer.matchingPreset
 import eu.darken.capod.main.ui.devicesettings.components.SegmentedSettingRow
 import eu.darken.capod.main.ui.devicesettings.previewFullState
 import eu.darken.capod.monitor.core.PodDevice
@@ -156,7 +158,7 @@ internal fun customEqBandOffsets(eq: AapSetting.CustomEq): List<Pair<CustomEqBan
 @Composable
 private fun customEqSubtitle(eq: AapSetting.CustomEq?): String {
     if (eq == null) return stringResource(R.string.device_settings_equalizer_state_unavailable)
-    if (!eq.enabled) return stringResource(R.string.device_settings_equalizer_state_off)
+    if (!eq.enabled || eq.matchingPreset() != null) return customEqStateLabel(eq)
     return stringResource(
         R.string.device_settings_equalizer_state_custom_summary,
         stringResource(R.string.device_settings_equalizer_state_custom),
@@ -164,28 +166,25 @@ private fun customEqSubtitle(eq: AapSetting.CustomEq?): String {
     )
 }
 
-/** "Flat", or the bands that deviate from neutral, e.g. "Bass +20, Treble −10". */
+/** The bands that deviate from neutral, e.g. "Bass +20, Treble −10". */
 @Composable
-internal fun customEqBandSummary(eq: AapSetting.CustomEq): String {
+private fun customEqBandSummary(eq: AapSetting.CustomEq): String {
     val context = LocalContext.current
-    val offsets = customEqBandOffsets(eq)
-    return if (offsets.isEmpty()) {
-        context.getString(R.string.device_settings_equalizer_summary_flat)
-    } else {
-        offsets.joinToString(context.getString(R.string.device_settings_equalizer_summary_separator)) { (band, offset) ->
-            val bandLabel = context.getString(
-                when (band) {
-                    CustomEqBand.LOW -> R.string.device_settings_equalizer_band_low
-                    CustomEqBand.MID -> R.string.device_settings_equalizer_band_mid
-                    CustomEqBand.HIGH -> R.string.device_settings_equalizer_band_high
-                }
-            )
-            val format = when {
-                offset > 0 -> R.string.device_settings_equalizer_band_offset_positive
-                else -> R.string.device_settings_equalizer_band_offset_negative
+    return customEqBandOffsets(eq).joinToString(
+        context.getString(R.string.device_settings_equalizer_summary_separator),
+    ) { (band, offset) ->
+        val bandLabel = context.getString(
+            when (band) {
+                CustomEqBand.LOW -> R.string.device_settings_equalizer_band_low
+                CustomEqBand.MID -> R.string.device_settings_equalizer_band_mid
+                CustomEqBand.HIGH -> R.string.device_settings_equalizer_band_high
             }
-            context.getString(format, bandLabel, offset.absoluteValue)
+        )
+        val format = when {
+            offset > 0 -> R.string.device_settings_equalizer_band_offset_positive
+            else -> R.string.device_settings_equalizer_band_offset_negative
         }
+        context.getString(format, bandLabel, offset.absoluteValue)
     }
 }
 

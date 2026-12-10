@@ -119,6 +119,8 @@
 
     <string name="settings_overview_hide_unmatched_label">Hide unmatched devices</string>
     <string name="settings_overview_hide_unmatched_description">Don\'t show nearby devices that don\'t match any of your profiles in the overview, e.g. other people\'s AirPods.</string>
+    <string name="settings_overview_hide_equalizer_off_label">Hide equalizer while off</string>
+    <string name="settings_overview_hide_equalizer_off_description">Only show the equalizer on device cards while it\'s on.</string>
     <string name="device_battery_estimate_toggle_label">Battery estimates</string>
     <string name="device_battery_estimate_card_desc">Learn how this device charges and drains to estimate time remaining, time until charged, and how much of its rated listening time it still reaches.</string>
     <string name="device_battery_estimate_reset_action">Reset learned data</string>
@@ -544,18 +546,23 @@
     <string name="device_settings_equalizer_state_off">Off</string>
     <string name="device_settings_equalizer_state_custom">Custom</string>
     <string name="device_settings_equalizer_state_custom_summary">%1$s · %2$s</string>
-    <string name="device_settings_equalizer_summary_flat">Flat</string>
     <string name="device_settings_equalizer_summary_separator">", "</string>
     <string name="device_settings_equalizer_band_low">Bass</string>
     <string name="device_settings_equalizer_band_mid">Mids</string>
     <string name="device_settings_equalizer_band_high">Treble</string>
     <string name="device_settings_equalizer_band_offset_positive">%1$s +%2$d</string>
     <string name="device_settings_equalizer_band_offset_negative">%1$s −%2$d</string>
-    <string name="device_settings_equalizer_description">Adjust how much bass, mids and treble your AirPods play.</string>
     <string name="device_settings_equalizer_unavailable_description">Your AirPods didn\'t report an equalizer. It needs recent AirPods firmware: update them using an iPhone, iPad or Mac, then reconnect.</string>
     <string name="device_settings_equalizer_pending_note">Your AirPods aren\'t being worn, the change is applied once you put them in.</string>
     <string name="device_settings_equalizer_reset_label">Reset to neutral</string>
     <string name="device_settings_equalizer_reset_confirm_message">Set bass, mids and treble back to neutral?</string>
+    <string name="device_settings_equalizer_caption_custom">Your custom tuning</string>
+    <string name="device_settings_equalizer_caption_preset">%1$s preset</string>
+    <string name="device_settings_equalizer_caption_default">Apple\'s default tuning</string>
+    <string name="device_settings_equalizer_preset_flat">Flat</string>
+    <string name="device_settings_equalizer_preset_bass_boost">Bass boost</string>
+    <string name="device_settings_equalizer_preset_vocal">Vocal</string>
+    <string name="device_settings_equalizer_preset_bright">Bright</string>
     <string name="device_settings_noise_control_current_mode_label">Current mode</string>
     <string name="device_settings_listening_mode_cycle_label">Long-press cycle</string>
     <string name="device_settings_listening_mode_cycle_description">Choose which modes are available when holding the stem and in the quick switcher.</string>
