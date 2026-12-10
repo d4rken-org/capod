@@ -183,6 +183,8 @@ internal class AapSettingsCoordinator(
                     lastMessageAt = timeSource.now(),
                 )
             }
+
+            is AapCommand.SetHeartRateMonitor, is AapCommand.HeartRateStream -> return null
         }
         return baseState.withSetting(updated.first, updated.second).copy(lastMessageAt = timeSource.now())
     }
@@ -211,5 +213,6 @@ internal class AapSettingsCoordinator(
         is AapCommand.SetSleepDetection -> { s -> s.setting<AapSetting.SleepDetection>()?.enabled == command.enabled }
         is AapCommand.SetDynamicEndOfCharge -> { s -> s.setting<AapSetting.DynamicEndOfCharge>()?.enabled == command.enabled }
         is AapCommand.SetDeviceName -> null
+        is AapCommand.SetHeartRateMonitor, is AapCommand.HeartRateStream -> null
     }
 }

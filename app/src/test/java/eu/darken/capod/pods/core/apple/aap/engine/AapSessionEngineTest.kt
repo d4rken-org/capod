@@ -9,6 +9,7 @@ import eu.darken.capod.pods.core.apple.aap.protocol.AapPacket
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSleepEvent
 import eu.darken.capod.pods.core.apple.aap.protocol.ConversationAwarenessEvent
+import eu.darken.capod.pods.core.apple.aap.protocol.RtBuddyHeartRate.Proto
 import eu.darken.capod.pods.core.apple.aap.protocol.StemPressEvent
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
@@ -333,6 +334,30 @@ class AapSessionEngineTest : BaseTest() {
             engine.send(AapCommand.SetDynamicEndOfCharge(false)) { sentCommands.add(it) }
 
             sentCommands shouldBe listOf(AapCommand.SetDynamicEndOfCharge(false))
+            engine.state.value.pendingSettingsCount shouldBe 0
+        }
+
+        @Test
+        fun `send bypasses ear gate for heart-rate stream control`() = runTest(UnconfinedTestDispatcher()) {
+            val profile = mockProfile {
+                every { decodeSetting(any()) } returns (AapSetting.EarDetection::class as KClass<out AapSetting> to AapSetting.EarDetection(
+                    primaryPod = AapSetting.EarDetection.PodPlacement.IN_CASE,
+                    secondaryPod = AapSetting.EarDetection.PodPlacement.IN_CASE,
+                ))
+            }
+            val engine = AapSessionEngine(profile, timeSource)
+            engine.startReady(this as TestScope)
+            engine.processMessage(dummyMessage()) // Set ear detection to IN_CASE
+
+            val sentCommands = mutableListOf<AapCommand>()
+            val commands = listOf(
+                AapCommand.SetHeartRateMonitor(true),
+                AapCommand.HeartRateStream(serviceId = 20, sequence = 1, start = true),
+                AapCommand.HeartRateStream(serviceId = 20, sequence = 2, start = false),
+            )
+            commands.forEach { command -> engine.send(command) { sentCommands.add(it) } }
+
+            sentCommands shouldBe commands
             engine.state.value.pendingSettingsCount shouldBe 0
         }
 
@@ -1238,6 +1263,86 @@ fun `matching ANC echo clears pending mode without optimistic current overwrite`
             // and emit a StemPressEvent. The fast-path should bypass all decode calls.
             collected.shouldBeEmpty()
             collector.cancel()
+        }
+    }
+
+    // ── Heart rate (opcode 0x17 RTBuddy frames) ─────────────
+
+    @Nested
+    inner class HeartRateTests {
+
+        private fun rtBuddyMessage(body: ByteArray): AapMessage {
+            val payload = byteArrayOf(0x00, 0x00, 0x10, 0x00, (body.size and 0xFF).toByte(), (body.size ushr 8).toByte()) + body
+            val raw = byteArrayOf(0x04, 0x00, 0x04, 0x00, 0x17, 0x00) + payload
+            return AapMessage(raw = raw, commandType = 0x0017, payload = payload)
+        }
+
+        private fun directoryRecord(serviceId: Int, name: String) = Proto.bytesField(
+            3,
+            Proto.varintField(1, serviceId) + Proto.bytesField(2, name.encodeToByteArray()),
+        )
+
+        private fun sampleMessage(serviceId: Int, bpm: Int): AapMessage {
+            val sample = ByteArray(18).also {
+                it[1] = bpm.toByte()
+                it[15] = 0x10
+            }
+            return rtBuddyMessage(
+                Proto.varintField(1, 11) + Proto.varintField(2, 3) +
+                        Proto.bytesField(7, Proto.varintField(1, serviceId) + Proto.bytesField(3, sample))
+            )
+        }
+
+        private fun engineWithService20(scope: TestScope): AapSessionEngine = createEngine().apply {
+            startReady(scope)
+            processMessage(rtBuddyMessage(directoryRecord(19, "HostLibHID") + directoryRecord(20, "HeartRateService")))
+        }
+
+        @Test
+        fun `service directory sets the heart-rate service id`() {
+            val engine = engineWithService20(TestScope(UnconfinedTestDispatcher()))
+            engine.state.value.heartRateServiceId shouldBe 20
+        }
+
+        @Test
+        fun `directory naming the current id HostLibHID clears it`() {
+            val engine = engineWithService20(TestScope(UnconfinedTestDispatcher()))
+            engine.processMessage(rtBuddyMessage(directoryRecord(20, "HostLibHID")))
+            engine.state.value.heartRateServiceId.shouldBeNull()
+        }
+
+        @Test
+        fun `directory excluding another id keeps the current one`() {
+            val engine = engineWithService20(TestScope(UnconfinedTestDispatcher()))
+            engine.processMessage(rtBuddyMessage(directoryRecord(19, "HostLibHID")))
+            engine.state.value.heartRateServiceId shouldBe 20
+        }
+
+        @Test
+        fun `live sample sets the heart-rate reading`() {
+            val engine = engineWithService20(TestScope(UnconfinedTestDispatcher()))
+            engine.processMessage(sampleMessage(serviceId = 20, bpm = 74))
+            engine.state.value.heartRate shouldBe AapPodState.HeartRateReading(bpm = 74, receivedAt = Instant.ofEpochMilli(1000L))
+        }
+
+        @Test
+        fun `sample for another service is ignored`() {
+            val engine = engineWithService20(TestScope(UnconfinedTestDispatcher()))
+            engine.processMessage(sampleMessage(serviceId = 19, bpm = 74))
+            engine.state.value.heartRate.shouldBeNull()
+        }
+
+        @Test
+        fun `reset clears service id and reading`() {
+            val engine = engineWithService20(TestScope(UnconfinedTestDispatcher()))
+            engine.processMessage(sampleMessage(serviceId = 20, bpm = 74))
+            engine.state.value.heartRateServiceId.shouldNotBeNull()
+            engine.state.value.heartRate.shouldNotBeNull()
+
+            engine.reset()
+
+            engine.state.value.heartRateServiceId.shouldBeNull()
+            engine.state.value.heartRate.shouldBeNull()
         }
     }
 }

@@ -100,6 +100,8 @@ class DefaultAapDeviceProfile(
         is AapCommand.SetSleepDetection -> buildSettingsMessage(AapControlId.SLEEP_DETECTION.value, encodeAppleBool(command.enabled))
         is AapCommand.SetDynamicEndOfCharge -> buildSettingsMessage(AapControlId.DYNAMIC_END_OF_CHARGE.value, encodeAppleBool(command.enabled))
         is AapCommand.SetDeviceName -> buildRenameMessage(command.name)
+        is AapCommand.SetHeartRateMonitor -> buildSettingsMessage(AapControlId.HEART_RATE_MONITOR_3.value, encodeAppleBool(command.enabled))
+        is AapCommand.HeartRateStream -> RtBuddyHeartRate.encodeStreamControl(command.serviceId, command.sequence, command.start)
     }
 
     override fun decodeSetting(message: AapMessage): Pair<KClass<out AapSetting>, AapSetting>? {

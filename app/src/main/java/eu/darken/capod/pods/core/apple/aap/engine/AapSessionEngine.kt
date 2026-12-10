@@ -16,6 +16,7 @@ import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSleepEvent
 import eu.darken.capod.pods.core.apple.aap.protocol.ConversationAwarenessEvent
 import eu.darken.capod.pods.core.apple.aap.protocol.KeyExchangeResult
+import eu.darken.capod.pods.core.apple.aap.protocol.RtBuddyHeartRate
 import eu.darken.capod.pods.core.apple.aap.protocol.StemPressEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -213,6 +214,7 @@ internal class AapSessionEngine(
         if (message.commandType == AapMessageType.BUDDY_COMMAND.value) {
             hidTracker.consume(message.payload)
             _state.value = _state.value.copy(lastMessageAt = timeSource.now())
+            if (RtBuddyHeartRate.isRtBuddyFrame(message.payload)) handleRtBuddyFrame(message.payload)
             return
         }
 
@@ -225,6 +227,46 @@ internal class AapSessionEngine(
             dispatch(AapEngineEvent.InboundUpdateDecoded(update))
         } else {
             logUnhandledMessage(message)
+        }
+    }
+
+    private fun handleRtBuddyFrame(payload: ByteArray) {
+        log(TAG, VERBOSE) { "RTBuddy frame ${payload.size}B [${payload.joinToString(" ") { "%02X".format(it) }}]" }
+        RtBuddyHeartRate.decode(payload, _state.value.heartRateServiceId).forEach { decoded ->
+            when (decoded) {
+                is RtBuddyHeartRate.Decoded.ServiceDirectory -> {
+                    log(TAG, INFO) {
+                        "HeartRate: service directory hr=${decoded.heartRateServiceId} excluded=${decoded.excludedServiceIds}"
+                    }
+                    val current = _state.value.heartRateServiceId
+                    val updated = when {
+                        decoded.heartRateServiceId != null -> decoded.heartRateServiceId
+                        current in decoded.excludedServiceIds -> null
+                        else -> current
+                    }
+                    _state.value = _state.value.copy(heartRateServiceId = updated)
+                }
+
+                is RtBuddyHeartRate.Decoded.HeartRate -> {
+                    val sample = decoded.sample
+                    log(TAG, VERBOSE) {
+                        val hex = sample.payload.joinToString(" ") { "%02X".format(it) }
+                        "HeartRate: bpm=${sample.bpm} seq=${sample.sequence} logType=${sample.logType} payload=[$hex]"
+                    }
+                    _state.value = _state.value.copy(
+                        heartRate = AapPodState.HeartRateReading(bpm = sample.bpm, receivedAt = timeSource.now()),
+                    )
+                }
+
+                is RtBuddyHeartRate.Decoded.ControlEcho -> log(TAG, INFO) {
+                    "HeartRate: control echo service=${decoded.serviceId} seq=${decoded.sequence}"
+                }
+
+                is RtBuddyHeartRate.Decoded.Rejected -> log(TAG, VERBOSE) {
+                    val hex = decoded.candidates.joinToString(" | ") { c -> c.joinToString(" ") { "%02X".format(it) } }
+                    "HeartRate: rejected (${decoded.reason}) candidates=[$hex]"
+                }
+            }
         }
     }
 
