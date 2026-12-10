@@ -48,15 +48,19 @@ class EqualizerViewModelTest : BaseTest() {
     private lateinit var devicesFlow: MutableStateFlow<List<PodDevice>>
     private lateinit var upgradeInfoFlow: MutableStateFlow<UpgradeRepo.Info>
 
-    private fun makeDevice(customEq: AapSetting.CustomEq?) = mockk<PodDevice>(relaxed = true).also {
+    private fun makeDevice(
+        customEq: AapSetting.CustomEq?,
+        sessionId: Long = SESSION,
+    ) = mockk<PodDevice>(relaxed = true).also {
         every { it.profileId } returns testProfileId
         every { it.address } returns testProfileId
         every { it.isAapReady } returns true
         every { it.customEq } returns customEq
+        every { it.aapSessionId } returns sessionId
     }
 
-    private fun setDevice(customEq: AapSetting.CustomEq?) {
-        val device = makeDevice(customEq)
+    private fun setDevice(customEq: AapSetting.CustomEq?, sessionId: Long = SESSION) {
+        val device = makeDevice(customEq, sessionId)
         coEvery { deviceMonitor.getDeviceForProfile(testProfileId) } returns device
         devicesFlow.value = listOf(device)
     }
@@ -121,13 +125,15 @@ class EqualizerViewModelTest : BaseTest() {
     }
 
     @Test
-    fun `set-up applies a neutral equalizer and makes it the draft`() = runVmTest {
+    fun `nothing is written while the pods have not reported an equalizer`() = runVmTest {
         val vm = startedVm()
 
-        vm.setUpNeutral()
+        vm.setEnabled(true)
+        vm.setLow(70)
+        vm.resetToNeutral()
 
-        coVerify { aapManager.sendCommand(testProfileId, command(enabled = true, 50, 50, 50)) }
-        vm.state.first().draft shouldBe eq(enabled = true, 50, 50, 50)
+        coVerify(exactly = 0) { aapManager.sendCommand(any(), any(), any()) }
+        vm.state.first().draft.shouldBeNull()
     }
 
     @Test
@@ -137,8 +143,6 @@ class EqualizerViewModelTest : BaseTest() {
 
         val vm = startedVm()
 
-        vm.setUpNeutral()
-        goesToUpgrade(vm.navEvents.first())
         vm.setEnabled(false)
         goesToUpgrade(vm.navEvents.first())
         vm.setLow(70)
@@ -146,7 +150,7 @@ class EqualizerViewModelTest : BaseTest() {
         vm.resetToNeutral()
         goesToUpgrade(vm.navEvents.first())
 
-        coVerify(exactly = 0) { aapManager.sendCommand(any(), any()) }
+        coVerify(exactly = 0) { aapManager.sendCommand(any(), any(), any()) }
         // Nothing was applied, so the draft still mirrors what the device reported.
         vm.state.first().draft shouldBe eq(enabled = true, 60, 50, 40)
     }
@@ -160,9 +164,9 @@ class EqualizerViewModelTest : BaseTest() {
         vm.setLow(70)
         vm.setHigh(30)
 
-        coVerify { aapManager.sendCommand(testProfileId, command(enabled = true, 70, 50, 50)) }
-        coVerify { aapManager.sendCommand(testProfileId, command(enabled = true, 70, 50, 30)) }
-        coVerify(exactly = 0) { aapManager.sendCommand(testProfileId, command(enabled = true, 50, 50, 30)) }
+        coVerify { aapManager.sendCommand(testProfileId, command(enabled = true, 70, 50, 50), SESSION) }
+        coVerify { aapManager.sendCommand(testProfileId, command(enabled = true, 70, 50, 30), SESSION) }
+        coVerify(exactly = 0) { aapManager.sendCommand(testProfileId, command(enabled = true, 50, 50, 30), SESSION) }
         vm.state.first().draft shouldBe eq(enabled = true, 70, 50, 30)
     }
 
@@ -174,7 +178,7 @@ class EqualizerViewModelTest : BaseTest() {
 
         vm.resetToNeutral()
 
-        coVerify { aapManager.sendCommand(testProfileId, command(enabled = false, 50, 50, 50)) }
+        coVerify { aapManager.sendCommand(testProfileId, command(enabled = false, 50, 50, 50), SESSION) }
         vm.state.first().draft shouldBe eq(enabled = false, 50, 50, 50)
     }
 
@@ -186,7 +190,7 @@ class EqualizerViewModelTest : BaseTest() {
 
         vm.setEnabled(false)
 
-        coVerify { aapManager.sendCommand(testProfileId, command(enabled = false, 70, 40, 60)) }
+        coVerify { aapManager.sendCommand(testProfileId, command(enabled = false, 70, 40, 60), SESSION) }
         vm.state.first().draft shouldBe eq(enabled = false, 70, 40, 60)
     }
 
@@ -216,13 +220,14 @@ class EqualizerViewModelTest : BaseTest() {
 
     @Test
     fun `a failed send surfaces as an event`() = runVmTest {
+        setDevice(eq(enabled = false, 50, 50, 50))
         coEvery {
-            aapManager.sendCommand(testProfileId, command(enabled = true, 50, 50, 50))
+            aapManager.sendCommand(testProfileId, command(enabled = true, 50, 50, 50), SESSION)
         } throws IllegalStateException("socket closed")
 
         val vm = startedVm()
 
-        vm.setUpNeutral()
+        vm.setEnabled(true)
 
         val sendFailed = vm.events.first().shouldBeInstanceOf<EqualizerViewModel.Event.SendFailed>()
         sendFailed.command shouldBe command(enabled = true, 50, 50, 50)
@@ -248,7 +253,7 @@ class EqualizerViewModelTest : BaseTest() {
         }
 
         val sent = mutableListOf<AapCommand>()
-        coEvery { aapManager.sendCommand(testProfileId, capture(sent)) } returns Unit
+        coEvery { aapManager.sendCommand(testProfileId, capture(sent), any()) } returns Unit
 
         val vm = startedVm()
 
@@ -277,6 +282,34 @@ class EqualizerViewModelTest : BaseTest() {
         state.deviceState shouldBe eq(enabled = true, 30, 20, 10)
         state.draft shouldBe eq(enabled = true, 30, 20, 10)
 
-        coVerify(exactly = 0) { aapManager.sendCommand(any(), any()) }
+        coVerify(exactly = 0) { aapManager.sendCommand(any(), any(), any()) }
+    }
+
+    @Test
+    fun `an edit does not carry over into a new session`() = runVmTest {
+        setDevice(eq(enabled = true, 50, 50, 50), sessionId = 1L)
+        val vm = startedVm()
+        vm.setLow(70)
+
+        setDevice(eq(enabled = true, 10, 20, 30), sessionId = 2L)
+        vm.state.first().draft shouldBe eq(enabled = true, 10, 20, 30)
+
+        vm.setHigh(90)
+        coVerify { aapManager.sendCommand(testProfileId, command(enabled = true, 10, 20, 90), 2L) }
+    }
+
+    @Test
+    fun `an edit ends when the device stops reporting an equalizer`() = runVmTest {
+        setDevice(eq(enabled = true, 50, 50, 50))
+        val vm = startedVm()
+        vm.setLow(70)
+
+        setDevice(null)
+
+        vm.state.first().draft.shouldBeNull()
+    }
+
+    companion object {
+        private const val SESSION = 1L
     }
 }

@@ -25,11 +25,11 @@ class SoundCardTest : BaseComposeRobolectricTest() {
     private var equalizerClicks = 0
     private var upgradeClicks = 0
 
-    private fun setContent(isPro: Boolean) {
-        val device = previewFullState(
-            isPro = isPro,
-            customEq = AapSetting.CustomEq(enabled = true, low = 62, mid = 50, high = 42),
-        ).device!!
+    private fun setContent(
+        isPro: Boolean,
+        customEq: AapSetting.CustomEq? = AapSetting.CustomEq(enabled = true, low = 62, mid = 50, high = 42),
+    ) {
+        val device = previewFullState(isPro = isPro, customEq = customEq).device!!
         composeRule.setContent {
             PreviewWrapper {
                 SoundCard(
@@ -45,14 +45,14 @@ class SoundCardTest : BaseComposeRobolectricTest() {
     }
 
     @Test
-    fun `a free user gets the upgrade badge and the upgrade flow instead of the equalizer`() {
+    fun `a free user sees the upgrade badge but still opens the equalizer screen`() {
         setContent(isPro = false)
 
         val row = hasText(equalizerLabel) and hasText(upgradeBadgeLabel) and hasClickAction()
         composeRule.onNode(row).performSemanticsAction(SemanticsActions.OnClick)
 
-        upgradeClicks shouldBe 1
-        equalizerClicks shouldBe 0
+        equalizerClicks shouldBe 1
+        upgradeClicks shouldBe 0
     }
 
     @Test
@@ -60,6 +60,19 @@ class SoundCardTest : BaseComposeRobolectricTest() {
         setContent(isPro = true)
 
         val row = hasText(equalizerLabel) and hasClickAction()
+        composeRule.onNode(row).performSemanticsAction(SemanticsActions.OnClick)
+
+        equalizerClicks shouldBe 1
+        upgradeClicks shouldBe 0
+    }
+
+    @Test
+    fun `pods that never reported an equalizer show it as not available, without an upgrade prompt`() {
+        setContent(isPro = false, customEq = null)
+
+        val unavailable = context.getString(R.string.device_settings_equalizer_state_unavailable)
+        composeRule.onNode(hasText(equalizerLabel) and hasText(upgradeBadgeLabel)).assertDoesNotExist()
+        val row = hasText(equalizerLabel) and hasText(unavailable) and hasClickAction()
         composeRule.onNode(row).performSemanticsAction(SemanticsActions.OnClick)
 
         equalizerClicks shouldBe 1

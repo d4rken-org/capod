@@ -91,12 +91,12 @@ fun EqualizerScreenHost(
         state = currentState,
         snackbarHostState = snackbarHostState,
         onNavigateUp = { vm.navUp() },
-        onSetUp = { vm.setUpNeutral() },
         onEnabledChange = { vm.setEnabled(it) },
         onLowChange = { vm.setLow(it) },
         onMidChange = { vm.setMid(it) },
         onHighChange = { vm.setHigh(it) },
         onReset = { vm.resetToNeutral() },
+        onUpgrade = { vm.upgrade() },
     )
 }
 
@@ -106,17 +106,22 @@ fun EqualizerScreen(
     state: EqualizerViewModel.State,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onNavigateUp: () -> Unit,
-    onSetUp: () -> Unit = {},
     onEnabledChange: (Boolean) -> Unit = {},
     onLowChange: (Int) -> Unit = {},
     onMidChange: (Int) -> Unit = {},
     onHighChange: (Int) -> Unit = {},
     onReset: () -> Unit = {},
+    onUpgrade: () -> Unit = {},
 ) {
     var showResetDialog by remember { mutableStateOf(false) }
 
     val draft = state.draft
-    val bandsEnabled = state.isAapReady && draft?.enabled == true
+    val canEdit = state.isAapReady && state.isPro
+    val bandsEnabled = canEdit && draft?.enabled == true
+
+    LaunchedEffect(canEdit) {
+        if (!canEdit) showResetDialog = false
+    }
 
     if (showResetDialog) {
         AlertDialog(
@@ -152,7 +157,7 @@ fun EqualizerScreen(
                     if (draft != null) {
                         IconButton(
                             onClick = { showResetDialog = true },
-                            enabled = state.isAapReady,
+                            enabled = canEdit,
                         ) {
                             Icon(
                                 imageVector = Icons.TwoTone.RestartAlt,
@@ -169,17 +174,24 @@ fun EqualizerScreen(
             contentPadding = paddingValues,
         ) {
             if (draft == null) {
-                item("unknown") {
+                item("unavailable") {
                     SettingsInfoBox(
-                        text = stringResource(R.string.device_settings_equalizer_unknown_description),
-                        action = {
-                            TextButton(onClick = onSetUp, enabled = state.isAapReady) {
-                                Text(stringResource(R.string.device_settings_equalizer_setup_action))
-                            }
-                        },
+                        text = stringResource(R.string.device_settings_equalizer_unavailable_description),
                     )
                 }
             } else {
+                if (!state.isPro) {
+                    item("upgrade") {
+                        SettingsInfoBox(
+                            text = stringResource(R.string.common_feature_requires_pro_msg),
+                            action = {
+                                TextButton(onClick = onUpgrade) {
+                                    Text(stringResource(R.string.general_upgrade_action))
+                                }
+                            },
+                        )
+                    }
+                }
                 item("description") {
                     Text(
                         text = stringResource(R.string.device_settings_equalizer_description),
@@ -198,7 +210,7 @@ fun EqualizerScreen(
                         ),
                         selected = draft.enabled,
                         onSelected = onEnabledChange,
-                        enabled = state.isAapReady,
+                        enabled = canEdit,
                     )
                 }
                 item("band_low") {
@@ -225,14 +237,13 @@ fun EqualizerScreen(
                         enabled = bandsEnabled,
                     )
                 }
-            }
-
-            if (state.hasPendingWrite) {
-                item("pending") {
-                    SettingsInfoBox(
-                        text = stringResource(R.string.device_settings_equalizer_pending_note),
-                        type = InfoBoxType.WARNING,
-                    )
+                if (canEdit && state.hasPendingWrite) {
+                    item("pending") {
+                        SettingsInfoBox(
+                            text = stringResource(R.string.device_settings_equalizer_pending_note),
+                            type = InfoBoxType.WARNING,
+                        )
+                    }
                 }
             }
 
@@ -292,7 +303,7 @@ internal fun previewEqualizerState(
 
 @Preview2
 @Composable
-private fun EqualizerScreenUnknownPreview() = PreviewWrapper {
+private fun EqualizerScreenUnavailablePreview() = PreviewWrapper {
     EqualizerScreen(
         state = previewEqualizerState(customEq = null),
         onNavigateUp = {},

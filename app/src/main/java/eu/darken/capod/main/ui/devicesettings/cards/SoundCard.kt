@@ -115,18 +115,22 @@ internal fun SoundCard(
         }
         if (features.hasCustomEq) {
             val customEq = device.customEq
+            // The page opens for everyone so support is visible before upgrading; the badge only
+            // appears when there is something to unlock.
             SettingsBaseItem(
                 icon = Icons.TwoTone.Tune,
                 title = stringResource(R.string.device_settings_equalizer_label),
-                subtitle = customEqSubtitle(customEq),
-                onClick = if (isPro) onEqualizerClick else onUpgrade,
-                requiresUpgrade = !isPro,
+                // Until the session is ready its settings haven't arrived, so availability is unknown.
+                subtitle = if (enabled) customEqSubtitle(customEq) else null,
+                onClick = onEqualizerClick,
+                enabled = enabled,
+                requiresUpgrade = !isPro && customEq != null,
                 trailingContent = {
                     EqMiniBars(
                         low = customEq?.low ?: CUSTOM_EQ_NEUTRAL,
                         mid = customEq?.mid ?: CUSTOM_EQ_NEUTRAL,
                         high = customEq?.high ?: CUSTOM_EQ_NEUTRAL,
-                        isUnconfigured = customEq == null,
+                        isUnavailable = customEq == null,
                         isEnabled = customEq?.enabled == true,
                     )
                 },
@@ -151,12 +155,21 @@ internal fun customEqBandOffsets(eq: AapSetting.CustomEq): List<Pair<CustomEqBan
 
 @Composable
 private fun customEqSubtitle(eq: AapSetting.CustomEq?): String {
-    val context = LocalContext.current
-    if (eq == null) return stringResource(R.string.device_settings_equalizer_state_unconfigured)
+    if (eq == null) return stringResource(R.string.device_settings_equalizer_state_unavailable)
     if (!eq.enabled) return stringResource(R.string.device_settings_equalizer_state_off)
+    return stringResource(
+        R.string.device_settings_equalizer_state_custom_summary,
+        stringResource(R.string.device_settings_equalizer_state_custom),
+        customEqBandSummary(eq),
+    )
+}
 
+/** "Flat", or the bands that deviate from neutral, e.g. "Bass +20, Treble −10". */
+@Composable
+internal fun customEqBandSummary(eq: AapSetting.CustomEq): String {
+    val context = LocalContext.current
     val offsets = customEqBandOffsets(eq)
-    val summary = if (offsets.isEmpty()) {
+    return if (offsets.isEmpty()) {
         context.getString(R.string.device_settings_equalizer_summary_flat)
     } else {
         offsets.joinToString(context.getString(R.string.device_settings_equalizer_summary_separator)) { (band, offset) ->
@@ -174,11 +187,6 @@ private fun customEqSubtitle(eq: AapSetting.CustomEq?): String {
             context.getString(format, bandLabel, offset.absoluteValue)
         }
     }
-    return stringResource(
-        R.string.device_settings_equalizer_state_custom_summary,
-        stringResource(R.string.device_settings_equalizer_state_custom),
-        summary,
-    )
 }
 
 @Composable
@@ -220,7 +228,7 @@ private fun SoundCardPreview() = PreviewWrapper {
 
 @Preview2
 @Composable
-private fun SoundCardUnconfiguredEqPreview() = PreviewWrapper {
+private fun SoundCardUnavailableEqPreview() = PreviewWrapper {
     val state = previewFullState(isPro = true)
     val device = state.device!!
     SoundCard(

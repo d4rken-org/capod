@@ -678,7 +678,7 @@ enum class PodModel(
          * Apple's three-band "Custom EQ" (AAP setting 0x63). Expresses eligibility per Apple's
          * published model list, NOT that the connected unit runs the firmware that introduced it
          * (build 9A348). [Features] has no firmware dimension, so an eligible model on older
-         * firmware simply never reports an EQ and the UI shows it as unconfigured.
+         * firmware simply never reports an EQ.
          */
         val hasCustomEq: Boolean = false,
         /**

@@ -24,18 +24,18 @@ fun EqMiniBars(
     low: Int,
     mid: Int,
     high: Int,
-    isUnconfigured: Boolean,
+    isUnavailable: Boolean,
     isEnabled: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val isMuted = isUnconfigured || !isEnabled
+    val isMuted = isUnavailable || !isEnabled
     val barColor = when {
         isMuted -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
         else -> MaterialTheme.colorScheme.primary
     }
     val referenceColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (isMuted) 0.4f else 1f)
     val bands = when {
-        isUnconfigured -> listOf(NEUTRAL, NEUTRAL, NEUTRAL)
+        isUnavailable -> listOf(NEUTRAL, NEUTRAL, NEUTRAL)
         else -> listOf(low, mid, high)
     }
 
@@ -72,10 +72,10 @@ private const val MIN_BAR_FRACTION = 0.15f
 @Composable
 private fun EqMiniBarsPreview() = PreviewWrapper {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        EqMiniBars(low = 85, mid = 50, high = 20, isUnconfigured = false, isEnabled = true)
-        EqMiniBars(low = 15, mid = 40, high = 90, isUnconfigured = false, isEnabled = true)
-        EqMiniBars(low = 50, mid = 50, high = 50, isUnconfigured = false, isEnabled = true)
-        EqMiniBars(low = 85, mid = 50, high = 20, isUnconfigured = false, isEnabled = false)
-        EqMiniBars(low = 50, mid = 50, high = 50, isUnconfigured = true, isEnabled = false)
+        EqMiniBars(low = 85, mid = 50, high = 20, isUnavailable = false, isEnabled = true)
+        EqMiniBars(low = 15, mid = 40, high = 90, isUnavailable = false, isEnabled = true)
+        EqMiniBars(low = 50, mid = 50, high = 50, isUnavailable = false, isEnabled = true)
+        EqMiniBars(low = 85, mid = 50, high = 20, isUnavailable = false, isEnabled = false)
+        EqMiniBars(low = 50, mid = 50, high = 50, isUnavailable = true, isEnabled = false)
     }
 }

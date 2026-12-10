@@ -1,13 +1,21 @@
 package eu.darken.capod.main.ui.equalizer
 
+import android.content.Context
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ApplicationProvider
+import eu.darken.capod.R
 import eu.darken.capod.common.compose.PreviewWrapper
 import eu.darken.capod.common.compose.preview.MockPodDataProvider
+import eu.darken.capod.common.navigation.Nav
 import eu.darken.capod.common.navigation.NavEvent
 import eu.darken.capod.common.upgrade.UpgradeRepo
 import eu.darken.capod.monitor.core.DeviceMonitor
 import eu.darken.capod.monitor.core.PodDevice
 import eu.darken.capod.pods.core.apple.aap.AapConnectionManager
 import eu.darken.capod.pods.core.apple.aap.AapPodState
+import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContain
 import io.mockk.coEvery
@@ -39,11 +47,18 @@ class EqualizerScreenHostTest : BaseComposeRobolectricTest() {
 
     private lateinit var vm: EqualizerViewModel
 
-    private fun device(aapConnected: Boolean) = PodDevice(
+    private fun device(aapConnected: Boolean, customEq: AapSetting.CustomEq? = null) = PodDevice(
         profileId = profileId,
         label = "Test AirPods",
         ble = MockPodDataProvider.airPodsProWithKeys(),
-        aap = if (aapConnected) AapPodState(connectionState = AapPodState.ConnectionState.READY) else null,
+        aap = if (aapConnected) {
+            AapPodState(
+                connectionState = AapPodState.ConnectionState.READY,
+                settings = buildMap { if (customEq != null) put(AapSetting.CustomEq::class, customEq) },
+            )
+        } else {
+            null
+        },
         profileAddress = profileId,
     )
 
@@ -99,5 +114,43 @@ class EqualizerScreenHostTest : BaseComposeRobolectricTest() {
         composeRule.waitForIdle()
 
         navEvents shouldContain NavEvent.Up
+    }
+
+    @Test
+    fun `a session without a reported equalizer shows the firmware hint instead of controls`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        devicesFlow.value = listOf(device(aapConnected = true))
+
+        setContent()
+
+        composeRule
+            .onNodeWithText(context.getString(R.string.device_settings_equalizer_unavailable_description))
+            .assertExists()
+        composeRule
+            .onNodeWithText(context.getString(R.string.device_settings_equalizer_state_custom))
+            .assertDoesNotExist()
+    }
+
+    @Test
+    fun `a free user sees the reported equalizer read-only, with a way to upgrade`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        devicesFlow.value = listOf(
+            device(aapConnected = true, customEq = AapSetting.CustomEq(enabled = true, low = 70, mid = 50, high = 50)),
+        )
+
+        setContent()
+
+        composeRule
+            .onNodeWithText(context.getString(R.string.device_settings_equalizer_unavailable_description))
+            .assertDoesNotExist()
+        composeRule
+            .onNodeWithText(context.getString(R.string.device_settings_equalizer_state_custom))
+            .assertIsNotEnabled()
+        composeRule
+            .onNodeWithText(context.getString(R.string.general_upgrade_action))
+            .performClick()
+        composeRule.waitForIdle()
+
+        navEvents shouldContain NavEvent.GoTo(Nav.Main.Upgrade())
     }
 }

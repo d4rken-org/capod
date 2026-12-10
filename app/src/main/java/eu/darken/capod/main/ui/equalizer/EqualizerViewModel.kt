@@ -62,7 +62,7 @@ class EqualizerViewModel @Inject constructor(
 
     private sealed interface DraftAction {
         data class Edit(val transform: (AapSetting.CustomEq) -> AapSetting.CustomEq) : DraftAction
-        data class Observed(val eq: AapSetting.CustomEq?) : DraftAction
+        data class Observed(val eq: AapSetting.CustomEq?, val sessionId: Long?) : DraftAction
     }
 
     /**
@@ -76,13 +76,16 @@ class EqualizerViewModel @Inject constructor(
     /** False until an authorized edit was applied. Owned by the [draftActions] consumer. */
     private var draftEdited = false
 
+    /** The AAP session [draft] came from. Owned by the [draftActions] consumer. */
+    private var draftSessionId: Long? = null
+
     init {
         launch {
             for (action in draftActions) {
                 try {
                     when (action) {
                         is DraftAction.Edit -> applyEdit(action.transform)
-                        is DraftAction.Observed -> reconcile(action.eq)
+                        is DraftAction.Observed -> reconcile(action.eq, action.sessionId)
                     }
                 } catch (e: CancellationException) {
                     throw e
@@ -97,7 +100,7 @@ class EqualizerViewModel @Inject constructor(
     val state = targetProfileId.flatMapLatest { profileId ->
         if (profileId == null) return@flatMapLatest flowOf(State())
         val devices = deviceForProfile(profileId).onEach { device ->
-            draftActions.trySend(DraftAction.Observed(device?.customEq))
+            draftActions.trySend(DraftAction.Observed(device?.customEq, device?.aapSessionId))
         }
         combine(
             devices,
@@ -119,10 +122,13 @@ class EqualizerViewModel @Inject constructor(
      * An inbound equalizer is adopted as long as the user hasn't edited anything, including an
      * inbound null that clears the draft. Once edited, a differing inbound value belongs to
      * [State.deviceState] alone: adopting it would drop the in-progress edit on the floor.
+     * An edit ends with its session: a different session, or none, is adopted regardless.
      */
-    private fun reconcile(observed: AapSetting.CustomEq?) {
+    private fun reconcile(observed: AapSetting.CustomEq?, sessionId: Long?) {
+        if (observed == null || sessionId != draftSessionId) draftEdited = false
         if (draftEdited) return
         draft.value = observed
+        draftSessionId = sessionId
     }
 
     private fun deviceForProfile(profileId: ProfileId): Flow<PodDevice?> =
@@ -146,29 +152,28 @@ class EqualizerViewModel @Inject constructor(
         val draft: AapSetting.CustomEq? = null,
     )
 
-    /** Queues [transform] for the draft. Pro-gated when it runs, like every send here. */
+    /**
+     * Queues [transform] for the draft. Dropped while no equalizer is reported, otherwise
+     * Pro-gated when it runs.
+     */
     private fun edit(transform: (AapSetting.CustomEq) -> AapSetting.CustomEq) {
         draftActions.trySend(DraftAction.Edit(transform))
     }
 
     private suspend fun applyEdit(transform: (AapSetting.CustomEq) -> AapSetting.CustomEq) {
+        // Drop edits until this session has an EQ to edit.
+        val current = draft.value ?: run {
+            log(TAG, WARN) { "applyEdit(): no equalizer reported, ignoring edit" }
+            return
+        }
         if (!upgradeRepo.isProForUi()) {
             navTo(Nav.Main.Upgrade())
             return
         }
-        val next = transform(draft.value ?: NEUTRAL_EQ)
+        val next = transform(current)
         draftEdited = true
         draft.value = next
-        sendEq(next)
-    }
-
-    /**
-     * Offered when nothing is known: there is no read primitive, so this applies a fresh neutral
-     * equalizer rather than continuing whatever the device currently holds.
-     */
-    fun setUpNeutral() {
-        log(TAG, INFO) { "setUpNeutral()" }
-        edit { NEUTRAL_EQ }
+        sendEq(next, draftSessionId)
     }
 
     /** Disabling keeps the bands, so switching back restores the user's curve. */
@@ -183,13 +188,17 @@ class EqualizerViewModel @Inject constructor(
 
     fun setHigh(value: Int) = edit { it.copy(high = value.coerceIn(BAND_RANGE)) }
 
+    fun upgrade() {
+        navTo(Nav.Main.Upgrade())
+    }
+
     /** Flattens the bands while preserving whether the equalizer is on. */
     fun resetToNeutral() {
         log(TAG, INFO) { "resetToNeutral()" }
         edit { it.copy(low = CUSTOM_EQ_NEUTRAL, mid = CUSTOM_EQ_NEUTRAL, high = CUSTOM_EQ_NEUTRAL) }
     }
 
-    private suspend fun sendEq(eq: AapSetting.CustomEq) {
+    private suspend fun sendEq(eq: AapSetting.CustomEq, sessionId: Long?) {
         val command = AapCommand.SetCustomEq(
             enabled = eq.enabled,
             low = eq.low,
@@ -199,7 +208,7 @@ class EqualizerViewModel @Inject constructor(
         val profileId = targetProfileId.value ?: return
         val address = deviceMonitor.getDeviceForProfile(profileId)?.address ?: return
         try {
-            aapManager.sendCommand(address, command)
+            aapManager.sendCommand(address, command, expectedSessionId = sessionId)
             log(TAG, INFO) { "Dispatched $command to $address" }
         } catch (e: Exception) {
             log(TAG, WARN) { "Failed to send $command: ${e.message}" }
@@ -209,12 +218,6 @@ class EqualizerViewModel @Inject constructor(
 
     companion object {
         private val BAND_RANGE = 0..100
-        private val NEUTRAL_EQ = AapSetting.CustomEq(
-            enabled = true,
-            low = CUSTOM_EQ_NEUTRAL,
-            mid = CUSTOM_EQ_NEUTRAL,
-            high = CUSTOM_EQ_NEUTRAL,
-        )
         private val TAG = logTag("Equalizer", "VM")
     }
 }

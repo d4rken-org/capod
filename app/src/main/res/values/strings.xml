@@ -540,7 +540,7 @@
     <string name="device_settings_microphone_mode_right">Right</string>
     <string name="device_settings_microphone_mode_left">Left</string>
     <string name="device_settings_equalizer_label">Equalizer</string>
-    <string name="device_settings_equalizer_state_unconfigured">Not configured</string>
+    <string name="device_settings_equalizer_state_unavailable">Not available</string>
     <string name="device_settings_equalizer_state_off">Off</string>
     <string name="device_settings_equalizer_state_custom">Custom</string>
     <string name="device_settings_equalizer_state_custom_summary">%1$s · %2$s</string>
@@ -552,8 +552,7 @@
     <string name="device_settings_equalizer_band_offset_positive">%1$s +%2$d</string>
     <string name="device_settings_equalizer_band_offset_negative">%1$s −%2$d</string>
     <string name="device_settings_equalizer_description">Adjust how much bass, mids and treble your AirPods play.</string>
-    <string name="device_settings_equalizer_unknown_description">CAPod can\'t read which equalizer your AirPods are currently using. Setting one up applies a new equalizer and replaces whatever they are using right now.</string>
-    <string name="device_settings_equalizer_setup_action">Set up equalizer</string>
+    <string name="device_settings_equalizer_unavailable_description">Your AirPods didn\'t report an equalizer. It needs recent AirPods firmware: update them using an iPhone, iPad or Mac, then reconnect.</string>
     <string name="device_settings_equalizer_pending_note">Your AirPods aren\'t being worn, the change is applied once you put them in.</string>
     <string name="device_settings_equalizer_reset_label">Reset to neutral</string>
     <string name="device_settings_equalizer_reset_confirm_message">Set bass, mids and treble back to neutral?</string>
