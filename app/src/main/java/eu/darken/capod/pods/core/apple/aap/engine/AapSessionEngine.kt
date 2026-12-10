@@ -21,13 +21,16 @@ import eu.darken.capod.pods.core.apple.aap.protocol.StemPressEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -80,6 +83,11 @@ internal class AapSessionEngine(
     private val ancController = AapAncController()
     private val outboundController = AapOutboundController(timeSource)
 
+    /**
+     * Guards [_state], [runtimeState], [timerJobs], [scope], [activeSendRaw] and [hidTracker]
+     * across inbound frames, sends, timers and reset. Keep transport I/O outside this monitor.
+     */
+    private val lock = Any()
     private val sendMutex = Mutex()
     private val timerJobs = mutableMapOf<EngineTimerKey, Job>()
 
@@ -93,6 +101,7 @@ internal class AapSessionEngine(
      * working session that dropped apart from one that never completed the handshake (drives
      * the reconnect backoff). Cleared only when a fresh session starts.
      */
+    @Volatile
     private var _wasEverReady: Boolean = false
     val wasEverReady: Boolean get() = _wasEverReady
 
@@ -109,12 +118,34 @@ internal class AapSessionEngine(
     }
 
     suspend fun send(command: AapCommand, sendRaw: suspend (AapCommand) -> Unit) {
-        scope ?: throw IllegalStateException("Cannot send command without an active session scope")
+        synchronized(lock) { requireSession() }
+        val callerContext = currentCoroutineContext()
         sendMutex.withLock {
-            activeSendRaw = sendRaw
-            val decision = outboundController.onCommandRequested(_state.value, runtimeState.outbound, command)
-            applyOutboundDecisionInline(decision)
+            val ctx = synchronized(lock) {
+                callerContext.ensureActive()
+                requireSession()
+                activeSendRaw = sendRaw
+                val decision = outboundController.onCommandRequested(_state.value, runtimeState.outbound, command)
+                applyDecisionStateAndPrepareSend(decision)
+            } ?: return
+            try {
+                sendCommands(ctx.sendFn, ctx.decision.commandsToSend, ctx.previousState)
+                synchronized(lock) {
+                    applyTimerActions(ctx.decision.timerActions)
+                    handleRejectedCommand(ctx.decision.rejectedCommand)
+                }
+            } catch (e: Exception) {
+                synchronized(lock) {
+                    restoreVerification(ctx.previousVerification)
+                    clearPendingAncAfterFailedSend(ctx.decision.commandsToSend)
+                }
+                throw e
+            }
         }
+    }
+
+    private fun requireSession() {
+        checkNotNull(scope) { "Cannot send command without an active session scope" }
     }
 
     fun processMessage(message: AapMessage) {
@@ -136,7 +167,7 @@ internal class AapSessionEngine(
         dispatch(AapEngineEvent.ConnectResponseReceived(packet))
     }
 
-    private fun dispatch(event: AapEngineEvent) {
+    private fun dispatch(event: AapEngineEvent): Unit = synchronized(lock) {
         when (event) {
             is AapEngineEvent.SessionStarted -> {
                 scope = event.scope
@@ -469,20 +500,6 @@ internal class AapSessionEngine(
         _state.value = _state.value.copy(pendingAncMode = null)
     }
 
-    /** User-initiated send: runs in the caller's coroutine, errors propagate back to the caller. */
-    private suspend fun applyOutboundDecisionInline(decision: OutboundDecision) {
-        val ctx = applyDecisionStateAndPrepareSend(decision) ?: return
-        try {
-            sendCommands(ctx.sendFn, ctx.decision.commandsToSend, ctx.previousState)
-            applyTimerActions(ctx.decision.timerActions)
-            handleRejectedCommand(ctx.decision.rejectedCommand)
-        } catch (e: Exception) {
-            restoreVerification(ctx.previousVerification)
-            clearPendingAncAfterFailedSend(ctx.decision.commandsToSend)
-            throw e
-        }
-    }
-
     /** Engine-initiated send (timer fired, ear-detection flush): launched on the engine's scope. */
     private fun applyOutboundDecisionAsync(decision: OutboundDecision) {
         val ctx = applyDecisionStateAndPrepareSend(decision) ?: return
@@ -496,11 +513,15 @@ internal class AapSessionEngine(
         currentScope.launch {
             try {
                 sendCommands(ctx.sendFn, ctx.decision.commandsToSend, ctx.previousState)
-                applyTimerActions(ctx.decision.timerActions)
-                handleRejectedCommand(ctx.decision.rejectedCommand)
+                synchronized(lock) {
+                    applyTimerActions(ctx.decision.timerActions)
+                    handleRejectedCommand(ctx.decision.rejectedCommand)
+                }
             } catch (_: Exception) {
-                restoreVerification(ctx.previousVerification)
-                clearPendingAncAfterFailedSend(ctx.decision.commandsToSend)
+                synchronized(lock) {
+                    restoreVerification(ctx.previousVerification)
+                    clearPendingAncAfterFailedSend(ctx.decision.commandsToSend)
+                }
             }
         }
     }
@@ -515,7 +536,7 @@ internal class AapSessionEngine(
                 wrappedSend(sendFn, command)
             } catch (e: Exception) {
                 if (command is AapCommand.SetDeviceName && previousState.deviceInfo != null) {
-                    _state.value = _state.value.copy(deviceInfo = previousState.deviceInfo)
+                    synchronized(lock) { _state.value = _state.value.copy(deviceInfo = previousState.deviceInfo) }
                 }
                 if (commands.size == 1) {
                     throw e
@@ -529,11 +550,13 @@ internal class AapSessionEngine(
     private suspend fun wrappedSend(sendFn: suspend (AapCommand) -> Unit, command: AapCommand) {
         sendFn(command)
         val now = timeSource.currentTimeMillis()
-        runtimeState = runtimeState.copy(
-            lastSentCommand = command,
-            lastSentAtMs = now,
-            lastAncSentAtMs = if (command is AapCommand.SetAncMode) now else runtimeState.lastAncSentAtMs,
-        )
+        synchronized(lock) {
+            runtimeState = runtimeState.copy(
+                lastSentCommand = command,
+                lastSentAtMs = now,
+                lastAncSentAtMs = if (command is AapCommand.SetAncMode) now else runtimeState.lastAncSentAtMs,
+            )
+        }
     }
 
     private fun handleRejectedCommand(command: AapCommand?) {
@@ -550,8 +573,12 @@ internal class AapSessionEngine(
         timerJobs.remove(key)?.cancel()
         timerJobs[key] = currentScope.launch {
             delay(delayMs)
-            timerJobs.remove(key)
-            dispatch(AapEngineEvent.TimerFired(key))
+            synchronized(lock) {
+                // Cancelled while waiting for the lock: a replacement may already hold this key.
+                if (!isActive) return@launch
+                timerJobs.remove(key)
+                dispatch(AapEngineEvent.TimerFired(key))
+            }
         }
     }
 

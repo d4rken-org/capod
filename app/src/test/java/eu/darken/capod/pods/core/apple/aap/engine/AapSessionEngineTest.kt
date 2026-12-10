@@ -11,14 +11,18 @@ import eu.darken.capod.pods.core.apple.aap.protocol.AapSleepEvent
 import eu.darken.capod.pods.core.apple.aap.protocol.ConversationAwarenessEvent
 import eu.darken.capod.pods.core.apple.aap.protocol.RtBuddyHeartRate.Proto
 import eu.darken.capod.pods.core.apple.aap.protocol.StemPressEvent
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -28,6 +32,10 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 import java.time.Instant
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
+import kotlin.concurrent.thread
 import kotlin.reflect.KClass
 
 class AapSessionEngineTest : BaseTest() {
@@ -378,6 +386,26 @@ class AapSessionEngineTest : BaseTest() {
 
             sentCommands.size shouldBe 1
             engine.state.value.pendingSettingsCount shouldBe 0
+        }
+
+        @Test
+        fun `send after reset fails without waiting for an in-flight send`() = runTest(UnconfinedTestDispatcher()) {
+            val engine = createEngine()
+            engine.startReady(this as TestScope)
+            val writeStarted = CompletableDeferred<Unit>()
+            val inFlight = launch {
+                engine.send(AapCommand.SetDynamicEndOfCharge(true)) {
+                    writeStarted.complete(Unit)
+                    awaitCancellation()
+                }
+            }
+            writeStarted.await()
+            engine.reset()
+
+            shouldThrow<IllegalStateException> {
+                engine.send(AapCommand.SetDynamicEndOfCharge(false)) { }
+            }.message shouldBe "Cannot send command without an active session scope"
+            inFlight.cancel()
         }
 
         @Test
@@ -1343,6 +1371,126 @@ fun `matching ANC echo clears pending mode without optimistic current overwrite`
 
             engine.state.value.heartRateServiceId.shouldBeNull()
             engine.state.value.heartRate.shouldBeNull()
+        }
+    }
+
+    // ── Cross-thread serialization ──────────────────────────
+
+    @Nested
+    inner class ConcurrencyTests {
+
+        /** Its first `now()` on [blockOn]'s thread parks until [release] opens. */
+        private inner class ParkingTimeSource {
+            val blockOn = AtomicReference<Thread?>()
+            val parked = CountDownLatch(1)
+            val release = CountDownLatch(1)
+
+            val timeSource = mockk<TimeSource> {
+                every { currentTimeMillis() } returns 1000L
+                every { now() } answers {
+                    if (blockOn.compareAndSet(Thread.currentThread(), null)) {
+                        parked.countDown()
+                        release.await()
+                    }
+                    Instant.ofEpochMilli(1000L)
+                }
+            }
+
+            /** Runs [block] once a thread is parked, then always opens [release]. */
+            fun <T> whileParked(block: () -> T): T = try {
+                parked.await(5, TimeUnit.SECONDS) shouldBe true
+                block()
+            } finally {
+                release.countDown()
+            }
+        }
+
+        /** Daemon thread whose failure [joinAndRethrow] rethrows. */
+        private inner class Worker(block: () -> Unit) {
+            private val failure = AtomicReference<Throwable?>()
+            val thread: Thread = thread(isDaemon = true) {
+                try {
+                    block()
+                } catch (t: Throwable) {
+                    failure.set(t)
+                }
+            }
+
+            /** True once this waits on the engine's monitor; false if it finished underneath the parked holder. */
+            fun awaitBlockedInEngine(): Boolean {
+                val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+                while (System.nanoTime() < deadline) {
+                    when (thread.state) {
+                        Thread.State.TERMINATED -> return false
+                        Thread.State.BLOCKED -> {
+                            if (thread.stackTrace.firstOrNull()?.className == AapSessionEngine::class.java.name) return true
+                        }
+                        else -> {}
+                    }
+                    Thread.sleep(1)
+                }
+                return false
+            }
+
+            fun joinAndRethrow() {
+                thread.join(5_000)
+                thread.isAlive shouldBe false
+                failure.get()?.let { throw it }
+            }
+        }
+
+        @Test
+        fun `send during an inbound update keeps both changes`() {
+            val time = ParkingTimeSource()
+            var battery: Map<AapPodState.BatteryType, AapPodState.Battery>? = null
+            val profile = mockProfile { every { decodeBattery(any()) } answers { battery } }
+            val engine = AapSessionEngine(profile, time.timeSource)
+            engine.startReady(TestScope(UnconfinedTestDispatcher()))
+
+            battery = mapOf(
+                AapPodState.BatteryType.LEFT to AapPodState.Battery(
+                    AapPodState.BatteryType.LEFT, 0.5f, AapPodState.ChargingState.NOT_CHARGING,
+                ),
+            )
+            // Parks inside the battery update, between reading the state and writing it back.
+            val inbound = Worker {
+                time.blockOn.set(Thread.currentThread())
+                engine.processMessage(dummyMessage())
+            }
+            val (sender, serialized) = time.whileParked {
+                val sender = Worker {
+                    runBlocking { engine.send(AapCommand.SetAncMode(AapSetting.AncMode.Value.ADAPTIVE)) { } }
+                }
+                sender to sender.awaitBlockedInEngine()
+            }
+            inbound.joinAndRethrow()
+            sender.joinAndRethrow()
+
+            serialized shouldBe true
+            engine.state.value.batteryLeft shouldBe 0.5f
+            engine.state.value.pendingAncMode shouldBe AapSetting.AncMode.Value.ADAPTIVE
+        }
+
+        @Test
+        fun `reset during a send stays DISCONNECTED`() {
+            val time = ParkingTimeSource()
+            val engine = AapSessionEngine(mockProfile(), time.timeSource)
+            engine.startReady(TestScope(UnconfinedTestDispatcher()))
+
+            // Parks in the charge-cap optimistic update, after the send read the READY state.
+            val sender = Worker {
+                time.blockOn.set(Thread.currentThread())
+                runBlocking { engine.send(AapCommand.SetDynamicEndOfCharge(true)) { } }
+            }
+            val (resetter, serialized) = time.whileParked {
+                val resetter = Worker { engine.reset() }
+                resetter to resetter.awaitBlockedInEngine()
+            }
+            sender.joinAndRethrow()
+            resetter.joinAndRethrow()
+
+            serialized shouldBe true
+            engine.state.value.connectionState shouldBe AapPodState.ConnectionState.DISCONNECTED
         }
     }
 }
