@@ -4,7 +4,7 @@ description: "Które modele AirPods i Beats rozpoznaje CAPod i czego każda funk
 permalink: /pl/compatibility
 lang: pl
 translation_key: compatibility
-source_hash: 3a06f741caa552ca
+source_hash: 8f1088d5db3b2ec8
 ---
 # Kompatybilność
 {: #compatibility }
@@ -36,7 +36,7 @@ Zmiana sterowania hałasem, sterowania naciśnięciami i innych ustawień wymaga
 
 Jeśli twój telefon jej nie ma, **Ustawienia urządzenia** wyświetlają **Zaawansowane ustawienia są niedostępne**. Bateria, wyskakujące okienka, widżety oraz automatyczne odtwarzanie i wstrzymywanie nadal działają. [Lista kompatybilności](https://github.com/d4rken-org/capod/issues/538) zbiera informacje o tym, które telefony i ROM-y działają; możesz tam dodać swój.
 
-CAPod pokazuje tylko ustawienia, które obsługuje twój model. Najwięcej mają AirPods Pro 2 i 3. Ustawienia wstępne korektora (EQ) i aktualizacje oprogramowania nie są dostępne na Androidzie.
+CAPod pokazuje tylko ustawienia, które obsługuje twój model. Najwięcej mają AirPods Pro 2 i 3. Korektor (EQ) wymaga aktualnego oprogramowania AirPods. Aktualizacje oprogramowania nie są dostępne na Androidzie, więc zainstaluj je z iPhone'a, iPada lub Maca.
 
 Przy bezpośrednim połączeniu CAPod odczytuje też klucze AirPods i zapisuje je w profilu, więc nie musisz wyodrębniać ich sam.
 

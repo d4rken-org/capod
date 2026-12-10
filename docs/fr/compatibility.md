@@ -4,7 +4,7 @@ description: "Quels modèles AirPods et Beats CAPod reconnaît, et ce que chaque
 permalink: /fr/compatibility
 lang: fr
 translation_key: compatibility
-source_hash: 3a06f741caa552ca
+source_hash: 8f1088d5db3b2ec8
 ---
 # Compatibilité
 {: #compatibility }
@@ -36,7 +36,7 @@ Modifier le contrôle du bruit, les commandes de pression et d’autres réglage
 
 Si votre téléphone ne l’a pas, **Paramètres de l’appareil** affiche **Paramètres avancés indisponibles**. La batterie, les fenêtres contextuelles, les widgets et la lecture et la pause automatiques fonctionnent quand même. Le [suivi de compatibilité](https://github.com/d4rken-org/capod/issues/538) recense les téléphones et ROM qui fonctionnent ; vous pouvez y ajouter le vôtre.
 
-CAPod n’affiche que les réglages que votre modèle prend en charge. Les AirPods Pro 2 et 3 en ont le plus. Les préréglages d’égaliseur et les mises à jour du firmware ne sont pas disponibles sur Android.
+CAPod n’affiche que les réglages que votre modèle prend en charge. Les AirPods Pro 2 et 3 en ont le plus. L’égaliseur nécessite un firmware récent des AirPods. Les mises à jour du firmware ne sont pas disponibles sur Android, installez-les depuis un iPhone, un iPad ou un Mac.
 
 Avec une connexion directe, CAPod lit aussi les clés des AirPods et les enregistre dans le profil, vous n’avez donc pas à les extraire vous-même.
 
