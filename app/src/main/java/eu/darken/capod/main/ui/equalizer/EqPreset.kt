@@ -16,10 +16,12 @@ enum class EqPreset(
     val mid: Int,
     val high: Int,
 ) {
-    FLAT(R.string.device_settings_equalizer_preset_flat, low = 50, mid = 50, high = 50),
     BASS_BOOST(R.string.device_settings_equalizer_preset_bass_boost, low = 70, mid = 50, high = 50),
+    BASS_REDUCER(R.string.device_settings_equalizer_preset_bass_reducer, low = 35, mid = 50, high = 50),
+    TREBLE_BOOST(R.string.device_settings_equalizer_preset_treble_boost, low = 50, mid = 50, high = 70),
+    TREBLE_REDUCER(R.string.device_settings_equalizer_preset_treble_reducer, low = 50, mid = 50, high = 35),
     VOCAL(R.string.device_settings_equalizer_preset_vocal, low = 40, mid = 65, high = 50),
-    BRIGHT(R.string.device_settings_equalizer_preset_bright, low = 50, mid = 50, high = 70),
+    LOUDNESS(R.string.device_settings_equalizer_preset_loudness, low = 65, mid = 45, high = 60),
     ;
 
     fun toCustomEq(): AapSetting.CustomEq = AapSetting.CustomEq(enabled = true, low = low, mid = mid, high = high)

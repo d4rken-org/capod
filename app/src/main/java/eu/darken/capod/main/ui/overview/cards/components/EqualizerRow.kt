@@ -1,6 +1,5 @@
 package eu.darken.capod.main.ui.overview.cards.components
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -50,12 +49,10 @@ fun EqualizerRow(
     ) {
         Row(
             modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Equal weights with a capped curve: on narrow cards or large fonts the curve shrinks
-            // as much as the label does, instead of keeping its full width at the label's expense.
-            Column(modifier = Modifier.weight(1f)) {
+            // The label takes what it needs, capped so a long translation can't squeeze the curve out.
+            Column(modifier = Modifier.widthIn(max = 160.dp)) {
                 Text(
                     text = stringResource(R.string.device_settings_equalizer_label),
                     style = MaterialTheme.typography.titleSmall,
@@ -76,10 +73,8 @@ fun EqualizerRow(
                 high = eq.high,
                 isActive = eq.enabled,
                 modifier = Modifier
-                    .weight(1f, fill = false)
+                    .weight(1f)
                     .padding(start = 12.dp)
-                    .widthIn(max = 112.dp)
-                    .fillMaxWidth()
                     .height(40.dp),
             )
             Icon(

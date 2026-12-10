@@ -80,8 +80,8 @@ fun EqFaders(
         drags[band]?.roundToInt()?.coerceIn(0, 100) ?: level
     }
 
-    val boost = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-    val cut = if (active) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.outline
+    // One colour for both directions: a cut isn't worse than a boost, the sign says which it is.
+    val accent = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     val zero = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)
     val knob = MaterialTheme.colorScheme.onSurface
@@ -95,11 +95,7 @@ fun EqFaders(
                         text = formatOffset(offset),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Medium,
-                        color = when {
-                            offset > 0 -> boost
-                            offset < 0 -> cut
-                            else -> MaterialTheme.colorScheme.onSurfaceVariant
-                        },
+                        color = if (offset != 0) accent else MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.weight(1f),
                     )
@@ -163,7 +159,7 @@ fun EqFaders(
                                         }
                                     }
                                     .drawBehind {
-                                        drawTrack(level = level, track = track, zero = zero, fill = if (offset >= 0) boost else cut)
+                                        drawTrack(level = level, track = track, zero = zero, fill = accent)
                                     },
                             )
                         }
@@ -184,7 +180,7 @@ fun EqFaders(
                             cubicTo(midX, points[i - 1].y, midX, points[i].y, points[i].x, points[i].y)
                         }
                     }
-                    drawPath(curve, color = boost.copy(alpha = 0.7f), style = Stroke(width = 2.5.dp.toPx()))
+                    drawPath(curve, color = accent.copy(alpha = 0.7f), style = Stroke(width = 2.5.dp.toPx()))
                     val knobWidth = (TrackWidth - 8.dp).toPx()
                     points.forEach { center ->
                         drawRoundRect(

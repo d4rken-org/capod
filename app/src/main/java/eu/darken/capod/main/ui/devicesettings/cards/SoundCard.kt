@@ -158,7 +158,9 @@ internal fun customEqBandOffsets(eq: AapSetting.CustomEq): List<Pair<CustomEqBan
 @Composable
 private fun customEqSubtitle(eq: AapSetting.CustomEq?): String {
     if (eq == null) return stringResource(R.string.device_settings_equalizer_state_unavailable)
-    if (!eq.enabled || eq.matchingPreset() != null) return customEqStateLabel(eq)
+    if (!eq.enabled || eq.matchingPreset() != null || customEqBandOffsets(eq).isEmpty()) {
+        return customEqStateLabel(eq)
+    }
     return stringResource(
         R.string.device_settings_equalizer_state_custom_summary,
         stringResource(R.string.device_settings_equalizer_state_custom),
