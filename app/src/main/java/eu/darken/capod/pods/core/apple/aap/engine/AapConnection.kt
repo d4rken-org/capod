@@ -157,8 +157,8 @@ internal class AapConnection(
         framer.reset()
     }
 
-    suspend fun send(command: AapCommand) {
-        engine.send(command, ::sendRaw)
+    suspend fun send(command: AapCommand, expectedSessionId: Long? = null) {
+        engine.send(command, expectedSessionId, ::sendRaw)
     }
 
     private suspend fun sendRaw(command: AapCommand) {

@@ -101,6 +101,7 @@ class OverviewViewModel @Inject constructor(
     private data class OverviewUiSettings(
         val reactionsHintDismissed: Boolean,
         val hideUnmatchedDevices: Boolean,
+        val hideEqualizerWhileOff: Boolean,
         val showTroubleshootSuggestion: Boolean,
         val batteryEstimates: Map<String, BatteryEstimate>,
         val effectiveMode: MonitorMode,
@@ -139,16 +140,19 @@ class OverviewViewModel @Inject constructor(
     private val overviewUiSettings = combine(
         generalSettings.reactionsHintDismissed.flow,
         generalSettings.hideUnmatchedDevices.flow,
+        generalSettings.hideEqualizerWhileOff.flow,
         troubleshootSuggestion,
         batteryEstimator.estimates,
         monitorModeResolver.effectiveMode,
         // The review prompt is a nice-to-have: a failing review backend must never take the whole
         // overview down with it, so it falls back to "don't ask".
         reviewTool.state.catch { emit(ReviewTool.State()) },
-    ) { reactionsHintDismissed, hideUnmatched, showTroubleshootSuggestion, batteryEstimates, effectiveMode, reviewState ->
+    ) { reactionsHintDismissed, hideUnmatched, hideEqualizerWhileOff, showTroubleshootSuggestion, batteryEstimates,
+        effectiveMode, reviewState ->
         OverviewUiSettings(
             reactionsHintDismissed = reactionsHintDismissed,
             hideUnmatchedDevices = hideUnmatched,
+            hideEqualizerWhileOff = hideEqualizerWhileOff,
             showTroubleshootSuggestion = showTroubleshootSuggestion,
             batteryEstimates = batteryEstimates,
             effectiveMode = effectiveMode,
@@ -242,6 +246,7 @@ class OverviewViewModel @Inject constructor(
             userExpandedIds = prunedExpandedIds,
             showReactionsHint = hadLegacyReactionData && !uiSettings.reactionsHintDismissed,
             hideUnmatchedDevices = uiSettings.hideUnmatchedDevices,
+            hideEqualizerWhileOff = uiSettings.hideEqualizerWhileOff,
             showTroubleshootSuggestion = uiSettings.showTroubleshootSuggestion,
             batteryEstimates = uiSettings.batteryEstimates,
         )
@@ -273,6 +278,7 @@ class OverviewViewModel @Inject constructor(
         val userExpandedIds: Set<String> = emptySet(),
         val showReactionsHint: Boolean = false,
         val hideUnmatchedDevices: Boolean = false,
+        val hideEqualizerWhileOff: Boolean = false,
         val showTroubleshootSuggestion: Boolean = false,
         val batteryEstimates: Map<String, BatteryEstimate> = emptyMap(),
         val showReviewCard: Boolean = false,
@@ -408,6 +414,12 @@ class OverviewViewModel @Inject constructor(
         val profileId = device.profileId ?: return
         log(TAG, INFO) { "goToDeviceSettings(profileId=$profileId)" }
         navTo(Nav.Main.DeviceSettings(profileId))
+    }
+
+    fun goToEqualizer(device: PodDevice) {
+        val profileId = device.profileId ?: return
+        log(TAG, INFO) { "goToEqualizer(profileId=$profileId)" }
+        navTo(Nav.Main.Equalizer(profileId))
     }
 
     fun goToEditProfile(device: PodDevice) {

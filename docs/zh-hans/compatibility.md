@@ -4,7 +4,7 @@ description: "CAPod 能识别哪些 AirPods 和 Beats 型号，以及各项功�
 permalink: /zh-hans/compatibility
 lang: zh-Hans
 translation_key: compatibility
-source_hash: 3a06f741caa552ca
+source_hash: 8f1088d5db3b2ec8
 ---
 # 兼容性
 {: #compatibility }
@@ -36,7 +36,7 @@ AirPods 和 Beats 会向附近的所有手机广播自身状态。根据型号�
 
 如果您的手机不支持，**设备设置** 会显示 **高级设置不可用**。电量、弹窗、小组件以及自动播放和暂停仍然可用。[兼容性跟踪帖](https://github.com/d4rken-org/capod/issues/538) 收集了哪些手机和 ROM 可以使用；您也可以在那里添加您的手机。
 
-CAPod 只显示您的型号所支持的设置。AirPods Pro 2 和 3 的设置最多。均衡器预设和固件更新在 Android 上不可用。
+CAPod 只显示您的型号所支持的设置。AirPods Pro 2 和 3 的设置最多。均衡器需要较新的 AirPods 固件。固件更新在 Android 上不可用，请通过 iPhone、iPad 或 Mac 安装。
 
 建立直接连接后，CAPod 还会读取 AirPods 的密钥并保存到配置文件中，因此您无需自己提取。
 

@@ -52,6 +52,16 @@ internal class AapOutboundController(
         runtimeState: OutboundRuntimeState,
         command: AapCommand,
     ): OutboundDecision {
+        // Firmware without Custom EQ never reports 0x63 and ignores the write
+        // (AirPods Pro 3 fw 8B30, Pro 2 USB-C fw 6814; Pro 3 fw 9B47 reports it).
+        if (command is AapCommand.SetCustomEq && podState.setting<AapSetting.CustomEq>() == null) {
+            return OutboundDecision(
+                podState = podState,
+                runtimeState = runtimeState,
+                rejectedCommand = command,
+                logs = listOf("Rejecting SetCustomEq: device never reported an equalizer"),
+            )
+        }
         // These bypass ear-gating:
         //  - Rename is a user-initiated metadata change, independent of wear state.
         //  - Charge cap (setting 0x3B) is toggled while pods sit in the closed case; queueing

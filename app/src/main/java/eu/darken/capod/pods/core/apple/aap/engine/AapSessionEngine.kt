@@ -34,6 +34,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.reflect.KClass
 
 /**
@@ -117,13 +118,22 @@ internal class AapSessionEngine(
         dispatch(AapEngineEvent.ResetRequested)
     }
 
-    suspend fun send(command: AapCommand, sendRaw: suspend (AapCommand) -> Unit) {
+    /** [expectedSessionId] refuses the send if the session changed since the caller read its state. */
+    suspend fun send(
+        command: AapCommand,
+        expectedSessionId: Long? = null,
+        sendRaw: suspend (AapCommand) -> Unit,
+    ) {
         synchronized(lock) { requireSession() }
         val callerContext = currentCoroutineContext()
         sendMutex.withLock {
             val ctx = synchronized(lock) {
                 callerContext.ensureActive()
                 requireSession()
+                val sessionId = _state.value.sessionId
+                if (expectedSessionId != null && sessionId != expectedSessionId) {
+                    throw IllegalStateException("Session changed ($expectedSessionId -> $sessionId), not sending $command")
+                }
                 activeSendRaw = sendRaw
                 val decision = outboundController.onCommandRequested(_state.value, runtimeState.outbound, command)
                 applyDecisionStateAndPrepareSend(decision)
@@ -173,7 +183,10 @@ internal class AapSessionEngine(
                 scope = event.scope
                 _wasEverReady = false
                 runtimeState = runtimeState.copy(handshakeResponseReceived = false)
-                _state.value = _state.value.copy(connectionState = AapPodState.ConnectionState.CONNECTING)
+                _state.value = _state.value.copy(
+                    connectionState = AapPodState.ConnectionState.CONNECTING,
+                    sessionId = nextSessionId.incrementAndGet(),
+                )
             }
 
             AapEngineEvent.HandshakeSent -> {
@@ -710,6 +723,7 @@ internal class AapSessionEngine(
 
     companion object {
         private val TAG = logTag("AAP", "Engine")
+        private val nextSessionId = AtomicLong(0)
 
         /**
          * Opcodes we see on-wire but don't model as a domain update. Decoded only

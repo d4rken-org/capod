@@ -4,7 +4,7 @@ description: "CAPod'un hangi AirPods ve Beats modellerini tanıdığı ve her ö
 permalink: /tr/compatibility
 lang: tr
 translation_key: compatibility
-source_hash: 3a06f741caa552ca
+source_hash: 8f1088d5db3b2ec8
 ---
 # Uyumluluk
 {: #compatibility }
@@ -36,7 +36,7 @@ Gürültü kontrolünü, basma kontrollerini ve diğer ayarları değiştirmek, 
 
 Telefonunuzda bu yoksa **Cihaz Ayarları**, **Gelişmiş ayarlar kullanılamıyor** gösterir. Pil, açılır pencereler, widget'lar ve otomatik oynatma ve duraklatma yine de çalışır. [Uyumluluk takipçisi](https://github.com/d4rken-org/capod/issues/538) hangi telefonların ve ROM'ların çalıştığını topluyor; kendi telefonunuzu oraya ekleyebilirsiniz.
 
-CAPod yalnızca modelinizin desteklediği ayarları gösterir. En fazla ayar AirPods Pro 2 ve 3'te bulunur. EQ ön ayarları ve donanım yazılımı güncellemeleri Android'de kullanılamaz.
+CAPod yalnızca modelinizin desteklediği ayarları gösterir. En fazla ayar AirPods Pro 2 ve 3'te bulunur. Ekolayzer, güncel bir AirPods donanım yazılımı gerektirir. Donanım yazılımı güncellemeleri Android'de kullanılamaz; bunları bir iPhone, iPad veya Mac üzerinden yükleyin.
 
 Doğrudan bağlantıyla CAPod, AirPods'un anahtarlarını da okur ve profile kaydeder, böylece bunları kendiniz çıkarmanız gerekmez.
 

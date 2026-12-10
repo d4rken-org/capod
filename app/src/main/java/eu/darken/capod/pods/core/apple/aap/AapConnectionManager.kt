@@ -211,10 +211,11 @@ class AapConnectionManager @Inject constructor(
         _allStates.update { it - address }
     }
 
-    suspend fun sendCommand(address: BluetoothAddress, command: AapCommand) {
+    /** [expectedSessionId] refuses the send if that session is no longer the connected one. */
+    suspend fun sendCommand(address: BluetoothAddress, command: AapCommand, expectedSessionId: Long? = null) {
         val connection = mutex.withLock { connections[address] }
             ?: throw IllegalStateException("No connection for $address")
-        connection.send(command)
+        connection.send(command, expectedSessionId)
     }
 }
 

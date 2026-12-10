@@ -4,7 +4,7 @@ description: "CAPod이 인식하는 AirPods 및 Beats 모델과, 각 기능이 �
 permalink: /ko/compatibility
 lang: ko
 translation_key: compatibility
-source_hash: 3a06f741caa552ca
+source_hash: 8f1088d5db3b2ec8
 ---
 # 호환성
 {: #compatibility }
@@ -36,7 +36,7 @@ AirPods와 Beats는 근처의 모든 휴대폰에 상태를 브로드캐스트�
 
 휴대폰에 이 수정이 없으면 **기기 설정**에 **고급 설정 사용 불가**가 표시됩니다. 배터리, 팝업, 위젯, 자동 재생 및 일시 정지는 계속 작동합니다. [호환성 트래커](https://github.com/d4rken-org/capod/issues/538)에 어떤 휴대폰과 ROM이 작동하는지 모으고 있으니, 내 휴대폰도 추가할 수 있습니다.
 
-CAPod은 모델이 지원하는 설정만 표시합니다. AirPods Pro 2와 3이 가장 많은 설정을 지원합니다. EQ 프리셋과 펌웨어 업데이트는 Android에서 사용할 수 없습니다.
+CAPod은 모델이 지원하는 설정만 표시합니다. AirPods Pro 2와 3이 가장 많은 설정을 지원합니다. 이퀄라이저를 사용하려면 최신 AirPods 펌웨어가 필요합니다. 펌웨어 업데이트는 Android에서 사용할 수 없으므로 iPhone, iPad 또는 Mac에서 설치하세요.
 
 직접 연결되어 있으면 CAPod이 AirPods의 키도 읽어 프로필에 저장하므로, 수동으로 추출할 필요가 없습니다.
 

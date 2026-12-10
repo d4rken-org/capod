@@ -35,7 +35,7 @@ Changing noise control, press controls and other settings needs a direct Bluetoo
 
 If your phone lacks it, **Device Settings** shows **Advanced settings unavailable**. Battery, popups, widgets and automatic play and pause still work. The [compatibility tracker](https://github.com/d4rken-org/capod/issues/538) collects which phones and ROMs work; you can add yours there.
 
-CAPod only shows the settings your model supports. AirPods Pro 2 and 3 have the most. EQ presets and firmware updates aren't available on Android.
+CAPod only shows the settings your model supports. AirPods Pro 2 and 3 have the most. The equalizer needs recent AirPods firmware. Firmware updates aren't available on Android, so install them from an iPhone, iPad or Mac.
 
 With a direct connection, CAPod also reads the AirPods' keys and saves them in the profile, so you don't have to extract them yourself.
 
