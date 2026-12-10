@@ -72,6 +72,7 @@ class GeneralSettingsViewModelTest : BaseTest() {
             every { it.isOffloadedBatchingDisabled } returns FakeDataStoreValue(false).mock
             every { it.useIndirectScanResultCallback } returns FakeDataStoreValue(false).mock
             every { it.hideUnmatchedDevices } returns FakeDataStoreValue(false).mock
+            every { it.hideEqualizerWhileOff } returns FakeDataStoreValue(false).mock
             every { it.themeMode } returns themeMode.mock
             every { it.themeStyle } returns themeStyle.mock
             every { it.themeColor } returns themeColor.mock
@@ -198,7 +199,10 @@ class GeneralSettingsViewModelTest : BaseTest() {
         val vm = createViewModel()
 
         vm.setHideUnmatchedDevices(true)
+        vm.setHideEqualizerWhileOff(true)
 
-        vm.state.first().hideUnmatchedDevices shouldBe true
+        val state = vm.state.first()
+        state.hideUnmatchedDevices shouldBe true
+        state.hideEqualizerWhileOff shouldBe true
     }
 }

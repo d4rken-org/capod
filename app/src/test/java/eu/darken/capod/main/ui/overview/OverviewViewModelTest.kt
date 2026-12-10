@@ -75,6 +75,7 @@ class OverviewViewModelTest : BaseTest() {
     private lateinit var reviewStateFlow: MutableStateFlow<ReviewTool.State>
     private lateinit var fakeReactionsHintDismissed: FakeDataStoreValue<Boolean>
     private lateinit var fakeHideUnmatchedDevices: FakeDataStoreValue<Boolean>
+    private lateinit var fakeHideEqualizerWhileOff: FakeDataStoreValue<Boolean>
 
     @BeforeEach
     fun setup() {
@@ -94,6 +95,7 @@ class OverviewViewModelTest : BaseTest() {
         reviewStateFlow = MutableStateFlow(ReviewTool.State())
         fakeReactionsHintDismissed = FakeDataStoreValue(false)
         fakeHideUnmatchedDevices = FakeDataStoreValue(false)
+        fakeHideEqualizerWhileOff = FakeDataStoreValue(false)
         Bugs.isDebug.value = false
 
         monitorControl = mockk(relaxed = true)
@@ -112,6 +114,7 @@ class OverviewViewModelTest : BaseTest() {
         generalSettings = mockk<GeneralSettings>().also {
             every { it.reactionsHintDismissed } returns fakeReactionsHintDismissed.mock
             every { it.hideUnmatchedDevices } returns fakeHideUnmatchedDevices.mock
+            every { it.hideEqualizerWhileOff } returns fakeHideEqualizerWhileOff.mock
         }
 
         batteryEstimator = mockk<BatteryEstimator>().also {
@@ -558,6 +561,16 @@ class OverviewViewModelTest : BaseTest() {
             val state = vm.state.first()
 
             state.hideUnmatchedDevices shouldBe true
+        }
+
+        @Test
+        fun `enabling hideEqualizerWhileOff setting propagates to state`() = runTest(testDispatcher) {
+            fakeHideEqualizerWhileOff.value = true
+
+            val vm = createViewModel()
+            val state = vm.state.first()
+
+            state.hideEqualizerWhileOff shouldBe true
         }
 
         @Test

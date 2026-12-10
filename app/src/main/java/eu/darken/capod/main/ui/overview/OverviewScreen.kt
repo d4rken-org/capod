@@ -378,6 +378,7 @@ fun OverviewScreen(
                         onDeviceSettings = { onDeviceSettings(device) },
                         onEditProfile = { onEditProfile(device) },
                         onEqualizer = { onEqualizer(device) },
+                        showEqualizerWhileOff = !state.hideEqualizerWhileOff,
                     )
                 }
 
@@ -452,6 +453,7 @@ private fun PodDeviceCard(
     onDeviceSettings: (() -> Unit)? = null,
     onEditProfile: (() -> Unit)? = null,
     onEqualizer: (() -> Unit)? = null,
+    showEqualizerWhileOff: Boolean = true,
 ) {
     when {
         device.hasDualPods -> DualPodsCard(
@@ -464,6 +466,7 @@ private fun PodDeviceCard(
             onDeviceSettings = onDeviceSettings,
             onEditProfile = onEditProfile,
             onEqualizer = onEqualizer,
+            showEqualizerWhileOff = showEqualizerWhileOff,
         )
         device.model != PodModel.UNKNOWN -> SinglePodsCard(
             device = device, isPro = isPro, showDebug = showDebug, now = now,
@@ -475,6 +478,7 @@ private fun PodDeviceCard(
             onDeviceSettings = onDeviceSettings,
             onEditProfile = onEditProfile,
             onEqualizer = onEqualizer,
+            showEqualizerWhileOff = showEqualizerWhileOff,
         )
         else -> UnknownPodDeviceCard(device = device, showDebug = showDebug)
     }

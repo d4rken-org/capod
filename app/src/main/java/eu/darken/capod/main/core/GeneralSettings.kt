@@ -87,6 +87,8 @@ class GeneralSettings @Inject constructor(
 
     val hideUnmatchedDevices = dataStore.createValue("ui.overview.unmatched.hidden", false)
 
+    val hideEqualizerWhileOff = dataStore.createValue("ui.overview.equalizer.off.hidden", false)
+
     val themeMode = dataStore.createValue(
         "core.ui.theme.mode", ThemeMode.SYSTEM, json,
         onErrorFallbackToDefault = BuildConfigWrap.BUILD_TYPE != BuildConfigWrap.BuildType.DEV,

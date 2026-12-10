@@ -43,6 +43,7 @@ class GeneralSettingsViewModel @Inject constructor(
         val useIndirectScanResultCallback: Boolean,
         val hideUnmatchedDevices: Boolean,
         val themeState: ThemeState,
+        val hideEqualizerWhileOff: Boolean = false,
     )
 
     // Hard-locked = settled, error-free and no entitlement. Anything else (unsettled seed, error)
@@ -70,8 +71,11 @@ class GeneralSettingsViewModel @Inject constructor(
         },
         generalSettings.themeState,
         isUpgradeLocked,
-        generalSettings.hideUnmatchedDevices.flow,
-    ) { general, compat, themeState, upgradeLocked, hideUnmatched ->
+        combine(
+            generalSettings.hideUnmatchedDevices.flow,
+            generalSettings.hideEqualizerWhileOff.flow,
+        ) { hideUnmatched, hideEqualizerWhileOff -> hideUnmatched to hideEqualizerWhileOff },
+    ) { general, compat, themeState, upgradeLocked, (hideUnmatched, hideEqualizerWhileOff) ->
         State(
             isUpgradeLocked = upgradeLocked,
             showConnectedNotification = general[0] as Boolean,
@@ -82,6 +86,7 @@ class GeneralSettingsViewModel @Inject constructor(
             useIndirectScanResultCallback = compat[2] as Boolean,
             hideUnmatchedDevices = hideUnmatched,
             themeState = themeState,
+            hideEqualizerWhileOff = hideEqualizerWhileOff,
         )
     }.asLiveState()
 
@@ -118,6 +123,11 @@ class GeneralSettingsViewModel @Inject constructor(
     fun setHideUnmatchedDevices(enabled: Boolean) {
         log(TAG, INFO) { "setHideUnmatchedDevices($enabled)" }
         generalSettings.hideUnmatchedDevices.valueBlocking = enabled
+    }
+
+    fun setHideEqualizerWhileOff(enabled: Boolean) {
+        log(TAG, INFO) { "setHideEqualizerWhileOff($enabled)" }
+        generalSettings.hideEqualizerWhileOff.valueBlocking = enabled
     }
 
     fun setThemeMode(mode: ThemeMode) = launch {

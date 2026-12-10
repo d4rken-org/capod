@@ -2,7 +2,8 @@ package eu.darken.capod.main.ui.overview.cards
 
 import android.content.Context
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ApplicationProvider
 import eu.darken.capod.R
@@ -14,25 +15,16 @@ import io.kotest.matchers.shouldBe
 import org.junit.Test
 import testhelpers.compose.BaseComposeRobolectricTest
 
-class EqualizerChipTest : BaseComposeRobolectricTest() {
+class EqualizerRowTest : BaseComposeRobolectricTest() {
 
     private val context: Context
         get() = ApplicationProvider.getApplicationContext()
 
-    private val chipLabel: String
-        get() = context.getString(
-            R.string.device_settings_equalizer_state_custom_summary,
-            context.getString(R.string.device_settings_equalizer_label),
-            context.getString(
-                R.string.device_settings_equalizer_band_offset_positive,
-                context.getString(R.string.device_settings_equalizer_band_low),
-                20,
-            ),
-        )
+    private val equalizerLabel get() = context.getString(R.string.device_settings_equalizer_label)
 
     private var equalizerClicks = 0
 
-    private fun setContent(eq: AapSetting.CustomEq) {
+    private fun setContent(eq: AapSetting.CustomEq, showWhileOff: Boolean = true) {
         val base = MockPodDataProvider.dualPodFullyLoaded()
         val device = base.copy(aap = base.aap!!.withSetting(AapSetting.CustomEq::class, eq))
         composeRule.setContent {
@@ -42,24 +34,44 @@ class EqualizerChipTest : BaseComposeRobolectricTest() {
                     showDebug = false,
                     now = SystemTimeSource.now(),
                     onEqualizer = { equalizerClicks++ },
+                    showEqualizerWhileOff = showWhileOff,
                 )
             }
         }
     }
 
-    @Test
-    fun `an active equalizer shows on the card and opens the equalizer`() {
-        setContent(AapSetting.CustomEq(enabled = true, low = 70, mid = 50, high = 50))
+    private fun row(subline: String) = hasText(equalizerLabel) and hasText(subline) and hasClickAction()
 
-        composeRule.onNodeWithText(chipLabel).performSemanticsAction(SemanticsActions.OnClick)
+    @Test
+    fun `custom values read Custom and the row opens the equalizer`() {
+        setContent(AapSetting.CustomEq(enabled = true, low = 70, mid = 45, high = 60))
+
+        composeRule.onNode(row(context.getString(R.string.device_settings_equalizer_state_custom)))
+            .performSemanticsAction(SemanticsActions.OnClick)
 
         equalizerClicks shouldBe 1
     }
 
     @Test
-    fun `an equalizer that is off is not shown`() {
+    fun `values matching a preset are labelled with the preset`() {
+        setContent(AapSetting.CustomEq(enabled = true, low = 70, mid = 50, high = 50))
+
+        composeRule.onNode(row(context.getString(R.string.device_settings_equalizer_preset_bass_boost)))
+            .assertExists()
+    }
+
+    @Test
+    fun `an equalizer that is off still shows by default`() {
         setContent(AapSetting.CustomEq(enabled = false, low = 70, mid = 50, high = 50))
 
-        composeRule.onNodeWithText(chipLabel).assertDoesNotExist()
+        composeRule.onNode(row(context.getString(R.string.device_settings_equalizer_state_off)))
+            .assertExists()
+    }
+
+    @Test
+    fun `an equalizer that is off is hidden when the user asked for it`() {
+        setContent(AapSetting.CustomEq(enabled = false, low = 70, mid = 50, high = 50), showWhileOff = false)
+
+        composeRule.onNode(hasText(equalizerLabel)).assertDoesNotExist()
     }
 }
