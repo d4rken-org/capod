@@ -57,6 +57,7 @@ import eu.darken.capod.main.ui.overview.cards.components.CompactBatterySummary
 import eu.darken.capod.main.ui.overview.cards.components.batteryTierState
 import eu.darken.capod.main.ui.overview.cards.components.DebugSection
 import eu.darken.capod.main.ui.overview.cards.components.DeviceConnectionBadge
+import eu.darken.capod.main.ui.overview.cards.components.EqualizerChip
 import eu.darken.capod.main.ui.overview.cards.components.MissingPairedDeviceBanner
 import eu.darken.capod.main.ui.overview.cards.components.SignalIndicator
 import eu.darken.capod.main.ui.overview.cards.components.StatusChip
@@ -97,6 +98,7 @@ fun DualPodsCard(
     batteryEstimate: BatteryEstimate? = null,
     onToggleCollapse: (() -> Unit)? = null,
     onAncModeChange: ((AapSetting.AncMode.Value) -> Unit)? = null,
+    onEqualizer: (() -> Unit)? = null,
     onUpgrade: (() -> Unit)? = null,
     onDeviceSettings: (() -> Unit)? = null,
     onEditProfile: (() -> Unit)? = null,
@@ -213,6 +215,7 @@ fun DualPodsCard(
                     now = now,
                     batteryEstimate = batteryEstimate,
                     onAncModeChange = onAncModeChange,
+                    onEqualizer = onEqualizer,
                 )
             }
         }
@@ -226,6 +229,7 @@ private fun ColumnScope.DualPodsCardExpanded(
     now: Instant,
     batteryEstimate: BatteryEstimate?,
     onAncModeChange: ((AapSetting.AncMode.Value) -> Unit)?,
+    onEqualizer: (() -> Unit)?,
 ) {
     val context = LocalContext.current
     Spacer(modifier = Modifier.height(16.dp))
@@ -307,6 +311,12 @@ private fun ColumnScope.DualPodsCardExpanded(
             onModeSelected = { onAncModeChange?.invoke(it) },
             pendingMode = device.pendingAncMode,
         )
+    }
+
+    val customEq = device.customEq
+    if (device.isAapConnected && customEq?.enabled == true) {
+        Spacer(modifier = Modifier.height(8.dp))
+        EqualizerChip(eq = customEq, onClick = onEqualizer)
     }
 
     // Debug info

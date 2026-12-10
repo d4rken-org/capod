@@ -1,6 +1,7 @@
 package eu.darken.capod.main.ui.overview.cards.components
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -14,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.BatteryChargingFull
 import androidx.compose.material.icons.twotone.Hearing
 import androidx.compose.material.icons.twotone.KeyboardVoice
+import androidx.compose.material.icons.twotone.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -21,11 +23,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import eu.darken.capod.R
 import eu.darken.capod.common.compose.Preview2
 import eu.darken.capod.common.compose.PreviewWrapper
+import eu.darken.capod.main.ui.devicesettings.cards.customEqBandSummary
 import eu.darken.capod.pods.core.apple.aap.AapPodState
+import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 
 @Composable
 fun StatusChip(
@@ -56,6 +63,26 @@ fun StatusChip(
             )
         }
     }
+}
+
+/** Shown while the AirPods' custom equalizer is on, e.g. "Equalizer · Bass +20". */
+@Composable
+fun EqualizerChip(
+    eq: AapSetting.CustomEq,
+    onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    StatusChip(
+        icon = Icons.TwoTone.Tune,
+        label = stringResource(
+            R.string.device_settings_equalizer_state_custom_summary,
+            stringResource(R.string.device_settings_equalizer_label),
+            customEqBandSummary(eq),
+        ),
+        modifier = modifier
+            .clip(RoundedCornerShape(8.dp))
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)

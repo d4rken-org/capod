@@ -410,6 +410,12 @@ class OverviewViewModel @Inject constructor(
         navTo(Nav.Main.DeviceSettings(profileId))
     }
 
+    fun goToEqualizer(device: PodDevice) {
+        val profileId = device.profileId ?: return
+        log(TAG, INFO) { "goToEqualizer(profileId=$profileId)" }
+        navTo(Nav.Main.Equalizer(profileId))
+    }
+
     fun goToEditProfile(device: PodDevice) {
         val profileId = device.profileId ?: return
         goToEditProfile(profileId)

@@ -194,6 +194,7 @@ fun OverviewScreenHost(vm: OverviewViewModel = hiltViewModel()) {
             vm.goToDeviceSettings(device)
         },
         onEditProfile = { device -> vm.goToEditProfile(device) },
+        onEqualizer = { device -> vm.goToEqualizer(device) },
         onToggleDeviceExpansion = { device ->
             device.profileId?.let { vm.toggleDeviceExpansion(it) }
         },
@@ -218,6 +219,7 @@ fun OverviewScreen(
     onToggleUnmatched: () -> Unit,
     onAncModeChange: (PodDevice, AapSetting.AncMode.Value) -> Unit = { _, _ -> },
     onDeviceSettings: (PodDevice) -> Unit = {},
+    onEqualizer: (PodDevice) -> Unit = {},
     onEditProfile: (PodDevice) -> Unit = {},
     onToggleDeviceExpansion: (PodDevice) -> Unit = {},
     onSetupPairedDevice: () -> Unit = {},
@@ -375,6 +377,7 @@ fun OverviewScreen(
                         onUpgrade = onUpgrade,
                         onDeviceSettings = { onDeviceSettings(device) },
                         onEditProfile = { onEditProfile(device) },
+                        onEqualizer = { onEqualizer(device) },
                     )
                 }
 
@@ -448,6 +451,7 @@ private fun PodDeviceCard(
     onUpgrade: () -> Unit,
     onDeviceSettings: (() -> Unit)? = null,
     onEditProfile: (() -> Unit)? = null,
+    onEqualizer: (() -> Unit)? = null,
 ) {
     when {
         device.hasDualPods -> DualPodsCard(
@@ -459,6 +463,7 @@ private fun PodDeviceCard(
             onUpgrade = onUpgrade,
             onDeviceSettings = onDeviceSettings,
             onEditProfile = onEditProfile,
+            onEqualizer = onEqualizer,
         )
         device.model != PodModel.UNKNOWN -> SinglePodsCard(
             device = device, isPro = isPro, showDebug = showDebug, now = now,
@@ -469,6 +474,7 @@ private fun PodDeviceCard(
             onUpgrade = onUpgrade,
             onDeviceSettings = onDeviceSettings,
             onEditProfile = onEditProfile,
+            onEqualizer = onEqualizer,
         )
         else -> UnknownPodDeviceCard(device = device, showDebug = showDebug)
     }
