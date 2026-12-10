@@ -27,7 +27,12 @@ data class AapPodState(
     val connectResponseStatus: Int? = null,
     /** Parsed Case Info (message type 0x23), if the device responded to a 0x22 probe. */
     val caseInfo: AapCaseInfo? = null,
+    /** Opcode 0x17 service id whose directory record names "HeartRateService". */
+    val heartRateServiceId: Int? = null,
+    val heartRate: HeartRateReading? = null,
 ) {
+    data class HeartRateReading(val bpm: Int, val receivedAt: Instant)
+
     inline fun <reified T : AapSetting> setting(): T? = settings[T::class] as? T
 
     fun withSetting(key: KClass<out AapSetting>, value: AapSetting): AapPodState =

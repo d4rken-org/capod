@@ -36,4 +36,15 @@ sealed class AapCommand {
     data class SetSleepDetection(val enabled: Boolean) : AapCommand()
     data class SetDynamicEndOfCharge(val enabled: Boolean) : AapCommand()
     data class SetDeviceName(val name: String) : AapCommand()
+
+    /** Control 0x30. Pro 3 reports it as 0x01 on connect. */
+    data class SetHeartRateMonitor(val enabled: Boolean) : AapCommand()
+
+    /** START/STOP of the opcode 0x17 heart-rate stream, see [RtBuddyHeartRate]. */
+    data class HeartRateStream(val serviceId: Int, val sequence: Int, val start: Boolean) : AapCommand() {
+        init {
+            require(serviceId in RtBuddyHeartRate.SERVICE_ID_RANGE) { "Invalid service id: $serviceId" }
+            require(sequence >= 0) { "Negative sequence: $sequence" }
+        }
+    }
 }

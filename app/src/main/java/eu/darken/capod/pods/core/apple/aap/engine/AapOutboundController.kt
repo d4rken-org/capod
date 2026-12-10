@@ -52,11 +52,18 @@ internal class AapOutboundController(
         runtimeState: OutboundRuntimeState,
         command: AapCommand,
     ): OutboundDecision {
-        // SetDeviceName and SetDynamicEndOfCharge bypass ear-gating:
+        // These bypass ear-gating:
         //  - Rename is a user-initiated metadata change, independent of wear state.
         //  - Charge cap (setting 0x3B) is toggled while pods sit in the closed case; queueing
         //    it until worn would make the toggle look broken for its main use case.
-        if (command !is AapCommand.SetDeviceName && command !is AapCommand.SetDynamicEndOfCharge) {
+        //  - Heart-rate monitor enable (0x30) and stream START/STOP are stream setup and
+        //    teardown, not settings: a STOP must not wait for the next wear, and the queue's
+        //    per-class dedupe would merge a START with a later STOP.
+        val bypassesEarGating = command is AapCommand.SetDeviceName ||
+            command is AapCommand.SetDynamicEndOfCharge ||
+            command is AapCommand.SetHeartRateMonitor ||
+            command is AapCommand.HeartRateStream
+        if (!bypassesEarGating) {
             val earDetection = podState.setting<AapSetting.EarDetection>()
             if (earDetection != null && !earDetection.isEitherPodInEar) {
                 val result = coordinator.enqueue(runtimeState.pendingCommands, command, podState)
