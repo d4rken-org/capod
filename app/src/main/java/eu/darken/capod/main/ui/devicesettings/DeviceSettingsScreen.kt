@@ -51,6 +51,7 @@ import eu.darken.capod.main.ui.devicesettings.cards.DeviceInfoBottomSheet
 import eu.darken.capod.main.ui.devicesettings.cards.DeviceInfoCard
 import eu.darken.capod.main.ui.devicesettings.cards.NoiseControlCard
 import eu.darken.capod.main.ui.devicesettings.cards.NotConnectedCard
+import eu.darken.capod.main.ui.devicesettings.cards.HeadGesturesSwitch
 import eu.darken.capod.main.ui.devicesettings.cards.ReactionsCard
 import eu.darken.capod.main.ui.overview.cards.components.MissingPairedDeviceBanner
 import eu.darken.capod.main.ui.devicesettings.cards.SoundCard
@@ -186,6 +187,7 @@ fun DeviceSettingsScreenHost(
         onAutoConnectConditionChange = { vm.setAutoConnectCondition(it) },
         onShowPopUpOnCaseOpenChange = { vm.setShowPopUpOnCaseOpen(it) },
         onShowPopUpOnConnectionChange = { vm.setShowPopUpOnConnection(it) },
+        onHeadGesturesChange = { vm.setHeadGestures(it) },
         onNotifyWhenChargedChange = { vm.setNotifyWhenCharged(it) },
         onChargedThresholdChange = { vm.setChargedThreshold(it) },
         onChargedSlotScopeChange = { vm.setChargedSlotScope(it) },
@@ -234,6 +236,7 @@ fun DeviceSettingsScreen(
     onAutoConnectConditionChange: (AutoConnectCondition) -> Unit = {},
     onShowPopUpOnCaseOpenChange: (Boolean) -> Unit = {},
     onShowPopUpOnConnectionChange: (Boolean) -> Unit = {},
+    onHeadGesturesChange: (Boolean) -> Unit = {},
     onNotifyWhenChargedChange: (Boolean) -> Unit = {},
     onChargedThresholdChange: (Int) -> Unit = {},
     onChargedSlotScopeChange: (ChargedSlotScope) -> Unit = {},
@@ -414,14 +417,16 @@ fun DeviceSettingsScreen(
             }
 
             // ── Reactions (gated on classic connection — needs phone to be the audio target) ──
-            if (device != null && device.hasSelectedPairedDevice &&
+            val reactionsVisible = device != null && device.hasSelectedPairedDevice &&
                 features != null && state.isClassicallyConnected
-            ) {
+            if (reactionsVisible) {
                 item("reactions_section") {
                     ReactionsCard(
                         device = device,
                         features = features,
                         isPro = isPro,
+                        headGesturesSupported = state.isHeadGesturesSupported,
+                        onHeadGesturesChange = onHeadGesturesChange,
                         onAutoPlayChange = onAutoPlayChange,
                         onAutoPauseChange = onAutoPauseChange,
                         onStartMusicOnWearChange = onStartMusicOnWearChange,
@@ -436,6 +441,17 @@ fun DeviceSettingsScreen(
                         onShowPopUpOnConnectionChange = onShowPopUpOnConnectionChange,
                         onOpenIssueTracker = onOpenIssueTracker,
                     )
+                }
+            } else if (state.reactions.headGestures) {
+                // Its phone permissions stay requested while it's on, so turning it off can't wait for a connection.
+                item("head_gestures_off") {
+                    SettingsSection(title = stringResource(R.string.settings_reaction_label)) {
+                        HeadGesturesSwitch(
+                            checked = true,
+                            isPro = isPro,
+                            onCheckedChange = onHeadGesturesChange,
+                        )
+                    }
                 }
             }
 

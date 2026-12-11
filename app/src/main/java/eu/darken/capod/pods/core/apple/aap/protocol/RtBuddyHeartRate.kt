@@ -1,11 +1,10 @@
 package eu.darken.capod.pods.core.apple.aap.protocol
 
+import eu.darken.capod.pods.core.apple.aap.protocol.RtBuddy.Proto
+import eu.darken.capod.pods.core.apple.aap.protocol.RtBuddy.containsBytes
+
 /**
- * Heart-rate frames carried on AAP opcode 0x0017 ("RTBuddy") by AirPods Pro 3.
- *
- * Payload layout after the 6-byte AAP header: `00 00 10 00` descriptor, LE16 body length,
- * protobuf body. Frame shapes and field numbers follow LibrePods PR #702 (GPL-3.0,
- * https://github.com/librepods-org/librepods/pull/702), not Apple documentation.
+ * Heart-rate frames carried on AAP opcode 0x0017 ("RTBuddy", see [RtBuddy]) by AirPods Pro 3.
  *
  * Service directory record (top-level LD field):  { 1: serviceId, 2: metadata containing "HeartRateService" }
  * Sample record (top-level LD field 5/7/8/9/12):  { 1: serviceId, 3: 18-byte payload, BPM at byte 1 }
@@ -38,36 +37,24 @@ object RtBuddyHeartRate {
         data class Rejected(val reason: String, val candidates: List<ByteArray>) : Decoded
     }
 
-    fun isRtBuddyFrame(payload: ByteArray): Boolean =
-        payload.size >= BODY_OFFSET && DESCRIPTOR.indices.all { payload[it] == DESCRIPTOR[it] }
-
     /**
      * @param heartRateServiceId the id learned from an earlier service directory frame, or null.
      * @return everything recognised in this frame, empty when nothing heart-rate related was found.
      */
     fun decode(payload: ByteArray, heartRateServiceId: Int?): List<Decoded> {
-        if (!isRtBuddyFrame(payload)) return emptyList()
-        val bodyLength = (payload[4].toInt() and 0xFF) or ((payload[5].toInt() and 0xFF) shl 8)
-        val bodyEnd = BODY_OFFSET + bodyLength
-        if (bodyEnd > payload.size) return emptyList()
-
-        val top = Proto.parse(payload, BODY_OFFSET, bodyEnd) ?: return emptyList()
+        val top = RtBuddy.parseBody(payload) ?: return emptyList()
         val results = mutableListOf<Decoded>()
 
         var discovered: Int? = null
         val excluded = mutableSetOf<Int>()
         val directoryRecords = mutableSetOf<Proto.Field>()
-        top.fields.filter { it.wireType == Proto.WIRE_LD }.forEach { field ->
-            val record = Proto.parse(payload, field.start, field.end) ?: return@forEach
-            val serviceId = record.serviceId() ?: return@forEach
-            val metadata = record.fields.filter { it.number == 2 && it.wireType == Proto.WIRE_LD }
-            if (metadata.isEmpty()) return@forEach
+        RtBuddy.directoryRecords(payload, top).forEach { record ->
             when {
-                metadata.any { payload.containsBytes(HOST_LIB_HID, it.start, it.end) } -> excluded += serviceId
-                metadata.any { payload.containsBytes(HEART_RATE_SERVICE, it.start, it.end) } -> discovered = serviceId
+                record.metadata.any { payload.containsBytes(HOST_LIB_HID, it.start, it.end) } -> excluded += record.serviceId
+                record.metadata.any { payload.containsBytes(HEART_RATE_SERVICE, it.start, it.end) } -> discovered = record.serviceId
                 else -> return@forEach
             }
-            directoryRecords += field
+            directoryRecords += record.field
         }
         val validDiscovered = discovered?.takeUnless { it in excluded }
         if (discovered != null || excluded.isNotEmpty()) {
@@ -113,21 +100,8 @@ object RtBuddyHeartRate {
     }
 
     /** START (1 s interval) or STOP (interval 0) for the heart-rate service, as a full AAP message. */
-    fun encodeStreamControl(serviceId: Int, sequence: Int, start: Boolean): ByteArray {
-        require(serviceId in SERVICE_ID_RANGE) { "Invalid service id: $serviceId" }
-        require(sequence >= 0) { "Negative sequence: $sequence" }
-        val interval = if (start) INTERVAL_MICROS else 0
-        val setting = byteArrayOf(
-            0x01,
-            (interval and 0xFF).toByte(),
-            ((interval ushr 8) and 0xFF).toByte(),
-            ((interval ushr 16) and 0xFF).toByte(),
-            ((interval ushr 24) and 0xFF).toByte(),
-        )
-        val command = Proto.varintField(1, serviceId) + Proto.varintField(2, 2) + Proto.bytesField(3, setting)
-        val body = Proto.varintField(1, sequence) + Proto.bytesField(8, command)
-        return HEADER + DESCRIPTOR + byteArrayOf((body.size and 0xFF).toByte(), (body.size ushr 8).toByte()) + body
-    }
+    fun encodeStreamControl(serviceId: Int, sequence: Int, start: Boolean): ByteArray =
+        RtBuddy.encodeStreamControl(serviceId, sequence, if (start) INTERVAL_MICROS else 0)
 
     private fun collectServicePayloads(
         data: ByteArray,
@@ -167,114 +141,10 @@ object RtBuddyHeartRate {
         return KNOWN_STATUS_TAILS.any { tail -> tail.indices.all { payload[STATUS_TAIL_OFFSET + it] == tail[it] } }
     }
 
-    private fun ByteArray.containsBytes(needle: ByteArray, start: Int, end: Int): Boolean {
-        if (end - start < needle.size) return false
-        for (i in start..end - needle.size) {
-            if (needle.indices.all { this[i + it] == needle[it] }) return true
-        }
-        return false
-    }
-
-    internal object Proto {
-        const val WIRE_VARINT = 0
-        const val WIRE_FIXED64 = 1
-        const val WIRE_LD = 2
-        const val WIRE_FIXED32 = 5
-
-        data class Field(val number: Int, val wireType: Int, val start: Int, val end: Int, val varint: Long? = null)
-
-        data class Message(val fields: List<Field>) {
-            fun varint(number: Int): Long? = fields.firstOrNull { it.number == number && it.wireType == WIRE_VARINT }?.varint
-
-            /** Null when the value doesn't fit a non-negative Int, so large ids can't alias small ones. */
-            fun varintInt(number: Int): Int? = varint(number)?.takeIf { it in 0..Int.MAX_VALUE }?.toInt()
-
-            fun serviceId(): Int? = varintInt(1)?.takeIf { it in SERVICE_ID_RANGE }
-        }
-
-        fun parse(data: ByteArray, start: Int, end: Int): Message? {
-            if (start < 0 || end < start || end > data.size) return null
-            val fields = mutableListOf<Field>()
-            var index = start
-            while (index < end) {
-                if (fields.size >= MAX_FIELDS) return null
-                val (key, afterKey) = readVarint(data, index, end) ?: return null
-                val number = key ushr 3
-                if (number <= 0 || number > MAX_FIELD_NUMBER) return null
-                index = afterKey
-                when (val wireType = (key and 0x07).toInt()) {
-                    WIRE_VARINT -> {
-                        val (value, next) = readVarint(data, index, end) ?: return null
-                        fields += Field(number.toInt(), wireType, index, next, value)
-                        index = next
-                    }
-
-                    WIRE_LD -> {
-                        val (length, next) = readVarint(data, index, end) ?: return null
-                        if (length < 0 || length > end - next) return null
-                        val valueEnd = next + length.toInt()
-                        fields += Field(number.toInt(), wireType, next, valueEnd)
-                        index = valueEnd
-                    }
-
-                    WIRE_FIXED64, WIRE_FIXED32 -> {
-                        val size = if (wireType == WIRE_FIXED64) 8 else 4
-                        if (end - index < size) return null
-                        fields += Field(number.toInt(), wireType, index, index + size)
-                        index += size
-                    }
-
-                    else -> return null
-                }
-            }
-            return Message(fields)
-        }
-
-        private fun readVarint(data: ByteArray, start: Int, end: Int): Pair<Long, Int>? {
-            var value = 0L
-            var shift = 0
-            var index = start
-            while (index < end && shift < 64) {
-                val byte = data[index++].toInt() and 0xFF
-                // The 10th byte may only carry bit 63; anything more overflows a 64-bit value.
-                if (shift == 63 && byte and 0x7E != 0) return null
-                value = value or ((byte and 0x7F).toLong() shl shift)
-                if (byte and 0x80 == 0) return value to index
-                shift += 7
-            }
-            return null
-        }
-
-        fun varintField(number: Int, value: Int): ByteArray = encodeVarint((number shl 3).toLong()) + encodeVarint(value.toLong())
-
-        fun bytesField(number: Int, value: ByteArray): ByteArray =
-            encodeVarint(((number shl 3) or WIRE_LD).toLong()) + encodeVarint(value.size.toLong()) + value
-
-        private fun encodeVarint(value: Long): ByteArray {
-            var remaining = value
-            val out = mutableListOf<Byte>()
-            do {
-                var byte = (remaining and 0x7F).toInt()
-                remaining = remaining ushr 7
-                if (remaining != 0L) byte = byte or 0x80
-                out += byte.toByte()
-            } while (remaining != 0L)
-            return out.toByteArray()
-        }
-
-        private const val MAX_FIELDS = 96
-        private const val MAX_FIELD_NUMBER = 4096L
-    }
-
-    private val HEADER = byteArrayOf(0x04, 0x00, 0x04, 0x00, 0x17, 0x00)
-    private val DESCRIPTOR = byteArrayOf(0x00, 0x00, 0x10, 0x00)
-    private const val BODY_OFFSET = 6
-
     private val HEART_RATE_SERVICE = "HeartRateService".encodeToByteArray()
     private val HOST_LIB_HID = "HostLibHID".encodeToByteArray()
 
     private const val INTERVAL_MICROS = 1_000_000
-    internal val SERVICE_ID_RANGE = 1..4096
     private val SAMPLE_FIELDS = setOf(5, 7, 8, 9, 12)
     private const val ECHO_FIELD = 9
     private val LIVE_LOG_TYPES = setOf(1, 3)

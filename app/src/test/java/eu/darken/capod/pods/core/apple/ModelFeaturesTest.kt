@@ -418,6 +418,19 @@ class ModelFeaturesTest : BaseTest() {
         PodModel.AIRPODS_PRO3,
     )
 
+    // Apple's head-gesture list, support.apple.com/102536
+    private val headGestureModels = setOf(
+        PodModel.AIRPODS_GEN4,
+        PodModel.AIRPODS_GEN4_ANC,
+        PodModel.AIRPODS_GEN5,
+        PodModel.AIRPODS_GEN5_WIRELESS,
+        PodModel.AIRPODS_PRO2,
+        PodModel.AIRPODS_PRO2_USBC,
+        PodModel.AIRPODS_PRO3,
+        PodModel.AIRPODS_MAX2,
+        PodModel.POWERBEATS_PRO2,
+    )
+
     private val sleepDetectionModels = setOf(
         PodModel.AIRPODS_GEN4,
         PodModel.AIRPODS_GEN4_ANC,
@@ -467,5 +480,6 @@ class ModelFeaturesTest : BaseTest() {
         feature("hasStemConfig", { it.hasStemConfig }, stemConfigModels),
         feature("hasSleepDetection", { it.hasSleepDetection }, sleepDetectionModels),
         feature("hasDynamicEndOfCharge", { it.hasDynamicEndOfCharge }, setOf(PodModel.AIRPODS_PRO3)),
+        feature("hasHeadGestures", { it.hasHeadGestures }, headGestureModels),
     )
 }

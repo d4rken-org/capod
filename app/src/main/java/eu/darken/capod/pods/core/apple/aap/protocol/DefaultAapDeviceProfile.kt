@@ -103,6 +103,7 @@ class DefaultAapDeviceProfile(
         is AapCommand.SetDeviceName -> buildRenameMessage(command.name)
         is AapCommand.SetHeartRateMonitor -> buildSettingsMessage(AapControlId.HEART_RATE_MONITOR_3.value, encodeAppleBool(command.enabled))
         is AapCommand.HeartRateStream -> RtBuddyHeartRate.encodeStreamControl(command.serviceId, command.sequence, command.start)
+        is AapCommand.MotionStream -> RtBuddyMotion.encodeStreamControl(command.serviceId, command.sequence, command.start)
     }
 
     override fun decodeSetting(message: AapMessage): Pair<KClass<out AapSetting>, AapSetting>? {

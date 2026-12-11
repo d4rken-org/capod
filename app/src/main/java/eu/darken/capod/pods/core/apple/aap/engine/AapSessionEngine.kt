@@ -16,7 +16,9 @@ import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSleepEvent
 import eu.darken.capod.pods.core.apple.aap.protocol.ConversationAwarenessEvent
 import eu.darken.capod.pods.core.apple.aap.protocol.KeyExchangeResult
+import eu.darken.capod.pods.core.apple.aap.protocol.RtBuddy
 import eu.darken.capod.pods.core.apple.aap.protocol.RtBuddyHeartRate
+import eu.darken.capod.pods.core.apple.aap.protocol.RtBuddyMotion
 import eu.darken.capod.pods.core.apple.aap.protocol.StemPressEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -64,6 +66,11 @@ internal class AapSessionEngine(
         MutableSharedFlow<ConversationAwarenessEvent>(extraBufferCapacity = 8, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     val conversationalAwarenessEvents: SharedFlow<ConversationAwarenessEvent> =
         _conversationalAwarenessEvents.asSharedFlow()
+
+    /** Head-motion samples, ~25 Hz while a motion stream runs. Transient, never stored in [state]. */
+    private val _motionSamples =
+        MutableSharedFlow<ReceivedMotionSample>(extraBufferCapacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    val motionSamples: SharedFlow<ReceivedMotionSample> = _motionSamples.asSharedFlow()
 
     private val _offRejected =
         MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
@@ -256,9 +263,14 @@ internal class AapSessionEngine(
         }
 
         if (message.commandType == AapMessageType.BUDDY_COMMAND.value) {
+            val motionFrame = RtBuddyMotion.decode(message.payload, _state.value.motionServiceId)
+            if (motionFrame != null) {
+                handleMotionFrame(message.payload, motionFrame)
+                return
+            }
             hidTracker.consume(message.payload)
             _state.value = _state.value.copy(lastMessageAt = timeSource.now())
-            if (RtBuddyHeartRate.isRtBuddyFrame(message.payload)) handleRtBuddyFrame(message.payload)
+            if (RtBuddy.isFrame(message.payload)) handleRtBuddyFrame(message.payload)
             return
         }
 
@@ -274,8 +286,37 @@ internal class AapSessionEngine(
         }
     }
 
+    /**
+     * Motion frames skip [HidTracker] and refresh [AapPodState.lastMessageAt] at most once per
+     * [MOTION_FRESHNESS_INTERVAL_MS]: at ~25 Hz a state write per frame would push every frame
+     * through every [state] collector.
+     */
+    private fun handleMotionFrame(payload: ByteArray, frame: RtBuddyMotion.Frame) {
+        log(TAG, VERBOSE) { "RTBuddy frame ${payload.size}B [${payload.joinToString(" ") { "%02X".format(it) }}]" }
+        if (frame is RtBuddyMotion.Frame.Sample) {
+            _motionSamples.tryEmit(ReceivedMotionSample(frame, timeSource.elapsedRealtime(), _state.value.sessionId))
+        }
+        val now = timeSource.now()
+        val last = _state.value.lastMessageAt
+        if (last == null || now.toEpochMilli() - last.toEpochMilli() >= MOTION_FRESHNESS_INTERVAL_MS) {
+            _state.value = _state.value.copy(lastMessageAt = now)
+        }
+    }
+
     private fun handleRtBuddyFrame(payload: ByteArray) {
         log(TAG, VERBOSE) { "RTBuddy frame ${payload.size}B [${payload.joinToString(" ") { "%02X".format(it) }}]" }
+        RtBuddyMotion.decodeDirectory(payload)?.let { directory ->
+            val current = _state.value.motionServiceId
+            val updated = when {
+                directory.motionServiceId != null -> directory.motionServiceId
+                current in directory.otherServiceIds -> null
+                else -> current
+            }
+            if (updated != current) {
+                log(TAG, INFO) { "Motion: service id $current -> $updated (other=${directory.otherServiceIds})" }
+                _state.value = _state.value.copy(motionServiceId = updated)
+            }
+        }
         RtBuddyHeartRate.decode(payload, _state.value.heartRateServiceId).forEach { decoded ->
             when (decoded) {
                 is RtBuddyHeartRate.Decoded.ServiceDirectory -> {
@@ -724,6 +765,7 @@ internal class AapSessionEngine(
     companion object {
         private val TAG = logTag("AAP", "Engine")
         private val nextSessionId = AtomicLong(0)
+        private const val MOTION_FRESHNESS_INTERVAL_MS = 1_000L
 
         /**
          * Opcodes we see on-wire but don't model as a domain update. Decoded only
@@ -819,3 +861,10 @@ private fun ByteArray.formatMac(reverse: Boolean): String {
     val indices = if (reverse) (5 downTo 0) else (0..5)
     return indices.joinToString(":") { "%02X".format(this[it]) }
 }
+
+/** A head-motion sample, the elapsed-realtime ms it arrived at (before any buffering) and its session. */
+internal data class ReceivedMotionSample(
+    val sample: RtBuddyMotion.Frame.Sample,
+    val receivedAtMs: Long,
+    val sessionId: Long?,
+)

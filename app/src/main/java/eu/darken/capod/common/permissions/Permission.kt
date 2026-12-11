@@ -81,6 +81,18 @@ enum class Permission(
         descriptionRes = R.string.permission_post_notifications_description,
         permissionId = "android.permission.POST_NOTIFICATIONS",
     ),
+    READ_PHONE_STATE(
+        minApiLevel = Build.VERSION_CODES.S,
+        labelRes = R.string.permission_read_phone_state_label,
+        descriptionRes = R.string.permission_read_phone_state_description,
+        permissionId = "android.permission.READ_PHONE_STATE",
+    ),
+    ANSWER_PHONE_CALLS(
+        minApiLevel = Build.VERSION_CODES.S,
+        labelRes = R.string.permission_answer_phone_calls_label,
+        descriptionRes = R.string.permission_answer_phone_calls_description,
+        permissionId = "android.permission.ANSWER_PHONE_CALLS",
+    ),
 }
 
 fun Permission.isRequired(context: Context): Boolean = when {

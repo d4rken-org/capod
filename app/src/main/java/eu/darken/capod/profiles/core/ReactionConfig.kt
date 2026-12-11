@@ -23,6 +23,8 @@ data class ReactionConfig(
     val notifyWhenCaseLow: Boolean = false,
     /** Case battery percentage at or below which the low case reminder fires (clamped 10..50 on use). */
     val caseLowThreshold: Int = DEFAULT_CASE_LOW_THRESHOLD,
+    /** Nod answers, shake declines an incoming call, see [eu.darken.capod.reaction.core.headgesture.HeadGestureReaction]. */
+    val headGestures: Boolean = false,
 ) {
     companion object {
         const val DEFAULT_CHARGED_THRESHOLD = 100

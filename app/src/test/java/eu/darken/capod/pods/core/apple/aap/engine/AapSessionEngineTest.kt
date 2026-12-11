@@ -9,7 +9,7 @@ import eu.darken.capod.pods.core.apple.aap.protocol.AapPacket
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSleepEvent
 import eu.darken.capod.pods.core.apple.aap.protocol.ConversationAwarenessEvent
-import eu.darken.capod.pods.core.apple.aap.protocol.RtBuddyHeartRate.Proto
+import eu.darken.capod.pods.core.apple.aap.protocol.RtBuddy.Proto
 import eu.darken.capod.pods.core.apple.aap.protocol.StemPressEvent
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -44,6 +44,7 @@ class AapSessionEngineTest : BaseTest() {
     private val timeSource = mockk<TimeSource> {
         every { now() } returns Instant.ofEpochMilli(1000L)
         every { currentTimeMillis() } returns 1000L
+        every { elapsedRealtime() } returns 1000L
     }
 
     private fun dummyMessage(commandType: Int = 0x0009): AapMessage {
@@ -1558,6 +1559,150 @@ fun `matching ANC echo clears pending mode without optimistic current overwrite`
 
             serialized shouldBe true
             engine.state.value.connectionState shouldBe AapPodState.ConnectionState.DISCONNECTED
+        }
+    }
+
+    @Nested
+    inner class MotionTests {
+
+        private var clockMs = 1000L
+        private val movingClock = mockk<TimeSource> {
+            every { now() } answers { Instant.ofEpochMilli(clockMs) }
+            every { currentTimeMillis() } answers { clockMs }
+            every { elapsedRealtime() } answers { clockMs }
+        }
+
+        private fun rtBuddyMessage(body: ByteArray): AapMessage {
+            val payload = byteArrayOf(0x00, 0x00, 0x10, 0x00, (body.size and 0xFF).toByte(), (body.size ushr 8).toByte()) + body
+            val raw = byteArrayOf(0x04, 0x00, 0x04, 0x00, 0x17, 0x00) + payload
+            return AapMessage(raw = raw, commandType = 0x0017, payload = payload)
+        }
+
+        /** Directory metadata entries are `[length] 00 00 09 [ASCII]`. */
+        private fun directoryRecord(serviceId: Int, vararg entries: String): ByteArray {
+            val metadata = entries.fold(ByteArray(0)) { acc, e ->
+                acc + byteArrayOf(e.length.toByte(), 0x00, 0x00, 0x09) + e.encodeToByteArray()
+            }
+            return Proto.bytesField(5, Proto.varintField(1, serviceId) + Proto.bytesField(2, metadata))
+        }
+
+        private fun sampleMessage(serviceId: Int, sequence: Int, horizontal: Int, vertical: Int = 0): AapMessage {
+            val payload = ByteArray(58).also {
+                it[0] = 0x01
+                it[28] = (horizontal and 0xFF).toByte()
+                it[29] = (horizontal shr 8).toByte()
+                it[30] = (vertical and 0xFF).toByte()
+                it[31] = (vertical shr 8).toByte()
+            }
+            return rtBuddyMessage(
+                Proto.varintField(1, sequence) + Proto.varintField(2, 3) +
+                    Proto.bytesField(7, Proto.varintField(1, serviceId) + Proto.bytesField(3, payload))
+            )
+        }
+
+        private fun engineWithMotion16(scope: TestScope): AapSessionEngine =
+            AapSessionEngine(mockProfile(), movingClock).apply {
+                startReady(scope)
+                processMessage(rtBuddyMessage(directoryRecord(16, "AccessoryService", "devmotion6")))
+            }
+
+        @Test
+        fun `directory sets the motion service id`() {
+            engineWithMotion16(TestScope(UnconfinedTestDispatcher())).state.value.motionServiceId shouldBe 16
+        }
+
+        @Test
+        fun `a directory frame without the motion service keeps the id`() {
+            val engine = engineWithMotion16(TestScope(UnconfinedTestDispatcher()))
+            engine.processMessage(
+                rtBuddyMessage(
+                    directoryRecord(17, "AccessoryService", "SPL0") + directoryRecord(18, "AccessoryService", "HostLibHID")
+                )
+            )
+            engine.state.value.motionServiceId shouldBe 16
+        }
+
+        @Test
+        fun `a directory naming the id as something else clears it`() {
+            val engine = engineWithMotion16(TestScope(UnconfinedTestDispatcher()))
+            engine.processMessage(rtBuddyMessage(directoryRecord(16, "AccessoryService", "HostLibHID")))
+            engine.state.value.motionServiceId.shouldBeNull()
+        }
+
+        @Test
+        fun `samples carry both axes and their arrival time, without a state update per frame`() =
+            runTest(UnconfinedTestDispatcher()) {
+                val engine = engineWithMotion16(this)
+                val received = mutableListOf<ReceivedMotionSample>()
+                val states = mutableListOf<AapPodState>()
+                val sampleJob = launch { engine.motionSamples.collect { received += it } }
+                val stateJob = launch { engine.state.collect { states += it } }
+                val statesBefore = states.size
+
+                (1..50).forEach {
+                    clockMs += 10
+                    engine.processMessage(sampleMessage(16, it, horizontal = it * 10, vertical = -it))
+                }
+
+                received.map { it.sample.rate2 } shouldBe (1..50).map { it * 10 }
+                received.map { it.sample.rate3 } shouldBe (1..50).map { -it }
+                received.map { it.receivedAtMs } shouldBe (1..50).map { 1000L + it * 10 }
+                received.map { it.sessionId }.toSet() shouldBe setOf(engine.state.value.sessionId!!)
+                // 500 ms of frames: below the one-per-second freshness refresh.
+                states.size shouldBe statesBefore
+                sampleJob.cancel()
+                stateJob.cancel()
+            }
+
+        @Test
+        fun `motion frames refresh freshness once per second`() {
+            val engine = engineWithMotion16(TestScope(UnconfinedTestDispatcher()))
+            val directoryAt = engine.state.value.lastMessageAt
+
+            clockMs += 999
+            engine.processMessage(sampleMessage(16, 1, horizontal = 10))
+            engine.state.value.lastMessageAt shouldBe directoryAt
+
+            clockMs += 1
+            engine.processMessage(sampleMessage(16, 2, horizontal = 10))
+            engine.state.value.lastMessageAt shouldBe Instant.ofEpochMilli(clockMs)
+        }
+
+        @Test
+        fun `warm-up frames are dropped without a state update per frame`() = runTest(UnconfinedTestDispatcher()) {
+            val engine = engineWithMotion16(this)
+            val received = mutableListOf<ReceivedMotionSample>()
+            val states = mutableListOf<AapPodState>()
+            val sampleJob = launch { engine.motionSamples.collect { received += it } }
+            val stateJob = launch { engine.state.collect { states += it } }
+            val statesBefore = states.size
+
+            (1..20).forEach {
+                clockMs += 10
+                engine.processMessage(sampleMessage(16, it, horizontal = 0))
+            }
+
+            received shouldBe emptyList()
+            states.size shouldBe statesBefore
+            sampleJob.cancel()
+            stateJob.cancel()
+        }
+
+        @Test
+        fun `samples for another service are not motion`() = runTest(UnconfinedTestDispatcher()) {
+            val engine = engineWithMotion16(this)
+            val received = mutableListOf<ReceivedMotionSample>()
+            val job = launch { engine.motionSamples.collect { received += it } }
+            engine.processMessage(sampleMessage(14, 1, horizontal = 10))
+            received shouldBe emptyList()
+            job.cancel()
+        }
+
+        @Test
+        fun `reset clears the motion service id`() {
+            val engine = engineWithMotion16(TestScope(UnconfinedTestDispatcher()))
+            engine.reset()
+            engine.state.value.motionServiceId.shouldBeNull()
         }
     }
 }

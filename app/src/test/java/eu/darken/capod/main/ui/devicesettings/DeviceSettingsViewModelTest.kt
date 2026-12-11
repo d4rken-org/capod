@@ -168,6 +168,7 @@ class DeviceSettingsViewModelTest : BaseTest() {
         nudgeCapabilityStore = nudgeCapabilityStore,
         timeSource = timeSource,
         webpageTool = mockk(relaxed = true),
+        callStateMonitor = mockk(relaxed = true),
     ).also { vm = it }
 
     private fun runVmTest(testBody: suspend TestScope.() -> Unit) = runTest(testDispatcher) {

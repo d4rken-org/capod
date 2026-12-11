@@ -6,6 +6,7 @@ import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.permissions.Permission
 import eu.darken.capod.common.permissions.isRequired
+import eu.darken.capod.common.telephony.CallStateMonitor
 import eu.darken.capod.monitor.core.MonitorModeResolver
 import eu.darken.capod.profiles.core.AppleDeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfile
@@ -27,6 +28,7 @@ class PermissionTool @Inject constructor(
     @ApplicationContext private val context: Context,
     private val monitorModeResolver: MonitorModeResolver,
     private val profilesRepo: DeviceProfilesRepo,
+    private val callStateMonitor: CallStateMonitor,
 ) {
     private val permissionCheckTrigger = MutableStateFlow(UUID.randomUUID())
 
@@ -39,13 +41,18 @@ class PermissionTool @Inject constructor(
         .map { needsOverlay(it) }
         .distinctUntilChanged()
 
+    private val headGesturesNeeded: Flow<Boolean> = profilesRepo.profiles
+        .map { callStateMonitor.isSupported && needsHeadGesturePermissions(it) }
+        .distinctUntilChanged()
+
     val missingPermissions: Flow<Set<Permission>> = combine(
         permissionCheckTrigger,
         monitorModeResolver.effectiveMode,
         overlayNeeded,
-    ) { _, monitorMode, overlay ->
+        headGesturesNeeded,
+    ) { _, monitorMode, overlay, headGestures ->
         Permission.entries
-            .filter { isApplicable(it, monitorMode, overlay) }
+            .filter { isApplicable(it, monitorMode, overlay, headGestures) }
             .filter { it.isRequired(context) }
             .toSet()
     }
@@ -62,22 +69,30 @@ class PermissionTool @Inject constructor(
 
         /**
          * Whether [permission] is applicable for the user's current configuration.
-         * Three permissions are conditional on monitor mode or overlay usage:
+         * Some permissions are conditional on monitor mode or enabled features:
          *  - [Permission.IGNORE_BATTERY_OPTIMIZATION] only when always-on scanning is needed
          *  - [Permission.ACCESS_BACKGROUND_LOCATION] same
          *  - [Permission.SYSTEM_ALERT_WINDOW] only when [needsOverlay] is true for the profiles
+         *  - [Permission.READ_PHONE_STATE], [Permission.ANSWER_PHONE_CALLS] only when
+         *    [needsHeadGesturePermissions] is true for the profiles
          * Everything else is unconditionally applicable.
          */
         internal fun isApplicable(
             permission: Permission,
             monitorMode: MonitorMode,
             overlayNeeded: Boolean,
+            headGesturesNeeded: Boolean,
         ): Boolean = when (permission) {
             Permission.IGNORE_BATTERY_OPTIMIZATION,
             Permission.ACCESS_BACKGROUND_LOCATION -> monitorMode == MonitorMode.ALWAYS
             Permission.SYSTEM_ALERT_WINDOW -> overlayNeeded
+            Permission.READ_PHONE_STATE,
+            Permission.ANSWER_PHONE_CALLS -> headGesturesNeeded
             else -> true
         }
+
+        internal fun needsHeadGesturePermissions(profiles: List<DeviceProfile>): Boolean =
+            profiles.any { it.toReactionConfig().headGestures }
 
         /** A popup reaction is enabled, or a press is mapped to [StemAction.VoiceAssistant]. */
         internal fun needsOverlay(profiles: List<DeviceProfile>): Boolean = profiles.any { profile ->

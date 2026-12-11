@@ -44,7 +44,15 @@ sealed class AapCommand {
     /** START/STOP of the opcode 0x17 heart-rate stream, see [RtBuddyHeartRate]. */
     data class HeartRateStream(val serviceId: Int, val sequence: Int, val start: Boolean) : AapCommand() {
         init {
-            require(serviceId in RtBuddyHeartRate.SERVICE_ID_RANGE) { "Invalid service id: $serviceId" }
+            require(serviceId in RtBuddy.SERVICE_ID_RANGE) { "Invalid service id: $serviceId" }
+            require(sequence >= 0) { "Negative sequence: $sequence" }
+        }
+    }
+
+    /** START/STOP of the opcode 0x17 head-motion stream, see [RtBuddyMotion]. */
+    data class MotionStream(val serviceId: Int, val sequence: Int, val start: Boolean) : AapCommand() {
+        init {
+            require(serviceId in RtBuddy.SERVICE_ID_RANGE) { "Invalid service id: $serviceId" }
             require(sequence >= 0) { "Negative sequence: $sequence" }
         }
     }
