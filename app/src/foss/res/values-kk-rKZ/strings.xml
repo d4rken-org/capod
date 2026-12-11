@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="upgrade_foss_preamble">CAPod FOSS тегін әрі ашық бастапқы кодты. Егер пайдалы деп тапсаңыз, жобаны жалғастыруға көмектесу үшін әзірлеуді қолдауды ойластырыңыз.</string>
+    <string name="upgrade_foss_sponsor_action">Әзірлеуді қолдау</string>
+    <string name="upgrade_foss_sponsor_subtitle">Жарнама жоқ. Бақылау жоқ. Google Play-ге тәуелділік жоқ.</string>
+    <string name="upgrade_foss_sponsor_returned_early">Қайта оралдыңыз ба? Сіздің қолдауыңыз CAPod-ты жұмыс істетеді.</string>
+    <string name="upgrade_foss_supporter_since">%s бастап қолдаушы</string>
+    <string name="upgrade_foss_supporter_thanks">CAPod әзірлеуін қолдағаныңыз үшін рахмет!</string>
+    <string name="upgrade_foss_sponsor_again_action">Қолдау бетін ашу</string>
+    <string name="upgrade_foss_sponsor_label">CAPod-ты қолдау</string>
+    <string name="settings_upgrade_status_description">Қолдаушы мәртебесі.</string>
+    <string name="upgrade_screen_why_title">Жаңарту артықшылықтары</string>
+    <string name="upgrade_screen_how_title">Қалай көмектесуге болады</string>
+    <string name="upgrade_screen_how_body">Патрон болып, әзірлеуді қолдаңыз! Төмендегі түймені басып, барлық қосымша мүмкіндіктерді іске қосыңыз және менің GitHub Sponsors профилімді ашыңыз.</string>
+    <string name="upgrade_screen_status_free_title">Тегін нұсқа</string>
+    <string name="upgrade_screen_status_free_body">CAPod-тың тегін нұсқасы пайдаланылып жатыр. Қосымша мүмкіндіктер әзірлеуді қолдау арқылы ашылады.</string>
+    <string name="upgrade_screen_status_free_action">Жаңарту опцияларын көру</string>
+    <string name="upgrade_screen_status_upgraded_title">Жаңарту белсенді</string>
+    <string name="upgrade_screen_recurring_title">Қолдауды жалғастыру</string>
+    <string name="upgrade_screen_recurring_body">CAPod жаңартулар мен түзетулер арқылы дамуын жалғастырады. Соны қолдау үшін GitHub Sponsors арқылы тұрақты қайырымдылық жасауға болады.</string>
+</resources>
