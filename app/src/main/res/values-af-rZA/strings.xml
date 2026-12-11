@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">In ’n oproep</string>
     <string name="device_settings_connected_device_media">Speel media</string>
     <string name="device_settings_noise_control_label">Geraasbeheer</string>
-    <string name="device_settings_eq_label">Egaliseerder</string>
     <string name="press_controls_title">Drukbeheer</string>
     <string name="press_controls_nav_description">Stem drukgedrag in en koppel drukke aan aksies</string>
     <string name="press_controls_description">Stel in hoe drukke opgespoor word, kies die oproepknop se gedrag, en koppel drukke aan aksies. Gekoppelde aksies geld net vir hierdie toestel en laat die app die druk onderskep in plaas daarvan dat die oorfone dit self hanteer.</string>

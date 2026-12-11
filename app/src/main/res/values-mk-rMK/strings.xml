@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">Во повик</string>
     <string name="device_settings_connected_device_media">Репродуцира медиум</string>
     <string name="device_settings_noise_control_label">Контрола на бучава</string>
-    <string name="device_settings_eq_label">Еквализатор</string>
     <string name="press_controls_title">Контроли за притискање</string>
     <string name="press_controls_nav_description">Подесувајте го однесувањето на притискањата и поврзете притискања кон акции</string>
     <string name="press_controls_description">Прилагодување на начинот на детектирање притисоци, избор на однесување на копчето за повик и поврзување на притисоци со дејства. Поврзаните дејства важат само за овој уред и ѝ овозможуваат на апликацијата да го пресретне притисокот, наместо слушалките да го обработат природно.</string>

@@ -533,7 +533,6 @@
     <string name="device_settings_connected_device_call">Med klicem</string>
     <string name="device_settings_connected_device_media">Predvaja medije</string>
     <string name="device_settings_noise_control_label">Nadzor hrupa</string>
-    <string name="device_settings_eq_label">Izenačevalnik</string>
     <string name="press_controls_title">Krmilniki pritiskov</string>
     <string name="press_controls_nav_description">Nastavi obnašanje pritiskov in priredi pritiski dejanjem</string>
     <string name="press_controls_description">Prilagodite zaznavanje pritiskov, izberite vedenje tipke za klice in pritiske povežite z dejanji. Dodeljena dejanja veljajo samo za to napravo in aplikaciji omogočijo, da prestreže pritisk, namesto da ga obdelajo slušalke same.</string>

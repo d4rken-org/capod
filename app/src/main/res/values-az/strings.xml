@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">Zəngdə</string>
     <string name="device_settings_connected_device_media">Media oxudur</string>
     <string name="device_settings_noise_control_label">Səs Nəzarəti</string>
-    <string name="device_settings_eq_label">Ekvalayzər</string>
     <string name="press_controls_title">Bass Nəzarəti</string>
     <string name="press_controls_nav_description">Bass davranışını tənzimləyin və bass əməliyyatlarını təyin edin</string>
     <string name="press_controls_description">Basmaların necə aşkarlanmasını təyin edin, zəng düyməsinin davranışını seçin və basmaları əməllərə bağlayın. Bağlanmış əməllər yalnız bu cihaza aiddir və basmanı qulaqlığın özü emal etmək əvəzinə tətbiq tutur.</string>

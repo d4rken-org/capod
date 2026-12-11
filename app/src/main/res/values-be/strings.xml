@@ -533,7 +533,6 @@
     <string name="device_settings_connected_device_call">Падчас выкліку</string>
     <string name="device_settings_connected_device_media">Прайграе мультымедыя</string>
     <string name="device_settings_noise_control_label">Кіраванне шумам</string>
-    <string name="device_settings_eq_label">Эквалайзер</string>
     <string name="press_controls_title">Кіраванне націскамі</string>
     <string name="press_controls_nav_description">Наладзіць паводзіны націску і прызначыць дзеянні</string>
     <string name="press_controls_description">Настройвай выяўленне націсканняў, выбірай паводзіны кнопкі выкліку і прывязвай націсканні да дзеянняў. Прывязаныя дзеянні дзейнічаюць толькі на гэту прыладу і дазваляюць праграме перахопліваць націсканне замест таго, каб яго апрацоўвалі навушнікі.</string>

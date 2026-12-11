@@ -526,7 +526,6 @@
     <string name="device_settings_connected_device_call">Zvanā</string>
     <string name="device_settings_connected_device_media">Atskaņo multividi</string>
     <string name="device_settings_noise_control_label">Troksņa vadība</string>
-    <string name="device_settings_eq_label">Ekvālaizators</string>
     <string name="press_controls_title">Nospieduma vadīklas</string>
     <string name="press_controls_nav_description">Pielāgot nospiešanas uzvedību un kartēt nospiešanas uz darbībām</string>
     <string name="press_controls_description">Pielāgo, kā tiek atpazīti nospiedieni, izvēlies zvana pogas darbību un piesaisti nospiedienus darbībām. Piesaistītās darbības attiecas tikai uz šo ierīci un ļauj lietotnei pārtvert nospiedienu, nevis to apstrādā pašas austiņas.</string>

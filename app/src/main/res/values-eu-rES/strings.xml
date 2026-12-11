@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">Dei batean</string>
     <string name="device_settings_connected_device_media">Multimedia erreproduzitzen</string>
     <string name="device_settings_noise_control_label">Zarata-kontrola</string>
-    <string name="device_settings_eq_label">Ekualizatzailea</string>
     <string name="press_controls_title">Sakatzeko kontrolak</string>
     <string name="press_controls_nav_description">Doitu sakatze portaera eta esleitu sakatzeei ekintzak</string>
     <string name="press_controls_description">Doitu sakatzeak nola detektatzen diren, aukeratu deien botoiaren portaera eta esleitu sakatzeei ekintzak. Esleitutako ekintzak gailu honi bakarrik aplikatzen zaizkio, eta aplikazioak sakatzea atzeman dezake, entzungailuek berez kudeatu beharrean.</string>

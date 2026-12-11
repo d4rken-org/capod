@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">కాల్‌లో ఉంది</string>
     <string name="device_settings_connected_device_media">మీడియా ప్లే చేస్తోంది</string>
     <string name="device_settings_noise_control_label">నాయిస్ కంట్రోల్</string>
-    <string name="device_settings_eq_label">ఈక్వలైజర్</string>
     <string name="press_controls_title">ప్రెస్ కంట్రోల్‌స్</string>
     <string name="press_controls_nav_description">నొక్కు ప్రవర్తనను సరిచేసి, నొక్కులను చర్యలకు మ్యాప్ చేయండి</string>
     <string name="press_controls_description">ప్రెస్‌లు ఎలా గుర్తించబడతాయో సర్దుబాటు చేయండి, కాల్ బటన్ ప్రవర్తనను ఎంచుకోండి, ప్రెస్‌లను చర్యలకు మ్యాప్ చేయండి. మ్యాప్ చేసిన చర్యలు ఈ పరికరానికి మాత్రమే వర్తిస్తాయి, మరియు హెడ్‌ఫోన్‌లు నేరుగా నిర్వహించే బదులు యాప్ ప్రెస్‌ను అడ్డుకోవడానికి అనుమతిస్తాయి.</string>

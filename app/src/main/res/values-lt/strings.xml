@@ -533,7 +533,6 @@
     <string name="device_settings_connected_device_call">Skambučio metu</string>
     <string name="device_settings_connected_device_media">Groja medija</string>
     <string name="device_settings_noise_control_label">Triukšmo valdymas</string>
-    <string name="device_settings_eq_label">Ekvalaizeris</string>
     <string name="press_controls_title">Paspaudimo valdikliai</string>
     <string name="press_controls_nav_description">Tinkinti paspaudimo elgseną ir priskirti paspaudimams veiksmus</string>
     <string name="press_controls_description">Pakoreguok, kaip aptinkami paspaudimai, pasirink skambučio mygtuko elgseną ir susiek paspaudimus su veiksmais. Priskirti veiksmai taikomi tik šiam įrenginiui ir leidžia programai perimti paspaudimą, užuot leidus ausinėms jį apdoroti savarankiškai.</string>

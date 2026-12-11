@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">Чалуу учурунда</string>
     <string name="device_settings_connected_device_media">Медиа ойнотулууда</string>
     <string name="device_settings_noise_control_label">Ызы-чуу башкаруу</string>
-    <string name="device_settings_eq_label">Эквалайзер</string>
     <string name="press_controls_title">Басуу башкаруу</string>
     <string name="press_controls_nav_description">Басуу жүрүмүн және басууларды акцияларга бәлүү</string>
     <string name="press_controls_description">Басууларды аныктоону тууралоо, чалуу баскычынын жүрүм-турумун тандоо жана басууларды аракеттерге байланыштыруу. Байланышкан аракеттер ушул түзмөккө гана колдонулат жана колдонмо басууну кулакчындар өзү иштетпестен, өзү кармап калат.</string>

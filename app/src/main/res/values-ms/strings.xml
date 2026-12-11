@@ -512,7 +512,6 @@
     <string name="device_settings_connected_device_call">Dalam panggilan</string>
     <string name="device_settings_connected_device_media">Memainkan media</string>
     <string name="device_settings_noise_control_label">Kawalan Hingar</string>
-    <string name="device_settings_eq_label">Penyama</string>
     <string name="press_controls_title">Kawalan Tekan</string>
     <string name="press_controls_nav_description">Laraskan gelagat tekan dan petakan tekanan kepada tindakan</string>
     <string name="press_controls_description">Laraskan cara tekanan dikesan, pilih gelagat butang panggilan, dan petakan tekanan kepada tindakan. Tindakan yang dipetakan hanya digunakan untuk peranti ini dan membolehkan apl memintas tekanan dan bukannya dikendalikan oleh fon kepala secara asli.</string>

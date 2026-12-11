@@ -533,7 +533,6 @@
     <string name="device_settings_connected_device_call">У дзвінку</string>
     <string name="device_settings_connected_device_media">Відтворення медіа</string>
     <string name="device_settings_noise_control_label">Керування шумом</string>
-    <string name="device_settings_eq_label">Еквалайзер</string>
     <string name="press_controls_title">Керування натисканнями</string>
     <string name="press_controls_nav_description">Налаштуйте поведінку натискань та призначте натискання діям</string>
     <string name="press_controls_description">Налаштуйте розпізнавання натискань, поведінку кнопки виклику та призначення дій на натискання. Призначені дії діють лише для цього пристрою й дозволяють застосунку перехоплювати натискання замість того, щоб навушники обробляли його самостійно.</string>

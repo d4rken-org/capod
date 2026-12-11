@@ -547,7 +547,6 @@
     <string name="device_settings_connected_device_call">في مكالمة</string>
     <string name="device_settings_connected_device_media">تشغيل الوسائط</string>
     <string name="device_settings_noise_control_label">التحكم بالضوضاء</string>
-    <string name="device_settings_eq_label">المعادل الصوتي</string>
     <string name="press_controls_title">عناصر التحكم بالضغط</string>
     <string name="press_controls_nav_description">ضبط سلوك الضغط وتعيين الضغطات للإجراءات</string>
     <string name="press_controls_description">اضبط طريقة اكتشاف الضغطات، واختر سلوك زر المكالمات، واربط الضغطات بالإجراءات. تنطبق الإجراءات المربوطة على هذا الجهاز فقط، وتتيح للتطبيق اعتراض الضغطة بدلاً من أن تتولاها السماعات بشكل أصلي.</string>

@@ -517,7 +517,6 @@
     <string name="device_settings_connected_device_call">In einem Anruf</string>
     <string name="device_settings_connected_device_media">Medien werden abgespielt</string>
     <string name="device_settings_noise_control_label">Geräuschkontrolle</string>
-    <string name="device_settings_eq_label">Equalizer</string>
     <string name="press_controls_title">Tastensteuerung</string>
     <string name="press_controls_nav_description">Tastenverhalten anpassen und Tasten Aktionen zuweisen</string>
     <string name="press_controls_description">Passe die Erkennung von Tastendrücken an, lege das Verhalten der Ruftaste fest und ordne Tastendrücke bestimmten Aktionen zu. Die zugewiesenen Aktionen gelten nur für dieses Gerät und ermöglichen es der App, den Tastendruck abzufangen, anstatt dass die Kopfhörer ihn nativ verarbeiten.</string>

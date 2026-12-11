@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">Զանգի ընթացքում</string>
     <string name="device_settings_connected_device_media">Նվագում ե մեդիա</string>
     <string name="device_settings_noise_control_label">Աղմուկի կառավարում</string>
-    <string name="device_settings_eq_label">Էկվալայզեր</string>
     <string name="press_controls_title">Սեղմումների կառավարում</string>
     <string name="press_controls_nav_description">Կարգավորել սեղմումների վարքը և կապել սեղմումները գործողություններին</string>
     <string name="press_controls_description">Կարգավորիր, թե ինչպես են հայտնաբերվում սեղմումները, ընտրիր զանգի կոճակի վարքը և քարտեզագրիր սեղմումները գործողությունների։ Քարտեզագրված գործողությունները վերաբերում են միայն այս սարքին և թույլ են տալիս հավելվածին գրավել սեղմումը, այլ ոչ թե ականջակալներին այն բնականաբար մշակել։</string>

@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">I ett samtal</string>
     <string name="device_settings_connected_device_media">Spelar media</string>
     <string name="device_settings_noise_control_label">Brusstyrning</string>
-    <string name="device_settings_eq_label">Equalizer</string>
     <string name="press_controls_title">Tryckkontroller</string>
     <string name="press_controls_nav_description">Ställ in tryckkänslighet och mappa tryck till åtgärder</string>
     <string name="press_controls_description">Justera hur tryckningar identifieras, välj beteende för samtalsknappen och koppla tryckningar till åtgärder. Kopplade åtgärder gäller bara för den här enheten och låter appen fånga tryckningen i stället för att hörlurarna hanterar den själva.</string>

@@ -572,7 +572,7 @@ fun DeviceSettingsScreen(
                     !pmeConfig.isAllZero
                 ) {
                     item("eq_section") {
-                        SettingsSection(title = stringResource(R.string.device_settings_eq_label)) {
+                        SettingsSection(title = stringResource(R.string.device_settings_equalizer_label)) {
                             EqBarsChart(
                                 sets = pmeConfig.sets,
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),

@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">En in clom</string>
     <string name="device_settings_connected_device_media">En reproducziun da media</string>
     <string name="device_settings_noise_control_label">Controlla dal bumbac</string>
-    <string name="device_settings_eq_label">Egalisader</string>
     <string name="press_controls_title">Controlla da pressiun</string>
     <string name="press_controls_nav_description">Regler il cumportament da pressiun e assignar pressiuns ad acziuns</string>
     <string name="press_controls_description">Regla co che pressadas vegnan recognuschidas, tscherna il cumportament dal buttun per telefonadas e attribuescha pressadas ad acziuns. Las acziuns attribuidas valan mo per quest apparat e lasclan che l\'app interceptia la pressa, invece che ch\'ils auricularis la tractian directamain.</string>

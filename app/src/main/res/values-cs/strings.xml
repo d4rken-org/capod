@@ -533,7 +533,6 @@
     <string name="device_settings_connected_device_call">Probíhá hovor</string>
     <string name="device_settings_connected_device_media">Přehrává média</string>
     <string name="device_settings_noise_control_label">Ovládání zvuku</string>
-    <string name="device_settings_eq_label">Ekvalizér</string>
     <string name="press_controls_title">Ovládání stisku</string>
     <string name="press_controls_nav_description">Nastavte chování stisku a přiřaďte stisky k akcím</string>
     <string name="press_controls_description">Nastav, jak se stisky rozpoznávají, zvol chování tlačítka pro hovory a přiřaď stisky k akcím. Přiřazené akce platí jen pro toto zařízení a umožňují aplikaci zachytit stisk namísto toho, aby ho zpracovala sluchátka nativně.</string>

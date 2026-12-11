@@ -512,7 +512,6 @@
     <string name="device_settings_connected_device_call">ໃນການເຈຮາ</string>
     <string name="device_settings_connected_device_media">ກຳລັງເລ່ນສື່ໂກສນ</string>
     <string name="device_settings_noise_control_label">ການຄວບຄຸມເສີງຣົບກວນ</string>
-    <string name="device_settings_eq_label">ໂງວິດປິປ</string>
     <string name="press_controls_title">ການຄວບຄຸມການກົດ</string>
     <string name="press_controls_nav_description">ປັບປຸງການທຳງານກົດແລະແບ່ງກົດເປັນການກະທຳ</string>
     <string name="press_controls_description">ປັບວິທີກວດຈັບການກົດ, ເລືອກພຶດຕິກຳປຸ່ມໂທ ແລະ ກຳນົດການກົດໃຫ້ເປັນຄຳສັ່ງ. ຄຳສັ່ງທີ່ກຳນົດໄວ້ໃຊ້ໄດ້ກັບອຸປະກອນນີ້ເທົ່ານັ້ນ ແລະ ໃຫ້ແອັບດັກຈັບການກົດແທນທີ່ຫູຟັງຈະຈັດການເອງ.</string>

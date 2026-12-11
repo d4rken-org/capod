@@ -526,7 +526,6 @@
     <string name="device_settings_connected_device_call">בשיחה</string>
     <string name="device_settings_connected_device_media">משידר מדיה</string>
     <string name="device_settings_noise_control_label">בקרת רעש</string>
-    <string name="device_settings_eq_label">אקוולייזר</string>
     <string name="press_controls_title">בקרות לחיצה</string>
     <string name="press_controls_nav_description">כוון את אופן הזיהוי ומפה לחיצות לפעולות</string>
     <string name="press_controls_description">כוונון זיהוי הלחיצות, בחירת התנהגות כפתור השיחה ומיפוי לחיצות לפעולות. פעולות ממופות חלות על מכשיר זה בלבד ומאפשרות לאפליקציה ליירט את הלחיצה, במקום שהאוזניות יטפלו בה באופן מקורי.</string>

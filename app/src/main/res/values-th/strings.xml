@@ -512,7 +512,6 @@
     <string name="device_settings_connected_device_call">กำลังโทร</string>
     <string name="device_settings_connected_device_media">กำลังเล่นมีเดีย</string>
     <string name="device_settings_noise_control_label">การควบคุมเสียงรบกวน</string>
-    <string name="device_settings_eq_label">อีควอไลเซอร์</string>
     <string name="press_controls_title">การควบคุมการกด</string>
     <string name="press_controls_nav_description">ปรับพฤติกรรมการกดและกำหนดการกดให้กับการกระทำ</string>
     <string name="press_controls_description">ปรับวิธีตรวจจับการกด เลือกการทำงานของปุ่มโทร และกำหนดการกดให้เป็นการทำงาน การทำงานที่กำหนดจะใช้กับอุปกรณ์นี้เท่านั้น และให้แอปรับการกดแทนหูฟังที่จัดการเองโดยตรง</string>

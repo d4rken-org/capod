@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">ഒരു കോളിൽ</string>
     <string name="device_settings_connected_device_media">മീഡിയ പ്ലേ ചെയ്യുന്നു</string>
     <string name="device_settings_noise_control_label">നോയ്‌സ് കണ്ട്രോൾ</string>
-    <string name="device_settings_eq_label">ഇക്വലൈസർ</string>
     <string name="press_controls_title">പ്രെസ് കണ്ട്രോർസ്</string>
     <string name="press_controls_nav_description">പ്രെസ് പെരുമാറ്റം ക്രമീകരിക്കുകയും പ്രെസുകൾ ആക്ഷനുകളിലേക്ക് മാപ്പ് ചെയ്യുകയും ചെയ്യുക</string>
     <string name="press_controls_description">അമർത്തലുകൾ തിരിച്ചറിയുന്ന രീതി ക്രമീകരിക്കുക, കോൾ ബട്ടണിന്റെ പ്രവർത്തനം തിരഞ്ഞെടുക്കുക, അമർത്തലുകളെ പ്രവർത്തനങ്ങളുമായി ബന്ധിപ്പിക്കുക. ബന്ധിപ്പിച്ച പ്രവർത്തനങ്ങൾ ഈ ഉപകരണത്തിന് മാത്രം ബാധകമാണ്, ഹെഡ്‌ഫോണുകൾ സ്വാഭാവികമായി കൈകാര്യം ചെയ്യുന്നതിനു പകരം അമർത്തൽ ആപ്പ് തടഞ്ഞെടുക്കും.</string>

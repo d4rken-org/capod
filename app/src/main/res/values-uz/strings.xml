@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">Qo\'ng\'iroqda</string>
     <string name="device_settings_connected_device_media">Media ijro etilmoqda</string>
     <string name="device_settings_noise_control_label">Shovqin nazorati</string>
-    <string name="device_settings_eq_label">Ekvalayzер</string>
     <string name="press_controls_title">Bosish boshqaruvi</string>
     <string name="press_controls_nav_description">Bosish xatti-harakatini sozlang va bosishlarga amallar belgilang</string>
     <string name="press_controls_description">Bosishlar qanday aniqlanishini sozlang, qo\'ng\'iroq tugmasi xatti-harakatini tanlang va bosishlarni amallarga bog\'lang. Bog\'langan amallar faqat shu qurilmaga tegishli bo\'ladi va bosishni quloqchinlar emas, ilova o\'zi qabul qiladi.</string>

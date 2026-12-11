@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">Σε κλήση</string>
     <string name="device_settings_connected_device_media">Αναπαραγωγή πολυμέσων</string>
     <string name="device_settings_noise_control_label">Έλεγχος Θορύβου</string>
-    <string name="device_settings_eq_label">Ισοσταθμιστής</string>
     <string name="press_controls_title">Έλεγχοι Πίεσης</string>
     <string name="press_controls_nav_description">Ρύθμιση συμπεριφοράς πίεσης και αντιστοίχιση πιέσεων σε ενέργειες</string>
     <string name="press_controls_description">Ρύθμιση της ανίχνευσης πατημάτων, επιλογή της συμπεριφοράς του κουμπιού κλήσης και αντιστοίχιση πατημάτων σε ενέργειες. Οι αντιστοιχισμένες ενέργειες ισχύουν μόνο για αυτή τη συσκευή και επιτρέπουν στην εφαρμογή να αναχαιτίζει το πάτημα αντί να το διαχειρίζονται τα ακουστικά.</string>

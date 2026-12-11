@@ -512,7 +512,6 @@
     <string name="device_settings_connected_device_call">通話中</string>
     <string name="device_settings_connected_device_media">メディア再生中</string>
     <string name="device_settings_noise_control_label">ノイズコントロール</string>
-    <string name="device_settings_eq_label">イコライザー</string>
     <string name="press_controls_title">プレスコントロール</string>
     <string name="press_controls_nav_description">プレスの挙動を調整し、プレスにアクションを割り当てる</string>
     <string name="press_controls_description">プレスの検出方法を調整し、通話ボタンの動作を選んで、プレスに操作を割り当てます。割り当てた操作はこのデバイスにのみ適用され、イヤホン本来の動作の代わりにアプリがプレスを処理します。</string>

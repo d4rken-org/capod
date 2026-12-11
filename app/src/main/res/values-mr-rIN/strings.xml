@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">कॉलमध्ये</string>
     <string name="device_settings_connected_device_media">मीडिया प्ले होत आहे</string>
     <string name="device_settings_noise_control_label">आवाज नियंत्रण</string>
-    <string name="device_settings_eq_label">इक्वलायझर</string>
     <string name="press_controls_title">प्रेस नियंत्रणे</string>
     <string name="press_controls_nav_description">प्रेस वर्तन सुधारा आणि प्रेसेस क्रियांशी जोडा</string>
     <string name="press_controls_description">दाबण्याची ओळख कशी व्हावी ते सेट करा, कॉल बटणाचे वर्तन निवडा आणि दाबण्यांना कृतींशी जोडा. जोडलेल्या कृती फक्त या डिव्हाइसवर लागू होतात आणि हेडफोन्स स्वतः दाबण्याची प्रक्रिया करण्याऐवजी अ‍ॅप दाबण्याची प्रक्रिया स्वतः थांबवते.</string>

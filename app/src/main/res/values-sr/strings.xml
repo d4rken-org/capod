@@ -526,7 +526,6 @@
     <string name="device_settings_connected_device_call">У позиву</string>
     <string name="device_settings_connected_device_media">Пушта медијум</string>
     <string name="device_settings_noise_control_label">Контрола буке</string>
-    <string name="device_settings_eq_label">Еквалаизер</string>
     <string name="press_controls_title">Контроле притиска</string>
     <string name="press_controls_nav_description">Подешавање понашања притиска и мапирање притисака на акције</string>
     <string name="press_controls_description">Подеси препознавање притисака, изабери понашање дугмета за позив и повежи притиске с радњама. Повезане радње важе само за овај уређај и омогућавају апликацији да пресретне притисак уместо слушалица.</string>

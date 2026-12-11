@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">Aramada</string>
     <string name="device_settings_connected_device_media">Medya oynatılıyor</string>
     <string name="device_settings_noise_control_label">Gürültü Kontrolü</string>
-    <string name="device_settings_eq_label">Ekolayzer</string>
     <string name="press_controls_title">Basma Kontrolleri</string>
     <string name="press_controls_nav_description">Basma davranışını ayarlayın ve basmalara eylem atayın</string>
     <string name="press_controls_description">Basmaların nasıl algılanacağını ayarlayın, arama düğmesi davranışını seçin ve basmaları eylemlere eşleyin. Eşlenen eylemler yalnızca bu cihaz için geçerlidir ve basmayı kulaklık yerel olarak işlemek yerine uygulamanın yakalamasını sağlar.</string>
