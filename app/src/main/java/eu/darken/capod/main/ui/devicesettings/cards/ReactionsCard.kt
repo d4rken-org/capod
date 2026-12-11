@@ -6,6 +6,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.Message
 import androidx.compose.material.icons.automirrored.twotone.VolumeDown
 import androidx.compose.material.icons.twotone.BluetoothConnected
+import androidx.compose.material.icons.twotone.Face
 import androidx.compose.material.icons.twotone.Hearing
 import androidx.compose.material.icons.twotone.LooksOne
 import androidx.compose.material.icons.twotone.Nightlight
@@ -64,6 +65,8 @@ internal fun ReactionsCard(
     onAutoConnectConditionChange: (AutoConnectCondition) -> Unit = {},
     onShowPopUpOnCaseOpenChange: (Boolean) -> Unit = {},
     onShowPopUpOnConnectionChange: (Boolean) -> Unit = {},
+    headGesturesSupported: Boolean = false,
+    onHeadGesturesChange: (Boolean) -> Unit = {},
     onOpenIssueTracker: () -> Unit = {},
 ) {
     val reactions = device.reactions
@@ -207,6 +210,14 @@ internal fun ReactionsCard(
                 ReactionsDivider()
             }
         }
+        if (headGesturesSupported || reactions.headGestures) {
+            HeadGesturesSwitch(
+                checked = reactions.headGestures,
+                isPro = isPro,
+                onCheckedChange = onHeadGesturesChange,
+            )
+            ReactionsDivider()
+        }
         SettingsSwitchItem(
             icon = Icons.TwoTone.BluetoothConnected,
             title = stringResource(R.string.settings_autoconnect_label),
@@ -276,6 +287,22 @@ internal fun ReactionsCard(
             onDismiss = { showAutoConnectConditionDialog = false },
         )
     }
+}
+
+@Composable
+internal fun HeadGesturesSwitch(
+    checked: Boolean,
+    isPro: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    SettingsSwitchItem(
+        icon = Icons.TwoTone.Face,
+        title = stringResource(R.string.device_settings_head_gestures_label),
+        subtitle = stringResource(R.string.device_settings_head_gestures_description),
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        requiresUpgrade = !isPro,
+    )
 }
 
 @Composable

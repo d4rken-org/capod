@@ -193,7 +193,7 @@ internal class AapSettingsCoordinator(
                 )
             }
 
-            is AapCommand.SetHeartRateMonitor, is AapCommand.HeartRateStream -> return null
+            is AapCommand.SetHeartRateMonitor, is AapCommand.HeartRateStream, is AapCommand.MotionStream -> return null
         }
         return baseState.withSetting(updated.first, updated.second).copy(lastMessageAt = timeSource.now())
     }
@@ -228,6 +228,6 @@ internal class AapSettingsCoordinator(
         }
 
         is AapCommand.SetDeviceName -> null
-        is AapCommand.SetHeartRateMonitor, is AapCommand.HeartRateStream -> null
+        is AapCommand.SetHeartRateMonitor, is AapCommand.HeartRateStream, is AapCommand.MotionStream -> null
     }
 }

@@ -14,6 +14,8 @@ import androidx.compose.material.icons.twotone.BluetoothConnected
 import androidx.compose.material.icons.twotone.Layers
 import androidx.compose.material.icons.twotone.MyLocation
 import androidx.compose.material.icons.twotone.Notifications
+import androidx.compose.material.icons.twotone.Phone
+import androidx.compose.material.icons.twotone.PhoneInTalk
 import androidx.compose.material.icons.twotone.ShareLocation
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -104,4 +106,6 @@ private fun Permission.iconVector(): ImageVector = when (this) {
     Permission.IGNORE_BATTERY_OPTIMIZATION -> Icons.TwoTone.BatterySaver
     Permission.SYSTEM_ALERT_WINDOW -> Icons.TwoTone.Layers
     Permission.POST_NOTIFICATIONS -> Icons.TwoTone.Notifications
+    Permission.READ_PHONE_STATE -> Icons.TwoTone.Phone
+    Permission.ANSWER_PHONE_CALLS -> Icons.TwoTone.PhoneInTalk
 }

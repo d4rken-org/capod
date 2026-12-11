@@ -13,10 +13,12 @@ import eu.darken.capod.pods.core.apple.aap.protocol.AapCommand
 import eu.darken.capod.pods.core.apple.aap.protocol.AapDeviceProfile
 import eu.darken.capod.pods.core.apple.aap.protocol.ConversationAwarenessEvent
 import eu.darken.capod.pods.core.apple.aap.protocol.KeyExchangeResult
+import eu.darken.capod.pods.core.apple.aap.protocol.RtBuddyMotion
 import eu.darken.capod.pods.core.apple.aap.protocol.StemPressEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -84,6 +86,16 @@ class AapConnectionManager @Inject constructor(
         MutableSharedFlow<Pair<BluetoothAddress, ConversationAwarenessEvent>>(extraBufferCapacity = 16)
     val conversationalAwarenessEvents: SharedFlow<Pair<BluetoothAddress, ConversationAwarenessEvent>> =
         _conversationalAwarenessEvents.asSharedFlow()
+
+    /**
+     * Head-motion samples while a [AapCommand.MotionStream] runs, tagged with the session that
+     * produced them so a consumer can tell a reconnect at the same address apart.
+     */
+    private val _motionSamples = MutableSharedFlow<AapMotionSample>(
+        extraBufferCapacity = 64,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST,
+    )
+    val motionSamples: SharedFlow<AapMotionSample> = _motionSamples.asSharedFlow()
 
     /** Emits when a SetAncMode(OFF) command was rejected by the device (inferred by the engine). */
     private val _offRejectedEvents = MutableSharedFlow<BluetoothAddress>(extraBufferCapacity = 16)
@@ -159,6 +171,13 @@ class AapConnectionManager @Inject constructor(
                 }
             }
 
+            // Forward head-motion samples, tagged with this connection's session (child coroutine)
+            launch {
+                connection.motionSamples.collect { received ->
+                    _motionSamples.tryEmit(AapMotionSample(address, received.sessionId, received.sample, received.receivedAtMs))
+                }
+            }
+
             // Forward OFF-rejection events from this connection (child coroutine)
             launch {
                 connection.offRejected.collect {
@@ -218,6 +237,14 @@ class AapConnectionManager @Inject constructor(
         connection.send(command, expectedSessionId)
     }
 }
+
+/** A head-motion sample from the session [sessionId] at [address], [receivedAtMs] in elapsed realtime. */
+data class AapMotionSample(
+    val address: BluetoothAddress,
+    val sessionId: Long?,
+    val sample: RtBuddyMotion.Frame.Sample,
+    val receivedAtMs: Long,
+)
 
 /**
  * Emitted on an unintentional AAP disconnect. [wasEverReady] tells the reconnect layer whether this

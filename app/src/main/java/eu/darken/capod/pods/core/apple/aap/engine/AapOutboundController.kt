@@ -66,13 +66,14 @@ internal class AapOutboundController(
         //  - Rename is a user-initiated metadata change, independent of wear state.
         //  - Charge cap (setting 0x3B) is toggled while pods sit in the closed case; queueing
         //    it until worn would make the toggle look broken for its main use case.
-        //  - Heart-rate monitor enable (0x30) and stream START/STOP are stream setup and
-        //    teardown, not settings: a STOP must not wait for the next wear, and the queue's
-        //    per-class dedupe would merge a START with a later STOP.
+        //  - Heart-rate monitor enable (0x30) and heart-rate/motion stream START/STOP are stream
+        //    setup and teardown, not settings: a STOP must not wait for the next wear, and the
+        //    queue's per-class dedupe would merge a START with a later STOP.
         val bypassesEarGating = command is AapCommand.SetDeviceName ||
             command is AapCommand.SetDynamicEndOfCharge ||
             command is AapCommand.SetHeartRateMonitor ||
-            command is AapCommand.HeartRateStream
+            command is AapCommand.HeartRateStream ||
+            command is AapCommand.MotionStream
         if (!bypassesEarGating) {
             val earDetection = podState.setting<AapSetting.EarDetection>()
             if (earDetection != null && !earDetection.isEitherPodInEar) {

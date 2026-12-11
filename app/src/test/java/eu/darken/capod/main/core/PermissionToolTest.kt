@@ -1,6 +1,7 @@
 package eu.darken.capod.main.core
 
 import eu.darken.capod.common.permissions.Permission
+import eu.darken.capod.pods.core.apple.PodModel
 import eu.darken.capod.profiles.core.AppleDeviceProfile
 import eu.darken.capod.reaction.core.stem.StemAction
 import eu.darken.capod.reaction.core.stem.StemActionsConfig
@@ -25,16 +26,19 @@ class PermissionToolTest : BaseTest() {
             Permission.IGNORE_BATTERY_OPTIMIZATION,
             MonitorMode.ALWAYS,
             overlayNeeded = false,
+            headGesturesNeeded = false,
         ) shouldBe true
         PermissionTool.isApplicable(
             Permission.IGNORE_BATTERY_OPTIMIZATION,
             MonitorMode.AUTOMATIC,
             overlayNeeded = false,
+            headGesturesNeeded = false,
         ) shouldBe false
         PermissionTool.isApplicable(
             Permission.IGNORE_BATTERY_OPTIMIZATION,
             MonitorMode.MANUAL,
             overlayNeeded = false,
+            headGesturesNeeded = false,
         ) shouldBe false
     }
 
@@ -44,16 +48,19 @@ class PermissionToolTest : BaseTest() {
             Permission.ACCESS_BACKGROUND_LOCATION,
             MonitorMode.ALWAYS,
             overlayNeeded = false,
+            headGesturesNeeded = false,
         ) shouldBe true
         PermissionTool.isApplicable(
             Permission.ACCESS_BACKGROUND_LOCATION,
             MonitorMode.AUTOMATIC,
             overlayNeeded = false,
+            headGesturesNeeded = false,
         ) shouldBe false
         PermissionTool.isApplicable(
             Permission.ACCESS_BACKGROUND_LOCATION,
             MonitorMode.MANUAL,
             overlayNeeded = false,
+            headGesturesNeeded = false,
         ) shouldBe false
     }
 
@@ -63,11 +70,13 @@ class PermissionToolTest : BaseTest() {
             Permission.SYSTEM_ALERT_WINDOW,
             MonitorMode.AUTOMATIC,
             overlayNeeded = true,
+            headGesturesNeeded = false,
         ) shouldBe true
         PermissionTool.isApplicable(
             Permission.SYSTEM_ALERT_WINDOW,
             MonitorMode.ALWAYS,
             overlayNeeded = false,
+            headGesturesNeeded = false,
         ) shouldBe false
     }
 
@@ -79,6 +88,7 @@ class PermissionToolTest : BaseTest() {
                 Permission.SYSTEM_ALERT_WINDOW,
                 mode,
                 overlayNeeded = true,
+                headGesturesNeeded = false,
             ) shouldBe true
         }
     }
@@ -87,10 +97,10 @@ class PermissionToolTest : BaseTest() {
     fun `mode-gated permissions don't depend on popup state`() {
         // IGNORE_BATTERY_OPTIMIZATION and ACCESS_BACKGROUND_LOCATION gate on mode only.
         listOf(Permission.IGNORE_BATTERY_OPTIMIZATION, Permission.ACCESS_BACKGROUND_LOCATION).forEach { perm ->
-            PermissionTool.isApplicable(perm, MonitorMode.ALWAYS, overlayNeeded = true) shouldBe true
-            PermissionTool.isApplicable(perm, MonitorMode.ALWAYS, overlayNeeded = false) shouldBe true
-            PermissionTool.isApplicable(perm, MonitorMode.AUTOMATIC, overlayNeeded = true) shouldBe false
-            PermissionTool.isApplicable(perm, MonitorMode.AUTOMATIC, overlayNeeded = false) shouldBe false
+            PermissionTool.isApplicable(perm, MonitorMode.ALWAYS, overlayNeeded = true, headGesturesNeeded = false) shouldBe true
+            PermissionTool.isApplicable(perm, MonitorMode.ALWAYS, overlayNeeded = false, headGesturesNeeded = false) shouldBe true
+            PermissionTool.isApplicable(perm, MonitorMode.AUTOMATIC, overlayNeeded = true, headGesturesNeeded = false) shouldBe false
+            PermissionTool.isApplicable(perm, MonitorMode.AUTOMATIC, overlayNeeded = false, headGesturesNeeded = false) shouldBe false
         }
     }
 
@@ -101,15 +111,46 @@ class PermissionToolTest : BaseTest() {
         val unconditional = Permission.entries.filter {
             it != Permission.IGNORE_BATTERY_OPTIMIZATION &&
                 it != Permission.ACCESS_BACKGROUND_LOCATION &&
-                it != Permission.SYSTEM_ALERT_WINDOW
+                it != Permission.SYSTEM_ALERT_WINDOW &&
+                it != Permission.READ_PHONE_STATE &&
+                it != Permission.ANSWER_PHONE_CALLS
         }
         for (perm in unconditional) {
             for (mode in MonitorMode.entries) {
                 for (popups in listOf(true, false)) {
-                    PermissionTool.isApplicable(perm, mode, popups) shouldBe true
+                    PermissionTool.isApplicable(perm, mode, popups, headGesturesNeeded = false) shouldBe true
                 }
             }
         }
+    }
+
+    @Test
+    fun `phone permissions are applicable only with head gestures enabled`() {
+        listOf(Permission.READ_PHONE_STATE, Permission.ANSWER_PHONE_CALLS).forEach { perm ->
+            for (mode in MonitorMode.entries) {
+                PermissionTool.isApplicable(perm, mode, overlayNeeded = false, headGesturesNeeded = true) shouldBe true
+                PermissionTool.isApplicable(perm, mode, overlayNeeded = true, headGesturesNeeded = false) shouldBe false
+            }
+        }
+    }
+
+    @Test
+    fun `head gesture permissions are needed when a profile enables them`() {
+        PermissionTool.needsHeadGesturePermissions(listOf(AppleDeviceProfile(label = "Test"))) shouldBe false
+        PermissionTool.needsHeadGesturePermissions(
+            listOf(
+                AppleDeviceProfile(label = "A"),
+                AppleDeviceProfile(label = "B", model = PodModel.AIRPODS_PRO2_USBC, headGestures = true),
+            )
+        ) shouldBe true
+    }
+
+    @Test
+    fun `head gesture permissions follow the toggle even when the stored model is unknown`() {
+        // The auto-created default profile has no model; the live pod still decides the switch.
+        PermissionTool.needsHeadGesturePermissions(
+            listOf(AppleDeviceProfile(label = "A", model = PodModel.UNKNOWN, headGestures = true))
+        ) shouldBe true
     }
 
     @Test

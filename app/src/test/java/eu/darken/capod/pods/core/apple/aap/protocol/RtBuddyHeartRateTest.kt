@@ -1,7 +1,7 @@
 package eu.darken.capod.pods.core.apple.aap.protocol
 
 import eu.darken.capod.pods.core.apple.PodModel
-import eu.darken.capod.pods.core.apple.aap.protocol.RtBuddyHeartRate.Proto
+import eu.darken.capod.pods.core.apple.aap.protocol.RtBuddy.Proto
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
@@ -99,7 +99,7 @@ class RtBuddyHeartRateTest : BaseTest() {
     @Test
     fun `non-RTBuddy 0x17 payloads are ignored`() {
         val serviceDirectory = byteArrayOf(0xFE.toByte(), 0x00, 0x00, 0x06, 0x41, 0x50, 0x00, 0x00)
-        RtBuddyHeartRate.isRtBuddyFrame(serviceDirectory) shouldBe false
+        RtBuddy.isFrame(serviceDirectory) shouldBe false
         RtBuddyHeartRate.decode(serviceDirectory, heartRateServiceId = 20).shouldBeEmpty()
     }
 
