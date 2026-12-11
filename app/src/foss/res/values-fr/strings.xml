@@ -4,18 +4,18 @@
     <string name="upgrade_foss_sponsor_action">Soutenir le développement</string>
     <string name="upgrade_foss_sponsor_subtitle">Pas de publicités. Pas de suivi à la trace. Pas de dépendance à Google Play.</string>
     <string name="upgrade_foss_sponsor_returned_early">Déjà de retour ? Votre soutien maintient CAPod en vie.</string>
-    <string name="upgrade_foss_supporter_since">Soutien depuis %s</string>
-    <string name="upgrade_foss_supporter_thanks">Merci de soutenir le développement de CAPod !</string>
-    <string name="upgrade_foss_sponsor_again_action">Ouvrir la page de parrainage</string>
+    <string name="upgrade_foss_supporter_since">Vous soutenez CAPod depuis %s</string>
+    <string name="upgrade_foss_supporter_thanks">Merci de soutenir le développement de CAPod !</string>
+    <string name="upgrade_foss_sponsor_again_action">Ouvrir la page de soutien</string>
     <string name="upgrade_foss_sponsor_label">Soutenir CAPod</string>
-    <string name="settings_upgrade_status_description">Votre statut de supporter.</string>
+    <string name="settings_upgrade_status_description">État de votre soutien à CAPod.</string>
     <string name="upgrade_screen_why_title">Avantages de la mise à niveau</string>
     <string name="upgrade_screen_how_title">Comment aider</string>
-    <string name="upgrade_screen_how_body">Devenez mécène et soutenez le développement. Touchez le bouton ci-dessous pour activer toutes les fonctions supplémentaires et ouvrir mon profil GitHub Sponsors.</string>
+    <string name="upgrade_screen_how_body">Devenez mécène et soutenez le développement. Touchez le bouton ci-dessous pour activer toutes les fonctions supplémentaires et ouvrir mon profil « GitHub Sponsors ».</string>
     <string name="upgrade_screen_status_free_title">Version gratuite</string>
-    <string name="upgrade_screen_status_free_body">Vous utilisez la version gratuite de CAPod. Des fonctionnalités supplémentaires peuvent être déverrouillées en soutenant le développement.</string>
+    <string name="upgrade_screen_status_free_body">Vous utilisez la version gratuite de CAPod. Votre soutien au développement vous permet de débloquer des fonctions supplémentaires.</string>
     <string name="upgrade_screen_status_free_action">Voir les options de mise à niveau</string>
     <string name="upgrade_screen_status_upgraded_title">Mise à niveau active</string>
-    <string name="upgrade_screen_recurring_title">Gardez ça en route</string>
-    <string name="upgrade_screen_recurring_body">CAPod continue à évoluer grâce aux mises à jour et aux corrections. Si vous souhaitez soutenir cela, envisagez un don récurrent via GitHub Sponsors.</string>
+    <string name="upgrade_screen_recurring_title">Poursuivre votre soutien</string>
+    <string name="upgrade_screen_recurring_body">CAPod continue d’évoluer grâce aux mises à jour et aux corrections. Si vous souhaitez contribuer à cette évolution, envisagez un don régulier sur « GitHub Sponsors ».</string>
 </resources>
