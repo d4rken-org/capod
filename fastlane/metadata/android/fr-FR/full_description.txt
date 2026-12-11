@@ -1,18 +1,18 @@
 CAPod est une appli d’accompagnement pour les AirPods.
 
-Caractéristiques :
+Fonctions :
 
-* Niveau de chargement des piles des AirPods et des étuis.
+* Niveau de batterie des écouteurs et de leurs étuis.
 * État de chargement des AirPods et de l’étui.
 * Renseignements supplémentaires sur la connexion, le microphone et l’étui.
-* Peut se connecter à tous les appareils à proximité et les présenter.
-* Détection de la mise en oreille avec lecture et pause automatiques.
+* Peut détecter et afficher tous les appareils à proximité.
+* Détection du port des écouteurs avec lecture et pause automatiques.
 * Connecter automatiquement l’appareil et les AirPods.
-* Afficher une fenêtre surgissante à l’ouverture de l’étui.
+* Afficher une fenêtre contextuelle à l’ouverture de l’étui.
 
-CAPod est exempt de publicités. Certaines fonctions nécessitent un achat intégré.
+CAPod ne contient aucune publicité. Certaines fonctions nécessitent un achat intégré.
 
-La plupart des Airpods et des appareils Beats sont pris en charge.
+La plupart des AirPods et des appareils Beats sont pris en charge.
 Si votre appareil est semblable à des AirPods, mais n’est pas encore pris en charge, envoyez-moi un courriel.
 
-Avez-vous pensé à une nouvelle fonction ? Contactez-moi.
+Avez-vous pensé à une nouvelle fonction ? Contactez-moi.

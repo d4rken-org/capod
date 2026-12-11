@@ -1,0 +1,1 @@
+CAPod - Android жүйесіндегі AirPods үшін серік қолданба.
