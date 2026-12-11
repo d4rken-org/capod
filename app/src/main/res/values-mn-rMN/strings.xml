@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">Дуудлага дуусгаж байна</string>
     <string name="device_settings_connected_device_media">Медиа тоглуулж байна</string>
     <string name="device_settings_noise_control_label">Чимээ хяналт</string>
-    <string name="device_settings_eq_label">Эквалайзер</string>
     <string name="press_controls_title">Даралтын хяналт</string>
     <string name="press_controls_nav_description">Даралтын зан тохиргуулах</string>
     <string name="press_controls_description">Дарлагыг хэрхэн илрүүлэхийг тохируулж, дуудлагын товчны зан үйлийг сонгож, дарлагыг үйлдэлтэй холбоно. Холбосон үйлдлүүд зөвхөн энэ төхөөрөмжид хамаарч, чихэвчний оронд аппын дарлагыг өөрөө боловсруулна.</string>

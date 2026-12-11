@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">ზარში</string>
     <string name="device_settings_connected_device_media">მედია უკრავს</string>
     <string name="device_settings_noise_control_label">ხმაურის კონტროლი</string>
-    <string name="device_settings_eq_label">ეკვალაიზერი</string>
     <string name="press_controls_title">დაწყების მართვა</string>
     <string name="press_controls_nav_description">დაარეგულირეთ დაწყების სუნთი და დააკავშირეთ დაწყები მოქმედებსთან</string>
     <string name="press_controls_description">დაჭერების ამოცნობის დარეგულირება, ზარის ღილაკის ქცევის არჩევა და დაჭერების მოქმედებებთან დაკავშირება. დაკავშირებული მოქმედებები მხოლოდ ამ მოწყობილობაზე მოქმედებს და აპს საშუალებას აძლევს, დაჭერა თავად დაამუშაოს ყურსასმენების ნაცვლად.</string>

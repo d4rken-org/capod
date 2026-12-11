@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">Numa chamada</string>
     <string name="device_settings_connected_device_media">A reproduzir média</string>
     <string name="device_settings_noise_control_label">Controlo de ruído</string>
-    <string name="device_settings_eq_label">Equalizador</string>
     <string name="press_controls_title">Controlos de Pressão</string>
     <string name="press_controls_nav_description">Ajustar o comportamento das pressões e mapear pressões para ações</string>
     <string name="press_controls_description">Ajusta a forma como as pressões são detetadas, escolhe o comportamento do botão de chamada e associa pressões a ações. As ações associadas aplicam-se só a este dispositivo e permitem que a aplicação intercete a pressão em vez de os auriculares a tratarem nativamente.</string>

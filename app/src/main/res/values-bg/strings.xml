@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">В разговор</string>
     <string name="device_settings_connected_device_media">Възпроизвежда медия</string>
     <string name="device_settings_noise_control_label">Контрол на шума</string>
-    <string name="device_settings_eq_label">Еквалайзер</string>
     <string name="press_controls_title">Контроли за натискане</string>
     <string name="press_controls_nav_description">Настройте поведението при натискане и задайте действия на натисканията</string>
     <string name="press_controls_description">Настройване на разпознаването на натисканията, избор на поведение за бутона за обаждания и свързване на натисканията с действия. Свързаните действия важат само за това устройство и позволяват на приложението да прихване натискането, вместо слушалките да го обработят сами.</string>

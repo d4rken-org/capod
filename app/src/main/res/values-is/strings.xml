@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">Í simátali</string>
     <string name="device_settings_connected_device_media">Spilar mijól</string>
     <string name="device_settings_noise_control_label">Hávaðastjórn</string>
-    <string name="device_settings_eq_label">Jöfnun</string>
     <string name="press_controls_title">Þrlýstingastýringar</string>
     <string name="press_controls_nav_description">Stilltu þrlýstingshegðun og varpáðu þrlýstingum á aðgerðir</string>
     <string name="press_controls_description">Stilltu hvernig ýtingar eru greindar, veldu hvernig símtalshnappurinn virkar og tengdu ýtingar við aðgerðir. Tengdar aðgerðir gilda aðeins fyrir þetta tæki og láta forritið taka á ýtingunni í stað þess að heyrnartólin afgreiði hana sjálf.</string>

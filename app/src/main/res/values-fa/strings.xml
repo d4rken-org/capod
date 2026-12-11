@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">در حال تماس</string>
     <string name="device_settings_connected_device_media">در حال پخش رسانه</string>
     <string name="device_settings_noise_control_label">کنترل نویز</string>
-    <string name="device_settings_eq_label">اکوالایزر</string>
     <string name="press_controls_title">کنترل‌های فشار</string>
     <string name="press_controls_nav_description">تنظیم رفتار فشار و نگاشت فشارها به اقدامات</string>
     <string name="press_controls_description">نحوه تشخیص فشردن‌ها را تنظیم کنید، رفتار دکمه تماس را انتخاب کنید و فشردن‌ها را به کنش‌ها نگاشت کنید. کنش‌های نگاشت‌شده فقط برای این دستگاه اعمال می‌شوند و به برنامه اجازه می‌دهند به‌جای مدیریت بومی توسط هدفون، فشردن را رهگیری کند.</string>

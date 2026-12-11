@@ -46,7 +46,7 @@
     <string name="settings_start_music_on_wear_description">Always tries to play music when you put your pods on, even after a manual pause.</string>
     <string name="settings_eardetection_info_description">If ear detection only works for one pod, this is an Apple limitation. Only the \"primary pod\" (used for microphone) is detected. Configure on Apple devices: Settings → Bluetooth → AirPods → Microphone.</string>
     <string name="settings_autoconnect_label">Auto connect</string>
-    <string name="settings_autoconnect_description">If Android does not automatically connect, we can ask it too. This keeps CAPod monitoring in the background at all times.</string>
+    <string name="settings_autoconnect_description">If Android does not automatically connect, we can ask it to. This keeps CAPod monitoring in the background at all times.</string>
     <string name="settings_autoconnect_info_android12">Auto connect relies on a system feature that Android 12 and newer restricts. It may not work on your device.</string>
     <string name="settings_autoconnect_condition_label">Auto connect condition</string>
     <string name="settings_devices_label">Devices</string>
@@ -101,7 +101,7 @@
     <string name="settings_wiki_description">FAQ &amp; Guides</string>
 
     <string name="issue_tracker_label">Issue tracker</string>
-    <string name="issue_tracker_description">A public issue tracker for bug reports and feature requests (english only).</string>
+    <string name="issue_tracker_description">A public issue tracker for bug reports and feature requests (English only).</string>
 
     <string name="discord_label">Discord</string>
     <string name="discord_description">A place to hang out in and ask questions.</string>
@@ -185,7 +185,7 @@
     <string name="troubleshooter_ble_result_success_body">BLE advertisement broadcasts are being received by CAPod.</string>
     <string name="troubleshooter_ble_result_failure_title">Unsuccessful</string>
     <string name="troubleshooter_ble_result_failure_phone_body">Your phone didn\'t receive any BLE data at all. You can retry this test in a crowded area to see if data sources (other than your headphones) can be received. No data being received points towards an issue with your phone\'s operating system.</string>
-    <string name="troubleshooter_ble_result_failure_phone_headphones">Your phone received BLE data, but the data does not come from any supported device. Are your headphones powered on? Does CAPod support your headphone?</string>
+    <string name="troubleshooter_ble_result_failure_phone_headphones">Your phone received BLE data, but the data does not come from any supported device. Are your headphones powered on? Does CAPod support your headphones?</string>
 
 
     <string name="onboarding_body1">This app adds support for AirPod specific features to Android.</string>
@@ -234,15 +234,15 @@
     <string name="permission_bluetooth_scan_label">Bluetooth scanning</string>
     <string name="permission_bluetooth_scan_description">The \"Bluetooth scanning\" permission allows this app to discover and receive Bluetooth data from nearby devices such as your AirPods.</string>
     <string name="permission_bluetooth_label">Bluetooth</string>
-    <string name="permission_bluetooth_description">This app requires the \"Bluetooth\" permission to connect to paired bluetooth devices.</string>
+    <string name="permission_bluetooth_description">This app requires the \"Bluetooth\" permission to connect to paired Bluetooth devices.</string>
     <string name="permission_access_fine_location_label">Access fine location</string>
     <string name="permission_access_fine_location_description">CAPod uses the \"fine location\" permission to receive Bluetooth Low Energy data. Your headphones use Bluetooth Low Energy technology to broadcast their status. This app will NOT use Bluetooth data to determine your location.</string>
     <string name="permission_background_location_label">Background location access</string>
-    <string name="permission_background_location_description">CAPod uses \"background location access\" to enable features like \"Show popup\" and \"AutoConnect\" while the app is closed. Background location access allows the app to receive Bluetooth Low Energy data while it is in the background. This app will NOT use Bluetooth data to determine your location.</string>
+    <string name="permission_background_location_description">CAPod uses \"background location access\" to enable features like \"Show case popup\" and \"Auto connect\" while the app is closed. Background location access allows the app to receive Bluetooth Low Energy data while it is in the background. This app will NOT use Bluetooth data to determine your location.</string>
     <string name="permission_ignore_battery_optimizations_label">Disable battery optimizations</string>
     <string name="permission_ignore_battery_optimizations_description">Battery optimizations prevent this app from reliably receiving Bluetooth data while the app is in the background.</string>
     <string name="permission_system_alert_window_label">System Alert Window</string>
-    <string name="permission_system_alert_window_description">Allow CAPod to draw over other apps. Needed for the \"Show PopUp\" feature and to open the voice assistant from a press on your AirPods.</string>
+    <string name="permission_system_alert_window_description">Allow CAPod to draw over other apps. Needed for the \"Show case popup\" and \"Show connection popup\" features and to open the voice assistant from a press on your AirPods.</string>
 
 
     <string name="settings_reaction_autoconnect_whenseen_label">When seen</string>
@@ -285,7 +285,7 @@
     <string name="pods_connection_state_unknown_label">Unknown connection state</string>
     <string name="pods_unknown_raw_data_label">Raw data</string>
     <string name="pods_unknown_label">Unknown device</string>
-    <string name="pods_unknown_contact_dev">This is an unknown device, but it is using similar message format. Let\'s add support for it, contact me :)</string>
+    <string name="pods_unknown_contact_dev">This is an unknown device, but it is using a similar message format. Let\'s add support for it, contact me :)</string>
     <string name="pods_none_label_short">No device</string>
     <string name="pods_charging_label">Charging</string>
     <string name="pods_charging_optimized_label">Optimized</string>
@@ -608,7 +608,7 @@
     <string name="anc_mode_not_confirmed_message">The AirPods didn\'t confirm the listening mode change.</string>
     <string name="device_settings_category_battery_label">Battery</string>
     <string name="device_settings_charge_cap_label">Optimized Charge Limit</string>
-    <string name="device_settings_charge_cap_description">Learn your routine and pause charging around 80%% to extend battery life, topping the pods off before you\'re likely to use them.</string>
+    <string name="device_settings_charge_cap_description">Learn your routine and pause charging around %1$d%% to extend battery life, topping the pods off before you\'re likely to use them.</string>
     <string name="device_settings_charge_cap_rejected_message">Optimized Charge Limit couldn\'t be changed. This is an experimental feature — please report if it keeps failing.</string>
     <string name="device_settings_category_connections_label">Connected Devices</string>
     <string name="device_settings_connected_devices_description">Other devices currently connected to these AirPods</string>
@@ -617,7 +617,6 @@
     <string name="device_settings_connected_device_media">Playing media</string>
 
     <string name="device_settings_noise_control_label">Noise Control</string>
-    <string name="device_settings_eq_label">Equalizer</string>
 
     <!-- Press Controls -->
     <string name="press_controls_title">Press Controls</string>

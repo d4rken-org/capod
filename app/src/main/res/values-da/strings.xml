@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">I et opkald</string>
     <string name="device_settings_connected_device_media">Afspiller medie</string>
     <string name="device_settings_noise_control_label">Støjkontrol</string>
-    <string name="device_settings_eq_label">Equalizer</string>
     <string name="press_controls_title">Trykindstillinger</string>
     <string name="press_controls_nav_description">Juster trykenes adfærd og tildel tryk til handlinger</string>
     <string name="press_controls_description">Justér, hvordan tryk registreres, vælg adfærden for opkaldsknappen, og knyt tryk til handlinger. Knyttede handlinger gælder kun for denne enhed og lader appen opfange trykket, i stedet for at hovedtelefonerne håndterer det selv.</string>

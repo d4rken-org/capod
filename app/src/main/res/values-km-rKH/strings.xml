@@ -512,7 +512,6 @@
     <string name="device_settings_connected_device_call">ក្នុងការហឹល</string>
     <string name="device_settings_connected_device_media">កំពុងចាក់មេឌៀ</string>
     <string name="device_settings_noise_control_label">ការគ្រប់គ្រងសំឡេងរំខាន</string>
-    <string name="device_settings_eq_label">ប្រប័ន្ធ Equalizer</string>
     <string name="press_controls_title">ការគ្រប់គ្រងការចុច</string>
     <string name="press_controls_nav_description">កំណត់ឥរិយាបថការចុច និងផ្គូផ្គងការចុចទៅសកម្មភាព</string>
     <string name="press_controls_description">កែសម្រួលរបៀបរកឃើញការចុច ជ្រើសរើសអាកប្បកិរិយាប៊ូតុងហៅទូរស័ព្ទ និងកំណត់ការចុចទៅជាសកម្មភាព។ សកម្មភាពដែលបានកំណត់ អនុវត្តចំពោះឧបករណ៍នេះតែប៉ុណ្ណោះ ហើយអនុញ្ញាតឲ្យកម្មវិធីស្ទាក់ចាប់ការចុច ជំនួសឲ្យការដោះស្រាយដោយត្រចៀកស្តាប់ដោយផ្ទាល់។</string>

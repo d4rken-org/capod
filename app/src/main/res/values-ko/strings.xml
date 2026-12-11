@@ -514,7 +514,6 @@
     <string name="device_settings_connected_device_call">통화 중</string>
     <string name="device_settings_connected_device_media">미디어 재생 중</string>
     <string name="device_settings_noise_control_label">소음 제어</string>
-    <string name="device_settings_eq_label">이켈라이저</string>
     <string name="press_controls_title">누르기 제어</string>
     <string name="press_controls_nav_description">누르기 동작을 조정하고 누르기를 작업에 매핑</string>
     <string name="press_controls_description">누르기 감지 방식을 조정하고, 통화 버튼 동작을 선택하며, 누르기를 동작에 연결합니다. 연결한 동작은 이 기기에만 적용되며, 이어폰이 기본으로 처리하는 대신 앱이 누르기를 가로챕니다.</string>

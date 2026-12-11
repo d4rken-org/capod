@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">En appel</string>
     <string name="device_settings_connected_device_media">Lecture média</string>
     <string name="device_settings_noise_control_label">Contrôle du bruit</string>
-    <string name="device_settings_eq_label">Égaliseur</string>
     <string name="press_controls_title">Commandes de pression</string>
     <string name="press_controls_nav_description">Ajuster le comportement des pressions et associer des pressions à des actions</string>
     <string name="press_controls_description">Réglez la détection des appuis, choisissez le comportement du bouton d’appel et associez des appuis à des actions. Les actions associées ne s’appliquent qu’à cet appareil et permettent à l’application d’intercepter l’appui au lieu que les écouteurs le gèrent nativement.</string>

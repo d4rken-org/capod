@@ -104,7 +104,7 @@ internal fun BatteryCard(
             SettingsSwitchItem(
                 icon = Icons.TwoTone.BatteryChargingFull,
                 title = stringResource(R.string.device_settings_charge_cap_label),
-                subtitle = stringResource(R.string.device_settings_charge_cap_description),
+                subtitle = stringResource(R.string.device_settings_charge_cap_description, 80),
                 checked = chargeCap.enabled,
                 onCheckedChange = onDynamicEndOfChargeChange,
                 enabled = chargeCapControlEnabled,

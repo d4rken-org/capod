@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">Kõnes</string>
     <string name="device_settings_connected_device_media">Esitab meediat</string>
     <string name="device_settings_noise_control_label">Mürakontroll</string>
-    <string name="device_settings_eq_label">Ekvalaiser</string>
     <string name="press_controls_title">Vajutuse juhtelemendid</string>
     <string name="press_controls_nav_description">Häälesta vajutuskäitumist ja mäaarake vajutustele toimingud</string>
     <string name="press_controls_description">Seadista, kuidas vajutusi tuvastatakse, vali kõnenupu käitumine ja seo vajutused toimingutega. Seotud toimingud kehtivad ainult sellele seadmele ning rakendus püüab vajutuse kinni, selle asemel et kõrvaklapid seda ise käsitleksid.</string>

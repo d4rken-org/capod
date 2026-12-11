@@ -512,7 +512,6 @@
     <string name="device_settings_connected_device_call">Dalam panggilan</string>
     <string name="device_settings_connected_device_media">Memutar media</string>
     <string name="device_settings_noise_control_label">Kontrol Kebisingan</string>
-    <string name="device_settings_eq_label">Equalizer</string>
     <string name="press_controls_title">Kontrol Tekanan</string>
     <string name="press_controls_nav_description">Sesuaikan perilaku tekanan dan petakan tekanan ke tindakan</string>
     <string name="press_controls_description">Atur cara tekanan dideteksi, pilih perilaku tombol panggilan, dan petakan tekanan ke tindakan. Tindakan yang dipetakan hanya berlaku untuk perangkat ini dan membuat aplikasi mencegat tekanan, alih-alih ditangani langsung oleh headphone.</string>

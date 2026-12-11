@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">En una llamada</string>
     <string name="device_settings_connected_device_media">Reproduciendo multimedia</string>
     <string name="device_settings_noise_control_label">Control de ruido</string>
-    <string name="device_settings_eq_label">Ecualizador</string>
     <string name="press_controls_title">Controles de pulsación</string>
     <string name="press_controls_nav_description">Ajusta el comportamiento de pulsación y asigna pulsaciones a acciones</string>
     <string name="press_controls_description">Ajusta cómo se detectan las pulsaciones, elige el comportamiento del botón de llamada y asigna acciones a las pulsaciones. Las acciones asignadas se aplican solo a este dispositivo y permiten que la app intercepte la pulsación en lugar de que los audífonos la gestionen de forma nativa.</string>

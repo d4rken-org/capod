@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">In een gesprek</string>
     <string name="device_settings_connected_device_media">Media afspelen</string>
     <string name="device_settings_noise_control_label">Ruisbeheer</string>
-    <string name="device_settings_eq_label">Equalizer</string>
     <string name="press_controls_title">Drukbediening</string>
     <string name="press_controls_nav_description">Drukgedrag instellen en drukken koppelen aan acties</string>
     <string name="press_controls_description">Stel af hoe indrukken worden herkend, kies het gedrag van de belknop en koppel indrukken aan acties. Gekoppelde acties gelden alleen voor dit apparaat en laten de app de druk onderscheppen in plaats van dat de hoofdtelefoon die zelf afhandelt.</string>

@@ -520,7 +520,6 @@
     <string name="device_settings_connected_device_call">En una trucada</string>
     <string name="device_settings_connected_device_media">Reproduint contingut multimèdia</string>
     <string name="device_settings_noise_control_label">Control de soroll</string>
-    <string name="device_settings_eq_label">Equalitzador</string>
     <string name="press_controls_title">Controls de pulsació</string>
     <string name="press_controls_nav_description">Ajusteu el comportament de les pulsacions i assigneu-hi accions</string>
     <string name="press_controls_description">Ajusteu com es detecten les pulsacions, trieu el comportament del botó de trucada i assigneu pulsacions a accions. Les accions assignades només s\'apliquen a aquest dispositiu i fan que l\'aplicació intercepti la pulsació en lloc que la gestionin els auriculars de manera nativa.</string>

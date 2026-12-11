@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">In una chiamada</string>
     <string name="device_settings_connected_device_media">Reproduende multimediale</string>
     <string name="device_settings_noise_control_label">Controlos de su rumoriu</string>
-    <string name="device_settings_eq_label">Equalizadore</string>
     <string name="press_controls_title">Controlos de Pressione</string>
     <string name="press_controls_nav_description">Ajusta su comportamentu de sas pressiones e mapea sas pressiones a atziones</string>
     <string name="press_controls_description">Regula comente benint rilevadas is pressiones, sèbera su cumportamentu de su butone de chiamada e assigna aziones a is pressiones. Is aziones assignadas valent pro custu dispositivu a sa sola e permitint a s\'aplicatzione de intercetare sa pressione imbetzes de lassare chi sas auriculares che gestant nativamente.</string>

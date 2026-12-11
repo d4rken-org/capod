@@ -526,7 +526,6 @@
     <string name="device_settings_connected_device_call">U pozivu</string>
     <string name="device_settings_connected_device_media">Reprodukcija medija</string>
     <string name="device_settings_noise_control_label">Kontrola buke</string>
-    <string name="device_settings_eq_label">Ekvilajzer</string>
     <string name="press_controls_title">Kontrole pritiska</string>
     <string name="press_controls_nav_description">Podesite ponašanje pritiska i dodijelite pritiske radnjama</string>
     <string name="press_controls_description">Podesi način prepoznavanja pritisaka, odaberi ponašanje gumba za poziv i dodijeli pritiscima radnje. Dodijeljene radnje vrijede samo za ovaj uređaj i omogućuju aplikaciji da presretne pritisak umjesto da ga slušalice obrade same.</string>

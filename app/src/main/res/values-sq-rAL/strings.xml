@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">Në një thirrje</string>
     <string name="device_settings_connected_device_media">Duke luajtur media</string>
     <string name="device_settings_noise_control_label">Kontrolli i zhurmës</string>
-    <string name="device_settings_eq_label">Ekualizues</string>
     <string name="press_controls_title">Kontrollet e Shtypjes</string>
     <string name="press_controls_nav_description">Rregulloni sjelljen e shtypjes dhe hartoni shtypjet në veprime</string>
     <string name="press_controls_description">Rregullo se si zbulohen shtypjet, zgjidh sjelljen e butonit të telefonatës dhe lidh shtypjet me veprime. Veprimet e lidhura zbatohen vetëm për këtë pajisje dhe e lejojnë aplikacionin të ndërpresë shtypjen në vend që ta trajtojnë kufjet në mënyrë vendase.</string>

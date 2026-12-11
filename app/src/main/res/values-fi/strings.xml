@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">Puhelussa</string>
     <string name="device_settings_connected_device_media">Toistaa mediaa</string>
     <string name="device_settings_noise_control_label">Melunhallinta</string>
-    <string name="device_settings_eq_label">Taajuuskorjain</string>
     <string name="press_controls_title">Painallushallinta</string>
     <string name="press_controls_nav_description">Säädä painalluskäyttäytymistä ja määritä painallukset toiminnoille</string>
     <string name="press_controls_description">Määritä, miten painallukset tunnistetaan, valitse puhelinpainikkeen toiminta ja yhdistä painallukset toimintoihin. Yhdistetyt toiminnot koskevat vain tätä laitetta, ja sovellus ottaa painalluksen haltuunsa kuulokkeiden käsittelyn sijaan.</string>

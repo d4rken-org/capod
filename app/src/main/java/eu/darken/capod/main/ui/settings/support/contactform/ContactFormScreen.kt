@@ -523,7 +523,7 @@ private fun WordCountText(
         else -> MaterialTheme.colorScheme.primary
     }
     Text(
-        text = pluralStringResource(R.plurals.support_contact_word_count, current, current, minimum),
+        text = pluralStringResource(R.plurals.support_contact_word_count, minimum, current, minimum),
         style = MaterialTheme.typography.bodySmall,
         color = color,
     )

@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">அழைப்பில்</string>
     <string name="device_settings_connected_device_media">மீடியா இயக்குகிறது</string>
     <string name="device_settings_noise_control_label">இரைச்சல் கட்டுப்பாடு</string>
-    <string name="device_settings_eq_label">ஈக்வலைசர்</string>
     <string name="press_controls_title">அழுத்த கட்டுப்பாடுகள்</string>
     <string name="press_controls_nav_description">அழுத்த நடத்தையை சரிசெய்து செயல்களுக்கு அழுத்தங்களை வரைபடமாக்கு</string>
     <string name="press_controls_description">அழுத்தங்கள் கண்டறியப்படும் விதத்தை சரிசெய்யவும், அழைப்பு பொத்தானின் செயல்பாட்டைத் தேர்ந்தெடுக்கவும், அழுத்தங்களுக்குச் செயல்களை இணைக்கவும். இணைக்கப்பட்ட செயல்கள் இந்தச் சாதனத்திற்கு மட்டுமே பொருந்தும்; ஹெட்ஃபோன்கள் தாமாகக் கையாளுவதற்குப் பதிலாக, ஆப்ஸ் அழுத்தத்தை இடைமறிக்கும்.</string>

@@ -512,7 +512,6 @@
     <string name="device_settings_connected_device_call">通话中</string>
     <string name="device_settings_connected_device_media">正在播放媒体</string>
     <string name="device_settings_noise_control_label">降噪控制</string>
-    <string name="device_settings_eq_label">均衡器</string>
     <string name="press_controls_title">按键控制</string>
     <string name="press_controls_nav_description">调整按压行为并将按压映射到动作</string>
     <string name="press_controls_description">调整按压的检测方式，选择通话按键的行为，并将按压映射到操作。映射的操作仅适用于此设备，并让应用拦截按压，而不是由耳机原生处理。</string>

@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">ጥሪ ላይ</string>
     <string name="device_settings_connected_device_media">ሜድያ እያጫወተ</string>
     <string name="device_settings_noise_control_label">ጳጳታ ቅጥጥር</string>
-    <string name="device_settings_eq_label">ኣዯካሉ</string>
     <string name="press_controls_title">የጫና ቁጥጥሮች</string>
     <string name="press_controls_nav_description">የጫና ባህሪን ያስተካክሉ እና ጫናወችን ወደ ድርጊቶች ያስሩ</string>
     <string name="press_controls_description">መጫን እንዴት እንደሚታወቅ ያስተካክሉ፣ የጥሪ አዝራር ባህሪን ይምረጡ እና መጫኖችን ከድርጊቶች ጋር ያገናኙ። የተገናኙ ድርጊቶች ለዚህ መሣሪያ ብቻ ይሠራሉ እና የጆሮ ማዳመጫው በራሱ እንዲያስተናግድ ከመተው ይልቅ መተግበሪያው መጫኑን እንዲጠልፍ ያደርጋሉ።</string>

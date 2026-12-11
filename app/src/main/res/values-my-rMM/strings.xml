@@ -512,7 +512,6 @@
     <string name="device_settings_connected_device_call">ဖုန်းခောဇောတွင်</string>
     <string name="device_settings_connected_device_media">မီဒီယာ ဖွင့်ထားသည်</string>
     <string name="device_settings_noise_control_label">ဆူညည်သံ ထိန်းချုပ်မှု</string>
-    <string name="device_settings_eq_label">အိကွလိုင်ဇာ</string>
     <string name="press_controls_title">နှိပ် ထိန်းချုပ်များ</string>
     <string name="press_controls_nav_description">နှိပ်အစခ်အပြောမှုကို ပြင့်ကြားပြုအစခ်များကို အပြုအဖြစ်အသုံး ဖြင့်ပံ့ပါ</string>
     <string name="press_controls_description">နှိပ်ချက်များ ဖော်ထုတ်ပုံကို ညှိပါ၊ ခေါ်ဆိုမှုခလုတ် အပြုအမူကို ရွေးပါ၊ နှိပ်ချက်များကို လုပ်ဆောင်ချက်များသို့ ချိတ်ဆက်ပါ။ ချိတ်ဆက်ထားသော လုပ်ဆောင်ချက်များသည် ဤစက်ပစ္စည်းအတွက်သာ သက်ရောက်ပြီး၊ နားကြပ်များ၏ မူလလုပ်ဆောင်ချက်အစား အက်ပ်က နှိပ်ချက်ကို ဖမ်းယူခွင့် ပေးသည်။</string>

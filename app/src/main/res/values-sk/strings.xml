@@ -533,7 +533,6 @@
     <string name="device_settings_connected_device_call">V hovore</string>
     <string name="device_settings_connected_device_media">Prehráva médiá</string>
     <string name="device_settings_noise_control_label">Ovládanie hluku</string>
-    <string name="device_settings_eq_label">Ekvalizér</string>
     <string name="press_controls_title">Ovládanie stlačením</string>
     <string name="press_controls_nav_description">Nastavenie správania stlačenia a mapovania stlačení na akcie</string>
     <string name="press_controls_description">Nastavte rozpoznávanie stlačení, vyberte správanie tlačidla hovoru a priraďte stlačenia k akciám. Priradené akcie platia iba pre toto zariadenie a umožňujú aplikácii zachytiť stlačenie namiesto toho, aby ho spracovali slúchadlá natívne.</string>

@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">ඇමතුමක</string>
     <string name="device_settings_connected_device_media">මාධ්‍ය වාදනය කරමින්</string>
     <string name="device_settings_noise_control_label">ශබ්ද පාලනය</string>
-    <string name="device_settings_eq_label">ශ්‍රව්‍ය සමකාරකය</string>
     <string name="press_controls_title">ඔබීමේ පාලන</string>
     <string name="press_controls_nav_description">ඔබීමේ හැසිරීම සරිකරන්න සහ ඔබීම් ක්‍රියා වේත සිතියම් ගත කරන්න</string>
     <string name="press_controls_description">ඔබන විට හඳුනාගන්නා ආකාරය සකසන්න, ඇමතුම් බොත්තමේ හැසිරීම තෝරන්න, සහ ඔබන ඒවා ක්‍රියාවලට සිතියම් කරන්න. සිතියම් කළ ක්‍රියා මෙම උපාංගයට පමණක් අදාළ වන අතර, හෙඩ්ෆෝන් මගින් ස්වාභාවිකව හැසිරවීම වෙනුවට යෙදුම මගින් ඔබීම බාධා කිරීමට ඉඩ දෙයි.</string>

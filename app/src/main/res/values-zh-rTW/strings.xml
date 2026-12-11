@@ -512,7 +512,6 @@
     <string name="device_settings_connected_device_call">通話中</string>
     <string name="device_settings_connected_device_media">播放媒體</string>
     <string name="device_settings_noise_control_label">噪音控制</string>
-    <string name="device_settings_eq_label">均衡器</string>
     <string name="press_controls_title">按偵控制</string>
     <string name="press_controls_nav_description">調整按偵行為並將按偵映射到動作</string>
     <string name="press_controls_description">調整按壓的偵測方式、選擇通話按鈕的行為，並將按壓對應到動作。對應的動作僅套用於此裝置，並讓應用程式攔截按壓，而不是由耳機原生處理。</string>

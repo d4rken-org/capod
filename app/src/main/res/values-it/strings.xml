@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">In una chiamata</string>
     <string name="device_settings_connected_device_media">Riproduzione in corso</string>
     <string name="device_settings_noise_control_label">Controllo rumore</string>
-    <string name="device_settings_eq_label">Equalizzatore</string>
     <string name="press_controls_title">Controlli di pressione</string>
     <string name="press_controls_nav_description">Ottimizza il comportamento delle pressioni e mappa le pressioni sulle azioni</string>
     <string name="press_controls_description">Regola come vengono rilevate le pressioni, scegli il comportamento del pulsante di chiamata e associa le pressioni alle azioni. Le azioni associate valgono solo per questo dispositivo e permettono all’app di intercettare la pressione invece che farla gestire dalle cuffie.</string>

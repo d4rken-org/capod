@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">Nunha chamada</string>
     <string name="device_settings_connected_device_media">Reproducindo medios</string>
     <string name="device_settings_noise_control_label">Control de ruído</string>
-    <string name="device_settings_eq_label">Ecualizador</string>
     <string name="press_controls_title">Controis de pulsación</string>
     <string name="press_controls_nav_description">Axusta o comportamento das pulsacións e asigna pulsacións a accións</string>
     <string name="press_controls_description">Axustar como se detectan as pulsacións, escoller o comportamento do botón de chamada e asignar pulsacións a accións. As accións asignadas aplícanse só a este dispositivo e permiten que a aplicación intercepte a pulsación en lugar de que os auriculares a xestionen de forma nativa.</string>

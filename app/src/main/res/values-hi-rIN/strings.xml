@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">कॉल में</string>
     <string name="device_settings_connected_device_media">मीडिया चला रहा है</string>
     <string name="device_settings_noise_control_label">शोर नियंत्रण</string>
-    <string name="device_settings_eq_label">इक्वलाइज़र</string>
     <string name="press_controls_title">प्रेस नियंत्रण</string>
     <string name="press_controls_nav_description">प्रेस व्यवहार व्यवस्थित करें और प्रेस को क्रियाओं से मैप करें</string>
     <string name="press_controls_description">प्रेस कैसे पहचाने जाएं, कॉल बटन का व्यवहार चुनें, और प्रेस को क्रियाओं से मैप करें। मैप की गई क्रियाएं केवल इस डिवाइस पर लागू होती हैं और हेडफ़ोन द्वारा प्रेस को अपने आप संभालने के बजाय ऐप को उसे रोकने देती हैं।</string>

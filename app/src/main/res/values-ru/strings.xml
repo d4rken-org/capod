@@ -534,7 +534,6 @@ AL_Cool_T</string>
     <string name="device_settings_connected_device_call">В звонке</string>
     <string name="device_settings_connected_device_media">Воспроизводит медиа</string>
     <string name="device_settings_noise_control_label">Управление шумом</string>
-    <string name="device_settings_eq_label">Эквалайзер</string>
     <string name="press_controls_title">Управление нажатиями</string>
     <string name="press_controls_nav_description">Настройте поведение нажатий и назначьте действия нажатиям</string>
     <string name="press_controls_description">Настройте распознавание нажатий, выберите поведение кнопки вызова и назначьте нажатиям действия. Назначенные действия работают только на этом устройстве и позволяют приложению перехватывать нажатие вместо того, чтобы наушники обрабатывали его сами.</string>

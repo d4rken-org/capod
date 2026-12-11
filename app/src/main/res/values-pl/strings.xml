@@ -535,7 +535,6 @@ K4r0lSz;</string>
     <string name="device_settings_connected_device_call">W trakcie rozmowy</string>
     <string name="device_settings_connected_device_media">Odtwarzanie multimediów</string>
     <string name="device_settings_noise_control_label">Sterowanie hałasem</string>
-    <string name="device_settings_eq_label">Korektor</string>
     <string name="press_controls_title">Sterowanie przyciskami</string>
     <string name="press_controls_nav_description">Dostosuj zachowanie przycisków i mapuj naciśnięcia na akcje</string>
     <string name="press_controls_description">Dostosuj wykrywanie naciśnięć, wybierz działanie przycisku połączeń i przypisz naciśnięciom akcje. Przypisane akcje dotyczą tylko tego urządzenia i pozwalają aplikacji przechwycić naciśnięcie zamiast obsługi przez słuchawki.</string>

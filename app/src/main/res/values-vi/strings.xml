@@ -512,7 +512,6 @@
     <string name="device_settings_connected_device_call">Đang trong cuộc gọi</string>
     <string name="device_settings_connected_device_media">Đang phát media</string>
     <string name="device_settings_noise_control_label">Kiểm soát tiếng ồn</string>
-    <string name="device_settings_eq_label">Bộ cân bằng âm</string>
     <string name="press_controls_title">Điều khiển nhấn</string>
     <string name="press_controls_nav_description">Tiếnh chỉnh hành vi nhấn và ánh xạ nhấn thành hành động</string>
     <string name="press_controls_description">Tinh chỉnh cách phát hiện thao tác nhấn, chọn hành vi của nút cuộc gọi và gán thao tác nhấn cho các hành động. Các hành động được gán chỉ áp dụng cho thiết bị này và cho phép ứng dụng chặn thao tác nhấn thay vì để tai nghe xử lý theo mặc định.</string>

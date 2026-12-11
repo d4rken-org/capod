@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">कलमा छ</string>
     <string name="device_settings_connected_device_media">मिडिया बजाउँदै</string>
     <string name="device_settings_noise_control_label">शोर नियन्त्रण</string>
-    <string name="device_settings_eq_label">इक्वलाइजर</string>
     <string name="press_controls_title">थिचाइ नियन्त्रण</string>
     <string name="press_controls_nav_description">थिचाइ व्यवहार ठीक गर्नुहोस् र थिचाइलाई कार्यहरूसँग म्याप गर्नुहोस्</string>
     <string name="press_controls_description">थिचाइ कसरी पत्ता लगाइन्छ भन्ने मिलाउने, कल बटनको व्यवहार छनोट गर्ने, र थिचाइहरूलाई कार्यमा म्याप गर्ने। म्याप गरिएका कार्यहरू यही यन्त्रमा मात्र लागू हुन्छन् र हेडफोनले मूल रूपमा सम्हाल्नुको सट्टा एपले थिचाइलाई रोक्न दिन्छ।</string>

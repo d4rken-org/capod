@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">Hívásban</string>
     <string name="device_settings_connected_device_media">Médiát játszik le</string>
     <string name="device_settings_noise_control_label">Zajszabályozás</string>
-    <string name="device_settings_eq_label">Hangszínszabályzó</string>
     <string name="press_controls_title">Nyomásvezérlők</string>
     <string name="press_controls_nav_description">Nyomások viselkedésének hangolása és műveletek hozzárendelése</string>
     <string name="press_controls_description">Állítsd be a nyomások érzékelését, válaszd ki a hívásgomb viselkedését, és rendelj műveleteket a nyomásokhoz. A hozzárendelt műveletek csak erre az eszközre vonatkoznak, és lehetővé teszik, hogy az alkalmazás elfogja a nyomást ahelyett, hogy a fejhallgató natívan kezelné.</string>

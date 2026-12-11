@@ -526,7 +526,6 @@
     <string name="device_settings_connected_device_call">Într-un apel</string>
     <string name="device_settings_connected_device_media">Redă media</string>
     <string name="device_settings_noise_control_label">Control zgomot</string>
-    <string name="device_settings_eq_label">Egalizator</string>
     <string name="press_controls_title">Controale apăsare</string>
     <string name="press_controls_nav_description">Reglează comportamentul apăsărilor și mapează apăsările la acțiuni</string>
     <string name="press_controls_description">Ajustează modul în care sunt detectate apăsările, alege comportamentul butonului de apel și asociază apăsările cu acțiuni. Acțiunile asociate se aplică doar acestui dispozitiv și permit aplicației să intercepteze apăsarea, în loc ca aceasta să fie gestionată nativ de căști.</string>

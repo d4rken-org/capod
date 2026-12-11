@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">কলে</string>
     <string name="device_settings_connected_device_media">মিডিয়া প্লে করছে</string>
     <string name="device_settings_noise_control_label">নয়েজ কন্ট্রোল</string>
-    <string name="device_settings_eq_label">ইকোয়ালাইজার</string>
     <string name="press_controls_title">প্রেস কন্ট্রোল</string>
     <string name="press_controls_nav_description">প্রেস আচরণ সামঞ্জস্য করুন এবং প্রেসগুলি অ্যাকশনে ম্যাপ করুন</string>
     <string name="press_controls_description">চাপ কীভাবে শনাক্ত হবে তা ঠিক করুন, কল বোতামের আচরণ বেছে নিন এবং চাপকে অ্যাকশনের সঙ্গে যুক্ত করুন। যুক্ত অ্যাকশন শুধু এই ডিভাইসে প্রযোজ্য হবে এবং হেডফোন নিজে চাপ সামলানোর বদলে অ্যাপ চাপটি আটকাতে পারবে।</string>

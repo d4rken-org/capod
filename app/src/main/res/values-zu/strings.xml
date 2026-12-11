@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">Esikhathini sokukhuluma</string>
     <string name="device_settings_connected_device_media">Idlala imidiya</string>
     <string name="device_settings_noise_control_label">Ukuvimba Umsindo</string>
-    <string name="device_settings_eq_label">I-Equalizer</string>
     <string name="press_controls_title">Izilawuli Zokuchofoza</string>
     <string name="press_controls_nav_description">Lungisa ukusebenza kokuchofoza futhi ukhomba izinyathelo ezikuchofozweni</string>
     <string name="press_controls_description">Lungisa ukuthi ukucindezela kutholwa kanjani, khetha ukuziphatha kwenkinobho yekholi, bese uhlela ukucindezela ukuze kube yizenzo. Izenzo ezihlelwe zisebenza kule divayisi kuphela, futhi zivumela uhlelo lokusebenza ukuthatha ukucindezela esikhundleni sokuthi izikhwama zezindlebe zikubambe ngokwazo.</string>

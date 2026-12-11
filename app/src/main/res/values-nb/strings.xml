@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">I en samtale</string>
     <string name="device_settings_connected_device_media">Spiller av media</string>
     <string name="device_settings_noise_control_label">Støykontroll</string>
-    <string name="device_settings_eq_label">Equalizer</string>
     <string name="press_controls_title">Trykkkontroller</string>
     <string name="press_controls_nav_description">Juster trykkoppførsel og tilordne trykk til handlinger</string>
     <string name="press_controls_description">Juster hvordan trykk oppdages, velg oppførsel for samtaleknappen, og koble trykk til handlinger. Koblede handlinger gjelder bare for denne enheten, og lar appen fange trykket i stedet for at hodetelefonene håndterer det selv.</string>

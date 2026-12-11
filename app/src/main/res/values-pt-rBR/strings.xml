@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">Em uma chamada</string>
     <string name="device_settings_connected_device_media">Reproduzindo mídia</string>
     <string name="device_settings_noise_control_label">Controle de ruído</string>
-    <string name="device_settings_eq_label">Equalizador</string>
     <string name="press_controls_title">Controles de pressão</string>
     <string name="press_controls_nav_description">Ajustar comportamento de pressão e mapear pressionamentos para ações</string>
     <string name="press_controls_description">Ajuste como os toques são detectados, escolha o comportamento do botão de chamada e associe toques a ações. As ações associadas valem apenas para este dispositivo e fazem o app interceptar o toque em vez de os fones o tratarem nativamente.</string>

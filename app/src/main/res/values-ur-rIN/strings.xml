@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">کال میں</string>
     <string name="device_settings_connected_device_media">میڈیا چل رہا ہے</string>
     <string name="device_settings_noise_control_label">شور کنٹرول</string>
-    <string name="device_settings_eq_label">ایکولائزر</string>
     <string name="press_controls_title">پریس کنٹرولز</string>
     <string name="press_controls_nav_description">پریس کے طرز عمل درست کریں اور پریسز کو ایکشنز سے میپ کریں</string>
     <string name="press_controls_description">پریس کی شناخت کو ایڈجسٹ کریں، کال بٹن کا رویہ منتخب کریں، اور پریس کو ایکشنز سے میپ کریں۔ میپ کیے گئے ایکشنز صرف اسی ڈیوائس پر لاگو ہوتے ہیں اور ہیڈ فونز کے اسے خود سنبھالنے کی بجائے ایپ کو پریس روکنے دیتے ہیں۔</string>

@@ -519,7 +519,6 @@
     <string name="device_settings_connected_device_call">Nasa tawag</string>
     <string name="device_settings_connected_device_media">Nagpe-play ng media</string>
     <string name="device_settings_noise_control_label">Noise Control</string>
-    <string name="device_settings_eq_label">Equalizer</string>
     <string name="press_controls_title">Mga Kontrol sa Pagpindot</string>
     <string name="press_controls_nav_description">I-tune ang gawi ng pagpindot at mag-map ng mga pindot sa mga aksyon</string>
     <string name="press_controls_description">I-adjust kung paano natutukoy ang mga pagpindot, piliin ang behavior ng call button, at i-map ang mga pagpindot sa mga aksyon. Para lang sa device na ito ang mga naka-map na aksyon, at hinahayaan nitong ang app ang humarang sa pagpindot sa halip na ang headphones ang humawak nito nang native.</string>
