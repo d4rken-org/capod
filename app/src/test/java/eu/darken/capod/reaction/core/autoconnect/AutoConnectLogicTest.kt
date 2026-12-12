@@ -35,6 +35,7 @@ class AutoConnectLogicTest : BaseTest() {
         isEitherPodInEar: Boolean = false,
         onePodMode: Boolean = false,
         supportsEarDetection: Boolean = false,
+        hasBleSighting: Boolean = true,
     ) = autoConnect.evaluateAutoConnect(
         mainDeviceAddr = mainDeviceAddr,
         hasBondedDevice = hasBondedDevice,
@@ -45,6 +46,7 @@ class AutoConnectLogicTest : BaseTest() {
         isEitherPodInEar = isEitherPodInEar,
         onePodMode = onePodMode,
         supportsEarDetection = supportsEarDetection,
+        hasBleSighting = hasBleSighting,
     )
 
     @Nested
@@ -77,6 +79,14 @@ class AutoConnectLogicTest : BaseTest() {
         @Test
         fun `WHEN_SEEN and not connected - should connect`() {
             evaluate(condition = AutoConnectCondition.WHEN_SEEN).shouldConnect shouldBe true
+        }
+
+        @Test
+        fun `WHEN_SEEN without BLE sighting - should NOT connect`() {
+            evaluate(
+                condition = AutoConnectCondition.WHEN_SEEN,
+                hasBleSighting = false,
+            ).shouldConnect shouldBe false
         }
     }
 
@@ -233,6 +243,143 @@ class AutoConnectLogicTest : BaseTest() {
             backoff.onAttempt(ADDRESS, NudgeAttemptResult.Rejected)
 
             backoff.mayAttempt(OTHER_ADDRESS) shouldBe true
+        }
+    }
+
+    @Nested
+    inner class Hold {
+
+        private val timeSource = TestTimeSource()
+        private val hold = AutoConnect.ReconnectHold(timeSource)
+
+        @Test
+        fun `holds after the address was connected and then lost`() {
+            hold.onConnected(ADDRESS)
+            hold.isHeld(ADDRESS) shouldBe true
+            hold.isHeld(ADDRESS) shouldBe true
+        }
+
+        @Test
+        fun `no hold on first sight without a prior connection`() {
+            hold.isHeld(ADDRESS) shouldBe false
+        }
+
+        @Test
+        fun `reset ends the hold`() {
+            hold.onConnected(ADDRESS)
+            hold.isHeld(ADDRESS) shouldBe true
+
+            hold.reset()
+            hold.isHeld(ADDRESS) shouldBe false
+        }
+
+        @Test
+        fun `reset before the disconnect drops the connection mark`() {
+            hold.onConnected(ADDRESS)
+            hold.reset()
+
+            hold.isHeld(ADDRESS) shouldBe false
+        }
+
+        @Test
+        fun `reconnecting arms a new hold for the next disconnect`() {
+            hold.onConnected(ADDRESS)
+            hold.isHeld(ADDRESS) shouldBe true
+            hold.reset()
+
+            hold.onConnected(ADDRESS)
+            hold.isHeld(ADDRESS) shouldBe true
+        }
+
+        @Test
+        fun `losing the sighting while held ends the hold`() {
+            hold.onConnected(ADDRESS)
+            hold.isHeld(ADDRESS) shouldBe true
+
+            hold.onNotSeen(ADDRESS)
+            hold.isHeld(ADDRESS) shouldBe false
+        }
+
+        @Test
+        fun `disconnect before the first sighting holds when sighted within the grace`() {
+            hold.onConnected(ADDRESS)
+            hold.onNotSeen(ADDRESS)
+
+            timeSource.advanceBy(Duration.ofSeconds(29))
+            hold.isHeld(ADDRESS) shouldBe true
+        }
+
+        @Test
+        fun `disconnect before the first sighting does not hold when sighted after the grace`() {
+            hold.onConnected(ADDRESS)
+            hold.onNotSeen(ADDRESS)
+
+            timeSource.advanceBy(Duration.ofSeconds(31))
+            hold.isHeld(ADDRESS) shouldBe false
+            hold.isHeld(ADDRESS) shouldBe false
+        }
+
+        @Test
+        fun `grace counts from the first unseen observation`() {
+            hold.onConnected(ADDRESS)
+            hold.onNotSeen(ADDRESS)
+            timeSource.advanceBy(Duration.ofSeconds(20))
+            hold.onNotSeen(ADDRESS)
+
+            timeSource.advanceBy(Duration.ofSeconds(11))
+            hold.isHeld(ADDRESS) shouldBe false
+        }
+
+        @Test
+        fun `not seen reports a recent loss only within the grace`() {
+            hold.onConnected(ADDRESS)
+            hold.onNotSeen(ADDRESS) shouldBe true
+
+            timeSource.advanceBy(Duration.ofSeconds(29))
+            hold.onNotSeen(ADDRESS) shouldBe true
+
+            timeSource.advanceBy(Duration.ofSeconds(2))
+            hold.onNotSeen(ADDRESS) shouldBe false
+        }
+
+        @Test
+        fun `not seen without a prior connection reports no recent loss`() {
+            hold.onNotSeen(ADDRESS) shouldBe false
+        }
+
+        @Test
+        fun `not seen while held reports no recent loss`() {
+            hold.onConnected(ADDRESS)
+            hold.isHeld(ADDRESS) shouldBe true
+
+            hold.onNotSeen(ADDRESS) shouldBe false
+        }
+
+        @Test
+        fun `condition unmet during the grace resets`() {
+            hold.onConnected(ADDRESS)
+            hold.onNotSeen(ADDRESS)
+            timeSource.advanceBy(Duration.ofSeconds(10))
+
+            hold.reset()
+            hold.isHeld(ADDRESS) shouldBe false
+        }
+
+        @Test
+        fun `switching the address drops the previous state`() {
+            hold.onConnected(ADDRESS)
+
+            hold.isHeld(OTHER_ADDRESS) shouldBe false
+            hold.isHeld(ADDRESS) shouldBe false
+        }
+
+        @Test
+        fun `connection of another address replaces the tracked one`() {
+            hold.onConnected(ADDRESS)
+            hold.onConnected(OTHER_ADDRESS)
+
+            hold.isHeld(OTHER_ADDRESS) shouldBe true
+            hold.isHeld(ADDRESS) shouldBe false
         }
     }
 

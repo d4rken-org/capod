@@ -38,10 +38,11 @@ class AutoConnect @Inject constructor(
 
     fun monitor(): Flow<Unit> {
         val backoff = NudgeBackoff(timeSource)
-        return monitorWith(backoff)
+        val hold = ReconnectHold(timeSource)
+        return monitorWith(backoff, hold)
     }
 
-    private fun monitorWith(backoff: NudgeBackoff): Flow<Unit> = deviceMonitor.primaryDevice()
+    private fun monitorWith(backoff: NudgeBackoff, hold: ReconnectHold): Flow<Unit> = deviceMonitor.primaryDevice()
         .map { it?.reactions?.autoConnect == true }
         .distinctUntilChanged()
         .flatMapLatest { isAutoConnectEnabled ->
@@ -51,13 +52,20 @@ class AutoConnect @Inject constructor(
                     deviceMonitor.primaryDevice().filterNotNull().distinctUntilChangedBy {
                         // Include caseLidState: for the CASE_OPEN condition it is derived from history
                         // and can flip to OPEN while the selected frame's raw bytes are unchanged.
-                        listOf(it.rawDataHex, it.reactions.autoConnectCondition, it.reactions.onePodMode, it.caseLidState)
+                        listOf(
+                            it.address,
+                            it.rawDataHex,
+                            it.reactions.autoConnectCondition,
+                            it.reactions.onePodMode,
+                            it.caseLidState,
+                        )
                     },
                 ) { connectedDevices, mainDevice ->
                     connectedDevices to mainDevice
                 }
             } else {
                 backoff.onConditionUnmet()
+                hold.reset()
                 emptyFlow()
             }
         }
@@ -67,6 +75,7 @@ class AutoConnect @Inject constructor(
             val mainDeviceAddr = mainDevice.address
             if (mainDeviceAddr.isNullOrEmpty()) {
                 log(TAG, WARN) { "mainDeviceAddress is null" }
+                hold.reset()
                 return@map
             }
 
@@ -74,6 +83,7 @@ class AutoConnect @Inject constructor(
 
             if (bondedDevice == null) {
                 log(TAG, WARN) { "No bonded device matches $mainDeviceAddr" }
+                hold.reset()
                 return@map
             } else {
                 log(TAG, VERBOSE) { "Found target device: $bondedDevice" }
@@ -86,6 +96,7 @@ class AutoConnect @Inject constructor(
             if (isAlreadyConnected) {
                 log(TAG) { "We are already connected to the target device: $bondedDevice" }
                 backoff.onConditionUnmet()
+                hold.onConnected(bondedDevice.address)
                 return@map
             }
 
@@ -97,6 +108,7 @@ class AutoConnect @Inject constructor(
             val isBeingWorn = mainDevice.isBeingWorn ?: false
             val isEitherPodInEar = mainDevice.isEitherPodInEar ?: false
             val onePodMode = reactions.onePodMode
+            val hasBleSighting = mainDevice.ble != null
 
             val decision = evaluateAutoConnect(
                 mainDeviceAddr = mainDeviceAddr,
@@ -108,11 +120,25 @@ class AutoConnect @Inject constructor(
                 isEitherPodInEar = isEitherPodInEar,
                 onePodMode = onePodMode,
                 supportsEarDetection = mainDevice.hasEarDetection,
+                hasBleSighting = hasBleSighting,
             )
 
             if (!decision.shouldConnect) {
                 log(TAG) { "Auto connect condition ($condition) is not fullfilled: ${decision.reason}" }
                 backoff.onConditionUnmet()
+                // Without a sighting the condition is not judged on live data (WHEN_SEEN needs one, IN_EAR has
+                // no ear state), so it counts as out of sight rather than as unmet.
+                if (hasBleSighting) hold.reset() else hold.onNotSeen(bondedDevice.address)
+                return@map
+            }
+
+            if (!hasBleSighting) {
+                if (hold.onNotSeen(bondedDevice.address)) {
+                    log(TAG) { "Holding back, ${bondedDevice.address} was disconnected recently and is not in sight" }
+                    return@map
+                }
+            } else if (hold.isHeld(bondedDevice.address)) {
+                log(TAG) { "Holding back, ${bondedDevice.address} was disconnected while still in sight" }
                 return@map
             }
 
@@ -143,6 +169,7 @@ class AutoConnect @Inject constructor(
         isEitherPodInEar: Boolean,
         onePodMode: Boolean,
         supportsEarDetection: Boolean,
+        hasBleSighting: Boolean,
     ): AutoConnectDecision {
         if (mainDeviceAddr.isNullOrEmpty()) {
             return AutoConnectDecision(false, "No main device address")
@@ -154,7 +181,13 @@ class AutoConnect @Inject constructor(
             return AutoConnectDecision(false, "Already connected")
         }
         return when (condition) {
-            AutoConnectCondition.WHEN_SEEN -> AutoConnectDecision(true, "WHEN_SEEN: device visible")
+            AutoConnectCondition.WHEN_SEEN -> {
+                if (hasBleSighting) {
+                    AutoConnectDecision(true, "WHEN_SEEN: device visible")
+                } else {
+                    AutoConnectDecision(false, "WHEN_SEEN: not seen")
+                }
+            }
             AutoConnectCondition.CASE_OPEN -> {
                 if (lidState == null) {
                     AutoConnectDecision(true, "CASE_OPEN: unsupported device, permissive fallback")
@@ -210,6 +243,77 @@ class AutoConnect @Inject constructor(
         companion object {
             internal val ACCEPTED_BACKOFF = 15.seconds
             internal val REJECTED_BACKOFF = 60.seconds
+        }
+    }
+
+    /**
+     * Holds back nudges to an address the phone had connected and then lost while it stayed in sight, as
+     * when the user moves the pods to another device. Losing the BLE sighting, the condition becoming
+     * unmet or the phone connecting the address again ends it. Follows one address, the evaluated one.
+     *
+     * BLE advertisements are often not received while the pods are connected over classic Bluetooth, so
+     * the disconnect may be observed before the first sighting: a sighting within
+     * [DISCONNECT_SIGHTING_GRACE] of that still starts the hold. Conditions met without a sighting (the
+     * permissive fallbacks) are held for that grace too.
+     */
+    internal class ReconnectHold(private val timeSource: TimeSource) {
+        private var address: BluetoothAddress? = null
+        private var state: State = State.None
+
+        @Synchronized
+        fun onConnected(address: BluetoothAddress) {
+            follow(address)
+            state = State.Connected
+        }
+
+        @Synchronized
+        fun reset() {
+            address = null
+            state = State.None
+        }
+
+        /** The address is not connected and not in sight. Returns true while it was lost within the grace. */
+        @Synchronized
+        fun onNotSeen(address: BluetoothAddress): Boolean {
+            follow(address)
+            state = when (state) {
+                State.Connected -> State.LostUnseen(timeSource.elapsedRealtime())
+                State.Held -> State.None
+                else -> state
+            }
+            return (state as? State.LostUnseen)?.isWithinGrace() == true
+        }
+
+        /** The address is not connected, in sight and its condition is met. */
+        @Synchronized
+        fun isHeld(address: BluetoothAddress): Boolean {
+            follow(address)
+            state = when (val current = state) {
+                State.Connected -> State.Held
+                is State.LostUnseen -> if (current.isWithinGrace()) State.Held else State.None
+                else -> current
+            }
+            return state == State.Held
+        }
+
+        private fun State.LostUnseen.isWithinGrace(): Boolean =
+            timeSource.elapsedRealtime() - at <= DISCONNECT_SIGHTING_GRACE.inWholeMilliseconds
+
+        private fun follow(address: BluetoothAddress) {
+            if (this.address == address) return
+            this.address = address
+            state = State.None
+        }
+
+        private sealed interface State {
+            data object None : State
+            data object Connected : State
+            data class LostUnseen(val at: Long) : State
+            data object Held : State
+        }
+
+        companion object {
+            internal val DISCONNECT_SIGHTING_GRACE = 30.seconds
         }
     }
 
