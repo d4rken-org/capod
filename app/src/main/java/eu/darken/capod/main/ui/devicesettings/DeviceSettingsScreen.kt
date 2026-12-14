@@ -416,9 +416,8 @@ fun DeviceSettingsScreen(
                 }
             }
 
-            // ── Reactions (gated on classic connection — needs phone to be the audio target) ──
-            val reactionsVisible = device != null && device.hasSelectedPairedDevice &&
-                features != null && state.isClassicallyConnected
+            // ── Reactions (per-profile, editable without a connection; AAP-reported items gate themselves) ──
+            val reactionsVisible = device != null && device.hasSelectedPairedDevice && features != null
             if (reactionsVisible) {
                 item("reactions_section") {
                     ReactionsCard(

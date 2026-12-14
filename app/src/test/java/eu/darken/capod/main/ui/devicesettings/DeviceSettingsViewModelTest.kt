@@ -526,6 +526,58 @@ class DeviceSettingsViewModelTest : BaseTest() {
         coVerify(exactly = 1) { aapManager.sendCommand(testAddress, AapCommand.SetSleepDetection(true)) }
     }
 
+    private fun aapReadyEarDetectionDevice(): PodDevice = mockk<PodDevice>(relaxed = true).also {
+        every { it.profileId } returns testAddress
+        every { it.address } returns testAddress
+        every { it.model } returns PodModel.AIRPODS_PRO2
+        every { it.isAapReady } returns true
+    }
+
+    @Test
+    fun `setAutoPlay(true) leaves enabling ear detection to the sender`() = runVmTest {
+        every { upgradeInfoFlow.value.isPro } returns true
+        coEvery { deviceMonitor.getDeviceForProfile(testAddress) } returns aapReadyEarDetectionDevice()
+
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+        vm.state.first()
+
+        vm.setAutoPlay(true)
+
+        coVerify(exactly = 0) { aapManager.sendCommand(any(), any<AapCommand.SetEarDetectionEnabled>(), any()) }
+    }
+
+    @Test
+    fun `turning off the last of auto-play and auto-pause disables ear detection`() = runVmTest {
+        coEvery { deviceMonitor.getDeviceForProfile(testAddress) } returns aapReadyEarDetectionDevice()
+
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+        vm.state.first()
+
+        vm.setAutoPause(false)
+
+        coVerify(exactly = 1) {
+            aapManager.sendCommand(testAddress, AapCommand.SetEarDetectionEnabled(false), any())
+        }
+    }
+
+    @Test
+    fun `turning off auto-pause keeps ear detection while the saved profile still has auto-play`() = runVmTest {
+        profilesFlow.value = listOf(
+            AppleDeviceProfile(id = testAddress, label = "Test", address = testAddress, autoPlay = true),
+        )
+        coEvery { deviceMonitor.getDeviceForProfile(testAddress) } returns aapReadyEarDetectionDevice()
+
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+        vm.state.first()
+
+        vm.setAutoPause(false)
+
+        coVerify(exactly = 0) { aapManager.sendCommand(any(), any<AapCommand.SetEarDetectionEnabled>(), any()) }
+    }
+
     @Test
     fun `setSleepDetection(true) as non-Pro sends no command`() = runVmTest {
         every { upgradeInfoFlow.value.isPro } returns false

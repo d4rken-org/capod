@@ -34,6 +34,7 @@ class AapLifecycleManager @Inject constructor(
     private val aapKeyPersister: AapKeyPersister,
     private val aapLearnedSettingsPersister: AapLearnedSettingsPersister,
     private val stemConfigSender: StemConfigSender,
+    private val earDetectionSender: EarDetectionSender,
     private val stemPressReaction: StemPressReaction,
     private val permissionTool: PermissionTool,
 ) {
@@ -53,6 +54,7 @@ class AapLifecycleManager @Inject constructor(
                         aapKeyPersister.monitor(),
                         aapLearnedSettingsPersister.monitor(),
                         stemConfigSender.monitor(),
+                        earDetectionSender.monitor(),
                         stemPressReaction.monitor(),
                     )
                         .retryWhen { cause, attempt ->
