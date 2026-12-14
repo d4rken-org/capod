@@ -419,11 +419,6 @@
     <string name="device_settings_not_connected_description">ອຸປະກອນນີ້ຢູ່ໃກ້ແຕ່ຍັງບໍ່ໄດ້ເຊື່ອມຕໍ່ກັບໂທລະສັບນີ້. ເຊື່ອມຕໍ່ເພື່ອເຂົ້າເຖິງການຕັ້ງຄ່າ ແລະ ການຄວບຄຸມ.</string>
     <string name="device_settings_not_connected_connect_action">ເຊື່ອມຕໍ່</string>
     <string name="device_settings_not_connected_open_settings_action">ເປີດການຕັ້ງຄ່າ Bluetooth</string>
-    <string name="device_settings_not_nearby_label">ອຸປະກອນບໍ່ຢູ່ໃກ້</string>
-    <string name="device_settings_not_nearby_description">ການຕັ້ງຄ່າສາມາດໃຊ້ໄດ້ເຊິ່ງອຸປະກອນນີ້ຢູ່ໃກ້ ​ແລະ ເຊື່ອມຕໍ່ກັບໂທລະສັບຂອງທ່ານ.</string>
-    <string name="device_settings_aap_unavailable_label">ການຕັ້ງຄ່າຂັ້ນສູງບໍ່ສາມາດໃຊ້ໄດ້</string>
-    <string name="device_settings_aap_unavailable_description">ການຕັ້ງຄ່າ AirPods ຂັ້ນສູງຕ້ອງການຟີເຈີ Bluetooth ທີ່ບໍ່ສາມາດໃຊ້ງານໄດ້ໃນໂທລະສັບນີ້. ອາດຈະໄດ້ຮັບການແກ້ໄຂໂດຍການອັບເດດ Android ໃນອະນາຄົດຈາກຜູ້ຜະລິດອຸປະກອນຂອງທ່ານ.</string>
-    <string name="device_settings_aap_unavailable_action">ເບິ່ງຕົວຕິດຕາມຄວາມເຂົ້າກັນໄດ້</string>
     <string name="device_settings_category_sound_label">ເສີງ</string>
     <string name="device_settings_category_controls_label">ການຄວບຄຸມ</string>
     <string name="device_settings_nc_one_airpod_label">ANC ດ້ວຍ pod ດຽວ</string>

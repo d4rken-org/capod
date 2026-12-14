@@ -419,11 +419,6 @@
     <string name="device_settings_not_connected_description">อุปกรณ์นี้อยู่ใกล้เคียงแต่ไม่ได้เชื่อมต่อกับโทรศัพท์เครื่องนี้ เชื่อมต่อเพื่อเข้าถึงการตั้งค่าและตัวควบคุม</string>
     <string name="device_settings_not_connected_connect_action">เชื่อมต่อ</string>
     <string name="device_settings_not_connected_open_settings_action">เปิดการตั้งค่า Bluetooth</string>
-    <string name="device_settings_not_nearby_label">ไม่พบอุปกรณ์ในบริเวณใกล้เคียง</string>
-    <string name="device_settings_not_nearby_description">การตั้งค่าจะใช้งานได้เฉพาะเมื่ออุปกรณ์นี้อยู่ใกล้เคียงและเชื่อมต่อกับโทรศัพท์ของคุณแล้วเท่านั้น</string>
-    <string name="device_settings_aap_unavailable_label">ไม่สามารถใช้การตั้งค่าขั้นสูงได้</string>
-    <string name="device_settings_aap_unavailable_description">การตั้งค่า AirPods ขั้นสูงต้องใช้ฟีเจอร์บลูทูธที่ไม่มีในโทรศัพท์นี้ อาจบรรเทาได้ด้วยการอัปเดต Android ในอนาคตจากผู้ผลิตอุปกรณ์ของคุณ</string>
-    <string name="device_settings_aap_unavailable_action">ดูตัวติดตามความเข้ากันได้</string>
     <string name="device_settings_category_sound_label">เสียง</string>
     <string name="device_settings_category_controls_label">การควบคุม</string>
     <string name="device_settings_nc_one_airpod_label">ANC ด้วย pod เดียว</string>

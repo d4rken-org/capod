@@ -425,11 +425,6 @@
     <string name="device_settings_not_connected_description">Бұл құрылғы жақын, бірақ осы телефонға қосылмаған. Параметрлер мен басқару элементтеріне кіру үшін қосыңыз.</string>
     <string name="device_settings_not_connected_connect_action">Қосу</string>
     <string name="device_settings_not_connected_open_settings_action">Bluetooth параметрлерін ашу</string>
-    <string name="device_settings_not_nearby_label">Құрылғы жақын емес</string>
-    <string name="device_settings_not_nearby_description">Параметрлер тек осы құрылғы жақын жерде болып, телефоныңызға қосылған кезде ғана қолжетімді.</string>
-    <string name="device_settings_aap_unavailable_label">Кеңейтілген параметрлер қолжетімсіз</string>
-    <string name="device_settings_aap_unavailable_description">Қосымша AirPods параметрлері телефонда жоқ Bluetooth мүмкіндігін талап етеді. Бұл құрылғы өндірушісінің болашақ Android жаңартуы арқылы шешілуі мүмкін.</string>
-    <string name="device_settings_aap_unavailable_action">Үйлесімділік трекерін қарау</string>
     <string name="device_settings_category_sound_label">Дыбыс</string>
     <string name="device_settings_category_controls_label">Басқару</string>
     <string name="device_settings_nc_one_airpod_label">Бір құлақшамен ANC</string>

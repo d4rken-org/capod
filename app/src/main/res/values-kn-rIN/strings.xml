@@ -426,11 +426,6 @@
     <string name="device_settings_not_connected_description">ಈ ಸಾಧನವು ಹತ್ತಿರದಲ್ಲಿದೆ ಆದರೆ ಈ ಫೋನ್‌ಗೆ ಸಂಪರ್ಕಿಸಲಾಗಿಲ್ಲ. ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಮತ್ತು ನಿಯಂತ್ರಣಗಳನ್ನು ಪ್ರವೇಶಿಸಲು ಸಂಪರ್ಕಿಸಿ.</string>
     <string name="device_settings_not_connected_connect_action">ಸಂಪರ್ಕಿಸಿ</string>
     <string name="device_settings_not_connected_open_settings_action">ಬ್ಲೂಟೂತ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ</string>
-    <string name="device_settings_not_nearby_label">ಸಾಧನ ಹತ್ತಿರದಲ್ಲಿಲ್ಲ</string>
-    <string name="device_settings_not_nearby_description">ಈ ಸಾಧನ ಹತ್ತಿರದಲ್ಲಿದ್ದು ನಿಮ್ಮ ಫೋನ್‌ಗೆ ಸಂಪರ್ಕಿತವಾಗಿರುವಾಗ ಮಾತ್ರ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಲಭ್ಯವಿರುತ್ತವೆ.</string>
-    <string name="device_settings_aap_unavailable_label">ಸುಧಾರಿತ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಲಭ್ಯವಿಲ್ಲ</string>
-    <string name="device_settings_aap_unavailable_description">ಸುಧಾರಿತ AirPods ಸೆಟ್ಟಿಂಗ್‌ಗಳಿಗೆ ಈ ಫೋನ್‌ನಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲದ ಬ್ಲೂಟೂತ್ ವೈಶಿಷ್ಟ್ಯ ಅಗತ್ಯವಿದೆ. ನಿಮ್ಮ ಸಾಧನ ತಯಾರಕರ ಮುಂದಿನ Android ನವೀಕರಣದಿಂದ ಇದನ್ನು ಪರಿಹರಿಸಬಹುದು.</string>
-    <string name="device_settings_aap_unavailable_action">ಹೊಂದಾಣಿಕೆ ಟ್ರ್ಯಾಕರ್ ವೀಕ್ಷಿಸಿ</string>
     <string name="device_settings_category_sound_label">ಶಬ್ದ</string>
     <string name="device_settings_category_controls_label">ನಿಯಂತ್ರಣಗಳು</string>
     <string name="device_settings_nc_one_airpod_label">ಒಂದು ಪಾಡ್‌ನೊಂದಿಗೆ ANC</string>

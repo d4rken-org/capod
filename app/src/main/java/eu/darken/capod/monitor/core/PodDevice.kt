@@ -144,7 +144,7 @@ data class PodDevice(
         get() = ConnectionState(
             hasBleData = ble != null,
             bleKeyState = bleKeyState,
-            isAapConnected = isAapConnected,
+            isAapReady = isAapReady,
             rssiQuality = rssiQuality,
         )
 
@@ -452,6 +452,6 @@ enum class BleKeyState { NONE, IRK_ONLY, IRK_AND_ENCRYPTED }
 data class ConnectionState(
     val hasBleData: Boolean,
     val bleKeyState: BleKeyState,
-    val isAapConnected: Boolean,
+    val isAapReady: Boolean,
     val rssiQuality: Float,
 )

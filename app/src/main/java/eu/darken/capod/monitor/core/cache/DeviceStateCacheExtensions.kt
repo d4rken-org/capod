@@ -38,6 +38,10 @@ fun PodDevice.toCachedState(
         !isKnownBattery(liveCase) && !isKnownBattery(liveHeadset) && liveDeviceInfo == null
     ) return null
 
+    // A profile re-pointed at other AirPods must not inherit the previous pair's device info.
+    val sameDevice = existing?.address == null || existing.address == address
+    val existingInfo = existing?.takeIf { sameDevice }
+
     val newState = CachedDeviceState(
         profileId = pid,
         model = model,
@@ -50,12 +54,12 @@ fun PodDevice.toCachedState(
         isRightCharging = isRightPodCharging,
         isCaseCharging = isCaseCharging,
         isHeadsetCharging = isHeadsetBeingCharged,
-        deviceName = liveDeviceInfo?.name ?: existing?.deviceName,
-        serialNumber = liveDeviceInfo?.serialNumber ?: existing?.serialNumber,
-        firmwareVersion = liveDeviceInfo?.firmwareVersion ?: existing?.firmwareVersion,
-        leftEarbudSerial = liveDeviceInfo?.leftEarbudSerial ?: existing?.leftEarbudSerial,
-        rightEarbudSerial = liveDeviceInfo?.rightEarbudSerial ?: existing?.rightEarbudSerial,
-        marketingVersion = liveDeviceInfo?.marketingVersion ?: existing?.marketingVersion,
+        deviceName = liveDeviceInfo?.name ?: existingInfo?.deviceName,
+        serialNumber = liveDeviceInfo?.serialNumber ?: existingInfo?.serialNumber,
+        firmwareVersion = liveDeviceInfo?.firmwareVersion ?: existingInfo?.firmwareVersion,
+        leftEarbudSerial = liveDeviceInfo?.leftEarbudSerial ?: existingInfo?.leftEarbudSerial,
+        rightEarbudSerial = liveDeviceInfo?.rightEarbudSerial ?: existingInfo?.rightEarbudSerial,
+        marketingVersion = liveDeviceInfo?.marketingVersion ?: existingInfo?.marketingVersion,
         lastSeenAt = seenLastAt ?: now,
     )
 

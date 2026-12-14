@@ -433,11 +433,6 @@
     <string name="device_settings_not_connected_description">Acest dispozitiv este în apropiere, dar nu este conectat la acest telefon. Conectați-vă pentru a accesa setările și comenzile.</string>
     <string name="device_settings_not_connected_connect_action">Conectare</string>
     <string name="device_settings_not_connected_open_settings_action">Deschide Setările Bluetooth</string>
-    <string name="device_settings_not_nearby_label">Dispozitiv în afara razei</string>
-    <string name="device_settings_not_nearby_description">Setările sunt disponibile numai când acest dispozitiv este în apropiere și conectat la telefonul tău.</string>
-    <string name="device_settings_aap_unavailable_label">Setări avansate indisponibile</string>
-    <string name="device_settings_aap_unavailable_description">Setările avansate pentru AirPods necesită o funcție Bluetooth care nu este disponibilă pe acest telefon. Aceasta ar putea fi rezolvată printr-o actualizare viitoare Android de la producătorul dispozitivului tău.</string>
-    <string name="device_settings_aap_unavailable_action">Vizualizați tracker-ul de compatibilitate</string>
     <string name="device_settings_category_sound_label">Sunet</string>
     <string name="device_settings_category_controls_label">Controale</string>
     <string name="device_settings_nc_one_airpod_label">ANC cu un singur pod</string>

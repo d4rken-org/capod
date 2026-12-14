@@ -426,11 +426,6 @@
     <string name="device_settings_not_connected_description">இந்த சாதனம் அருகில் உள்ளது ஆனால் இந்த தொலைபேசியுடன் இணைக்கப்படவில்லை. அமைப்புகள் மற்றும் கட்டுப்பாடுகளை அணுக இணைக்கவும்.</string>
     <string name="device_settings_not_connected_connect_action">இணை</string>
     <string name="device_settings_not_connected_open_settings_action">Bluetooth அமைப்புகளை திற</string>
-    <string name="device_settings_not_nearby_label">சாதனம் அருகில் இல்லை</string>
-    <string name="device_settings_not_nearby_description">இந்த சாதனம் அருகில் இருக்கும் போதும் உங்கள் தொலைபேசியுடன் இணைக்கப்பட்டிருக்கும் போதும் மட்டுமே அமைப்புகள் கிடைக்கும்.</string>
-    <string name="device_settings_aap_unavailable_label">மேம்பட்ட அமைப்புகள் கிடைக்கவில்லை</string>
-    <string name="device_settings_aap_unavailable_description">மேம்பட்ட AirPods அமைப்புகளுக்கு இந்த தொலைபேசியில் கிடைக்காத Bluetooth அம்சம் தேவை. இது உங்கள் சாதன உற்பத்தியாளரிடமிருந்து வரும் எதிர்கால Android புதுப்பிப்பால் தீர்க்கப்படலாம்.</string>
-    <string name="device_settings_aap_unavailable_action">இணக்கத்தன்மை கண்காணிப்பியை பார்க்க</string>
     <string name="device_settings_category_sound_label">ஒலி</string>
     <string name="device_settings_category_controls_label">கட்டுப்பாடுகள்</string>
     <string name="device_settings_nc_one_airpod_label">ஒரு பாட்டுடன் ANC</string>

@@ -426,11 +426,6 @@
     <string name="device_settings_not_connected_description">Gailu hau gertu dago baina ez dago telefono honetara konektatuta. Konektatu ezarpenak eta kontrolak atzitzeko.</string>
     <string name="device_settings_not_connected_connect_action">Konektatu</string>
     <string name="device_settings_not_connected_open_settings_action">Ireki Bluetooth Ezarpenak</string>
-    <string name="device_settings_not_nearby_label">Gailua ez dago inguruan</string>
-    <string name="device_settings_not_nearby_description">Ezarpenak eskuragarri daude soilik gailu hau inguruan dagoenean eta zure telefonora konektatuta dagoenean.</string>
-    <string name="device_settings_aap_unavailable_label">Ezarpen aurreratuak ez daude erabilgarri</string>
-    <string name="device_settings_aap_unavailable_description">AirPods ezarpen aurreratuek telefono honetan erabilgarri ez dagoen Bluetooth funtzio bat behar dute. Baliteke etorkizuneko Android eguneraketa batek konpontzea, zure gailuaren fabrikatzailearen eskutik.</string>
-    <string name="device_settings_aap_unavailable_action">Ikusi bateragarritasun jarraipena</string>
     <string name="device_settings_category_sound_label">Soinua</string>
     <string name="device_settings_category_controls_label">Kontrolak</string>
     <string name="device_settings_nc_one_airpod_label">ANC pod batekin</string>

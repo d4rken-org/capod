@@ -427,11 +427,6 @@
     <string name="device_settings_not_connected_description">Aquest dispositiu és a prop però no està connectat a aquest telèfon. Connecteu-lo per accedir a la configuració i als controls.</string>
     <string name="device_settings_not_connected_connect_action">Connecta</string>
     <string name="device_settings_not_connected_open_settings_action">Obre la configuració del Bluetooth</string>
-    <string name="device_settings_not_nearby_label">Dispositiu no proper</string>
-    <string name="device_settings_not_nearby_description">La configuració només està disponible quan aquest dispositiu està a prop i connectat al telèfon.</string>
-    <string name="device_settings_aap_unavailable_label">Configuració avançada no disponible</string>
-    <string name="device_settings_aap_unavailable_description">La configuració avançada dels AirPods requereix una funció de Bluetooth que no està disponible en aquest telèfon. Pot ser que una actualització futura d\'Android del fabricant del dispositiu ho resolgui.</string>
-    <string name="device_settings_aap_unavailable_action">Mostra el rastrejador de compatibilitat</string>
     <string name="device_settings_category_sound_label">So</string>
     <string name="device_settings_category_controls_label">Controls</string>
     <string name="device_settings_nc_one_airpod_label">ANC amb un sol auricular</string>

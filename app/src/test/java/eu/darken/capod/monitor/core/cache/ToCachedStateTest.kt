@@ -4,6 +4,7 @@ import eu.darken.capod.monitor.core.PodDevice
 import eu.darken.capod.pods.core.apple.PodModel
 import eu.darken.capod.pods.core.apple.aap.AapPodState
 import eu.darken.capod.pods.core.apple.aap.protocol.AapDeviceInfo
+import eu.darken.capod.pods.core.apple.ble.devices.ApplePods
 import eu.darken.capod.pods.core.apple.ble.devices.DualApplePods
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -219,6 +220,46 @@ class ToCachedStateTest : BaseTest() {
 
             val result = device.toCachedState(existing, now).shouldNotBeNull()
             result.marketingVersion shouldBe "5678"
+        }
+    }
+
+    @Nested
+    inner class AddressChange {
+
+        private val existing = CachedDeviceState(
+            profileId = "test-profile",
+            model = PodModel.AIRPODS_PRO3,
+            address = "AA:AA:AA:AA:AA:AA",
+            deviceName = "Old AirPods",
+            serialNumber = "OLD-SERIAL",
+            firmwareVersion = "1.0",
+            leftEarbudSerial = "OLD-L",
+            rightEarbudSerial = "OLD-R",
+            marketingVersion = "1111",
+            lastSeenAt = now,
+        )
+
+        private fun bleOnlyAt(address: String) = PodDevice(
+            profileId = "test-profile",
+            ble = mockDualPod(leftBattery = 0.8f, rightBattery = 0.7f, caseBattery = 0.5f).also {
+                every { it.meta } returns ApplePods.AppleMeta(profile = null)
+            },
+            aap = null,
+            profileAddress = address,
+        )
+
+        @Test
+        fun `a refresh for a different address drops the previous device's info`() {
+            val result = bleOnlyAt("BB:BB:BB:BB:BB:BB").toCachedState(existing, now).shouldNotBeNull()
+            result.address shouldBe "BB:BB:BB:BB:BB:BB"
+            result.deviceInfo.shouldBeNull()
+        }
+
+        @Test
+        fun `a refresh for the same address keeps the device info`() {
+            val result = bleOnlyAt("AA:AA:AA:AA:AA:AA").toCachedState(existing, now).shouldNotBeNull()
+            result.serialNumber shouldBe "OLD-SERIAL"
+            result.leftEarbudSerial shouldBe "OLD-L"
         }
     }
 

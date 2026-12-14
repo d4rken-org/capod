@@ -433,11 +433,6 @@
     <string name="device_settings_not_connected_description">Ovaj uređaj je u blizini, ali nije povezan s ovim telefonom. Povežite se za pristup postavkama i upravljačkim elementima.</string>
     <string name="device_settings_not_connected_connect_action">Poveži</string>
     <string name="device_settings_not_connected_open_settings_action">Otvori Bluetooth postavke</string>
-    <string name="device_settings_not_nearby_label">Uređaj nije u blizini</string>
-    <string name="device_settings_not_nearby_description">Postavke su dostupne samo kada je ovaj uređaj u blizini i spojen na vaš telefon.</string>
-    <string name="device_settings_aap_unavailable_label">Napredne postavke nedostupne</string>
-    <string name="device_settings_aap_unavailable_description">Napredne AirPods postavke zahtijevaju Bluetooth značajku koja nije dostupna na ovom telefonu. To može biti riješeno budućim Android ažuriranjem vašeg proizvođača uređaja.</string>
-    <string name="device_settings_aap_unavailable_action">Pogledajte tracker kompatibilnosti</string>
     <string name="device_settings_category_sound_label">Zvuk</string>
     <string name="device_settings_category_controls_label">Kontrole</string>
     <string name="device_settings_nc_one_airpod_label">ANC s jednim podom</string>

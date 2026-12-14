@@ -426,11 +426,6 @@
     <string name="device_settings_not_connected_description">Սարքը մոտ է, սակայն կապված չէ այս հեռախոսին։ Կապվեք՝ կարգավորումներն ու կառավարումները մուտք գործելու համար։</string>
     <string name="device_settings_not_connected_connect_action">Կապվել</string>
     <string name="device_settings_not_connected_open_settings_action">Բացել Bluetooth-ի կարգավորումները</string>
-    <string name="device_settings_not_nearby_label">Սարքը մոտակայքում չէ</string>
-    <string name="device_settings_not_nearby_description">Կարգավորումները հասանելի են միայն այն դեպքում, երբ այս սարքը մոտակայքում է և միացած ձեր հեռախոսին։</string>
-    <string name="device_settings_aap_unavailable_label">Ընդլայնված կարգաբերումներն անհասանելի են</string>
-    <string name="device_settings_aap_unavailable_description">AirPods-ի առաջադեմ կարգավորումները պահանջում են Bluetooth հատկություն, որը հասանելի չէ այս հեռախոսին: Այս կարգը կարող է լուծվել ձեր սարքի արտադրողի Android-ի ապագա թարմացմամբ:</string>
-    <string name="device_settings_aap_unavailable_action">Դիտել համատեղելիության հետագծիչը</string>
     <string name="device_settings_category_sound_label">Ձայն</string>
     <string name="device_settings_category_controls_label">Կառավարում</string>
     <string name="device_settings_nc_one_airpod_label">ANC մեկ ականջակալով</string>

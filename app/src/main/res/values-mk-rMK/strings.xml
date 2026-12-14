@@ -426,11 +426,6 @@
     <string name="device_settings_not_connected_description">Овој уред е во близина, но не е поврзан со овој телефон. Поврзете се за да пристапите до поставките и контролите.</string>
     <string name="device_settings_not_connected_connect_action">Поврзи се</string>
     <string name="device_settings_not_connected_open_settings_action">Отвори Bluetooth поставки</string>
-    <string name="device_settings_not_nearby_label">Уредот не е во близина</string>
-    <string name="device_settings_not_nearby_description">Поставките се достапни само кога овој уред е во близина и поврзан со вашиот телефон.</string>
-    <string name="device_settings_aap_unavailable_label">Напредните поставки се недостапни</string>
-    <string name="device_settings_aap_unavailable_description">Напредните поставки за AirPods бараат функција на Блуетут која не е достапна на овој телефон. Ова може да се реши со идно будно ажурирање на Android од производителот на вашиот уред.</string>
-    <string name="device_settings_aap_unavailable_action">Прегледај тракер за компатибилност</string>
     <string name="device_settings_category_sound_label">Звук</string>
     <string name="device_settings_category_controls_label">Контроли</string>
     <string name="device_settings_nc_one_airpod_label">ANC со еден слушалец</string>

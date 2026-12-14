@@ -424,11 +424,6 @@
     <string name="device_settings_not_connected_description">Dieses Gerät ist in der Nähe, aber nicht mit diesem Telefon verbunden. Verbinden, um auf Einstellungen und Steuerungen zuzugreifen.</string>
     <string name="device_settings_not_connected_connect_action">Verbinden</string>
     <string name="device_settings_not_connected_open_settings_action">Bluetooth-Einstellungen öffnen</string>
-    <string name="device_settings_not_nearby_label">Gerät nicht in der Nähe</string>
-    <string name="device_settings_not_nearby_description">Einstellungen sind nur verfügbar, wenn sich dieses Gerät in der Nähe befindet und mit deinem Smartphone verbunden ist.</string>
-    <string name="device_settings_aap_unavailable_label">Erweiterte Einstellungen nicht verfügbar</string>
-    <string name="device_settings_aap_unavailable_description">Erweiterte AirPods-Einstellungen erfordern eine Bluetooth-Funktion, die auf diesem Telefon nicht verfügbar ist. Dies könnte durch ein zukünftiges Android-Update deines Geräteherstellers behoben werden.</string>
-    <string name="device_settings_aap_unavailable_action">Kompatibilitätsliste anzeigen</string>
     <string name="device_settings_category_sound_label">Ton</string>
     <string name="device_settings_category_controls_label">Steuerung</string>
     <string name="device_settings_nc_one_airpod_label">ANC mit einem Pod</string>

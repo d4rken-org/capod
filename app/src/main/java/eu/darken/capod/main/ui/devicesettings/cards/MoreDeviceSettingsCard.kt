@@ -9,7 +9,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,10 +19,13 @@ import eu.darken.capod.common.compose.Preview2
 import eu.darken.capod.common.compose.PreviewWrapper
 
 @Composable
-internal fun AapUnavailableCard(
-    onOpenTracker: () -> Unit = {},
+internal fun MoreDeviceSettingsCard(
+    sectionNames: List<String>,
+    onLearnMore: () -> Unit = {},
 ) {
+    val separator = stringResource(R.string.device_settings_more_settings_separator)
     ElevatedCard(
+        onClick = onLearnMore,
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -31,28 +33,33 @@ internal fun AapUnavailableCard(
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = stringResource(R.string.device_settings_aap_unavailable_label),
+                text = stringResource(R.string.device_settings_more_settings_title),
                 style = MaterialTheme.typography.titleMedium,
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = stringResource(R.string.device_settings_aap_unavailable_description),
+                text = sectionNames.joinToString(separator),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = stringResource(R.string.device_settings_more_settings_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(8.dp))
-            TextButton(
-                onClick = onOpenTracker,
+            Text(
+                text = stringResource(R.string.device_settings_more_settings_action),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.align(Alignment.End),
-            ) {
-                Text(stringResource(R.string.device_settings_aap_unavailable_action))
-            }
+            )
         }
     }
 }
 
 @Preview2
 @Composable
-private fun AapUnavailableCardPreview() = PreviewWrapper {
-    AapUnavailableCard()
+private fun MoreDeviceSettingsCardPreview() = PreviewWrapper {
+    MoreDeviceSettingsCard(sectionNames = listOf("Noise control", "Sound", "Controls"))
 }

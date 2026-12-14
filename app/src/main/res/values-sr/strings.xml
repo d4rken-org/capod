@@ -433,11 +433,6 @@
     <string name="device_settings_not_connected_description">Овај уређај је у близини, али није повезан са овим телефоном. Повежите се да бисте приступили подешавањима и контролама.</string>
     <string name="device_settings_not_connected_connect_action">Повежи се</string>
     <string name="device_settings_not_connected_open_settings_action">Отвори Bluetooth подешавања</string>
-    <string name="device_settings_not_nearby_label">Уређај није у близини</string>
-    <string name="device_settings_not_nearby_description">Подешавања су доступна само када је овај уређај у близини и повезан са вашим телефоном.</string>
-    <string name="device_settings_aap_unavailable_label">Напредна подешавања нису доступна</string>
-    <string name="device_settings_aap_unavailable_description">Напредна подешавања AirPods-а захтевају Bluetooth функцију која није доступна на овом телефону. Ово може бити решено будућим Android ажурирањем произвођача вашег уређаја.</string>
-    <string name="device_settings_aap_unavailable_action">Погледај листу компатибилности</string>
     <string name="device_settings_category_sound_label">Звук</string>
     <string name="device_settings_category_controls_label">Контроле</string>
     <string name="device_settings_nc_one_airpod_label">ANC са једним слушалицом</string>

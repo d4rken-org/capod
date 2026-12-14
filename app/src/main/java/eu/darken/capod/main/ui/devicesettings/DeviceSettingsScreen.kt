@@ -3,6 +3,7 @@ package eu.darken.capod.main.ui.devicesettings
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -29,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -40,15 +42,18 @@ import eu.darken.capod.common.compose.preview.MOCK_NOW
 import eu.darken.capod.common.compose.preview.MockPodDataProvider
 import eu.darken.capod.common.error.ErrorEventHandler
 import eu.darken.capod.common.navigation.NavigationEventHandler
-import eu.darken.capod.common.settings.SettingsInfoBox
 import eu.darken.capod.common.settings.SettingsSection
-import eu.darken.capod.main.ui.devicesettings.cards.AapUnavailableCard
+import eu.darken.capod.main.ui.devicesettings.cards.AapRequirementBottomSheet
 import eu.darken.capod.main.ui.devicesettings.cards.BatteryCard
 import eu.darken.capod.main.ui.devicesettings.cards.BatteryHealthTexts
 import eu.darken.capod.main.ui.devicesettings.cards.BatteryRuntimeWarningBanner
+import eu.darken.capod.main.ui.devicesettings.cards.ConnectionInfoBottomSheet
 import eu.darken.capod.main.ui.devicesettings.cards.ControlsCard
 import eu.darken.capod.main.ui.devicesettings.cards.DeviceInfoBottomSheet
 import eu.darken.capod.main.ui.devicesettings.cards.DeviceInfoCard
+import eu.darken.capod.main.ui.devicesettings.cards.ConnectionStatusIcon
+import eu.darken.capod.main.ui.devicesettings.cards.MoreDeviceSettingsCard
+import eu.darken.capod.main.ui.devicesettings.cards.connectionStatusLabel
 import eu.darken.capod.main.ui.devicesettings.cards.NoiseControlCard
 import eu.darken.capod.main.ui.devicesettings.cards.NotConnectedCard
 import eu.darken.capod.main.ui.devicesettings.cards.HeadGesturesSwitch
@@ -311,6 +316,40 @@ fun DeviceSettingsScreen(
         )
     }
 
+    val connectionStatus = state.connectionStatus
+    val missingSections = state.missingAapSections
+    val missingSectionNames = missingSections.map { section ->
+        stringResource(
+            when (section) {
+                DeviceSettingsViewModel.AapSection.NOISE_CONTROL -> R.string.device_settings_noise_control_label
+                DeviceSettingsViewModel.AapSection.SOUND -> R.string.device_settings_category_sound_label
+                DeviceSettingsViewModel.AapSection.CONTROLS -> R.string.device_settings_category_controls_label
+            }
+        )
+    }
+    var showConnectionInfo by rememberSaveable { mutableStateOf(false) }
+    var showAapRequirement by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(connectionStatus == null, missingSections.isEmpty()) {
+        if (connectionStatus == null) showConnectionInfo = false
+        if (missingSections.isEmpty()) showAapRequirement = false
+    }
+
+    if (showConnectionInfo && connectionStatus != null) {
+        ConnectionInfoBottomSheet(
+            status = connectionStatus,
+            onDismiss = { showConnectionInfo = false },
+        )
+    }
+
+    if (showAapRequirement && missingSections.isNotEmpty()) {
+        AapRequirementBottomSheet(
+            hadAapSessionBefore = state.hadAapSessionBefore,
+            onOpenTechnicalDetails = onOpenAapTracker,
+            onDismiss = { showAapRequirement = false },
+        )
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -323,12 +362,39 @@ fun DeviceSettingsScreen(
                         )
                         val profileName = device?.label
                         if (profileName != null) {
-                            Text(
-                                text = stringResource(R.string.device_settings_subtitle_profile_prefix, profileName),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+                            val profileText = stringResource(R.string.device_settings_subtitle_profile_prefix, profileName)
+                            // The profile name gives way first so the status stays readable.
+                            Row(modifier = Modifier.semantics(mergeDescendants = true) {}) {
+                                Text(
+                                    text = profileText,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false),
+                                )
+                                if (connectionStatus != null) {
+                                    Text(
+                                        text = stringResource(
+                                            R.string.device_settings_subtitle_status_suffix,
+                                            connectionStatusLabel(connectionStatus),
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                },
+                actions = {
+                    if (connectionStatus != null) {
+                        IconButton(onClick = { showConnectionInfo = true }) {
+                            ConnectionStatusIcon(
+                                status = connectionStatus,
+                                contentDescription = stringResource(R.string.device_settings_connection_info_cd),
                             )
                         }
                     }
@@ -390,28 +456,15 @@ fun DeviceSettingsScreen(
                 }
             }
 
-            // Not nearby — no live BLE; settings require the device to be present
-            if (device != null && device.hasSelectedPairedDevice &&
-                device.ble == null && !state.isClassicallyConnected
-            ) {
-                item("not_nearby_info") {
-                    SettingsInfoBox(
-                        title = stringResource(R.string.device_settings_not_nearby_label),
-                        text = stringResource(R.string.device_settings_not_nearby_description),
-                    )
-                }
-            }
-
-            // Not connected info — device is nearby but not connected; prompt user to connect
-            if (device != null && device.hasSelectedPairedDevice &&
-                device.ble != null && !device.isAapConnected && device.address != null &&
-                !state.isClassicallyConnected
-            ) {
+            // Not connected — offer to connect when the device is nearby
+            val isNearby = connectionStatus == DeviceSettingsViewModel.ConnectionStatus.NEARBY
+            if (isNearby || connectionStatus == DeviceSettingsViewModel.ConnectionStatus.NOT_NEARBY) {
                 item("not_connected_info") {
                     NotConnectedCard(
+                        isNearby = isNearby,
                         isNudgeAvailable = state.isNudgeAvailable,
                         isForceConnecting = state.isForceConnecting,
-                        onConnect = onForceConnect,
+                        onConnect = onForceConnect.takeIf { isNearby && device?.address != null },
                     )
                 }
             }
@@ -475,8 +528,8 @@ fun DeviceSettingsScreen(
                 }
             }
 
-            // Settings — only show when AAP is connected
-            if (features != null && device.isAapConnected && device.hasSelectedPairedDevice) {
+            // Settings — only once the AAP session is ready, so retried handshakes don't shuffle the list
+            if (features != null && device.isAapReady && device.hasSelectedPairedDevice) {
 
                 // ── Noise Control ────────────────────────────
                 if (features.hasAncControl && device.ancMode != null) {
@@ -581,13 +634,13 @@ fun DeviceSettingsScreen(
                 }
             }
 
-            // Advanced settings unavailable — phone's Bluetooth lacks AAP support; passive info, shown last
-            if (device != null && device.hasSelectedPairedDevice &&
-                device.ble != null && !device.isAapConnected && device.address != null &&
-                state.isClassicallyConnected
-            ) {
-                item("aap_unavailable_info") {
-                    AapUnavailableCard(onOpenTracker = onOpenAapTracker)
+            // Connected without a ready AAP session: name what's missing where those sections would be
+            if (missingSectionNames.isNotEmpty()) {
+                item("more_device_settings") {
+                    MoreDeviceSettingsCard(
+                        sectionNames = missingSectionNames,
+                        onLearnMore = { showAapRequirement = true },
+                    )
                 }
             }
 

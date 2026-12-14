@@ -426,11 +426,6 @@
     <string name="device_settings_not_connected_description">Quest apparat è nas ma betg connectà cun quest telefon. Connecta per acceder als parameters ed als controls.</string>
     <string name="device_settings_not_connected_connect_action">Connectar</string>
     <string name="device_settings_not_connected_open_settings_action">Avrir parameters Bluetooth</string>
-    <string name="device_settings_not_nearby_label">Apparat betg proximità</string>
-    <string name="device_settings_not_nearby_description">Las configurazions èn mo accessiblas sche quest apparat è proximità ed connectà cun Voss telefon.</string>
-    <string name="device_settings_aap_unavailable_label">Parameters avanzads betg disponibels</string>
-    <string name="device_settings_aap_unavailable_description">Las preferenzas avanzadas per AirPods pretendeschan ina funcziun Bluetooth che n\'è betg disponibla sin quest telefon. Quai po vegnir resolvì cun ina futura actualisaziun d\'Android dal producent da voss apparat.</string>
-    <string name="device_settings_aap_unavailable_action">Mussar il tracker da compatibilitad</string>
     <string name="device_settings_category_sound_label">Sun</string>
     <string name="device_settings_category_controls_label">Controlla</string>
     <string name="device_settings_nc_one_airpod_label">ANC cun in singul pod</string>

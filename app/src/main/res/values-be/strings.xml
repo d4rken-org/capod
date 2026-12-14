@@ -440,11 +440,6 @@
     <string name="device_settings_not_connected_description">Гэта прылада знаходзіцца побач, але не падключана да гэтага тэлефона. Падключыцеся, каб атрымаць доступ да налад і кіравання.</string>
     <string name="device_settings_not_connected_connect_action">Падключыцца</string>
     <string name="device_settings_not_connected_open_settings_action">Адкрыць налады Bluetooth</string>
-    <string name="device_settings_not_nearby_label">Прылада не паблізу</string>
-    <string name="device_settings_not_nearby_description">Налады даступныя толькі тады, калі гэтая прылада знаходзіцца паблізу і падключана да вашага тэлефона.</string>
-    <string name="device_settings_aap_unavailable_label">Пашыраныя налады недаступныя</string>
-    <string name="device_settings_aap_unavailable_description">Пашыраныя налады AirPods патрабуюць функцыі Bluetooth, якая недаступная на гэтым тэлефоне. Гэта можа быць вырашана будучым абнаўленнем Android ад вытворцы вашай прылады.</string>
-    <string name="device_settings_aap_unavailable_action">Праглядзець трэкер сумяшчальнасці</string>
     <string name="device_settings_category_sound_label">Гук</string>
     <string name="device_settings_category_controls_label">Кіраванне</string>
     <string name="device_settings_nc_one_airpod_label">ANC з адным навушнікам</string>

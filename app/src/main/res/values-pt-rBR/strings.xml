@@ -426,11 +426,6 @@
     <string name="device_settings_not_connected_description">Este dispositivo está próximo, mas não está conectado a este telefone. Conecte-se para acessar configurações e controles.</string>
     <string name="device_settings_not_connected_connect_action">Conectar</string>
     <string name="device_settings_not_connected_open_settings_action">Abrir Configurações de Bluetooth</string>
-    <string name="device_settings_not_nearby_label">Dispositivo não está próximo</string>
-    <string name="device_settings_not_nearby_description">As configurações só estão disponíveis quando este dispositivo está próximo e conectado ao seu telefone.</string>
-    <string name="device_settings_aap_unavailable_label">Configurações avançadas indisponíveis</string>
-    <string name="device_settings_aap_unavailable_description">As configurações avançadas de AirPods requerem um recurso Bluetooth que não está disponível neste telefone. Isso pode ser resolvido por uma atualização futura do Android pelo fabricante do seu dispositivo.</string>
-    <string name="device_settings_aap_unavailable_action">Ver rastreador de compatibilidade</string>
     <string name="device_settings_category_sound_label">Som</string>
     <string name="device_settings_category_controls_label">Controles</string>
     <string name="device_settings_nc_one_airpod_label">ANC com um pod</string>

@@ -419,11 +419,6 @@
     <string name="device_settings_not_connected_description">Peranti ini berhampiran tetapi tidak bersambung dengan telefon ini. Sambung untuk mengakses tetapan dan kawalan.</string>
     <string name="device_settings_not_connected_connect_action">Sambung</string>
     <string name="device_settings_not_connected_open_settings_action">Buka Tetapan Bluetooth</string>
-    <string name="device_settings_not_nearby_label">Peranti tidak berdekatan</string>
-    <string name="device_settings_not_nearby_description">Tetapan hanya tersedia apabila peranti ini berdekatan dan disambungkan ke telefon anda.</string>
-    <string name="device_settings_aap_unavailable_label">Tetapan lanjutan tidak tersedia</string>
-    <string name="device_settings_aap_unavailable_description">Tetapan AirPods lanjutan memerlukan ciri Bluetooth yang tidak tersedia pada telefon ini. Ini mungkin diselesaikan oleh kemas kini Android pada masa hadapan daripada pengilang peranti anda.</string>
-    <string name="device_settings_aap_unavailable_action">Lihat penjejak keserasian</string>
     <string name="device_settings_category_sound_label">Bunyi</string>
     <string name="device_settings_category_controls_label">Kawalan</string>
     <string name="device_settings_nc_one_airpod_label">ANC dengan satu pod</string>

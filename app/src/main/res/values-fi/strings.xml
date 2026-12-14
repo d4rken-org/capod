@@ -426,11 +426,6 @@
     <string name="device_settings_not_connected_description">Tämä laite on lähellä, mutta ei yhdistettynä tähän puhelimeen. Yhdistä päästäksesi asetuksiin ja säätimiin.</string>
     <string name="device_settings_not_connected_connect_action">Yhdistä</string>
     <string name="device_settings_not_connected_open_settings_action">Avaa Bluetooth-asetukset</string>
-    <string name="device_settings_not_nearby_label">Laite ei ole lähellä</string>
-    <string name="device_settings_not_nearby_description">Asetukset ovat käytettävissä vain, kun tämä laite on lähellä ja yhdistettynä puhelimeesi.</string>
-    <string name="device_settings_aap_unavailable_label">Lisäasetukset eivät ole käytettävissä</string>
-    <string name="device_settings_aap_unavailable_description">AirPods-lisäasetukset vaativat Bluetooth-ominaisuuden, joka ei ole saatavilla tässä puhelimessa. Laitteen valmistajan tuleva Android-päivitys saattaa ratkaista tämän.</string>
-    <string name="device_settings_aap_unavailable_action">Katso yhteensopivuusseuranta</string>
     <string name="device_settings_category_sound_label">Ääni</string>
     <string name="device_settings_category_controls_label">Säätimet</string>
     <string name="device_settings_nc_one_airpod_label">ANC yhdellä kuulokkeella</string>

@@ -29,6 +29,7 @@ import eu.darken.capod.monitor.core.battery.BatteryHealth
 import eu.darken.capod.monitor.core.battery.DrainProfile
 import eu.darken.capod.monitor.core.resolvedAncCycleMask
 import eu.darken.capod.pods.core.apple.aap.AapConnectionManager
+import eu.darken.capod.pods.core.apple.aap.AapPodState
 import eu.darken.capod.pods.core.apple.aap.protocol.AapCommand
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 import eu.darken.capod.profiles.core.AppleDeviceProfile
@@ -234,7 +235,53 @@ class DeviceSettingsViewModel @Inject constructor(
         val batteryHealthPending: Boolean = false,
     ) {
         val reactions: ReactionConfig get() = device?.reactions ?: ReactionConfig()
+
+        /** Null when there is no device or the profile has no paired device to connect to. */
+        val connectionStatus: ConnectionStatus?
+            get() {
+                val device = device?.takeIf { it.hasSelectedPairedDevice } ?: return null
+                return when {
+                    device.isAapReady -> ConnectionStatus.DIRECTLY_CONNECTED
+                    // HANDSHAKING is the earliest session state that reaches the UI.
+                    device.aap?.connectionState == AapPodState.ConnectionState.HANDSHAKING -> ConnectionStatus.CONNECTING
+                    isClassicallyConnected -> ConnectionStatus.CONNECTED
+                    device.ble != null -> ConnectionStatus.NEARBY
+                    else -> ConnectionStatus.NOT_NEARBY
+                }
+            }
+
+        /** Device info is only cached from an AAP session, so cached info for this address means one worked before. */
+        val hadAapSessionBefore: Boolean
+            get() {
+                val cached = device?.cached ?: return false
+                return cached.deviceInfo != null && cached.address != null && cached.address == device.address
+            }
+
+        /** Sections this model offers that stay hidden until the AAP session is ready, while connected without it. */
+        val missingAapSections: List<AapSection>
+            get() {
+                val status = connectionStatus
+                if (status != ConnectionStatus.CONNECTED && status != ConnectionStatus.CONNECTING) return emptyList()
+                val features = device?.model?.features ?: return emptyList()
+                return buildList {
+                    if (features.hasAncControl) add(AapSection.NOISE_CONTROL)
+                    if (features.hasPersonalizedVolume || features.hasToneVolume || features.hasMicrophoneMode ||
+                        features.hasCustomEq
+                    ) {
+                        add(AapSection.SOUND)
+                    }
+                    if (features.hasStemConfig || features.hasEndCallMuteMic || features.hasPressSpeed ||
+                        features.hasPressHoldDuration || features.hasVolumeSwipe || features.hasVolumeSwipeLength
+                    ) {
+                        add(AapSection.CONTROLS)
+                    }
+                }
+            }
     }
+
+    enum class ConnectionStatus { NOT_NEARBY, NEARBY, CONNECTING, CONNECTED, DIRECTLY_CONNECTED }
+
+    enum class AapSection { NOISE_CONTROL, SOUND, CONTROLS }
 
     private suspend fun currentAddress(): String? {
         val profileId = targetProfileId.value ?: return null

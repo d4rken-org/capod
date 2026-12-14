@@ -426,11 +426,6 @@
     <string name="device_settings_not_connected_description">ეს მოწყობილობა ახლოსაა, მაგრამ ამ ტელეფონთან არ არის დაკავშირებული. დაუკავშირდით პარამეტრებსა და კონტროლებზე წვდომისათვის.</string>
     <string name="device_settings_not_connected_connect_action">დაკავშირება</string>
     <string name="device_settings_not_connected_open_settings_action">Bluetooth პარამეტრების გახსნა</string>
-    <string name="device_settings_not_nearby_label">მოწყობილობა ახლოს არ არის</string>
-    <string name="device_settings_not_nearby_description">პარამეტრები მხოლოდ მაშინ არის ხელმისაწვდომი, როდესაც ეს მოწყობილობა ახლოსაა და დაკავშირებულია თქვენს ტელეფონთან.</string>
-    <string name="device_settings_aap_unavailable_label">გაფართოებული პარამეტრები მიუწვდომელია</string>
-    <string name="device_settings_aap_unavailable_description">AirPods-ის გაფართოებული პარამეტრები საჭიროებს Bluetooth-ის ფუნქციას, რომელიც არ არის ხელმისაყოფლო ამ ტელეფონზე. შესაძლოა ეს აღმოიფხვეს თქვენი მოწყობილობის Android-ის მომავალი განახლებით.</string>
-    <string name="device_settings_aap_unavailable_action">თავსებადობის ტრეკერის ნახვა</string>
     <string name="device_settings_category_sound_label">ხმა</string>
     <string name="device_settings_category_controls_label">კონტროლები</string>
     <string name="device_settings_nc_one_airpod_label">ANC ერთი pod-ისაან</string>

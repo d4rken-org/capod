@@ -426,11 +426,6 @@
     <string name="device_settings_not_connected_description">Бул түзмөк жакын жерде, бирок бул телефонго туташпаган. Орнотууларга жана башкарууга кирүү үчүн туташыңыз.</string>
     <string name="device_settings_not_connected_connect_action">Туташуу</string>
     <string name="device_settings_not_connected_open_settings_action">Bluetooth орнотууларын ачуу</string>
-    <string name="device_settings_not_nearby_label">Түзмөк жакын жерде эмес</string>
-    <string name="device_settings_not_nearby_description">Жөндөөлөр бул түзмөк жакын жерде жана телефонуңузга туташканда гана жеткиликтүү.</string>
-    <string name="device_settings_aap_unavailable_label">Өнүккөн жөндөөлөр жеткиликсиз</string>
-    <string name="device_settings_aap_unavailable_description">AirPodsтын кеңейтилген жөндөөлөрү Bluetooth функциясын талап кылат, бул телефондо жетишсиз. Бул түзмөгүңүздүн Android жаңыртылуусу аркылуу менен чечилиши мүмкүн.</string>
-    <string name="device_settings_aap_unavailable_action">Шайкештик трекерин көрүү</string>
     <string name="device_settings_category_sound_label">Үн</string>
     <string name="device_settings_category_controls_label">Башкаруу</string>
     <string name="device_settings_nc_one_airpod_label">Бир гарнитура менен ANC</string>

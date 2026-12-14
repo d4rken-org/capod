@@ -441,11 +441,6 @@ AL_Cool_T</string>
     <string name="device_settings_not_connected_description">Это устройство находится рядом, но не подключено к этому телефону. Подключитесь для доступа к настройкам и элементам управления.</string>
     <string name="device_settings_not_connected_connect_action">Подключить</string>
     <string name="device_settings_not_connected_open_settings_action">Открыть настройки Bluetooth</string>
-    <string name="device_settings_not_nearby_label">Устройство не рядом</string>
-    <string name="device_settings_not_nearby_description">Настройки доступны только когда это устройство находится рядом и подключено к Вашему телефону.</string>
-    <string name="device_settings_aap_unavailable_label">Расширенные настройки недоступны</string>
-    <string name="device_settings_aap_unavailable_description">Расширенные настройки AirPods требуют функцию Bluetooth, недоступную на этом телефоне. Это может быть исправлено в будущем обновлении Android от производителя устройства.</string>
-    <string name="device_settings_aap_unavailable_action">Просмотр трекера совместимости</string>
     <string name="device_settings_category_sound_label">Звук</string>
     <string name="device_settings_category_controls_label">Управление</string>
     <string name="device_settings_nc_one_airpod_label">ANC с одним наушником</string>
