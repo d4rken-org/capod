@@ -61,9 +61,13 @@ class DeviceSettingsConnectionStatusTest : BaseTest() {
     }
 
     @Test
-    fun `AAP session being set up is connecting`() {
-        status(device(aap = AapPodState.ConnectionState.CONNECTING), classic = true) shouldBe ConnectionStatus.CONNECTING
+    fun `AAP handshake in progress is connecting`() {
         status(device(aap = AapPodState.ConnectionState.HANDSHAKING), classic = true) shouldBe ConnectionStatus.CONNECTING
+    }
+
+    @Test
+    fun `AAP socket still opening stays connected`() {
+        status(device(aap = AapPodState.ConnectionState.CONNECTING), classic = true) shouldBe ConnectionStatus.CONNECTED
     }
 
     @Test
@@ -73,11 +77,11 @@ class DeviceSettingsConnectionStatusTest : BaseTest() {
     }
 
     @Test
-    fun `cached AAP device info without a live session means AAP worked before`() {
+    fun `cached AAP device info means AAP worked before`() {
         DeviceSettingsViewModel.State(device = device(cachedDeviceName = "AirPods Pro")).hadAapSessionBefore shouldBe true
-        DeviceSettingsViewModel.State(device = device()).hadAapSessionBefore shouldBe false
         DeviceSettingsViewModel.State(
-            device = device(aap = AapPodState.ConnectionState.HANDSHAKING, cachedDeviceName = "AirPods Pro"),
-        ).hadAapSessionBefore shouldBe false
+            device = device(aap = AapPodState.ConnectionState.CONNECTING, cachedDeviceName = "AirPods Pro"),
+        ).hadAapSessionBefore shouldBe true
+        DeviceSettingsViewModel.State(device = device()).hadAapSessionBefore shouldBe false
     }
 }

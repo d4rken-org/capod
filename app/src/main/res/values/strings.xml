@@ -470,7 +470,7 @@
     <string name="device_settings_connection_title">Connection</string>
     <string name="device_settings_connection_not_nearby_description">CAPod doesn\'t see these AirPods right now. You can still change Reactions.</string>
     <string name="device_settings_connection_nearby_description">The AirPods are close by but not connected to this phone.</string>
-    <string name="device_settings_connection_connected_description">Connected to this phone. Reactions and battery info work.</string>
+    <string name="device_settings_connection_connected_description">Connected to this phone.</string>
     <string name="device_settings_connection_directly_connected_description">CAPod can also change settings directly on your AirPods.</string>
     <string name="device_settings_more_settings_title">More AirPods settings</string>
     <string name="device_settings_more_settings_body">Changing these needs an additional Bluetooth feature.</string>

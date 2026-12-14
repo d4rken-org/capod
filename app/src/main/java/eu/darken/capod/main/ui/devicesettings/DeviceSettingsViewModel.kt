@@ -29,6 +29,7 @@ import eu.darken.capod.monitor.core.battery.BatteryHealth
 import eu.darken.capod.monitor.core.battery.DrainProfile
 import eu.darken.capod.monitor.core.resolvedAncCycleMask
 import eu.darken.capod.pods.core.apple.aap.AapConnectionManager
+import eu.darken.capod.pods.core.apple.aap.AapPodState
 import eu.darken.capod.pods.core.apple.aap.protocol.AapCommand
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 import eu.darken.capod.profiles.core.AppleDeviceProfile
@@ -241,16 +242,18 @@ class DeviceSettingsViewModel @Inject constructor(
                 val device = device?.takeIf { it.hasSelectedPairedDevice } ?: return null
                 return when {
                     device.isAapReady -> ConnectionStatus.DIRECTLY_CONNECTED
-                    device.isAapConnected -> ConnectionStatus.CONNECTING
+                    // Only from the handshake on: on phones without AAP support every retry fails while
+                    // opening the socket, and the status shouldn't flicker for those.
+                    device.aap?.connectionState == AapPodState.ConnectionState.HANDSHAKING -> ConnectionStatus.CONNECTING
                     isClassicallyConnected -> ConnectionStatus.CONNECTED
                     device.ble != null -> ConnectionStatus.NEARBY
                     else -> ConnectionStatus.NOT_NEARBY
                 }
             }
 
-        /** Device info only arrives over AAP, so without a live session it comes from an earlier one. */
+        /** The cache only gets device info from an AAP session, so a cached copy means one worked before. */
         val hadAapSessionBefore: Boolean
-            get() = device?.isAapConnected == false && device.deviceInfo != null
+            get() = device?.cached?.deviceInfo != null
     }
 
     enum class ConnectionStatus { NOT_NEARBY, NEARBY, CONNECTING, CONNECTED, DIRECTLY_CONNECTED }
