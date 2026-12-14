@@ -486,7 +486,7 @@
     <string name="device_settings_info_last_seen_label">Last Seen</string>
     <string name="device_settings_info_first_seen_label">First Seen</string>
     <string name="device_settings_not_connected_label">Not connected</string>
-    <string name="device_settings_not_connected_description">This device is nearby but not connected to this phone. Connect to access all settings.</string>
+    <string name="device_settings_not_connected_description">This device is nearby but not connected to this phone. Connect to use it with this phone.</string>
     <string name="device_settings_not_connected_connect_action">Connect</string>
     <string name="device_settings_not_connected_open_settings_action">Open Bluetooth Settings</string>
     <string name="device_settings_not_nearby_label">Device not nearby</string>
