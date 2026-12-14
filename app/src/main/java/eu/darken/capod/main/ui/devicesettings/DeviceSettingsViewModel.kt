@@ -35,6 +35,7 @@ import eu.darken.capod.profiles.core.AppleDeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfilesRepo
 import eu.darken.capod.profiles.core.ProfileId
 import eu.darken.capod.profiles.core.ReactionConfig
+import eu.darken.capod.profiles.core.currentProfiles
 import eu.darken.capod.reaction.core.autoconnect.AutoConnectCondition
 import eu.darken.capod.reaction.core.charged.ChargedSlotScope
 import eu.darken.capod.reaction.core.conversation.ConversationAction
@@ -448,23 +449,21 @@ class DeviceSettingsViewModel @Inject constructor(
     }
 
     /**
-     * Keeps the device-side Automatic Ear Detection setting in sync with the
-     * auto-play / auto-pause reaction toggles.  When either reaction is active
-     * the device must report ear-in / ear-out events; when both are off the
-     * setting is disabled to match the user's intent.
-     *
-     * Only sends when the model supports the setting and AAP is ready —
-     * silent no-op otherwise (reactions are per-profile and work offline).
+     * Disables the device-side Automatic Ear Detection setting when the user turns off the last of
+     * auto-play / auto-pause while AAP is ready. Turning it on is
+     * [eu.darken.capod.monitor.core.aap.EarDetectionSender]'s job.
      */
     private suspend fun syncEarDetection(autoPlay: Boolean? = null, autoPause: Boolean? = null) {
+        if (autoPlay == true || autoPause == true) return
         val profileId = targetProfileId.value ?: return
         val device = deviceMonitor.getDeviceForProfile(profileId) ?: return
         if (device.model?.features?.hasEarDetectionToggle != true) return
         if (!device.isAapReady) return
-        val reactions = device.reactions
-        val effectiveAutoPlay = autoPlay ?: reactions.autoPlay
-        val effectiveAutoPause = autoPause ?: reactions.autoPause
-        sendInternal(AapCommand.SetEarDetectionEnabled(effectiveAutoPlay || effectiveAutoPause))
+        val profile = profilesRepo.currentProfiles()
+            .filterIsInstance<AppleDeviceProfile>()
+            .firstOrNull { it.id == profileId } ?: return
+        if (profile.autoPlay || profile.autoPause) return
+        sendInternal(AapCommand.SetEarDetectionEnabled(false))
     }
 
     fun setAutoConnect(enabled: Boolean) = launch {
