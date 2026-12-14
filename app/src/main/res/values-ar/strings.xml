@@ -454,11 +454,6 @@
     <string name="device_settings_not_connected_description">هذا الجهاز قريب لكنه غير متصل بهذا الهاتف. اتصل للوصول إلى الإعدادات والعناصر.</string>
     <string name="device_settings_not_connected_connect_action">اتصال</string>
     <string name="device_settings_not_connected_open_settings_action">فتح إعدادات البلوتوث</string>
-    <string name="device_settings_not_nearby_label">الجهاز غير قريب</string>
-    <string name="device_settings_not_nearby_description">تتوفّر الإعدادات فقط عندما يكون هذا الجهاز قريبًا ومتّصلًا بهاتفك.</string>
-    <string name="device_settings_aap_unavailable_label">الإعدادات المتقدّمة غير مُتاحة</string>
-    <string name="device_settings_aap_unavailable_description">تتطلّب إعدادات أيربودز المتقدّمة مزيّة بلوتوث غير متوفّرةٍ في هذا الهاتف. قد يتمّ حلّ هذه المشكلة عبر تحديث أندرويد مُستقبَليٍّ من الشركة المُصنِّعة لجهازك.</string>
-    <string name="device_settings_aap_unavailable_action">عرض متتبع التوافق</string>
     <string name="device_settings_category_sound_label">الصوت</string>
     <string name="device_settings_category_controls_label">عناصر التحكم</string>
     <string name="device_settings_nc_one_airpod_label">إلغاء ضوضاء نشط مع سماعة واحدة</string>

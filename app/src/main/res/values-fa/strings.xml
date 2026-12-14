@@ -426,11 +426,6 @@
     <string name="device_settings_not_connected_description">این دستگاه در نزدیکی است اما به این گوشی متصل نیست. برای دسترسی به تنظیمات و کنترل‌ها، متصل شوید.</string>
     <string name="device_settings_not_connected_connect_action">اتصال</string>
     <string name="device_settings_not_connected_open_settings_action">باز کردن تنظیمات بلوتوث</string>
-    <string name="device_settings_not_nearby_label">دستگاه در نزدیکی نیست</string>
-    <string name="device_settings_not_nearby_description">تنظیمات فقط زمانی در دسترس هستند که این دستگاه در نزدیکی باشد و به تلفن شما متصل باشد.</string>
-    <string name="device_settings_aap_unavailable_label">تنظیمات پیشرفته در دسترس نیست</string>
-    <string name="device_settings_aap_unavailable_description">تنظیمات پیشرفته AirPods به یک ویژگی بلوتوثی نیاز دارند که در این تلفن در دسترس نیست. ممکن است با یک بروزرسانی آینده اندروید از سازنده دستگاه شما این مشکل حل شود.</string>
-    <string name="device_settings_aap_unavailable_action">مشاهده ردیاب سازگاری</string>
     <string name="device_settings_category_sound_label">صدا</string>
     <string name="device_settings_category_controls_label">کنترل‌ها</string>
     <string name="device_settings_nc_one_airpod_label">ANC با یک پاد</string>

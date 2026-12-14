@@ -426,11 +426,6 @@
     <string name="device_settings_not_connected_description">ይህ መሣሪያ አቅራቢያ አለ ነገር ግን ከዚህ ስልክ ጋር አልተገናኘም። ቅንብሮችን እና መቆጣጠሪያዎችን ለማግኘት ያገናኙ።</string>
     <string name="device_settings_not_connected_connect_action">ያገናኙ</string>
     <string name="device_settings_not_connected_open_settings_action">የብሉቱዝ ቅንብሮችን ይክፈቱ</string>
-    <string name="device_settings_not_nearby_label">መሣሪያው ቅርብ አይደለም</string>
-    <string name="device_settings_not_nearby_description">ቅንብሮቹ የሚገኙት ይህ መሣሪያ ቅርብ ሆኖ ከስልክዎ ጋር ሲገናኝ ብቻ ነው።</string>
-    <string name="device_settings_aap_unavailable_label">የላቁ ቅንብሮች አይገኙም</string>
-    <string name="device_settings_aap_unavailable_description">የላቀ AirPods ቅንብሮች በዚህ ስለክ ላይ የማይገኝ የብሉቱዝ ባህሪ ይፈልጋሉ። ይህ ከወደፊቱ ከመሳሪያ አምራችዎ የሚመጣ የAndroid ዝማኔ ሊፈታ ይችላል።</string>
-    <string name="device_settings_aap_unavailable_action">የተኳሃኝነት ተከታይ ይመልከቱ</string>
     <string name="device_settings_category_sound_label">ድምፅ</string>
     <string name="device_settings_category_controls_label">መቀጣጣሪያዎች</string>
     <string name="device_settings_nc_one_airpod_label">ANC በአንድ ፖድ</string>

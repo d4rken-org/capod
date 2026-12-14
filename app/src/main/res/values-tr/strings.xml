@@ -426,11 +426,6 @@
     <string name="device_settings_not_connected_description">Bu cihaz yakında ama bu telefona bağlı değil. Ayarlara ve kontrollere erişmek için bağlan.</string>
     <string name="device_settings_not_connected_connect_action">Bağlan</string>
     <string name="device_settings_not_connected_open_settings_action">Bluetooth Ayarlarını Aç</string>
-    <string name="device_settings_not_nearby_label">Cihaz yakında değil</string>
-    <string name="device_settings_not_nearby_description">Ayarlar yalnızca bu cihaz yakınınızda ve telefonunuza bağlı olduğunda kullanılabilir.</string>
-    <string name="device_settings_aap_unavailable_label">Gelişmiş ayarlar kullanılamıyor</string>
-    <string name="device_settings_aap_unavailable_description">Gelişmiş AirPods ayarları, bu telefonda bulunmayan bir Bluetooth özelliği gerektiriyor. Bu durum, cihaz üreticinizin gelecekteki bir Android güncellemesiyle çözülebilir.</string>
-    <string name="device_settings_aap_unavailable_action">Uyumluluk izleyicisini görüntüle</string>
     <string name="device_settings_category_sound_label">Ses</string>
     <string name="device_settings_category_controls_label">Kontroller</string>
     <string name="device_settings_nc_one_airpod_label">Tek kulaklıkla ANC</string>

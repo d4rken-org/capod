@@ -419,11 +419,6 @@
     <string name="device_settings_not_connected_description">此设备在附近但未连接到此手机。连接后可访问设置和控制选项。</string>
     <string name="device_settings_not_connected_connect_action">连接</string>
     <string name="device_settings_not_connected_open_settings_action">打开蓝牙设置</string>
-    <string name="device_settings_not_nearby_label">设备不在附近</string>
-    <string name="device_settings_not_nearby_description">仅当此设备在附近并连接到您的手机时，设置才可用。</string>
-    <string name="device_settings_aap_unavailable_label">高级设置不可用</string>
-    <string name="device_settings_aap_unavailable_description">高级 AirPods 设置需要此手机不支持的蓝牙功能。此问题可能会通过您设备制造商未来的 Android 更新得到解决。</string>
-    <string name="device_settings_aap_unavailable_action">查看兼容性追踪器</string>
     <string name="device_settings_category_sound_label">声音</string>
     <string name="device_settings_category_controls_label">控制</string>
     <string name="device_settings_nc_one_airpod_label">单耳 ANC</string>

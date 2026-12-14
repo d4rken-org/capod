@@ -426,11 +426,6 @@
     <string name="device_settings_not_connected_description">Bu qurilma yaqin atrofda, lekin ushbu telefonga ulanmagan. Sozlamalar va boshqaruvlarga kirish uchun ulaning.</string>
     <string name="device_settings_not_connected_connect_action">Ulash</string>
     <string name="device_settings_not_connected_open_settings_action">Bluetooth sozlamalarini ochish</string>
-    <string name="device_settings_not_nearby_label">Qurilma yaqin atrofda emas</string>
-    <string name="device_settings_not_nearby_description">Sozlamalar faqat bu qurilma yaqin atrofda bo\'lgan va telefoningizga ulangan paytda mavjud.</string>
-    <string name="device_settings_aap_unavailable_label">Kengaytirilgan sozlamalar mavjud emas</string>
-    <string name="device_settings_aap_unavailable_description">Kengaytirilgan AirPods sozlamalari ushbu telefonda mavjud bo\'lmagan Bluetooth xususiyatini talab qiladi. Bu qurilma ishlab chiqaruvchingizning kelajakdagi Android yangilanishi bilan hal qilinishi mumkin.</string>
-    <string name="device_settings_aap_unavailable_action">Moslik kuzatuvchisini ko\'rish</string>
     <string name="device_settings_category_sound_label">Tovush</string>
     <string name="device_settings_category_controls_label">Boshqaruvlar</string>
     <string name="device_settings_nc_one_airpod_label">Bitta naushnik bilan ANC</string>

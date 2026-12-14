@@ -426,11 +426,6 @@
     <string name="device_settings_not_connected_description">Cet appareil est à proximité, mais n’est pas connecté à ce téléphone. Connectez cet appareil pour accéder aux paramètres et aux commandes.</string>
     <string name="device_settings_not_connected_connect_action">Connecter</string>
     <string name="device_settings_not_connected_open_settings_action">Ouvrir les paramètres Bluetooth</string>
-    <string name="device_settings_not_nearby_label">Appareil non détecté à proximité</string>
-    <string name="device_settings_not_nearby_description">Les paramètres ne sont disponibles que lorsque cet appareil est à proximité et connecté à votre téléphone.</string>
-    <string name="device_settings_aap_unavailable_label">Paramètres avancés indisponibles</string>
-    <string name="device_settings_aap_unavailable_description">Les paramètres avancés des AirPods nécessitent une fonction Bluetooth qui n’est pas disponible sur ce téléphone. Une future mise à jour d’Android fournie par le fabricant pourrait résoudre ce problème.</string>
-    <string name="device_settings_aap_unavailable_action">Voir le suivi de compatibilité</string>
     <string name="device_settings_category_sound_label">Son</string>
     <string name="device_settings_category_controls_label">Contrôles</string>
     <string name="device_settings_nc_one_airpod_label">ANC avec un seul écouteur</string>

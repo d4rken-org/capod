@@ -426,11 +426,6 @@
     <string name="device_settings_not_connected_description">See seade on lähedal, kuid pole selle telefoniga ühendatud. Seadete ja juhtelementide kasutamiseks ühendage seade.</string>
     <string name="device_settings_not_connected_connect_action">Ühenda</string>
     <string name="device_settings_not_connected_open_settings_action">Ava Bluetoothi seaded</string>
-    <string name="device_settings_not_nearby_label">Seade on kaugel</string>
-    <string name="device_settings_not_nearby_description">Seaded on saadaval ainult siis, kui see seade on lähedal ja teie telefoniga ühendatud.</string>
-    <string name="device_settings_aap_unavailable_label">Täpsemad seaded pole saadaval</string>
-    <string name="device_settings_aap_unavailable_description">Täpsemad AirPodsi seaded nõuavad Bluetoothi, mis pole selles telefonis saadaval. See võib laheneda teie seadme tootja tulevase Androidi värskendusega.</string>
-    <string name="device_settings_aap_unavailable_action">Kuva ühilduvuse jälgija</string>
     <string name="device_settings_category_sound_label">Heli</string>
     <string name="device_settings_category_controls_label">Juhtnupud</string>
     <string name="device_settings_nc_one_airpod_label">ANC ühe kõrvaklapiosaga</string>

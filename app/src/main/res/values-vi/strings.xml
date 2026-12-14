@@ -419,11 +419,6 @@
     <string name="device_settings_not_connected_description">Thiết bị này ở gần nhưng chưa được kết nối với điện thoại này. Hãy kết nối để truy cập cài đặt và điều khiển.</string>
     <string name="device_settings_not_connected_connect_action">Kết nối</string>
     <string name="device_settings_not_connected_open_settings_action">Mở Cài đặt Bluetooth</string>
-    <string name="device_settings_not_nearby_label">Thiết bị không ở gần</string>
-    <string name="device_settings_not_nearby_description">Cài đặt chỉ khả dụng khi thiết bị này ở gần và được kết nối với điện thoại của bạn.</string>
-    <string name="device_settings_aap_unavailable_label">Cài đặt nâng cao không khả dụng</string>
-    <string name="device_settings_aap_unavailable_description">Cài đặt AirPods nâng cao yêu cầu tính năng Bluetooth không có trên điện thoại này. Vấn đề này có thể được giải quyết bằng bản cập nhật Android trong tương lai từ nhà sản xuất thiết bị của bạn.</string>
-    <string name="device_settings_aap_unavailable_action">Xem trình theo dõi tương thích</string>
     <string name="device_settings_category_sound_label">Âm thanh</string>
     <string name="device_settings_category_controls_label">Điều khiển</string>
     <string name="device_settings_nc_one_airpod_label">Chống ồn ANC với một tai nghe</string>

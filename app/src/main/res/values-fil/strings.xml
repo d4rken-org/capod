@@ -426,11 +426,6 @@
     <string name="device_settings_not_connected_description">Ang device na ito ay malapit ngunit hindi nakakonekta sa teleponong ito. Kumonekta para ma-access ang mga setting at kontrol.</string>
     <string name="device_settings_not_connected_connect_action">Kumonekta</string>
     <string name="device_settings_not_connected_open_settings_action">Buksan ang Mga Setting ng Bluetooth</string>
-    <string name="device_settings_not_nearby_label">Hindi malapit ang device</string>
-    <string name="device_settings_not_nearby_description">Ang mga setting ay available lamang kapag ang device na ito ay malapit at nakakonekta sa iyong telepono.</string>
-    <string name="device_settings_aap_unavailable_label">Hindi available ang mga advanced na setting</string>
-    <string name="device_settings_aap_unavailable_description">Ang mga advanced na setting ng AirPods ay nangangailangan ng Bluetooth na tampok na hindi available sa teleponong ito. Maaaring malutas ito ng isang hinaharap na Android update mula sa tagagawa ng iyong device.</string>
-    <string name="device_settings_aap_unavailable_action">Tingnan ang compatibility tracker</string>
     <string name="device_settings_category_sound_label">Tunog</string>
     <string name="device_settings_category_controls_label">Mga Kontrol</string>
     <string name="device_settings_nc_one_airpod_label">ANC na may isang pod</string>

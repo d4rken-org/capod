@@ -426,11 +426,6 @@
     <string name="device_settings_not_connected_description">हे डिव्हाइस जवळ आहे पण या फोनशी कनेक्ट केलेले नाही. सेटिंग्ज आणि नियंत्रणे ॲक्सेस करण्यासाठी कनेक्ट करा.</string>
     <string name="device_settings_not_connected_connect_action">कनेक्ट करा</string>
     <string name="device_settings_not_connected_open_settings_action">ब्लूटूथ सेटिंग्ज उघडा</string>
-    <string name="device_settings_not_nearby_label">डिव्हाइस जवळ नाही</string>
-    <string name="device_settings_not_nearby_description">सेटिंग्ज केवळ तेव्हाच उपलब्ध आहेत जेव्हा हे डिव्हाइस जवळ असेल आणि तुमच्या फोनशी कनेक्ट केलेले असेल.</string>
-    <string name="device_settings_aap_unavailable_label">प्रगत सेटिंग्ज उपलब्ध नाहीत</string>
-    <string name="device_settings_aap_unavailable_description">प्रगत AirPods सेटिंग्जसाठी एक ब्लूटूथ वैशिष्ट्य आवश्यक आहे जे या फोनवर उपलब्ध नाही. हे तुमच्या डिव्हाइस निर्मात्याकडून भविष्यातील Android अद्यतनाद्वारे सोडवले जाउ शकते.</string>
-    <string name="device_settings_aap_unavailable_action">सुसंगतता ट्रॅकर पाहा</string>
     <string name="device_settings_category_sound_label">ध्वनी</string>
     <string name="device_settings_category_controls_label">नियंत्रणे</string>
     <string name="device_settings_nc_one_airpod_label">एका पॉडसह ANC</string>

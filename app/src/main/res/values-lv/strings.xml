@@ -433,11 +433,6 @@
     <string name="device_settings_not_connected_description">Šī ierīce ir tuvumā, bet nav savienota ar šo tālruni. Savienojieties, lai piekļūtu iestatījumiem un vadīklām.</string>
     <string name="device_settings_not_connected_connect_action">Savienot</string>
     <string name="device_settings_not_connected_open_settings_action">Atvērt Bluetooth iestatījumus</string>
-    <string name="device_settings_not_nearby_label">Ierīce nav tuvumā</string>
-    <string name="device_settings_not_nearby_description">Iestatījumi ir pieejami tikai tad, kad šī ierīce ir tuvumā un savienota ar jūsu tālruni.</string>
-    <string name="device_settings_aap_unavailable_label">Papildu iestatījumi nav pieejami</string>
-    <string name="device_settings_aap_unavailable_description">Papildu AirPods iestatījumi prasa Bluetooth funkciju, kas nav pieejama šajā tālrunī. To var novērst nākamais Android atjauninājums no jūsu ierīces ražotāja.</string>
-    <string name="device_settings_aap_unavailable_action">Skatīt saderības izsekotāju</string>
     <string name="device_settings_category_sound_label">Skaņa</string>
     <string name="device_settings_category_controls_label">Vadīklēšana</string>
     <string name="device_settings_nc_one_airpod_label">ANC ar vienu austiņu</string>

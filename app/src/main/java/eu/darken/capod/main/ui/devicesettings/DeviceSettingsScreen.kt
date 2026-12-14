@@ -40,15 +40,19 @@ import eu.darken.capod.common.compose.preview.MOCK_NOW
 import eu.darken.capod.common.compose.preview.MockPodDataProvider
 import eu.darken.capod.common.error.ErrorEventHandler
 import eu.darken.capod.common.navigation.NavigationEventHandler
-import eu.darken.capod.common.settings.SettingsInfoBox
 import eu.darken.capod.common.settings.SettingsSection
-import eu.darken.capod.main.ui.devicesettings.cards.AapUnavailableCard
+import eu.darken.capod.main.ui.devicesettings.cards.AapRequirementBottomSheet
 import eu.darken.capod.main.ui.devicesettings.cards.BatteryCard
 import eu.darken.capod.main.ui.devicesettings.cards.BatteryHealthTexts
 import eu.darken.capod.main.ui.devicesettings.cards.BatteryRuntimeWarningBanner
+import eu.darken.capod.main.ui.devicesettings.cards.ConnectionInfoBottomSheet
 import eu.darken.capod.main.ui.devicesettings.cards.ControlsCard
 import eu.darken.capod.main.ui.devicesettings.cards.DeviceInfoBottomSheet
 import eu.darken.capod.main.ui.devicesettings.cards.DeviceInfoCard
+import eu.darken.capod.main.ui.devicesettings.cards.ConnectionStatusIcon
+import eu.darken.capod.main.ui.devicesettings.cards.MoreAirPodsSettingsCard
+import eu.darken.capod.main.ui.devicesettings.cards.aapSectionNames
+import eu.darken.capod.main.ui.devicesettings.cards.connectionStatusLabel
 import eu.darken.capod.main.ui.devicesettings.cards.NoiseControlCard
 import eu.darken.capod.main.ui.devicesettings.cards.NotConnectedCard
 import eu.darken.capod.main.ui.devicesettings.cards.HeadGesturesSwitch
@@ -311,6 +315,26 @@ fun DeviceSettingsScreen(
         )
     }
 
+    val connectionStatus = state.connectionStatus
+    val missingSectionNames = features?.let { aapSectionNames(it) }.orEmpty()
+    var showConnectionInfo by rememberSaveable { mutableStateOf(false) }
+    var showAapRequirement by rememberSaveable { mutableStateOf(false) }
+
+    if (showConnectionInfo && connectionStatus != null) {
+        ConnectionInfoBottomSheet(
+            status = connectionStatus,
+            onDismiss = { showConnectionInfo = false },
+        )
+    }
+
+    if (showAapRequirement) {
+        AapRequirementBottomSheet(
+            hadAapSessionBefore = state.hadAapSessionBefore,
+            onOpenTechnicalDetails = onOpenAapTracker,
+            onDismiss = { showAapRequirement = false },
+        )
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -323,12 +347,31 @@ fun DeviceSettingsScreen(
                         )
                         val profileName = device?.label
                         if (profileName != null) {
+                            val profileText = stringResource(R.string.device_settings_subtitle_profile_prefix, profileName)
                             Text(
-                                text = stringResource(R.string.device_settings_subtitle_profile_prefix, profileName),
+                                text = if (connectionStatus != null) {
+                                    stringResource(
+                                        R.string.device_settings_subtitle_status,
+                                        profileText,
+                                        connectionStatusLabel(connectionStatus),
+                                    )
+                                } else {
+                                    profileText
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                },
+                actions = {
+                    if (connectionStatus != null) {
+                        IconButton(onClick = { showConnectionInfo = true }) {
+                            ConnectionStatusIcon(
+                                status = connectionStatus,
+                                contentDescription = stringResource(R.string.device_settings_connection_info_cd),
                             )
                         }
                     }
@@ -386,18 +429,6 @@ fun DeviceSettingsScreen(
                         percent = runtimeWarning.reading.percent,
                         onClick = { showDeviceDetails = true },
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                    )
-                }
-            }
-
-            // Not nearby — no live BLE; settings require the device to be present
-            if (device != null && device.hasSelectedPairedDevice &&
-                device.ble == null && !state.isClassicallyConnected
-            ) {
-                item("not_nearby_info") {
-                    SettingsInfoBox(
-                        title = stringResource(R.string.device_settings_not_nearby_label),
-                        text = stringResource(R.string.device_settings_not_nearby_description),
                     )
                 }
             }
@@ -581,13 +612,13 @@ fun DeviceSettingsScreen(
                 }
             }
 
-            // Advanced settings unavailable — phone's Bluetooth lacks AAP support; passive info, shown last
-            if (device != null && device.hasSelectedPairedDevice &&
-                device.ble != null && !device.isAapConnected && device.address != null &&
-                state.isClassicallyConnected
-            ) {
-                item("aap_unavailable_info") {
-                    AapUnavailableCard(onOpenTracker = onOpenAapTracker)
+            // Connected without an AAP session: name what's missing where those sections would be
+            if (connectionStatus == DeviceSettingsViewModel.ConnectionStatus.CONNECTED && missingSectionNames.isNotEmpty()) {
+                item("more_airpods_settings") {
+                    MoreAirPodsSettingsCard(
+                        sectionNames = missingSectionNames,
+                        onLearnMore = { showAapRequirement = true },
+                    )
                 }
             }
 

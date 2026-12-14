@@ -426,11 +426,6 @@
     <string name="device_settings_not_connected_description">Устройството е наблизо, но не е свързано с този телефон. Свържете се, за да получите достъп до настройките и управлението.</string>
     <string name="device_settings_not_connected_connect_action">Свържи се</string>
     <string name="device_settings_not_connected_open_settings_action">Отвори настройките на Bluetooth</string>
-    <string name="device_settings_not_nearby_label">Устройството не е наблизо</string>
-    <string name="device_settings_not_nearby_description">Настройките са налични само когато устройството е наблизо и свързано с телефона ви.</string>
-    <string name="device_settings_aap_unavailable_label">Разширените настройки не са налични</string>
-    <string name="device_settings_aap_unavailable_description">Разширените настройки на AirPods изискват Bluetooth функция, която не е налична на този телефон. Това може да бъде разрешено от бъдеща актуализация на Android от производителя на вашето устройство.</string>
-    <string name="device_settings_aap_unavailable_action">Вижте проследяването на съвместимостта</string>
     <string name="device_settings_category_sound_label">Звук</string>
     <string name="device_settings_category_controls_label">Управление</string>
     <string name="device_settings_nc_one_airpod_label">ANC с един под</string>

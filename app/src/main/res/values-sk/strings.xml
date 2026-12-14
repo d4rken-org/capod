@@ -440,11 +440,6 @@
     <string name="device_settings_not_connected_description">Toto zariadenie je nablízku, ale nie je pripojené k tomuto telefónu. Pripojte sa pre prístup k nastaveniam a ovládacím prvkom.</string>
     <string name="device_settings_not_connected_connect_action">Pripojiť</string>
     <string name="device_settings_not_connected_open_settings_action">Otvoriť nastavenia Bluetooth</string>
-    <string name="device_settings_not_nearby_label">Zariadenie nie je nablízku</string>
-    <string name="device_settings_not_nearby_description">Nastavenia sú dostupné iba vtedy, keď je toto zariadenie nablízku a pripojené k vášmu telefónu.</string>
-    <string name="device_settings_aap_unavailable_label">Rozšírené nastavenia nie sú dostupné</string>
-    <string name="device_settings_aap_unavailable_description">Rozšírené nastavenia AirPods vyžadujú funkciu Bluetooth, ktorá nie je dostupná v tomto telefóne. Tento problém môže vyriešiť budúca aktualizácia Androidu od výrobcu vašho zariadenia.</string>
-    <string name="device_settings_aap_unavailable_action">Zobraziť sledovač kompatibility</string>
     <string name="device_settings_category_sound_label">Zvuk</string>
     <string name="device_settings_category_controls_label">Ovládanie</string>
     <string name="device_settings_nc_one_airpod_label">ANC s jedným slúchadlom</string>

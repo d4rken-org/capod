@@ -234,7 +234,26 @@ class DeviceSettingsViewModel @Inject constructor(
         val batteryHealthPending: Boolean = false,
     ) {
         val reactions: ReactionConfig get() = device?.reactions ?: ReactionConfig()
+
+        /** Null when there is no device or the profile has no paired device to connect to. */
+        val connectionStatus: ConnectionStatus?
+            get() {
+                val device = device?.takeIf { it.hasSelectedPairedDevice } ?: return null
+                return when {
+                    device.isAapReady -> ConnectionStatus.DIRECTLY_CONNECTED
+                    device.isAapConnected -> ConnectionStatus.CONNECTING
+                    isClassicallyConnected -> ConnectionStatus.CONNECTED
+                    device.ble != null -> ConnectionStatus.NEARBY
+                    else -> ConnectionStatus.NOT_NEARBY
+                }
+            }
+
+        /** Device info only arrives over AAP, so without a live session it comes from an earlier one. */
+        val hadAapSessionBefore: Boolean
+            get() = device?.isAapConnected == false && device.deviceInfo != null
     }
+
+    enum class ConnectionStatus { NOT_NEARBY, NEARBY, CONNECTING, CONNECTED, DIRECTLY_CONNECTED }
 
     private suspend fun currentAddress(): String? {
         val profileId = targetProfileId.value ?: return null

@@ -426,11 +426,6 @@
     <string name="device_settings_not_connected_description">یہ ڈیوائس قریب ہے لیکن اس فون سے منسلک نہیں ہے۔ ترتیبات اور کنٹرولز تک رسائی کے لیے منسلک کریں۔</string>
     <string name="device_settings_not_connected_connect_action">منسلک کریں</string>
     <string name="device_settings_not_connected_open_settings_action">بلوٹوتھ ترتیبات کھولیں</string>
-    <string name="device_settings_not_nearby_label">ڈیوائس قریب نہیں ہے</string>
-    <string name="device_settings_not_nearby_description">ترتیبات صرف اس وقت دستیاب ہیں جب یہ ڈیوائس قریب ہو اور آپ کے فون سے منسلک ہو۔</string>
-    <string name="device_settings_aap_unavailable_label">جدید ترتیبات دستیاب نہیں</string>
-    <string name="device_settings_aap_unavailable_description">ایڈوانسڈ AirPods سیٹنگز کے لیے بلوٹوتھ فیچر کی ضرورت ہے جو اس فون پر دستیاب نہیں ہے۔ یہ آپ کے ڈیوائس مینوفیکچرر کی طرف سے آئندہ Android اپڈیٹ سے حل ہو سکتا ہے۔</string>
-    <string name="device_settings_aap_unavailable_action">مطابقت ٹریکر دیکھیں</string>
     <string name="device_settings_category_sound_label">آواز</string>
     <string name="device_settings_category_controls_label">کنٹرولز</string>
     <string name="device_settings_nc_one_airpod_label">ایک پوڈ کے ساتھ ANC</string>

@@ -426,11 +426,6 @@
     <string name="device_settings_not_connected_description">මෙම උපකරණය ආසන්නයේ ඇත, නමුත් මෙම දුරකථනයට සම්බන්ධ නොවී ඇත. සැකසුම් සහ පාලකයන් ලබා ගැනීමට සම්බන්ධ කරන්න.</string>
     <string name="device_settings_not_connected_connect_action">සම්බන්ධ කරන්න</string>
     <string name="device_settings_not_connected_open_settings_action">බ්ලූටූත් සැකසුම් විවෘත කරන්න</string>
-    <string name="device_settings_not_nearby_label">උපාංගය ආසන්නයේ නැත</string>
-    <string name="device_settings_not_nearby_description">මෙම උපාංගය ආසන්නයේ සහ ඔබේ දුරකථනයට සම්බන්ධ වූ විට පමණක් සැකසුම් ලබා ගත හැකිය.</string>
-    <string name="device_settings_aap_unavailable_label">උසස් සැකසුම් නොතිබේ</string>
-    <string name="device_settings_aap_unavailable_description">උසස් AirPods සැකසුම් සඟහා මෙම දුරකතහනේනොමැති Bluetooth ලක්ෂණයක් අවශ්‍ය වේ. ඔබේ උපකරණ නිෂ්පාදකයාගෙන් ලැබේන Android යාවත්කාලීනයකින් මෙය විසණිය හැක.</string>
-    <string name="device_settings_aap_unavailable_action">අනුකූලතා ට්‍රැකර් බලන්න</string>
     <string name="device_settings_category_sound_label">ශබ්දය</string>
     <string name="device_settings_category_controls_label">පාලන</string>
     <string name="device_settings_nc_one_airpod_label">pod එකකින් ANC</string>

@@ -426,11 +426,6 @@
     <string name="device_settings_not_connected_description">Denne enheten er i nærheten, men ikke tilkoblet denne telefonen. Koble til for å få tilgang til innstillinger og kontroller.</string>
     <string name="device_settings_not_connected_connect_action">Koble til</string>
     <string name="device_settings_not_connected_open_settings_action">Åpne Bluetooth-innstillinger</string>
-    <string name="device_settings_not_nearby_label">Enheten er ikke i nærheten</string>
-    <string name="device_settings_not_nearby_description">Innstillinger er kun tilgjengelige når denne enheten er i nærheten og koblet til telefonen din.</string>
-    <string name="device_settings_aap_unavailable_label">Avanserte innstillinger utilgjengelige</string>
-    <string name="device_settings_aap_unavailable_description">Avanserte AirPods-innstillinger krever en Bluetooth-funksjon som ikke er tilgjengelig på denne telefonen. Dette kan bli løst av en fremtidig Android-oppdatering fra enhetsprodusenten din.</string>
-    <string name="device_settings_aap_unavailable_action">Vis kompatibilitetssporing</string>
     <string name="device_settings_category_sound_label">Lyd</string>
     <string name="device_settings_category_controls_label">Kontroller</string>
     <string name="device_settings_nc_one_airpod_label">ANC med én pod</string>
