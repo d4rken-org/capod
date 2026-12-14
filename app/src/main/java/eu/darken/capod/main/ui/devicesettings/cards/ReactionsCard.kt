@@ -129,7 +129,7 @@ internal fun ReactionsCard(
                     reactions.autoPlay ||
                         reactions.autoPause ||
                         (reactions.autoConnect && reactions.autoConnectCondition == AutoConnectCondition.IN_EAR)
-                    ) && !device.isAapConnected
+                    ) && !device.isAapReady
             if (earDetectionWarningVisible) {
                 SettingsInfoBox(
                     text = stringResource(R.string.settings_eardetection_info_description),
@@ -137,7 +137,7 @@ internal fun ReactionsCard(
             }
             ReactionsDivider()
         }
-        if (device.isAapConnected) {
+        if (device.isAapReady) {
             val convAwareness = device.conversationalAwareness
             val showConversationAwareness = features.hasConversationAwareness && convAwareness != null
             val hasAnyAapReaction = showConversationAwareness || features.hasSleepDetection

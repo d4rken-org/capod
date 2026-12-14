@@ -3,6 +3,7 @@ package eu.darken.capod.main.ui.devicesettings
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -29,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -50,8 +52,7 @@ import eu.darken.capod.main.ui.devicesettings.cards.ControlsCard
 import eu.darken.capod.main.ui.devicesettings.cards.DeviceInfoBottomSheet
 import eu.darken.capod.main.ui.devicesettings.cards.DeviceInfoCard
 import eu.darken.capod.main.ui.devicesettings.cards.ConnectionStatusIcon
-import eu.darken.capod.main.ui.devicesettings.cards.MoreAirPodsSettingsCard
-import eu.darken.capod.main.ui.devicesettings.cards.aapSectionNames
+import eu.darken.capod.main.ui.devicesettings.cards.MoreDeviceSettingsCard
 import eu.darken.capod.main.ui.devicesettings.cards.connectionStatusLabel
 import eu.darken.capod.main.ui.devicesettings.cards.NoiseControlCard
 import eu.darken.capod.main.ui.devicesettings.cards.NotConnectedCard
@@ -316,9 +317,23 @@ fun DeviceSettingsScreen(
     }
 
     val connectionStatus = state.connectionStatus
-    val missingSectionNames = features?.let { aapSectionNames(it) }.orEmpty()
+    val missingSections = state.missingAapSections
+    val missingSectionNames = missingSections.map { section ->
+        stringResource(
+            when (section) {
+                DeviceSettingsViewModel.AapSection.NOISE_CONTROL -> R.string.device_settings_noise_control_label
+                DeviceSettingsViewModel.AapSection.SOUND -> R.string.device_settings_category_sound_label
+                DeviceSettingsViewModel.AapSection.CONTROLS -> R.string.device_settings_category_controls_label
+            }
+        )
+    }
     var showConnectionInfo by rememberSaveable { mutableStateOf(false) }
     var showAapRequirement by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(connectionStatus == null, missingSections.isEmpty()) {
+        if (connectionStatus == null) showConnectionInfo = false
+        if (missingSections.isEmpty()) showAapRequirement = false
+    }
 
     if (showConnectionInfo && connectionStatus != null) {
         ConnectionInfoBottomSheet(
@@ -327,7 +342,7 @@ fun DeviceSettingsScreen(
         )
     }
 
-    if (showAapRequirement) {
+    if (showAapRequirement && missingSections.isNotEmpty()) {
         AapRequirementBottomSheet(
             hadAapSessionBefore = state.hadAapSessionBefore,
             onOpenTechnicalDetails = onOpenAapTracker,
@@ -348,21 +363,29 @@ fun DeviceSettingsScreen(
                         val profileName = device?.label
                         if (profileName != null) {
                             val profileText = stringResource(R.string.device_settings_subtitle_profile_prefix, profileName)
-                            Text(
-                                text = if (connectionStatus != null) {
-                                    stringResource(
-                                        R.string.device_settings_subtitle_status,
-                                        profileText,
-                                        connectionStatusLabel(connectionStatus),
+                            // The profile name gives way first so the status stays readable.
+                            Row(modifier = Modifier.semantics(mergeDescendants = true) {}) {
+                                Text(
+                                    text = profileText,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false),
+                                )
+                                if (connectionStatus != null) {
+                                    Text(
+                                        text = stringResource(
+                                            R.string.device_settings_subtitle_status_suffix,
+                                            connectionStatusLabel(connectionStatus),
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
-                                } else {
-                                    profileText
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                                }
+                            }
                         }
                     }
                 },
@@ -505,8 +528,8 @@ fun DeviceSettingsScreen(
                 }
             }
 
-            // Settings — only show when AAP is connected
-            if (features != null && device.isAapConnected && device.hasSelectedPairedDevice) {
+            // Settings — only once the AAP session is ready, so retried handshakes don't shuffle the list
+            if (features != null && device.isAapReady && device.hasSelectedPairedDevice) {
 
                 // ── Noise Control ────────────────────────────
                 if (features.hasAncControl && device.ancMode != null) {
@@ -611,10 +634,10 @@ fun DeviceSettingsScreen(
                 }
             }
 
-            // Connected without an AAP session: name what's missing where those sections would be
-            if (connectionStatus == DeviceSettingsViewModel.ConnectionStatus.CONNECTED && missingSectionNames.isNotEmpty()) {
-                item("more_airpods_settings") {
-                    MoreAirPodsSettingsCard(
+            // Connected without a ready AAP session: name what's missing where those sections would be
+            if (missingSectionNames.isNotEmpty()) {
+                item("more_device_settings") {
+                    MoreDeviceSettingsCard(
                         sectionNames = missingSectionNames,
                         onLearnMore = { showAapRequirement = true },
                     )

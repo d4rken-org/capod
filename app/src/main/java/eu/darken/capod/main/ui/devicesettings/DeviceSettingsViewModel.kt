@@ -242,8 +242,7 @@ class DeviceSettingsViewModel @Inject constructor(
                 val device = device?.takeIf { it.hasSelectedPairedDevice } ?: return null
                 return when {
                     device.isAapReady -> ConnectionStatus.DIRECTLY_CONNECTED
-                    // Only from the handshake on: on phones without AAP support every retry fails while
-                    // opening the socket, and the status shouldn't flicker for those.
+                    // HANDSHAKING is the earliest session state that reaches the UI.
                     device.aap?.connectionState == AapPodState.ConnectionState.HANDSHAKING -> ConnectionStatus.CONNECTING
                     isClassicallyConnected -> ConnectionStatus.CONNECTED
                     device.ble != null -> ConnectionStatus.NEARBY
@@ -251,12 +250,38 @@ class DeviceSettingsViewModel @Inject constructor(
                 }
             }
 
-        /** The cache only gets device info from an AAP session, so a cached copy means one worked before. */
+        /** Device info is only cached from an AAP session, so cached info for this address means one worked before. */
         val hadAapSessionBefore: Boolean
-            get() = device?.cached?.deviceInfo != null
+            get() {
+                val cached = device?.cached ?: return false
+                return cached.deviceInfo != null && cached.address != null && cached.address == device.address
+            }
+
+        /** Sections this model offers that stay hidden until the AAP session is ready, while connected without it. */
+        val missingAapSections: List<AapSection>
+            get() {
+                val status = connectionStatus
+                if (status != ConnectionStatus.CONNECTED && status != ConnectionStatus.CONNECTING) return emptyList()
+                val features = device?.model?.features ?: return emptyList()
+                return buildList {
+                    if (features.hasAncControl) add(AapSection.NOISE_CONTROL)
+                    if (features.hasPersonalizedVolume || features.hasToneVolume || features.hasMicrophoneMode ||
+                        features.hasCustomEq
+                    ) {
+                        add(AapSection.SOUND)
+                    }
+                    if (features.hasStemConfig || features.hasEndCallMuteMic || features.hasPressSpeed ||
+                        features.hasPressHoldDuration || features.hasVolumeSwipe || features.hasVolumeSwipeLength
+                    ) {
+                        add(AapSection.CONTROLS)
+                    }
+                }
+            }
     }
 
     enum class ConnectionStatus { NOT_NEARBY, NEARBY, CONNECTING, CONNECTED, DIRECTLY_CONNECTED }
+
+    enum class AapSection { NOISE_CONTROL, SOUND, CONTROLS }
 
     private suspend fun currentAddress(): String? {
         val profileId = targetProfileId.value ?: return null

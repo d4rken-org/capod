@@ -1,9 +1,12 @@
 package eu.darken.capod.main.ui.devicesettings.cards
 
 import android.os.Build
+import androidx.annotation.VisibleForTesting
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -27,6 +30,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import eu.darken.capod.R
@@ -82,9 +87,10 @@ internal fun ConnectionInfoBottomSheet(
     }
 }
 
+@VisibleForTesting
 @Composable
-private fun ConnectionInfoContent(status: ConnectionStatus) {
-    // While the AirPods-side link is being set up, the device already counts as connected.
+internal fun ConnectionInfoContent(status: ConnectionStatus) {
+    // While the direct link is being set up, the device already counts as connected.
     val current = if (status == ConnectionStatus.CONNECTING) ConnectionStatus.CONNECTED else status
     Column(
         modifier = Modifier
@@ -108,6 +114,11 @@ private fun ConnectionInfoContent(status: ConnectionStatus) {
                 status = rowStatus,
                 description = stringResource(descriptionRes),
                 isCurrent = rowStatus == current,
+                note = if (rowStatus == ConnectionStatus.CONNECTED && status == ConnectionStatus.CONNECTING) {
+                    stringResource(R.string.device_settings_connection_connecting_note)
+                } else {
+                    null
+                },
             )
         }
     }
@@ -118,11 +129,13 @@ private fun ConnectionInfoRow(
     status: ConnectionStatus,
     description: String,
     isCurrent: Boolean,
+    note: String? = null,
 ) {
     val shape = RoundedCornerShape(12.dp)
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .semantics(mergeDescendants = true) { selected = isCurrent }
             .then(
                 if (isCurrent) {
                     Modifier.background(MaterialTheme.colorScheme.surfaceVariant, shape)
@@ -151,6 +164,13 @@ private fun ConnectionInfoRow(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (note != null) {
+            Text(
+                text = note,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+            )
+        }
     }
 }
 
@@ -174,8 +194,10 @@ internal fun AapRequirementBottomSheet(
     }
 }
 
+@VisibleForTesting
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AapRequirementContent(
+internal fun AapRequirementContent(
     hadAapSessionBefore: Boolean,
     sdkInt: Int,
     onOpenTechnicalDetails: () -> Unit,
@@ -216,7 +238,7 @@ private fun AapRequirementContent(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.End,
         ) {

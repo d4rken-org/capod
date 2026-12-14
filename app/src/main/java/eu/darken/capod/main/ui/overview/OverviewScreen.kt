@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Bluetooth
 import androidx.compose.material.icons.twotone.BluetoothAudio
+import androidx.compose.material.icons.twotone.Sensors
 import androidx.compose.material.icons.twotone.DevicesOther
 import androidx.compose.material.icons.twotone.Settings
 import androidx.compose.material.icons.twotone.Stars
@@ -240,6 +241,7 @@ fun OverviewScreen(
                             Icon(
                                 imageVector = when (btState) {
                                     OverviewViewModel.BluetoothIconState.CONNECTED -> Icons.TwoTone.BluetoothAudio
+                                    OverviewViewModel.BluetoothIconState.NEARBY -> Icons.TwoTone.Sensors
                                     else -> Icons.TwoTone.Bluetooth
                                 },
                                 contentDescription = stringResource(
@@ -251,7 +253,6 @@ fun OverviewScreen(
                                 ),
                                 tint = when (btState) {
                                     OverviewViewModel.BluetoothIconState.DISABLED -> MaterialTheme.colorScheme.error
-                                    OverviewViewModel.BluetoothIconState.CONNECTED -> MaterialTheme.colorScheme.primary
                                     else -> MaterialTheme.colorScheme.onSurface
                                 },
                             )

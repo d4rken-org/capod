@@ -9,7 +9,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,30 +17,13 @@ import androidx.compose.ui.unit.dp
 import eu.darken.capod.R
 import eu.darken.capod.common.compose.Preview2
 import eu.darken.capod.common.compose.PreviewWrapper
-import eu.darken.capod.pods.core.apple.PodModel
-
-/** Names of the settings sections this model offers that need an AAP session, in screen order. */
-@Composable
-internal fun aapSectionNames(features: PodModel.Features): List<String> = buildList {
-    if (features.hasAncControl) add(stringResource(R.string.device_settings_noise_control_label))
-    if (
-        features.hasPersonalizedVolume || features.hasToneVolume || features.hasMicrophoneMode || features.hasCustomEq
-    ) {
-        add(stringResource(R.string.device_settings_category_sound_label))
-    }
-    if (
-        features.hasStemConfig || features.hasEndCallMuteMic || features.hasPressSpeed ||
-        features.hasPressHoldDuration || features.hasVolumeSwipe || features.hasVolumeSwipeLength
-    ) {
-        add(stringResource(R.string.device_settings_category_controls_label))
-    }
-}
 
 @Composable
-internal fun MoreAirPodsSettingsCard(
+internal fun MoreDeviceSettingsCard(
     sectionNames: List<String>,
     onLearnMore: () -> Unit = {},
 ) {
+    val separator = stringResource(R.string.device_settings_more_settings_separator)
     ElevatedCard(
         onClick = onLearnMore,
         modifier = Modifier
@@ -56,7 +38,7 @@ internal fun MoreAirPodsSettingsCard(
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = sectionNames.joinToString(" · "),
+                text = sectionNames.joinToString(separator),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(modifier = Modifier.height(4.dp))
@@ -65,18 +47,19 @@ internal fun MoreAirPodsSettingsCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            TextButton(
-                onClick = onLearnMore,
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.device_settings_more_settings_action),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.align(Alignment.End),
-            ) {
-                Text(stringResource(R.string.device_settings_more_settings_action))
-            }
+            )
         }
     }
 }
 
 @Preview2
 @Composable
-private fun MoreAirPodsSettingsCardPreview() = PreviewWrapper {
-    MoreAirPodsSettingsCard(sectionNames = listOf("Noise control", "Sound", "Controls"))
+private fun MoreDeviceSettingsCardPreview() = PreviewWrapper {
+    MoreDeviceSettingsCard(sectionNames = listOf("Noise control", "Sound", "Controls"))
 }
