@@ -433,16 +433,15 @@ fun DeviceSettingsScreen(
                 }
             }
 
-            // Not connected info — device is nearby but not connected; prompt user to connect
-            if (device != null && device.hasSelectedPairedDevice &&
-                device.ble != null && !device.isAapConnected && device.address != null &&
-                !state.isClassicallyConnected
-            ) {
+            // Not connected — offer to connect when the device is nearby
+            val isNearby = connectionStatus == DeviceSettingsViewModel.ConnectionStatus.NEARBY
+            if (isNearby || connectionStatus == DeviceSettingsViewModel.ConnectionStatus.NOT_NEARBY) {
                 item("not_connected_info") {
                     NotConnectedCard(
+                        isNearby = isNearby,
                         isNudgeAvailable = state.isNudgeAvailable,
                         isForceConnecting = state.isForceConnecting,
-                        onConnect = onForceConnect,
+                        onConnect = onForceConnect.takeIf { isNearby && device?.address != null },
                     )
                 }
             }
