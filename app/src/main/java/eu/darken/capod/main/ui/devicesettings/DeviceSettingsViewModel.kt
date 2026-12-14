@@ -131,7 +131,7 @@ class DeviceSettingsViewModel @Inject constructor(
             deviceForProfile(profileId),
             upgradeRepo.upgradeInfo,
             isForceConnecting,
-            // The Bluetooth HEADSET profile lookup can be slow to produce its first value.
+            // The Bluetooth profile lookups can be slow to produce their first value.
             // Seed this branch so the screen can render immediately after navigation.
             bluetoothManager.connectedDevices.onStart { emit(emptyList()) },
             monitorModeResolver.effectiveMode,

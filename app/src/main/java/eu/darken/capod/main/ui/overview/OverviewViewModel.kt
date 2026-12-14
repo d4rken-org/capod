@@ -173,8 +173,8 @@ class OverviewViewModel @Inject constructor(
     val workerAutolaunch = combine(
         permissionTool.missingScanPermissions,
         monitorModeResolver.effectiveMode,
-        // BluetoothManager2.connectedDevices is gated by a slow HEADSET-profile lookup. Without
-        // an onStart seed the combine wouldn't fire until that profile is bound, so ALWAYS mode
+        // BluetoothManager2.connectedDevices is gated by slow Bluetooth profile lookups. Without
+        // an onStart seed the combine wouldn't fire until those lookups produce a value, so ALWAYS mode
         // would silently delay autolaunch until the first connected-device emission.
         bluetoothManager.connectedDevices
             .onStart { emit(emptyList()) }

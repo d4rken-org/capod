@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -142,7 +143,8 @@ class BluetoothManager2 @Inject constructor(
 
 
     private fun monitorProfile(
-        profile: Int = BluetoothProfile.HEADSET
+        profile: Int,
+        stateChangedAction: String,
     ): Flow<Set<BluetoothDevice>> = getBluetoothProfile(profile).flatMapLatest { bluetoothProfile ->
         callbackFlow {
             log(TAG, VERBOSE) { "monitorProfile(): for profile=$profile starting" }
@@ -156,7 +158,7 @@ class BluetoothManager2 @Inject constructor(
             }
 
             val filter = IntentFilter().apply {
-                addAction(BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED)
+                addAction(stateChangedAction)
             }
 
             val handlerThread = HandlerThread("BluetoothEventReceiver").apply { start() }
@@ -177,17 +179,17 @@ class BluetoothManager2 @Inject constructor(
                     }
 
                     this@callbackFlow.launch {
-                        if (intent.action != BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED) {
+                        if (intent.action != stateChangedAction) {
                             log(TAG, WARN) { "Unknown action: ${intent.action}" }
                             return@launch
                         }
 
                         // Profile connection changed - query actual state from proxy
                         val statePrevious = intent.getIntExtra(BluetoothProfile.EXTRA_PREVIOUS_STATE, -1)
-                        log(TAG) { "monitorProfile(): HEADSET profile state changed for $device - previous: $statePrevious" }
+                        log(TAG) { "monitorProfile(): profile=$profile state changed for $device - previous: $statePrevious" }
 
                         val stateNow = intent.getIntExtra(BluetoothProfile.EXTRA_STATE, -1)
-                        log(TAG) { "monitorProfile(): HEADSET profile state changed for $device - now: $stateNow" }
+                        log(TAG) { "monitorProfile(): profile=$profile state changed for $device - now: $stateNow" }
 
                         val currentDevices = try {
                             bluetoothProfile.connectedDevices
@@ -196,7 +198,7 @@ class BluetoothManager2 @Inject constructor(
                             // Log but continue - don't kill the whole Flow for one bad event
                             emptySet()
                         }.toMutableSet()
-                        log(TAG) { "monitorProfile(): currentDevices: $currentDevices" }
+                        log(TAG) { "monitorProfile(): profile=$profile currentDevices: $currentDevices" }
 
                         when (stateNow) {
                             BluetoothProfile.STATE_CONNECTING -> {
@@ -282,8 +284,16 @@ class BluetoothManager2 @Inject constructor(
 
     val connectedDevices: Flow<List<BluetoothDevice2>> = isBluetoothEnabled
         .flatMapLatest { enabled ->
-            if (enabled) monitorProfile(BluetoothProfile.HEADSET)
-            else flowOf(emptySet())  // Return empty when Bluetooth is off
+            if (enabled) {
+                combine(
+                    monitorProfile(BluetoothProfile.HEADSET, BluetoothHeadset.ACTION_CONNECTION_STATE_CHANGED),
+                    retryA2dpFailures(
+                        monitorProfile(BluetoothProfile.A2DP, BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED)
+                    ),
+                ) { headset, a2dp -> mergeProfileDevices(headset, a2dp) }
+            } else {
+                flowOf(emptySet())  // Return empty when Bluetooth is off
+            }
         }
         .map { devices ->
             val currentAddresses = devices.map { it.address }
@@ -582,6 +592,30 @@ class BluetoothManager2 @Inject constructor(
     companion object {
         private val TAG = logTag("Bluetooth", "Manager2")
         private val A2DP_PROXY_TIMEOUT = 3.seconds
+
+        private val A2DP_RETRY_DELAY = 3.seconds
+        private const val A2DP_RETRY_MAX_STEPS = 10
+
+        /** Sorted by address, so a device moving between profiles doesn't re-emit an unchanged set. */
+        internal fun mergeProfileDevices(
+            headset: Set<BluetoothDevice>,
+            a2dp: Set<BluetoothDevice>,
+        ): Set<BluetoothDevice> = (headset + a2dp).distinctBy { it.address }.sortedBy { it.address }.toSet()
+
+        /**
+         * With "Phone calls" turned off for the AirPods, A2DP may be their only connected audio profile.
+         * When the A2DP flow throws, this publishes no A2DP devices and resubscribes with a growing delay,
+         * instead of failing the HEADSET side too. A missing permission is rethrown for [connectedDevices]'
+         * own retry.
+         */
+        internal fun <T> retryA2dpFailures(source: Flow<Set<T>>): Flow<Set<T>> = source.retryWhen { cause, attempt ->
+            if (cause !is Exception || cause is SecurityException) return@retryWhen false
+            val wait = A2DP_RETRY_DELAY * (attempt + 1).coerceAtMost(A2DP_RETRY_MAX_STEPS.toLong()).toInt()
+            log(TAG, WARN) { "A2DP monitoring failed, retrying in $wait with HEADSET only: $cause" }
+            emit(emptySet())
+            delay(wait)
+            true
+        }
 
         /**
          * Folds the A2DP and HEADSET connect attempts into one result. Only a security refusal on
