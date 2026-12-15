@@ -1,9 +1,13 @@
 package eu.darken.capod.e2e
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.SystemClock
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
@@ -20,6 +24,21 @@ class CapodApp {
     private val resources = instrumentation.context.packageManager.getResourcesForApplication(PKG)
     private val appLabel = instrumentation.context.packageManager.let {
         it.getApplicationLabel(it.getApplicationInfo(PKG, 0)).toString()
+    }
+
+    // The runtime permissions the dashboard asks a fresh install for. Counterpart: PermissionTool.
+    private val dashboardPermissions = buildList {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            add(Manifest.permission.BLUETOOTH_SCAN)
+            add(Manifest.permission.BLUETOOTH_CONNECT)
+        } else {
+            add(Manifest.permission.ACCESS_FINE_LOCATION)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
+    private fun missingDashboardPermissions() = dashboardPermissions.filter {
+        instrumentation.context.packageManager.checkPermission(it, PKG) != PackageManager.PERMISSION_GRANTED
     }
 
     fun resetToFirstRunState() {
@@ -52,18 +71,55 @@ class CapodApp {
 
     fun awaitOverview(): UiObject2 = await(desc("settings_devices_label"))
 
-    /** Grants every permission the dashboard asks for through its own cards and the system dialog. */
+    /**
+     * Grants every permission the dashboard asks for through its own cards and the system dialog,
+     * until they are granted and the dashboard shows that monitoring is off with no card left.
+     */
     fun grantDashboardPermissions() {
         val grant = text("general_grant_permission_action")
-        repeat(MAX_PERMISSION_REQUESTS) {
-            // Cards recompose after each answer, and a permission whose group was just granted
-            // disappears without a dialog.
-            if (!device.wait(Until.hasObject(grant), PERMISSION_SETTLE_MS)) return
-            click(grant)
-            allowPermissionDialog()
-        }
-        if (device.hasObject(grant)) {
-            throw AssertionError("Permission cards still shown after $MAX_PERMISSION_REQUESTS requests")
+        val settled = text("overview_monitoring_off_label")
+        val deadline = SystemClock.uptimeMillis() + PERMISSIONS_TIMEOUT_MS
+        var requests = 0
+        var settledSince = 0L
+        while (true) {
+            if (SystemClock.uptimeMillis() > deadline) {
+                throw AssertionError(
+                    "Timed out after ${PERMISSIONS_TIMEOUT_MS}ms granting the dashboard's permissions, " +
+                        "missing: ${missingDashboardPermissions()}"
+                )
+            }
+            dismissOtherAppNotResponding()
+            val card = device.findObject(grant)
+            when {
+                card != null -> {
+                    settledSince = 0L
+                    if (requests == MAX_PERMISSION_REQUESTS) {
+                        throw AssertionError("Permission cards still shown after $MAX_PERMISSION_REQUESTS requests")
+                    }
+                    // Cards recompose after each answer, so the button can vanish under the tap.
+                    try {
+                        click(card)
+                    } catch (e: StaleObjectException) {
+                        continue
+                    }
+                    requests++
+                    // A permission whose group was just granted closes its dialog by itself.
+                    allowPermissionDialog()
+                }
+                // A busy emulator can hand out a partial window with the cards missing, so a missing
+                // card only counts once the permissions are granted and the dashboard has settled.
+                missingDashboardPermissions().isEmpty() && device.hasObject(settled) -> {
+                    val seenAt = SystemClock.uptimeMillis()
+                    if (settledSince == 0L) {
+                        settledSince = seenAt
+                    } else if (seenAt - settledSince >= PERMISSIONS_SETTLED_MS) {
+                        return
+                    }
+                }
+
+                else -> settledSince = 0L
+            }
+            SystemClock.sleep(SETTLE_POLL_MS)
         }
     }
 
@@ -167,6 +223,8 @@ class CapodApp {
         private val ANR_WAIT = By.res("android:id/aerr_wait")
         private const val SWIPE_STEPS = 20
         private const val PERMISSION_SETTLE_MS = 5_000L
+        private const val PERMISSIONS_SETTLED_MS = 3_000L
+        private const val PERMISSIONS_TIMEOUT_MS = 90_000L
         private const val MAX_PERMISSION_REQUESTS = 5
         private const val MAX_ALLOW_TAPS = 3
         private val FORMAT_ARG = Regex("%(\\d+\\$)?[sd]")
