@@ -397,6 +397,9 @@
     <string name="support_contact_sent_message">ഇമെയിൽ വിജയകരമായി അയച്ചോ? അറ്റാച്ച് ചെയ്ത ഡീബഗ് ലോഗ് ഇല്ലാതാക്കപ്പെടും.</string>
     <string name="device_settings_title">ഉപകരണ ക്രമീകരണങ്ങൾ</string>
     <string name="device_settings_subtitle_profile_prefix">പ്രൊഫൈൽ: %s</string>
+    <string name="device_settings_status_not_nearby">അടുത്തില്ല</string>
+    <string name="device_settings_status_connecting">കണക്ട് ചെയ്യുന്നു…</string>
+    <string name="device_settings_aap_requirement_dismiss_action">മനസ്സിലായി</string>
     <string name="device_settings_info_bt_name_label">ബ്ലൂടൂത്ത് ഡിവൈസ് ലേബൽ</string>
     <string name="device_settings_info_model_label">മോഡൽ</string>
     <string name="device_settings_info_manufacturer_label">നിർമ്മാതാവ്</string>
@@ -423,7 +426,6 @@
     <string name="device_settings_info_last_seen_label">അവസാനമായി കണ്ടത്</string>
     <string name="device_settings_info_first_seen_label">ആദ്യമായി കണ്ടത്</string>
     <string name="device_settings_not_connected_label">കണക്റ്റ് ചെയ്തിട്ടില്ല</string>
-    <string name="device_settings_not_connected_description">ഈ ഉപകരണം സമീപത്താണ്, പക്ഷേ ഈ ഫോണുമായി കണക്റ്റ് ചെയ്തിട്ടില്ല. ക്രമീകരണങ്ങളും നിയന്ത്രണങ്ങളും ആക്‌സസ് ചെയ്യാൻ കണക്റ്റ് ചെയ്യുക.</string>
     <string name="device_settings_not_connected_connect_action">കണക്റ്റ് ചെയ്യുക</string>
     <string name="device_settings_not_connected_open_settings_action">ബ്ലൂടൂത്ത് ക്രമീകരണങ്ങൾ തുറക്കുക</string>
     <string name="device_settings_category_sound_label">ശബ്ദം</string>

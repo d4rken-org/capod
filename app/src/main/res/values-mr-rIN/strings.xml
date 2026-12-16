@@ -397,6 +397,8 @@
     <string name="support_contact_sent_message">ईमेल यशस्वीरित्या पाठवला का? संलग्न डीबग लॉग हटवला जाईल.</string>
     <string name="device_settings_title">डिव्हाइस सेटिंग्ज</string>
     <string name="device_settings_subtitle_profile_prefix">प्रोफाइल: %s</string>
+    <string name="device_settings_status_not_nearby">जवळ नाही</string>
+    <string name="device_settings_status_connecting">कनेक्ट होत आहे…</string>
     <string name="device_settings_info_bt_name_label">ब्लूटूथ डिव्हाइस लेबल</string>
     <string name="device_settings_info_model_label">मॉडेल</string>
     <string name="device_settings_info_manufacturer_label">निर्माता</string>
@@ -423,7 +425,6 @@
     <string name="device_settings_info_last_seen_label">शेवटचे पाहिले</string>
     <string name="device_settings_info_first_seen_label">प्रथम पाहिले</string>
     <string name="device_settings_not_connected_label">कनेक्ट केलेले नाही</string>
-    <string name="device_settings_not_connected_description">हे डिव्हाइस जवळ आहे पण या फोनशी कनेक्ट केलेले नाही. सेटिंग्ज आणि नियंत्रणे ॲक्सेस करण्यासाठी कनेक्ट करा.</string>
     <string name="device_settings_not_connected_connect_action">कनेक्ट करा</string>
     <string name="device_settings_not_connected_open_settings_action">ब्लूटूथ सेटिंग्ज उघडा</string>
     <string name="device_settings_category_sound_label">ध्वनी</string>

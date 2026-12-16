@@ -397,6 +397,9 @@
     <string name="support_contact_sent_message">S\'email est istada inviada cun successu? Su log de debug allegadu serrà eliminadu.</string>
     <string name="device_settings_title">Impostatziones de su dispositivo</string>
     <string name="device_settings_subtitle_profile_prefix">Profilu: %s</string>
+    <string name="device_settings_status_not_nearby">Non est vitzinu</string>
+    <string name="device_settings_status_connecting">Connessione in cursu…</string>
+    <string name="device_settings_aap_requirement_dismiss_action">Apat cumprèndiu</string>
     <string name="device_settings_info_bt_name_label">Eticheta de su Dispositivu Bluetooth</string>
     <string name="device_settings_info_model_label">Modello</string>
     <string name="device_settings_info_manufacturer_label">Fabricante</string>
@@ -423,7 +426,6 @@
     <string name="device_settings_info_last_seen_label">Úrtima vista</string>
     <string name="device_settings_info_first_seen_label">Prima vista</string>
     <string name="device_settings_not_connected_label">Non connètidu</string>
-    <string name="device_settings_not_connected_description">Custu dispositivu est in sa zona ma non est connètidu a custu telèfonu. Connete·ti pro atzeder a sos impostamentos e sos controlos.</string>
     <string name="device_settings_not_connected_connect_action">Connete</string>
     <string name="device_settings_not_connected_open_settings_action">Aberi sos impostamentos Bluetooth</string>
     <string name="device_settings_category_sound_label">Sonu</string>

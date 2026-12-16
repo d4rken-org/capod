@@ -397,6 +397,9 @@
     <string name="support_contact_sent_message">Mezu elektronikoa behar bezala bidali al da? Erantsitako arazketa-loga ezabatuko da.</string>
     <string name="device_settings_title">Gailuaren ezarpenak</string>
     <string name="device_settings_subtitle_profile_prefix">Profila: %s</string>
+    <string name="device_settings_status_not_nearby">Ez dago gertu</string>
+    <string name="device_settings_status_connecting">Konektatzen…</string>
+    <string name="device_settings_aap_requirement_dismiss_action">Ulertuta</string>
     <string name="device_settings_info_bt_name_label">Bluetooth gailuaren etiketa</string>
     <string name="device_settings_info_model_label">Modeloa</string>
     <string name="device_settings_info_manufacturer_label">Fabrikatzailea</string>
@@ -423,7 +426,6 @@
     <string name="device_settings_info_last_seen_label">Azken aldia ikusia</string>
     <string name="device_settings_info_first_seen_label">Lehen aldiz ikusia</string>
     <string name="device_settings_not_connected_label">Konektatu gabe</string>
-    <string name="device_settings_not_connected_description">Gailu hau gertu dago baina ez dago telefono honetara konektatuta. Konektatu ezarpenak eta kontrolak atzitzeko.</string>
     <string name="device_settings_not_connected_connect_action">Konektatu</string>
     <string name="device_settings_not_connected_open_settings_action">Ireki Bluetooth Ezarpenak</string>
     <string name="device_settings_category_sound_label">Soinua</string>

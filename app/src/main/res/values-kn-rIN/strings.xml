@@ -397,6 +397,8 @@
     <string name="support_contact_sent_message">ಇಮೇಲ್ ಯಶಸ್ವಿಯಾಗಿ ಕಳುಹಿಸಲಾಗಿದೆಯೇ? ಲಗತ್ತಿಸಲಾದ ಡೀಬಗ್ ಲಾಗ್ ಅನ್ನು ಅಳಿಸಲಾಗುತ್ತದೆ.</string>
     <string name="device_settings_title">ಸಾಧನ ಸೆಟ್ಟಿಂಗ್ಸ್</string>
     <string name="device_settings_subtitle_profile_prefix">ಪ್ರೊಫೈಲ್: %s</string>
+    <string name="device_settings_status_not_nearby">ಸಮೀಪದಲ್ಲಿಲ್ಲ</string>
+    <string name="device_settings_status_connecting">ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ…</string>
     <string name="device_settings_info_bt_name_label">ಬ್ಲೂಟೂತ್ ಸಾಧನ ಲೇಬಲ್</string>
     <string name="device_settings_info_model_label">ಮಾದರಿ</string>
     <string name="device_settings_info_manufacturer_label">ತಯಾರಕ</string>
@@ -423,7 +425,6 @@
     <string name="device_settings_info_last_seen_label">ಕೊನೆಯಾಗಿ ಕಂಡುಬಂದಿದ್ದು</string>
     <string name="device_settings_info_first_seen_label">ಮೊದಲು ಕಂಡುಬಂದಿದ್ದು</string>
     <string name="device_settings_not_connected_label">ಸಂಪರ್ಕಿಸಲಾಗಿಲ್ಲ</string>
-    <string name="device_settings_not_connected_description">ಈ ಸಾಧನವು ಹತ್ತಿರದಲ್ಲಿದೆ ಆದರೆ ಈ ಫೋನ್‌ಗೆ ಸಂಪರ್ಕಿಸಲಾಗಿಲ್ಲ. ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಮತ್ತು ನಿಯಂತ್ರಣಗಳನ್ನು ಪ್ರವೇಶಿಸಲು ಸಂಪರ್ಕಿಸಿ.</string>
     <string name="device_settings_not_connected_connect_action">ಸಂಪರ್ಕಿಸಿ</string>
     <string name="device_settings_not_connected_open_settings_action">ಬ್ಲೂಟೂತ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ</string>
     <string name="device_settings_category_sound_label">ಶಬ್ದ</string>

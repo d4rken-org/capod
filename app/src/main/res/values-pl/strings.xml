@@ -413,6 +413,10 @@ K4r0lSz;</string>
     <string name="support_contact_sent_message">Czy e-mail został wysłany pomyślnie? Załączony dziennik debugowania zostanie usunięty.</string>
     <string name="device_settings_title">Ustawienia urządzenia</string>
     <string name="device_settings_subtitle_profile_prefix">Profil: %s</string>
+    <string name="device_settings_status_not_nearby">Nie w pobliżu</string>
+    <string name="device_settings_status_connecting">Łączenie…</string>
+    <string name="device_settings_status_connected">Połączony</string>
+    <string name="device_settings_aap_requirement_dismiss_action">Rozumiem</string>
     <string name="device_settings_info_bt_name_label">Etykieta urządzenia Bluetooth</string>
     <string name="device_settings_info_model_label">Model</string>
     <string name="device_settings_info_manufacturer_label">Producent</string>
@@ -439,7 +443,6 @@ K4r0lSz;</string>
     <string name="device_settings_info_last_seen_label">Ostatnio widziane</string>
     <string name="device_settings_info_first_seen_label">Po raz pierwszy widziane</string>
     <string name="device_settings_not_connected_label">Niepołączony</string>
-    <string name="device_settings_not_connected_description">To urządzenie jest w pobliżu, ale nie jest połączone z tym telefonem. Połącz się, aby uzyskać dostęp do ustawień i elementów sterowania.</string>
     <string name="device_settings_not_connected_connect_action">Połącz</string>
     <string name="device_settings_not_connected_open_settings_action">Otwórz ustawienia Bluetooth</string>
     <string name="device_settings_category_sound_label">Dźwięk</string>
@@ -507,14 +510,14 @@ K4r0lSz;</string>
     <string name="device_settings_equalizer_reset_label">Przywróć ustawienia neutralne</string>
     <string name="device_settings_equalizer_reset_confirm_message">Przywrócić basy, średnie i wysokie do wartości neutralnych?</string>
     <string name="device_settings_equalizer_caption_custom">Twoje własne dostrojenie</string>
-    <string name="device_settings_equalizer_caption_preset">Preset: %1$s</string>
+    <string name="device_settings_equalizer_caption_preset">Ustawienie wstępne: %1$s</string>
     <string name="device_settings_equalizer_caption_default">Domyślne dostrojenie Apple</string>
     <string name="device_settings_equalizer_preset_bass_boost">Wzmocnienie basów</string>
     <string name="device_settings_equalizer_preset_bass_reducer">Osłabienie basów</string>
     <string name="device_settings_equalizer_preset_treble_boost">Wzmocnienie wysokich tonów</string>
     <string name="device_settings_equalizer_preset_treble_reducer">Osłabienie wysokich tonów</string>
     <string name="device_settings_equalizer_preset_vocal">Wokal</string>
-    <string name="device_settings_equalizer_preset_loudness">Loudness</string>
+    <string name="device_settings_equalizer_preset_loudness">Głośność</string>
     <string name="device_settings_noise_control_current_mode_label">Aktualny tryb</string>
     <string name="device_settings_listening_mode_cycle_label">Cykl długiego naciśnięcia</string>
     <string name="device_settings_listening_mode_cycle_description">Wybierz tryby dostępne podczas przytrzymywania trzonu i w szybkim przełączniku.</string>

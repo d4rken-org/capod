@@ -411,6 +411,10 @@
     <string name="support_contact_sent_message">Ar el. laiškas buvo sėkmingai išsiųstas? Pridėtas derinimo žurnalas bus ištrintas.</string>
     <string name="device_settings_title">Įrenginio nustatymai</string>
     <string name="device_settings_subtitle_profile_prefix">Profilis: %s</string>
+    <string name="device_settings_status_not_nearby">Nešalia</string>
+    <string name="device_settings_status_connecting">Jungiamasi…</string>
+    <string name="device_settings_status_connected">Prisijungta</string>
+    <string name="device_settings_aap_requirement_dismiss_action">Supratau</string>
     <string name="device_settings_info_bt_name_label">Bluetooth įrenginio žnyma</string>
     <string name="device_settings_info_model_label">Modelis</string>
     <string name="device_settings_info_manufacturer_label">Gamintojas</string>
@@ -437,7 +441,6 @@
     <string name="device_settings_info_last_seen_label">Paskutinį kartą matytas</string>
     <string name="device_settings_info_first_seen_label">Pirmas kartas matytas</string>
     <string name="device_settings_not_connected_label">Neprisijungta</string>
-    <string name="device_settings_not_connected_description">Šis įrenginys yra netoliese, bet neprisijungęs prie šio telefono. Prisijunkite, kad pasiektumėte nustatymus ir valdiklius.</string>
     <string name="device_settings_not_connected_connect_action">Prisijungti</string>
     <string name="device_settings_not_connected_open_settings_action">Atidaryti Bluetooth nustatymus</string>
     <string name="device_settings_category_sound_label">Garsas</string>

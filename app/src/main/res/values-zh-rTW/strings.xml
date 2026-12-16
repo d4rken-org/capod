@@ -390,6 +390,10 @@
     <string name="support_contact_sent_message">電子郵件是否已成功傳送？附加的偵錯日誌將被刪除。</string>
     <string name="device_settings_title">裝置設定</string>
     <string name="device_settings_subtitle_profile_prefix">設定檔：%s</string>
+    <string name="device_settings_status_not_nearby">不在附近</string>
+    <string name="device_settings_status_connecting">連線中…</string>
+    <string name="device_settings_status_connected">已連線</string>
+    <string name="device_settings_aap_requirement_dismiss_action">瞭解了</string>
     <string name="device_settings_info_bt_name_label">藍牙裝置標籤</string>
     <string name="device_settings_info_model_label">型號</string>
     <string name="device_settings_info_manufacturer_label">製造商</string>
@@ -416,7 +420,6 @@
     <string name="device_settings_info_last_seen_label">上次對時間</string>
     <string name="device_settings_info_first_seen_label">首次對時間</string>
     <string name="device_settings_not_connected_label">未連線</string>
-    <string name="device_settings_not_connected_description">此裝置在附近，但尚未連線至本手機。連線後即可存取設定與控制項。</string>
     <string name="device_settings_not_connected_connect_action">連線</string>
     <string name="device_settings_not_connected_open_settings_action">開啟藍牙設定</string>
     <string name="device_settings_category_sound_label">音效</string>

@@ -397,6 +397,9 @@
     <string name="support_contact_sent_message">மின்னஞ்சல் வெற்றிகரமாக அனுப்பப்பட்டதா? இணைக்கப்பட்ட பிழைத்திருத்த பதிவு நீக்கப்படும்.</string>
     <string name="device_settings_title">சாதன அமைப்புகள்</string>
     <string name="device_settings_subtitle_profile_prefix">சுயவிவரம்: %s</string>
+    <string name="device_settings_status_not_nearby">அருகில் இல்லை</string>
+    <string name="device_settings_status_connecting">இணைக்கிறது…</string>
+    <string name="device_settings_aap_requirement_dismiss_action">புரிந்தது</string>
     <string name="device_settings_info_bt_name_label">Bluetooth சாதன பெயர்</string>
     <string name="device_settings_info_model_label">மாடல்</string>
     <string name="device_settings_info_manufacturer_label">உற்பத்தியாளர்</string>
@@ -423,7 +426,6 @@
     <string name="device_settings_info_last_seen_label">கடைசியாக பார்க்கப்பட்டது</string>
     <string name="device_settings_info_first_seen_label">முதலில் பார்க்கப்பட்டது</string>
     <string name="device_settings_not_connected_label">இணைக்கப்படவில்லை</string>
-    <string name="device_settings_not_connected_description">இந்த சாதனம் அருகில் உள்ளது ஆனால் இந்த தொலைபேசியுடன் இணைக்கப்படவில்லை. அமைப்புகள் மற்றும் கட்டுப்பாடுகளை அணுக இணைக்கவும்.</string>
     <string name="device_settings_not_connected_connect_action">இணை</string>
     <string name="device_settings_not_connected_open_settings_action">Bluetooth அமைப்புகளை திற</string>
     <string name="device_settings_category_sound_label">ஒலி</string>
@@ -477,6 +479,7 @@
     <string name="device_settings_microphone_mode_left">இடது</string>
     <string name="device_settings_equalizer_label">ஈக்வலைசர்</string>
     <string name="device_settings_equalizer_state_unavailable">கிடைக்கவில்லை</string>
+    <string name="device_settings_equalizer_state_off">ஆஃப்</string>
     <string name="device_settings_equalizer_state_custom">தனிப்பயன்</string>
     <string name="device_settings_equalizer_state_custom_summary">%1$s · %2$s</string>
     <string name="device_settings_equalizer_summary_separator">", "</string>

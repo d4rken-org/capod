@@ -390,6 +390,9 @@
     <string name="support_contact_sent_message">ອີເມວຖືກສົ່ງສຳເລັດບໍ? ລ໋ອກດີບັກທີ່ຕິດຄັດໄວ້ຈະຖືກລຶບອອກ.</string>
     <string name="device_settings_title">ການຕັ້ງຄ່າອຸປະກອນ</string>
     <string name="device_settings_subtitle_profile_prefix">ໂປຣໄຟລ໌: %s</string>
+    <string name="device_settings_status_not_nearby">ບໍ່ຢູ່ໃກ້</string>
+    <string name="device_settings_status_connecting">ກຳລັງເຊື່ອມຕໍ່…</string>
+    <string name="device_settings_aap_requirement_dismiss_action">ເຂົ້າໃຈແລ້ວ</string>
     <string name="device_settings_info_bt_name_label">ຊື່ອຸປະກອນ Bluetooth</string>
     <string name="device_settings_info_model_label">ລຸ້ນ</string>
     <string name="device_settings_info_manufacturer_label">ຜູ້ຜະລິດ</string>
@@ -416,7 +419,6 @@
     <string name="device_settings_info_last_seen_label">ເຫັນລ່າສຸດ</string>
     <string name="device_settings_info_first_seen_label">ເຫັນຄັ້ງທໍາອິດ</string>
     <string name="device_settings_not_connected_label">ບໍ່ໄດ້ເຊື່ອມຕໍ່</string>
-    <string name="device_settings_not_connected_description">ອຸປະກອນນີ້ຢູ່ໃກ້ແຕ່ຍັງບໍ່ໄດ້ເຊື່ອມຕໍ່ກັບໂທລະສັບນີ້. ເຊື່ອມຕໍ່ເພື່ອເຂົ້າເຖິງການຕັ້ງຄ່າ ແລະ ການຄວບຄຸມ.</string>
     <string name="device_settings_not_connected_connect_action">ເຊື່ອມຕໍ່</string>
     <string name="device_settings_not_connected_open_settings_action">ເປີດການຕັ້ງຄ່າ Bluetooth</string>
     <string name="device_settings_category_sound_label">ເສີງ</string>

@@ -397,6 +397,9 @@
     <string name="support_contact_sent_message">Էլ. նամակն հաջողությամբ ուղարկվե՞ց: Կցված կարգաբերման տեղեկամատյանը կջնջվի:</string>
     <string name="device_settings_title">Սարքի կարգավորումներ</string>
     <string name="device_settings_subtitle_profile_prefix">Պրոֆիլ՝ %s</string>
+    <string name="device_settings_status_not_nearby">Մոտակայքում չէ</string>
+    <string name="device_settings_status_connecting">Կապակցվում է…</string>
+    <string name="device_settings_aap_requirement_dismiss_action">Հասկացա</string>
     <string name="device_settings_info_bt_name_label">Bluetooth սարքի անուն</string>
     <string name="device_settings_info_model_label">Մոդել</string>
     <string name="device_settings_info_manufacturer_label">Արտադրող</string>
@@ -423,7 +426,6 @@
     <string name="device_settings_info_last_seen_label">Վերջին անգամ տեսնվել է</string>
     <string name="device_settings_info_first_seen_label">Առաջին անգամ տեսնվել է</string>
     <string name="device_settings_not_connected_label">Չկապված</string>
-    <string name="device_settings_not_connected_description">Սարքը մոտ է, սակայն կապված չէ այս հեռախոսին։ Կապվեք՝ կարգավորումներն ու կառավարումները մուտք գործելու համար։</string>
     <string name="device_settings_not_connected_connect_action">Կապվել</string>
     <string name="device_settings_not_connected_open_settings_action">Բացել Bluetooth-ի կարգավորումները</string>
     <string name="device_settings_category_sound_label">Ձայն</string>

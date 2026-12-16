@@ -390,6 +390,10 @@
     <string name="support_contact_sent_message">邮件是否已成功发送？附带的调试日志将被删除。</string>
     <string name="device_settings_title">设备设置</string>
     <string name="device_settings_subtitle_profile_prefix">配置文件：%s</string>
+    <string name="device_settings_status_not_nearby">不在附近</string>
+    <string name="device_settings_status_connecting">正在连接…</string>
+    <string name="device_settings_status_connected">设备已连接</string>
+    <string name="device_settings_aap_requirement_dismiss_action">明白</string>
     <string name="device_settings_info_bt_name_label">蓝牙设备标签</string>
     <string name="device_settings_info_model_label">型号</string>
     <string name="device_settings_info_manufacturer_label">制造商</string>
@@ -416,7 +420,6 @@
     <string name="device_settings_info_last_seen_label">最后出现</string>
     <string name="device_settings_info_first_seen_label">首次出现</string>
     <string name="device_settings_not_connected_label">未连接</string>
-    <string name="device_settings_not_connected_description">此设备在附近但未连接到此手机。连接后可访问设置和控制选项。</string>
     <string name="device_settings_not_connected_connect_action">连接</string>
     <string name="device_settings_not_connected_open_settings_action">打开蓝牙设置</string>
     <string name="device_settings_category_sound_label">声音</string>
