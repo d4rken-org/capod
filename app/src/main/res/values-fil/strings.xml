@@ -397,6 +397,10 @@
     <string name="support_contact_sent_message">Matagumpay bang naipadala ang email? Ang kalakip na debug log ay matatanggal.</string>
     <string name="device_settings_title">Mga Setting ng Device</string>
     <string name="device_settings_subtitle_profile_prefix">Profile: %s</string>
+    <string name="device_settings_status_not_nearby">Hindi malapit</string>
+    <string name="device_settings_status_connecting">Kumukonekta…</string>
+    <string name="device_settings_status_connected">Nakakonekta</string>
+    <string name="device_settings_aap_requirement_dismiss_action">Kuha ko</string>
     <string name="device_settings_info_bt_name_label">Label ng Bluetooth Device</string>
     <string name="device_settings_info_model_label">Modelo</string>
     <string name="device_settings_info_manufacturer_label">Tagagawa</string>
@@ -423,7 +427,6 @@
     <string name="device_settings_info_last_seen_label">Huling Nakita</string>
     <string name="device_settings_info_first_seen_label">Unang Nakita</string>
     <string name="device_settings_not_connected_label">Hindi nakakonekta</string>
-    <string name="device_settings_not_connected_description">Ang device na ito ay malapit ngunit hindi nakakonekta sa teleponong ito. Kumonekta para ma-access ang mga setting at kontrol.</string>
     <string name="device_settings_not_connected_connect_action">Kumonekta</string>
     <string name="device_settings_not_connected_open_settings_action">Buksan ang Mga Setting ng Bluetooth</string>
     <string name="device_settings_category_sound_label">Tunog</string>

@@ -397,6 +397,10 @@
     <string name="support_contact_sent_message">Lähetettiin sähköposti onnistuneesti? Liitetty virheenkorjausloki poistetaan.</string>
     <string name="device_settings_title">Laiteasetukset</string>
     <string name="device_settings_subtitle_profile_prefix">Profiili: %s</string>
+    <string name="device_settings_status_not_nearby">Ei lähellä</string>
+    <string name="device_settings_status_connecting">Yhdistetään…</string>
+    <string name="device_settings_status_connected">Yhdistetty</string>
+    <string name="device_settings_aap_requirement_dismiss_action">Selvä</string>
     <string name="device_settings_info_bt_name_label">Bluetooth-laitteen nimi</string>
     <string name="device_settings_info_model_label">Malli</string>
     <string name="device_settings_info_manufacturer_label">Valmistaja</string>
@@ -423,7 +427,6 @@
     <string name="device_settings_info_last_seen_label">Viimeksi nähty</string>
     <string name="device_settings_info_first_seen_label">Ensimmäisen kerran nähty</string>
     <string name="device_settings_not_connected_label">Ei yhteyttä</string>
-    <string name="device_settings_not_connected_description">Tämä laite on lähellä, mutta ei yhdistettynä tähän puhelimeen. Yhdistä päästäksesi asetuksiin ja säätimiin.</string>
     <string name="device_settings_not_connected_connect_action">Yhdistä</string>
     <string name="device_settings_not_connected_open_settings_action">Avaa Bluetooth-asetukset</string>
     <string name="device_settings_category_sound_label">Ääni</string>

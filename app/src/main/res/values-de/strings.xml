@@ -42,7 +42,7 @@
     <string name="settings_start_music_on_wear_description">Versucht immer, Musik abzuspielen, wenn du deine Pods einsetzt – auch nach einer manuellen Pause.</string>
     <string name="settings_eardetection_info_description">Wenn die Ohr-Erkennung nur für einen Pod funktioniert, ist das leider Apple-Einschränkung. Es wird dann nur der \"primäre Pod\" (Mikrofon) erkannt. Weitere Konfiguration auf Apple-Geräten: Einstellungen → Bluetooth → AirPods → Mikrofon.</string>
     <string name="settings_autoconnect_label">Automatisch verbinden</string>
-    <string name="settings_autoconnect_description">Wenn Android nicht automatisch eine Verbindung herstellt, können wir es dazu auffordern. Dadurch bleibt CAPod jederzeit im Hintergrund aktiv.</string>
+    <string name="settings_autoconnect_description">Falls Android nicht automatisch eine Verbindung herstellt, kannst du es dazu auffordern. So läuft die CAPod-Überwachung jederzeit im Hintergrund weiter.</string>
     <string name="settings_autoconnect_info_android12">Auto-Verbindung setzt eine Systemfunktion voraus, die Android 12 und neuer einschränkt. Es funktioniert möglicherweise nicht auf deinem Gerät.</string>
     <string name="settings_autoconnect_condition_label">Bedingung für automatische Verbindung</string>
     <string name="settings_devices_label">Geräte</string>
@@ -163,7 +163,7 @@
     <string name="troubleshooter_ble_result_success_body">BLE-Advertisement Pakete werden von CAPod empfangen.</string>
     <string name="troubleshooter_ble_result_failure_title">Fehlgeschlagen</string>
     <string name="troubleshooter_ble_result_failure_phone_body">Dein Telefon hat überhaupt keine BLE-Daten empfangen. Du könntest diesen Test in einem überfüllten Bereich wiederholen, um zu sehen, ob Datenquellen (außer Ihren Kopfhörern) empfangen werden können. Es werden keine Daten empfangen, was auf ein Problem mit dem Betriebssystem Ihres Telefons hindeutet.</string>
-    <string name="troubleshooter_ble_result_failure_phone_headphones">Dein Telefon hat BLE-Daten empfangen, aber die Daten stammen von keinem unterstützten Gerät. Sind deine Kopfhörer eingeschaltet? Unterstützt CAPod deine Kopfhörer?</string>
+    <string name="troubleshooter_ble_result_failure_phone_headphones">Dein Handy hat BLE-Daten empfangen, aber die Daten stammen nicht von einem unterstützten Gerät. Kopfhörer einschalten? Unterstützt CAPod deine Kopfhörer?</string>
     <string name="onboarding_body1">Diese App fügt Support für AirPod-Spezifische funkionen zu Android hinzu.</string>
     <string name="onboarding_body2">Nicht alle Android-Geräte unterstützen die zusätzlichen AirPod-Funktionen vollständig. Dein Betriebssystem braucht eine korrekt funktionierende Bluetooth-Low-Energy-Implementierung.</string>
     <string name="onboarding_body3">CAPod hat keine Werbung und sammelt Deine Daten nicht.</string>
@@ -203,15 +203,15 @@
     <string name="permission_bluetooth_scan_label">Bluetooth Suche</string>
     <string name="permission_bluetooth_scan_description">Die \"Bluetooth verbinden\" Berechtigung erlaubt dieser App Bluetooth Daten von Geräten wie AirPods zu finden und zu erhalten.</string>
     <string name="permission_bluetooth_label">Bluetooth</string>
-    <string name="permission_bluetooth_description">Diese App benötigt die Berechtigung „Bluetooth“, um sich mit gekoppelten Bluetooth-Geräten zu verbinden.</string>
+    <string name="permission_bluetooth_description">Diese App benötigt die Berechtigung Bluetooth, um eine Verbindung zu gekoppelten Bluetooth-Geräten herzustellen.</string>
     <string name="permission_access_fine_location_label">Auf genauen Standort zugreifen</string>
     <string name="permission_access_fine_location_description">CAPod benutzt die \"genauen Gerätestandort verwenden\" Berechtigung um Bluetooth Low Energy Daten zu erhalten. Deine Kopfhörer nutzen Bluetooth Low Energy um ihren Batterie Status zu übertragen. Diese App greift nicht auf deinen Standort zu.</string>
     <string name="permission_background_location_label">Standort Zugriff im Hintergrund</string>
-    <string name="permission_background_location_description">CAPod nutzt den „Standortzugriff im Hintergrund“, um Funktionen wie „Case-Pop-up anzeigen“ und „Automatisch verbinden“ zu ermöglichen, während die App geschlossen ist. Der Standortzugriff im Hintergrund erlaubt der App, Bluetooth-Low-Energy-Daten im Hintergrund zu empfangen. Diese App verwendet Bluetooth-Daten NICHT, um deinen Standort zu bestimmen.</string>
+    <string name="permission_background_location_description">CAPod nutzt den „Zugriff auf den Standort im Hintergrund“, um Funktionen wie „Case-Pop-up anzeigen“ und „Automatische Verbindung“ zu ermöglichen, während die App geschlossen ist. Der Zugriff auf den Standort im Hintergrund ermöglicht es der App, Bluetooth-Low-Energy-Daten zu empfangen, während sie im Hintergrund läuft. Diese App nutzt KEINE Bluetooth-Daten, um deinen Standort zu ermitteln.</string>
     <string name="permission_ignore_battery_optimizations_label">Batterie Optimierung deaktivieren</string>
     <string name="permission_ignore_battery_optimizations_description">Batterie Optimierung hindert die App daran Bluetooth Daten zu erhalten während die App im Hintergrund ist.</string>
     <string name="permission_system_alert_window_label">Systemwarnungsfenster</string>
-    <string name="permission_system_alert_window_description">Erlaube CAPod, über anderen Apps angezeigt zu werden. Wird für die Funktionen „Case-Pop-up anzeigen“ und „Verbindungs-Pop-up anzeigen“ benötigt sowie um den Sprachassistenten per Druck auf deine AirPods zu öffnen.</string>
+    <string name="permission_system_alert_window_description">CAPod über anderen Apps anzeigen lassen. Erforderlich für die Funktionen Case-Pop-up anzeigen und Verbindungs-Pop-up anzeigen sowie zum Öffnen des Sprachassistenten durch Antippen deiner AirPods.</string>
     <string name="settings_reaction_autoconnect_whenseen_label">Wann gesehen</string>
     <string name="settings_reaction_autoconnect_caseopen_label">Ladecase ist offen</string>
     <string name="settings_reaction_autoconnect_inear_label">Im Ohr</string>
@@ -234,6 +234,8 @@
     <string name="battery_case_charges_state_enough_cd">Ausreichend für eine vollständige Ladung</string>
     <string name="battery_case_charges_state_not_enough_cd">Nicht ausreichend für eine vollständige Ladung</string>
     <string name="battery_case_charges_state_uncertain_cd">Reicht möglicherweise nicht für eine vollständige Ladung</string>
+    <string name="battery_case_charges_short">%1$s Ladungen</string>
+    <string name="battery_case_charges_short_at_least">%1$s+ Ladungen</string>
     <string name="pods_case_status_open_label">Offen</string>
     <string name="pods_case_status_closed_label">Geschlossen</string>
     <string name="pods_connection_state_disconnected_label">Nicht mit einem Gerät verbunden</string>
@@ -245,7 +247,7 @@
     <string name="pods_connection_state_unknown_label">Unbekannter Verbindungsstatus</string>
     <string name="pods_unknown_raw_data_label">Rohdaten</string>
     <string name="pods_unknown_label">Unbekanntes Gerät</string>
-    <string name="pods_unknown_contact_dev">Dies ist ein unbekanntes Gerät, verwendet aber ein ähnliches Nachrichtenformat. Lass uns Unterstützung dafür hinzufügen, kontaktiere mich :)</string>
+    <string name="pods_unknown_contact_dev">Das ist ein unbekanntes Gerät, aber es nutzt ein ähnliches Nachrichtenformat. Lass uns die Unterstützung dafür hinzufügen – melde dich bei mir :)</string>
     <string name="pods_none_label_short">Kein Gerät</string>
     <string name="pods_charging_label">Laden</string>
     <string name="pods_charging_optimized_label">Optimiert</string>
@@ -277,9 +279,9 @@
     <string name="permission_post_notifications_label">Zeige Benachrichtigungen</string>
     <string name="permission_post_notifications_description">"Erlaube CAPod, Benachrichtigungen über deine AirPods anzuzeigen, z. B. deren aktuellen Status, während die Verbindung besteht."</string>
     <string name="permission_read_phone_state_label">Eingehende Anrufe sehen</string>
-    <string name="permission_read_phone_state_description">Kopfgesten müssen wissen, wann dein Telefon klingelt.</string>
+    <string name="permission_read_phone_state_description">Kopfgesten müssen erkennen, wann dein Handy klingelt.</string>
     <string name="permission_answer_phone_calls_label">Anrufe annehmen und ablehnen</string>
-    <string name="permission_answer_phone_calls_description">Kopfgesten nehmen einen Anruf an, wenn du nickst, und lehnen ihn ab, wenn du den Kopf schüttelst.</string>
+    <string name="permission_answer_phone_calls_description">Mit Kopfbewegungen nimmst du einen Anruf an, wenn du nickst, und lehnst ihn ab, wenn du den Kopf schüttelst.</string>
     <string name="profiles_empty_title">Keine Geräteprofile konfiguriert</string>
     <string name="profiles_empty_description">Erstelle Geräteprofile, um mehrere Geräte mit eigenen Einstellungen und Prioritäten zu verwalten.</string>
     <string name="profiles_add_action">Profil hinzufügen</string>
@@ -395,6 +397,10 @@
     <string name="support_contact_sent_message">Wurde die E-Mail erfolgreich gesendet? Das angehängte Debug-Protokoll wird gelöscht.</string>
     <string name="device_settings_title">Geräteeinstellungen</string>
     <string name="device_settings_subtitle_profile_prefix">Profil: %s</string>
+    <string name="device_settings_status_not_nearby">Nicht in der Nähe</string>
+    <string name="device_settings_status_connecting">Verbinde…</string>
+    <string name="device_settings_status_connected">Verbunden</string>
+    <string name="device_settings_aap_requirement_dismiss_action">Verstanden</string>
     <string name="device_settings_info_bt_name_label">Bluetooth-Gerätebezeichnung</string>
     <string name="device_settings_info_model_label">Modell</string>
     <string name="device_settings_info_manufacturer_label">Hersteller</string>
@@ -421,7 +427,6 @@
     <string name="device_settings_info_last_seen_label">Zuletzt gesehen</string>
     <string name="device_settings_info_first_seen_label">Erstmals gesehen</string>
     <string name="device_settings_not_connected_label">Nicht verbunden</string>
-    <string name="device_settings_not_connected_description">Dieses Gerät ist in der Nähe, aber nicht mit diesem Telefon verbunden. Verbinden, um auf Einstellungen und Steuerungen zuzugreifen.</string>
     <string name="device_settings_not_connected_connect_action">Verbinden</string>
     <string name="device_settings_not_connected_open_settings_action">Bluetooth-Einstellungen öffnen</string>
     <string name="device_settings_category_sound_label">Ton</string>
@@ -484,8 +489,8 @@
     <string name="device_settings_equalizer_band_high">Höhen</string>
     <string name="device_settings_equalizer_band_offset_positive">%1$s +%2$d</string>
     <string name="device_settings_equalizer_band_offset_negative">%1$s −%2$d</string>
-    <string name="device_settings_equalizer_unavailable_description">Deine AirPods haben keinen Equalizer gemeldet. Dafür ist eine aktuelle AirPods-Firmware nötig: Aktualisiere sie mit einem iPhone, iPad oder Mac und verbinde sie dann erneut.</string>
-    <string name="device_settings_equalizer_pending_note">Deine AirPods werden gerade nicht getragen. Die Änderung wird angewendet, sobald du sie einsetzt.</string>
+    <string name="device_settings_equalizer_unavailable_description">Deine AirPods haben keinen Equalizer gemeldet. Dazu ist eine aktuelle AirPods-Firmware erforderlich: AirPods über ein iPhone, iPad oder einen Mac aktualisieren und anschließend erneut verbinden.</string>
+    <string name="device_settings_equalizer_pending_note">Deine AirPods werden gerade nicht getragen; die Änderung wird erst wirksam, sobald du sie ins Ohr steckst.</string>
     <string name="device_settings_equalizer_reset_label">Auf neutral zurücksetzen</string>
     <string name="device_settings_equalizer_reset_confirm_message">Bass, Mitten und Höhen auf neutral zurücksetzen?</string>
     <string name="device_settings_equalizer_caption_custom">Deine eigene Abstimmung</string>
@@ -536,7 +541,7 @@
     <string name="anc_mode_not_confirmed_message">Die AirPods haben den Wechsel des Hörmodus nicht bestätigt.</string>
     <string name="device_settings_category_battery_label">Akku</string>
     <string name="device_settings_charge_cap_label">Optimiertes Ladelimit</string>
-    <string name="device_settings_charge_cap_description">Lerne deine Gewohnheiten kennen und pausiere das Laden bei etwa %1$d%%, um die Akkulaufzeit zu verlängern. Die Pods werden kurz vor der voraussichtlichen Nutzung vollständig aufgeladen.</string>
+    <string name="device_settings_charge_cap_description">Gewohnheiten kennenlernen und den Ladevorgang bei etwa %1$d%% unterbrechen, um die Akkulaufzeit zu verlängern. Pods dann wieder aufladen, bevor du sie voraussichtlich brauchst.</string>
     <string name="device_settings_charge_cap_rejected_message">Das optimierte Ladelimit konnte nicht geändert werden. Dies ist eine experimentelle Funktion – bitte melde es, wenn es weiterhin fehlschlägt.</string>
     <string name="device_settings_category_connections_label">Verbundene Geräte</string>
     <string name="device_settings_connected_devices_description">Andere Geräte, die derzeit mit diesen AirPods verbunden sind</string>

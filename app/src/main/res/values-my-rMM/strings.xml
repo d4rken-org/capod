@@ -390,6 +390,9 @@
     <string name="support_contact_sent_message">အီးမေးလ်ကို အောင်မြင်စွာ ပို့ပြီးပြီလား? ပူးတွဲပါသော debug log ကို ဖျက်ပစ်မည်။</string>
     <string name="device_settings_title">ကိရိယာ ဆက်တင်များ</string>
     <string name="device_settings_subtitle_profile_prefix">ပရိုဖိုင်: %s</string>
+    <string name="device_settings_status_not_nearby">အနီးမရှိပါ</string>
+    <string name="device_settings_status_connecting">ချိတ်ဆက်နေသည်…</string>
+    <string name="device_settings_aap_requirement_dismiss_action">နား လည်ပါပြီ</string>
     <string name="device_settings_info_bt_name_label">Bluetooth ကိရိယာ အညွှန်း</string>
     <string name="device_settings_info_model_label">မော်ဒယ်</string>
     <string name="device_settings_info_manufacturer_label">ထုတ်လုပ်သူ</string>
@@ -416,7 +419,6 @@
     <string name="device_settings_info_last_seen_label">နောက်ဆုံးတွေ့သည်</string>
     <string name="device_settings_info_first_seen_label">ပထမတွေ့သည်</string>
     <string name="device_settings_not_connected_label">ချိတ်ဆက်မထားပါ</string>
-    <string name="device_settings_not_connected_description">ဤစက်ပစ္စည်းသည် နီးကပ်ရာတွင် ရှိသော်လည်း ဤဖုန်းနှင့် ချိတ်ဆက်မထားပါ။ ဆက်တင်နှင့် ထိန်းချုပ်မှုများကို ဝင်ရောက်ရန် ချိတ်ဆက်ပါ။</string>
     <string name="device_settings_not_connected_connect_action">ချိတ်ဆက်ပါ</string>
     <string name="device_settings_not_connected_open_settings_action">Bluetooth ဆက်တင်ဖွင့်ပါ</string>
     <string name="device_settings_category_sound_label">အသံ</string>
@@ -471,6 +473,7 @@
     <string name="device_settings_equalizer_label">အိကွလိုင်ဇာ</string>
     <string name="device_settings_equalizer_state_unavailable">မရရှိနိုင်ပါ</string>
     <string name="device_settings_equalizer_state_off">ပိတ်</string>
+    <string name="device_settings_equalizer_state_custom">စိတ်ကြိုက်</string>
     <string name="device_settings_equalizer_state_custom_summary">%1$s · %2$s</string>
     <string name="device_settings_equalizer_summary_separator">"၊ "</string>
     <string name="device_settings_equalizer_band_low">ဘေ့စ်</string>

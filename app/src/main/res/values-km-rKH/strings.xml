@@ -390,6 +390,9 @@
     <string name="support_contact_sent_message">តើអ៊ីមែលត្រូវបានផ្ញើដោយជោគជ័យឬទេ? កំណត់ហេតុបំបាត់កំហុសដែលភ្ជាប់មកនឹងត្រូវបានលុប។</string>
     <string name="device_settings_title">ការកំណត់ឧបករណ៍</string>
     <string name="device_settings_subtitle_profile_prefix">ប្រវត្តិរូប: %s</string>
+    <string name="device_settings_status_not_nearby">មិននៅជិត</string>
+    <string name="device_settings_status_connecting">កំពុងភ្ជាប់…</string>
+    <string name="device_settings_aap_requirement_dismiss_action">យល់ហើយ</string>
     <string name="device_settings_info_bt_name_label">ស្លាកឧបករណ៍ Bluetooth</string>
     <string name="device_settings_info_model_label">គំរូ</string>
     <string name="device_settings_info_manufacturer_label">ក្រុមហ៊ុនផលិត</string>
@@ -416,7 +419,6 @@
     <string name="device_settings_info_last_seen_label">ៃើញចុងក្រោយ</string>
     <string name="device_settings_info_first_seen_label">ៃើញដំបួង</string>
     <string name="device_settings_not_connected_label">មិនបានតភ្ជាប់</string>
-    <string name="device_settings_not_connected_description">ឧបករណ៍នេះនៅជិតប៉ុន្តែមិនបានតភ្ជាប់ទៅទូរស័ព្ទនេះទេ។ ភ្ជាប់ដើម្បីចូលប្រើការកំណត់និងការគ្រប់គ្រង។</string>
     <string name="device_settings_not_connected_connect_action">ភ្ជាប់</string>
     <string name="device_settings_not_connected_open_settings_action">បើកការកំណត់ Bluetooth</string>
     <string name="device_settings_category_sound_label">សំឡេង</string>
@@ -473,6 +475,7 @@
     <string name="device_settings_equalizer_state_off">បិទ</string>
     <string name="device_settings_equalizer_state_custom">ផ្ទាល់ខ្លួន</string>
     <string name="device_settings_equalizer_state_custom_summary">%1$s · %2$s</string>
+    <string name="device_settings_equalizer_summary_separator">", "</string>
     <string name="device_settings_equalizer_band_low">បាស</string>
     <string name="device_settings_equalizer_band_mid">កម្រិតមធ្យម</string>
     <string name="device_settings_equalizer_band_high">ត្រេបល</string>

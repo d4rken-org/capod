@@ -397,6 +397,9 @@
     <string name="support_contact_sent_message">Je, barua pepe ilitumwa kwa mafanikio? Kumbukumbu ya utatuzi iliyoambatanishwa itafutwa.</string>
     <string name="device_settings_title">Mipangilio ya Kifaa</string>
     <string name="device_settings_subtitle_profile_prefix">Profaili: %s</string>
+    <string name="device_settings_status_not_nearby">Si karibu</string>
+    <string name="device_settings_status_connecting">Inaunganisha…</string>
+    <string name="device_settings_aap_requirement_dismiss_action">Nimeelewa</string>
     <string name="device_settings_info_bt_name_label">Lebo ya Kifaa cha Bluetooth</string>
     <string name="device_settings_info_model_label">Mfano</string>
     <string name="device_settings_info_manufacturer_label">Mtengenezaji</string>
@@ -423,7 +426,6 @@
     <string name="device_settings_info_last_seen_label">Ilionekana Mwisho</string>
     <string name="device_settings_info_first_seen_label">Ilionekana Kwanza</string>
     <string name="device_settings_not_connected_label">Haijaunganishwa</string>
-    <string name="device_settings_not_connected_description">Kifaa hiki kipo karibu lakini hakijaunganishwa na simu hii. Unganisha ili kufikia mipangilio na vidhibiti.</string>
     <string name="device_settings_not_connected_connect_action">Unganisha</string>
     <string name="device_settings_not_connected_open_settings_action">Fungua Mipangilio ya Bluetooth</string>
     <string name="device_settings_category_sound_label">Sauti</string>

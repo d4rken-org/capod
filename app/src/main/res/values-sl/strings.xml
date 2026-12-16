@@ -411,6 +411,9 @@
     <string name="support_contact_sent_message">Ali je bila e-pošta uspešno poslana? Priloženi dnevnik za odpravljanje napak bo izbrisan.</string>
     <string name="device_settings_title">Nastavitve naprave</string>
     <string name="device_settings_subtitle_profile_prefix">Profil: %s</string>
+    <string name="device_settings_status_not_nearby">Ni v bližini</string>
+    <string name="device_settings_status_connecting">Povezovanje…</string>
+    <string name="device_settings_aap_requirement_dismiss_action">Razumem!</string>
     <string name="device_settings_info_bt_name_label">Oznaka naprave Bluetooth</string>
     <string name="device_settings_info_model_label">Model</string>
     <string name="device_settings_info_manufacturer_label">Proizvajalec</string>
@@ -437,7 +440,6 @@
     <string name="device_settings_info_last_seen_label">Nazadnje videno</string>
     <string name="device_settings_info_first_seen_label">Prvič videno</string>
     <string name="device_settings_not_connected_label">Ni povezano</string>
-    <string name="device_settings_not_connected_description">Ta naprava je v bližini, a ni povezana s tem telefonom. Povežite se za dostop do nastavitev in upravljanja.</string>
     <string name="device_settings_not_connected_connect_action">Poveži</string>
     <string name="device_settings_not_connected_open_settings_action">Odpri nastavitve Bluetootha</string>
     <string name="device_settings_category_sound_label">Zvok</string>

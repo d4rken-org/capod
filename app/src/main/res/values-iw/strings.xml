@@ -404,6 +404,10 @@
     <string name="support_contact_sent_message">האם האימייל נשלח בהצלחה? יומן ניפוי הבאגים המצורף יימחק.</string>
     <string name="device_settings_title">הגדרות מכשיר</string>
     <string name="device_settings_subtitle_profile_prefix">פרופיל: %s</string>
+    <string name="device_settings_status_not_nearby">לא בקרבת מקום</string>
+    <string name="device_settings_status_connecting">מתחבר…</string>
+    <string name="device_settings_status_connected">מחובר</string>
+    <string name="device_settings_aap_requirement_dismiss_action">הבנתי</string>
     <string name="device_settings_info_bt_name_label">תווית התקן בלוטות\'</string>
     <string name="device_settings_info_model_label">דגם</string>
     <string name="device_settings_info_manufacturer_label">יצרן</string>
@@ -430,7 +434,6 @@
     <string name="device_settings_info_last_seen_label">נראה לאחרונה</string>
     <string name="device_settings_info_first_seen_label">נראה לראשונה</string>
     <string name="device_settings_not_connected_label">לא מחובר</string>
-    <string name="device_settings_not_connected_description">המכשיר בקרבת מקום אך אינו מחובר לטלפון זה. התחבר כדי לגשת להגדרות ופקדים.</string>
     <string name="device_settings_not_connected_connect_action">התחבר</string>
     <string name="device_settings_not_connected_open_settings_action">פתח הגדרות Bluetooth</string>
     <string name="device_settings_category_sound_label">צליל</string>

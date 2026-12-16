@@ -411,6 +411,10 @@
     <string name="support_contact_sent_message">Bol e-mail odoslaný úspešne? Priložený debug log bude vymazaný.</string>
     <string name="device_settings_title">Nastavenia zariadenia</string>
     <string name="device_settings_subtitle_profile_prefix">Profil: %s</string>
+    <string name="device_settings_status_not_nearby">Nie je v blízkosti</string>
+    <string name="device_settings_status_connecting">Pripájanie…</string>
+    <string name="device_settings_status_connected">Pripojené</string>
+    <string name="device_settings_aap_requirement_dismiss_action">Rozumiem</string>
     <string name="device_settings_info_bt_name_label">Označenie Bluetooth zariadenia</string>
     <string name="device_settings_info_model_label">Model</string>
     <string name="device_settings_info_manufacturer_label">Výrobca</string>
@@ -437,7 +441,6 @@
     <string name="device_settings_info_last_seen_label">Naposledy videný</string>
     <string name="device_settings_info_first_seen_label">Prvýkrát videný</string>
     <string name="device_settings_not_connected_label">Nepripojené</string>
-    <string name="device_settings_not_connected_description">Toto zariadenie je nablízku, ale nie je pripojené k tomuto telefónu. Pripojte sa pre prístup k nastaveniam a ovládacím prvkom.</string>
     <string name="device_settings_not_connected_connect_action">Pripojiť</string>
     <string name="device_settings_not_connected_open_settings_action">Otvoriť nastavenia Bluetooth</string>
     <string name="device_settings_category_sound_label">Zvuk</string>

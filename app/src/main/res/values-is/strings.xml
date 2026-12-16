@@ -397,6 +397,9 @@
     <string name="support_contact_sent_message">Var tölvupósturinn sendur? Villuleitarskráin sem fylgdi verður eytt.</string>
     <string name="device_settings_title">Tæki stillingar</string>
     <string name="device_settings_subtitle_profile_prefix">Prófíll: %s</string>
+    <string name="device_settings_status_not_nearby">Ekki í nánd</string>
+    <string name="device_settings_status_connecting">Tengist…</string>
+    <string name="device_settings_aap_requirement_dismiss_action">Ég skil</string>
     <string name="device_settings_info_bt_name_label">Bluetooth-tækjaheiti</string>
     <string name="device_settings_info_model_label">Líkan</string>
     <string name="device_settings_info_manufacturer_label">Framleiðandi</string>
@@ -423,7 +426,6 @@
     <string name="device_settings_info_last_seen_label">Síðast séð</string>
     <string name="device_settings_info_first_seen_label">Fyrst séð</string>
     <string name="device_settings_not_connected_label">Ekki tengt</string>
-    <string name="device_settings_not_connected_description">Þetta tæki er í nágrenninu en er ekki tengt þessum síma. Tengdu til að fá aðgang að stillingum og stjórnun.</string>
     <string name="device_settings_not_connected_connect_action">Tengja</string>
     <string name="device_settings_not_connected_open_settings_action">Opna Bluetooth stillingar</string>
     <string name="device_settings_category_sound_label">Hljóð</string>

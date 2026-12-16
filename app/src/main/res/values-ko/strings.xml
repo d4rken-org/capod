@@ -392,6 +392,10 @@
     <string name="support_contact_sent_message">이메일이 성공적으로 전송되었나요? 첨부된 디버그 로그가 삭제됩니다.</string>
     <string name="device_settings_title">기기 설정</string>
     <string name="device_settings_subtitle_profile_prefix">프로필: %s</string>
+    <string name="device_settings_status_not_nearby">근처에 없음</string>
+    <string name="device_settings_status_connecting">연결 중…</string>
+    <string name="device_settings_status_connected">연결됨</string>
+    <string name="device_settings_aap_requirement_dismiss_action">확인</string>
     <string name="device_settings_info_bt_name_label">블루투스 기기 레이블</string>
     <string name="device_settings_info_model_label">모델</string>
     <string name="device_settings_info_manufacturer_label">제조사</string>
@@ -418,7 +422,6 @@
     <string name="device_settings_info_last_seen_label">마지막 확인</string>
     <string name="device_settings_info_first_seen_label">처음 확인</string>
     <string name="device_settings_not_connected_label">연결되지 않음</string>
-    <string name="device_settings_not_connected_description">이 기기가 근처에 있지만 이 휴대폰에 연결되어 있지 않습니다. 설정과 제어에 접근하려면 연결하세요.</string>
     <string name="device_settings_not_connected_connect_action">연결</string>
     <string name="device_settings_not_connected_open_settings_action">블루투스 설정 열기</string>
     <string name="device_settings_category_sound_label">사운드</string>

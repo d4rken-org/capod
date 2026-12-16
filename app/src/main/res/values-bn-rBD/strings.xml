@@ -397,6 +397,9 @@
     <string name="support_contact_sent_message">ইমেইলটি সফলভাবে পাঠানো হয়েছে? সংযুক্ত ডিবাগ লগটি মুছে ফেলা হবে।</string>
     <string name="device_settings_title">ডিভাইস সেটিংস</string>
     <string name="device_settings_subtitle_profile_prefix">প্রোফাইল: %s</string>
+    <string name="device_settings_status_not_nearby">কাছাকাছি নয়</string>
+    <string name="device_settings_status_connecting">সংযুক্ত হচ্ছে…</string>
+    <string name="device_settings_aap_requirement_dismiss_action">বুঝেছি</string>
     <string name="device_settings_info_bt_name_label">ব্লুটুথ ডিভাইস লেবেল</string>
     <string name="device_settings_info_model_label">মডেল</string>
     <string name="device_settings_info_manufacturer_label">প্রস্তুতকারক</string>
@@ -423,7 +426,6 @@
     <string name="device_settings_info_last_seen_label">শেষ দেখা</string>
     <string name="device_settings_info_first_seen_label">প্রথম দেখা</string>
     <string name="device_settings_not_connected_label">সংযুক্ত নয়</string>
-    <string name="device_settings_not_connected_description">এই ডিভাইসটি কাছাকাছি আছে কিন্তু এই ফোনে সংযুক্ত নয়। সেটিংস এবং নিয়ন্ত্রণে প্রবেশ করতে সংযুক্ত করুন।</string>
     <string name="device_settings_not_connected_connect_action">সংযুক্ত করুন</string>
     <string name="device_settings_not_connected_open_settings_action">ব্লুটুথ সেটিংস খুলুন</string>
     <string name="device_settings_category_sound_label">শব্দ</string>

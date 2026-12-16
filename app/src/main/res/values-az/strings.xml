@@ -397,6 +397,10 @@
     <string name="support_contact_sent_message">E-poçt uğurla göndərildi? Əlavə edilmiş sazlama jurnalı silinəcək.</string>
     <string name="device_settings_title">Cihaz Parametrləri</string>
     <string name="device_settings_subtitle_profile_prefix">Profil: %s</string>
+    <string name="device_settings_status_not_nearby">Yaxında deyil</string>
+    <string name="device_settings_status_connecting">Qoşulur…</string>
+    <string name="device_settings_status_connected">Bağlantı quruldu</string>
+    <string name="device_settings_aap_requirement_dismiss_action">Başa düşdüm</string>
     <string name="device_settings_info_bt_name_label">Bluetooth Cihaz Etiketə</string>
     <string name="device_settings_info_model_label">Model</string>
     <string name="device_settings_info_manufacturer_label">İstehsalcı</string>
@@ -423,7 +427,6 @@
     <string name="device_settings_info_last_seen_label">Son Görülən</string>
     <string name="device_settings_info_first_seen_label">İlk Görülən</string>
     <string name="device_settings_not_connected_label">Bağlı deyil</string>
-    <string name="device_settings_not_connected_description">Bu cihaz yaxında yerləşir, lakin bu telefona bağlı deyil. Parametrlərə və idarəetməyə daxil olmaq üçün qoşulun.</string>
     <string name="device_settings_not_connected_connect_action">Qoşul</string>
     <string name="device_settings_not_connected_open_settings_action">Bluetooth Parametrlərini Aç</string>
     <string name="device_settings_category_sound_label">Səs</string>

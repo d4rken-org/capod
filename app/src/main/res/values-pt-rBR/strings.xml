@@ -397,6 +397,10 @@
     <string name="support_contact_sent_message">O e-mail foi enviado com sucesso? O log de depuração anexado será excluído.</string>
     <string name="device_settings_title">Configurações do dispositivo</string>
     <string name="device_settings_subtitle_profile_prefix">Perfil: %s</string>
+    <string name="device_settings_status_not_nearby">Não está nas proximidades</string>
+    <string name="device_settings_status_connecting">Conectando…</string>
+    <string name="device_settings_status_connected">Conectado</string>
+    <string name="device_settings_aap_requirement_dismiss_action">Entendi</string>
     <string name="device_settings_info_bt_name_label">Rótulo do dispositivo Bluetooth</string>
     <string name="device_settings_info_model_label">Modelo</string>
     <string name="device_settings_info_manufacturer_label">Fabricante</string>
@@ -423,7 +427,6 @@
     <string name="device_settings_info_last_seen_label">Última vez visto</string>
     <string name="device_settings_info_first_seen_label">Primeiro avistamento</string>
     <string name="device_settings_not_connected_label">Não conectado</string>
-    <string name="device_settings_not_connected_description">Este dispositivo está próximo, mas não está conectado a este telefone. Conecte-se para acessar configurações e controles.</string>
     <string name="device_settings_not_connected_connect_action">Conectar</string>
     <string name="device_settings_not_connected_open_settings_action">Abrir Configurações de Bluetooth</string>
     <string name="device_settings_category_sound_label">Som</string>

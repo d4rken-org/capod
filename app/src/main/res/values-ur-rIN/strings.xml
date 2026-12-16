@@ -397,6 +397,9 @@
     <string name="support_contact_sent_message">کیا ای میل کامیابی سے بھیجی گئی؟ منسلک ڈیبگ لاگ حذف کر دیا جائے گا۔</string>
     <string name="device_settings_title">ڈیوائس کی ترتیبات</string>
     <string name="device_settings_subtitle_profile_prefix">پروفائل: %s</string>
+    <string name="device_settings_status_not_nearby">قریب نہیں</string>
+    <string name="device_settings_status_connecting">کنیکٹ ہو رہا ہے…</string>
+    <string name="device_settings_aap_requirement_dismiss_action">سمجھ گیا</string>
     <string name="device_settings_info_bt_name_label">بلوٹوتھ ڈیوائس لیبل</string>
     <string name="device_settings_info_model_label">ماڈل</string>
     <string name="device_settings_info_manufacturer_label">مینوفیکچرر</string>
@@ -423,7 +426,6 @@
     <string name="device_settings_info_last_seen_label">آخری بار دیکھا</string>
     <string name="device_settings_info_first_seen_label">پہلی بار دیکھا</string>
     <string name="device_settings_not_connected_label">منسلک نہیں</string>
-    <string name="device_settings_not_connected_description">یہ ڈیوائس قریب ہے لیکن اس فون سے منسلک نہیں ہے۔ ترتیبات اور کنٹرولز تک رسائی کے لیے منسلک کریں۔</string>
     <string name="device_settings_not_connected_connect_action">منسلک کریں</string>
     <string name="device_settings_not_connected_open_settings_action">بلوٹوتھ ترتیبات کھولیں</string>
     <string name="device_settings_category_sound_label">آواز</string>
