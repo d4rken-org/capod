@@ -411,6 +411,10 @@
     <string name="support_contact_sent_message">Електронний лист було успішно надіслано? Прикріплений журнал налагодження буде видалено.</string>
     <string name="device_settings_title">Налаштування пристрою</string>
     <string name="device_settings_subtitle_profile_prefix">Профіль: %s</string>
+    <string name="device_settings_status_not_nearby">Не поблизу</string>
+    <string name="device_settings_status_connecting">Підключення…</string>
+    <string name="device_settings_status_connected">Під\'єднано</string>
+    <string name="device_settings_aap_requirement_dismiss_action">Зрозуміло</string>
     <string name="device_settings_info_bt_name_label">Мітка пристрою Bluetooth</string>
     <string name="device_settings_info_model_label">Модель</string>
     <string name="device_settings_info_manufacturer_label">Виробник</string>
@@ -437,14 +441,8 @@
     <string name="device_settings_info_last_seen_label">Останнє поява</string>
     <string name="device_settings_info_first_seen_label">Вперше побачено</string>
     <string name="device_settings_not_connected_label">Не підключено</string>
-    <string name="device_settings_not_connected_description">Цей пристрій поблизу, але не підключений до цього телефону. Підключіться для доступу до налаштувань та елементів керування.</string>
     <string name="device_settings_not_connected_connect_action">Підключити</string>
     <string name="device_settings_not_connected_open_settings_action">Відкрити налаштування Bluetooth</string>
-    <string name="device_settings_not_nearby_label">Пристрій не поруч</string>
-    <string name="device_settings_not_nearby_description">Налаштування доступні лише тоді, коли цей пристрій знаходиться поруч і підключений до вашого телефону.</string>
-    <string name="device_settings_aap_unavailable_label">Розширені налаштування недоступні</string>
-    <string name="device_settings_aap_unavailable_description">Розширені налаштування AirPods потребують функції Bluetooth, недоступної на цьому телефоні. Це може бути вирішено майбутнім оновленням Android від виробника вашого пристрою.</string>
-    <string name="device_settings_aap_unavailable_action">Переглянути трекер сумісності</string>
     <string name="device_settings_category_sound_label">Звук</string>
     <string name="device_settings_category_controls_label">Управління</string>
     <string name="device_settings_nc_one_airpod_label">ANC з одним навушником</string>

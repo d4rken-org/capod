@@ -411,6 +411,10 @@
     <string name="support_contact_sent_message">Byl e-mail úspěšně odeslán? Přiložený log ladění bude smazán.</string>
     <string name="device_settings_title">Nastavení zařízení</string>
     <string name="device_settings_subtitle_profile_prefix">Profil: %s</string>
+    <string name="device_settings_status_not_nearby">Není v dosahu</string>
+    <string name="device_settings_status_connecting">Připojování…</string>
+    <string name="device_settings_status_connected">Připojeno</string>
+    <string name="device_settings_aap_requirement_dismiss_action">Rozumím</string>
     <string name="device_settings_info_bt_name_label">Název zařízení Bluetooth</string>
     <string name="device_settings_info_model_label">Model</string>
     <string name="device_settings_info_manufacturer_label">Výrobce</string>
@@ -437,14 +441,8 @@
     <string name="device_settings_info_last_seen_label">Naposledy viděno</string>
     <string name="device_settings_info_first_seen_label">Poprvé viděno</string>
     <string name="device_settings_not_connected_label">Nepřipojeno</string>
-    <string name="device_settings_not_connected_description">Toto zařízení je v dosahu, ale není připojeno k tomuto telefonu. Připojte se pro přístup k nastavení a ovládacím prvkům.</string>
     <string name="device_settings_not_connected_connect_action">Připojit</string>
     <string name="device_settings_not_connected_open_settings_action">Otevřít nastavení Bluetooth</string>
-    <string name="device_settings_not_nearby_label">Zařízení není v blízkosti</string>
-    <string name="device_settings_not_nearby_description">Nastavení jsou dostupná pouze tehdy, když je toto zařízení v blízkosti a připojeno k vašemu telefonu.</string>
-    <string name="device_settings_aap_unavailable_label">Pokročilá nastavení nedostupná</string>
-    <string name="device_settings_aap_unavailable_description">Pokročilá nastavení AirPods vyžadují funkci Bluetooth, která není na tomto telefonu dostupná. To může být vyřešeno budoucí aktualizací Androidu od výrobce vašeho zařízení.</string>
-    <string name="device_settings_aap_unavailable_action">Zobrazit sledování kompatibility</string>
     <string name="device_settings_category_sound_label">Zvuk</string>
     <string name="device_settings_category_controls_label">Ovládání</string>
     <string name="device_settings_nc_one_airpod_label">ANC s jedním sluchátkem</string>

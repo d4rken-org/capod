@@ -397,6 +397,9 @@
     <string name="support_contact_sent_message">Имэйл амжилттай илгээгдсэн үү? Хавсаргасан дебаг лог устгагдах болно.</string>
     <string name="device_settings_title">Төхөөрөмжийн тохиргоо</string>
     <string name="device_settings_subtitle_profile_prefix">Профайл: %s</string>
+    <string name="device_settings_status_not_nearby">Ойролцоо биш</string>
+    <string name="device_settings_status_connecting">Холбогдож байна…</string>
+    <string name="device_settings_aap_requirement_dismiss_action">Ойлголоо</string>
     <string name="device_settings_info_bt_name_label">Bluetooth төхөөрөмжийн нэр</string>
     <string name="device_settings_info_model_label">Загвар</string>
     <string name="device_settings_info_manufacturer_label">Үйлдвэрлэгч</string>
@@ -423,14 +426,8 @@
     <string name="device_settings_info_last_seen_label">Сүүлд харагдсан</string>
     <string name="device_settings_info_first_seen_label">Анх харагдсан</string>
     <string name="device_settings_not_connected_label">Холбогдоогүй</string>
-    <string name="device_settings_not_connected_description">Энэ төхөөрөмж ойролцоо байгаа боловч энэ утастай холбогдоогүй байна. Тохиргоо болон удирдлагад хандахын тулд холбогдоно уу.</string>
     <string name="device_settings_not_connected_connect_action">Холбогдох</string>
     <string name="device_settings_not_connected_open_settings_action">Bluetooth тохиргоог нээх</string>
-    <string name="device_settings_not_nearby_label">Төхөөрөмж ойролцоо байхгүй</string>
-    <string name="device_settings_not_nearby_description">Тохиргоо нь энэ төхөөрөмж ойролцоо байж, таны утастай холбогдсон үед л боломжтой.</string>
-    <string name="device_settings_aap_unavailable_label">Нарийвчилсан тохиргоо боломжгүй</string>
-    <string name="device_settings_aap_unavailable_description">Нарийвчилсан AirPods тохиргоонд энэ утсанд байхгүй Bluetooth функц шаардлагатай. Энэ асуудлыг төхөөрөмжийн үйлдвэрлэгчийн ирээдүйн Android шинэчлэлтээр шийдэж болзошгүй.</string>
-    <string name="device_settings_aap_unavailable_action">Нийцтэй байдлын хянагчийг үзэх</string>
     <string name="device_settings_category_sound_label">Дуу</string>
     <string name="device_settings_category_controls_label">Удирдлага</string>
     <string name="device_settings_nc_one_airpod_label">Нэг чихэвчтэй ANC</string>

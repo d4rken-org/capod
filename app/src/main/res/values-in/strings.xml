@@ -390,6 +390,10 @@
     <string name="support_contact_sent_message">Apakah email berhasil dikirim? Log debug yang terlampir akan dihapus.</string>
     <string name="device_settings_title">Pengaturan Perangkat</string>
     <string name="device_settings_subtitle_profile_prefix">Profil: %s</string>
+    <string name="device_settings_status_not_nearby">Tidak di dekat</string>
+    <string name="device_settings_status_connecting">Menghubungkan…</string>
+    <string name="device_settings_status_connected">Terhubung</string>
+    <string name="device_settings_aap_requirement_dismiss_action">Mengerti</string>
     <string name="device_settings_info_bt_name_label">Label Perangkat Bluetooth</string>
     <string name="device_settings_info_model_label">Model</string>
     <string name="device_settings_info_manufacturer_label">Produsen</string>
@@ -416,14 +420,8 @@
     <string name="device_settings_info_last_seen_label">Terakhir Dilihat</string>
     <string name="device_settings_info_first_seen_label">Pertama Dilihat</string>
     <string name="device_settings_not_connected_label">Tidak terhubung</string>
-    <string name="device_settings_not_connected_description">Perangkat ini ada di dekat sini tetapi tidak terhubung ke ponsel ini. Hubungkan untuk mengakses pengaturan dan kontrol.</string>
     <string name="device_settings_not_connected_connect_action">Hubungkan</string>
     <string name="device_settings_not_connected_open_settings_action">Buka Pengaturan Bluetooth</string>
-    <string name="device_settings_not_nearby_label">Perangkat tidak di dekatnya</string>
-    <string name="device_settings_not_nearby_description">Pengaturan hanya tersedia saat perangkat ini berada di dekatnya dan terhubung ke ponsel Anda.</string>
-    <string name="device_settings_aap_unavailable_label">Pengaturan lanjutan tidak tersedia</string>
-    <string name="device_settings_aap_unavailable_description">Pengaturan AirPods lanjutan memerlukan fitur Bluetooth yang tidak tersedia di ponsel ini. Masalah ini mungkin akan diselesaikan oleh pembaruan Android dari produsen perangkat Anda di masa mendatang.</string>
-    <string name="device_settings_aap_unavailable_action">Lihat pelacak kompatibilitas</string>
     <string name="device_settings_category_sound_label">Suara</string>
     <string name="device_settings_category_controls_label">Kontrol</string>
     <string name="device_settings_nc_one_airpod_label">ANC dengan satu pod</string>

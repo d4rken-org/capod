@@ -1,5 +1,6 @@
 package eu.darken.capod.main.ui.devicesettings
 
+import android.content.IntentSender
 import eu.darken.capod.common.TimeSource
 import eu.darken.capod.common.bluetooth.BluetoothAddress
 import eu.darken.capod.common.bluetooth.BluetoothDevice2
@@ -18,6 +19,8 @@ import eu.darken.capod.monitor.core.battery.BatteryDrainStore
 import eu.darken.capod.monitor.core.battery.BatteryEstimator
 import eu.darken.capod.monitor.core.battery.BatteryHealth
 import eu.darken.capod.monitor.core.battery.DrainProfile
+import eu.darken.capod.monitor.core.companion.CompanionAudioAccess
+import eu.darken.capod.monitor.core.companion.LinkRequest
 import eu.darken.capod.pods.core.apple.PodModel
 import eu.darken.capod.pods.core.apple.aap.AapConnectionManager
 import eu.darken.capod.pods.core.apple.aap.protocol.AapCommand
@@ -42,8 +45,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -85,10 +90,21 @@ class DeviceSettingsViewModelTest : BaseTest() {
     private lateinit var upgradeInfoFlow: MutableStateFlow<UpgradeRepo.Info>
     private lateinit var connectedDevicesFlow: MutableStateFlow<List<BluetoothDevice2>>
     private lateinit var profilesFlow: MutableStateFlow<List<DeviceProfile>>
+    private lateinit var missingAssociationFlow: MutableStateFlow<List<AppleDeviceProfile>>
+    private lateinit var companionAudioAccess: CompanionAudioAccess
     private lateinit var offRejectedFlow: kotlinx.coroutines.flow.MutableSharedFlow<BluetoothAddress>
 
     private fun mockBondedDevice(address: BluetoothAddress): BluetoothDevice2 = mockk {
         every { this@mockk.address } returns address
+    }
+
+    @BeforeEach
+    fun setupCompanion() {
+        missingAssociationFlow = MutableStateFlow(emptyList())
+        companionAudioAccess = mockk<CompanionAudioAccess>(relaxed = true).also {
+            every { it.profilesMissingAssociation } returns missingAssociationFlow
+            every { it.linkFailures } returns kotlinx.coroutines.flow.MutableSharedFlow()
+        }
     }
 
     @BeforeEach
@@ -169,6 +185,7 @@ class DeviceSettingsViewModelTest : BaseTest() {
         timeSource = timeSource,
         webpageTool = mockk(relaxed = true),
         callStateMonitor = mockk(relaxed = true),
+        companionAudioAccess = companionAudioAccess,
     ).also { vm = it }
 
     private fun runVmTest(testBody: suspend TestScope.() -> Unit) = runTest(testDispatcher) {
@@ -526,6 +543,58 @@ class DeviceSettingsViewModelTest : BaseTest() {
         coVerify(exactly = 1) { aapManager.sendCommand(testAddress, AapCommand.SetSleepDetection(true)) }
     }
 
+    private fun aapReadyEarDetectionDevice(): PodDevice = mockk<PodDevice>(relaxed = true).also {
+        every { it.profileId } returns testAddress
+        every { it.address } returns testAddress
+        every { it.model } returns PodModel.AIRPODS_PRO2
+        every { it.isAapReady } returns true
+    }
+
+    @Test
+    fun `setAutoPlay(true) leaves enabling ear detection to the sender`() = runVmTest {
+        every { upgradeInfoFlow.value.isPro } returns true
+        coEvery { deviceMonitor.getDeviceForProfile(testAddress) } returns aapReadyEarDetectionDevice()
+
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+        vm.state.first()
+
+        vm.setAutoPlay(true)
+
+        coVerify(exactly = 0) { aapManager.sendCommand(any(), any<AapCommand.SetEarDetectionEnabled>(), any()) }
+    }
+
+    @Test
+    fun `turning off the last of auto-play and auto-pause disables ear detection`() = runVmTest {
+        coEvery { deviceMonitor.getDeviceForProfile(testAddress) } returns aapReadyEarDetectionDevice()
+
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+        vm.state.first()
+
+        vm.setAutoPause(false)
+
+        coVerify(exactly = 1) {
+            aapManager.sendCommand(testAddress, AapCommand.SetEarDetectionEnabled(false), any())
+        }
+    }
+
+    @Test
+    fun `turning off auto-pause keeps ear detection while the saved profile still has auto-play`() = runVmTest {
+        profilesFlow.value = listOf(
+            AppleDeviceProfile(id = testAddress, label = "Test", address = testAddress, autoPlay = true),
+        )
+        coEvery { deviceMonitor.getDeviceForProfile(testAddress) } returns aapReadyEarDetectionDevice()
+
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+        vm.state.first()
+
+        vm.setAutoPause(false)
+
+        coVerify(exactly = 0) { aapManager.sendCommand(any(), any<AapCommand.SetEarDetectionEnabled>(), any()) }
+    }
+
     @Test
     fun `setSleepDetection(true) as non-Pro sends no command`() = runVmTest {
         every { upgradeInfoFlow.value.isPro } returns false
@@ -849,5 +918,36 @@ class DeviceSettingsViewModelTest : BaseTest() {
         vm.setCaseLowThreshold(90)
 
         capturedProfileUpdates(baseProfile).map { it.caseLowThreshold } shouldBe listOf(20, 30, 10, 50)
+    }
+
+    @Test
+    fun `the banner shows while this profile lacks a companion link`() = runVmTest {
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+        vm.state.first().needsCompanionLink shouldBe false
+
+        missingAssociationFlow.value = listOf(AppleDeviceProfile(id = testAddress, label = "Test", address = testAddress))
+
+        vm.state.first().needsCompanionLink shouldBe true
+    }
+
+    @Test
+    fun `linking hands out the consent screen and reports a failure`() = runVmTest {
+        val sender = mockk<IntentSender>()
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+        val consents = mutableListOf<LinkRequest.Consent>()
+        val events = mutableListOf<DeviceSettingsViewModel.Event>()
+        backgroundScope.launch { vm.requestCompanionLinkEvent.collect { consents.add(it) } }
+        backgroundScope.launch { vm.events.collect { events.add(it) } }
+
+        coEvery { companionAudioAccess.link(testAddress) } returns LinkRequest.Consent(1, sender)
+        vm.linkCompanion()
+        coEvery { companionAudioAccess.link(testAddress) } returns LinkRequest.Failed
+        vm.linkCompanion()
+        advanceUntilIdle()
+
+        consents shouldBe listOf(LinkRequest.Consent(1, sender))
+        events shouldBe listOf(DeviceSettingsViewModel.Event.CompanionLinkFailed)
     }
 }

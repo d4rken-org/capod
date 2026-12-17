@@ -404,6 +404,10 @@
     <string name="support_contact_sent_message">Je li e-pošta uspješno poslana? Priloženi dnevnik otklanjanja pogrešaka bit će izbrisan.</string>
     <string name="device_settings_title">Postavke uređaja</string>
     <string name="device_settings_subtitle_profile_prefix">Profil: %s</string>
+    <string name="device_settings_status_not_nearby">Nije u blizini</string>
+    <string name="device_settings_status_connecting">Povezivanje…</string>
+    <string name="device_settings_status_connected">Povezano</string>
+    <string name="device_settings_aap_requirement_dismiss_action">U redu</string>
     <string name="device_settings_info_bt_name_label">Oznaka Bluetooth uređaja</string>
     <string name="device_settings_info_model_label">Model</string>
     <string name="device_settings_info_manufacturer_label">Proizvođač</string>
@@ -430,14 +434,8 @@
     <string name="device_settings_info_last_seen_label">Zadnji put viđeno</string>
     <string name="device_settings_info_first_seen_label">Prvo viđeno</string>
     <string name="device_settings_not_connected_label">Nije povezano</string>
-    <string name="device_settings_not_connected_description">Ovaj uređaj je u blizini, ali nije povezan s ovim telefonom. Povežite se za pristup postavkama i upravljačkim elementima.</string>
     <string name="device_settings_not_connected_connect_action">Poveži</string>
     <string name="device_settings_not_connected_open_settings_action">Otvori Bluetooth postavke</string>
-    <string name="device_settings_not_nearby_label">Uređaj nije u blizini</string>
-    <string name="device_settings_not_nearby_description">Postavke su dostupne samo kada je ovaj uređaj u blizini i spojen na vaš telefon.</string>
-    <string name="device_settings_aap_unavailable_label">Napredne postavke nedostupne</string>
-    <string name="device_settings_aap_unavailable_description">Napredne AirPods postavke zahtijevaju Bluetooth značajku koja nije dostupna na ovom telefonu. To može biti riješeno budućim Android ažuriranjem vašeg proizvođača uređaja.</string>
-    <string name="device_settings_aap_unavailable_action">Pogledajte tracker kompatibilnosti</string>
     <string name="device_settings_category_sound_label">Zvuk</string>
     <string name="device_settings_category_controls_label">Kontrole</string>
     <string name="device_settings_nc_one_airpod_label">ANC s jednim podom</string>

@@ -390,6 +390,10 @@
     <string name="support_contact_sent_message">Adakah e-mel berjaya dihantar? Log debug yang dilampirkan akan dipadamkan.</string>
     <string name="device_settings_title">Tetapan Peranti</string>
     <string name="device_settings_subtitle_profile_prefix">Profil: %s</string>
+    <string name="device_settings_status_not_nearby">Tidak berdekatan</string>
+    <string name="device_settings_status_connecting">Menyambung…</string>
+    <string name="device_settings_status_connected">Dihubungkan</string>
+    <string name="device_settings_aap_requirement_dismiss_action">Faham</string>
     <string name="device_settings_info_bt_name_label">Label Peranti Bluetooth</string>
     <string name="device_settings_info_model_label">Model</string>
     <string name="device_settings_info_manufacturer_label">Pengilang</string>
@@ -416,14 +420,8 @@
     <string name="device_settings_info_last_seen_label">Terakhir Dilihat</string>
     <string name="device_settings_info_first_seen_label">Pertama Kali Dilihat</string>
     <string name="device_settings_not_connected_label">Tidak bersambung</string>
-    <string name="device_settings_not_connected_description">Peranti ini berhampiran tetapi tidak bersambung dengan telefon ini. Sambung untuk mengakses tetapan dan kawalan.</string>
     <string name="device_settings_not_connected_connect_action">Sambung</string>
     <string name="device_settings_not_connected_open_settings_action">Buka Tetapan Bluetooth</string>
-    <string name="device_settings_not_nearby_label">Peranti tidak berdekatan</string>
-    <string name="device_settings_not_nearby_description">Tetapan hanya tersedia apabila peranti ini berdekatan dan disambungkan ke telefon anda.</string>
-    <string name="device_settings_aap_unavailable_label">Tetapan lanjutan tidak tersedia</string>
-    <string name="device_settings_aap_unavailable_description">Tetapan AirPods lanjutan memerlukan ciri Bluetooth yang tidak tersedia pada telefon ini. Ini mungkin diselesaikan oleh kemas kini Android pada masa hadapan daripada pengilang peranti anda.</string>
-    <string name="device_settings_aap_unavailable_action">Lihat penjejak keserasian</string>
     <string name="device_settings_category_sound_label">Bunyi</string>
     <string name="device_settings_category_controls_label">Kawalan</string>
     <string name="device_settings_nc_one_airpod_label">ANC dengan satu pod</string>

@@ -20,6 +20,7 @@ import eu.darken.capod.main.ui.widget.WidgetManager
 import eu.darken.capod.main.ui.widget.widgetRefreshTriggers
 import eu.darken.capod.monitor.core.DeviceMonitor
 import eu.darken.capod.monitor.core.battery.BatteryEstimator
+import eu.darken.capod.monitor.core.companion.CompanionAudioAccess
 
 import eu.darken.capod.monitor.core.devicesWithProfiles
 
@@ -44,6 +45,7 @@ open class App : Application(), Configuration.Provider {
     @Inject lateinit var upgradeRepo: UpgradeRepo
     @Inject lateinit var batteryEstimator: BatteryEstimator
     @Inject lateinit var appForegroundState: AppForegroundState
+    @Inject lateinit var companionAudioAccess: CompanionAudioAccess
     @Inject @AppScope lateinit var appScope: CoroutineScope
 
     override fun onCreate() {
@@ -69,6 +71,7 @@ open class App : Application(), Configuration.Provider {
 
         autoReporting.setup(this)
         powerStateLogger.setup()
+        companionAudioAccess.start()
 
         log(TAG) { "onCreate() done! ${Exception().asLog()}" }
 

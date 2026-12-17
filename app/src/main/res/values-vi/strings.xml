@@ -390,6 +390,10 @@
     <string name="support_contact_sent_message">Email đã được gửi thành công chưa? Log gỡ lỗi đính kèm sẽ bị xóa.</string>
     <string name="device_settings_title">Cài đặt thiết bị</string>
     <string name="device_settings_subtitle_profile_prefix">Cấu hình: %s</string>
+    <string name="device_settings_status_not_nearby">Không ở gần</string>
+    <string name="device_settings_status_connecting">Đang kết nối…</string>
+    <string name="device_settings_status_connected">Đã kết nối</string>
+    <string name="device_settings_aap_requirement_dismiss_action">Hiểu rồi</string>
     <string name="device_settings_info_bt_name_label">Nhãn thiết bị Bluetooth</string>
     <string name="device_settings_info_model_label">Mẫu máy</string>
     <string name="device_settings_info_manufacturer_label">Nhà sản xuất</string>
@@ -416,14 +420,8 @@
     <string name="device_settings_info_last_seen_label">Lần cuối nhìn thấy</string>
     <string name="device_settings_info_first_seen_label">Lần đầu nhìn thấy</string>
     <string name="device_settings_not_connected_label">Chưa kết nối</string>
-    <string name="device_settings_not_connected_description">Thiết bị này ở gần nhưng chưa được kết nối với điện thoại này. Hãy kết nối để truy cập cài đặt và điều khiển.</string>
     <string name="device_settings_not_connected_connect_action">Kết nối</string>
     <string name="device_settings_not_connected_open_settings_action">Mở Cài đặt Bluetooth</string>
-    <string name="device_settings_not_nearby_label">Thiết bị không ở gần</string>
-    <string name="device_settings_not_nearby_description">Cài đặt chỉ khả dụng khi thiết bị này ở gần và được kết nối với điện thoại của bạn.</string>
-    <string name="device_settings_aap_unavailable_label">Cài đặt nâng cao không khả dụng</string>
-    <string name="device_settings_aap_unavailable_description">Cài đặt AirPods nâng cao yêu cầu tính năng Bluetooth không có trên điện thoại này. Vấn đề này có thể được giải quyết bằng bản cập nhật Android trong tương lai từ nhà sản xuất thiết bị của bạn.</string>
-    <string name="device_settings_aap_unavailable_action">Xem trình theo dõi tương thích</string>
     <string name="device_settings_category_sound_label">Âm thanh</string>
     <string name="device_settings_category_controls_label">Điều khiển</string>
     <string name="device_settings_nc_one_airpod_label">Chống ồn ANC với một tai nghe</string>

@@ -7,9 +7,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Key
-import androidx.compose.material.icons.twotone.Bluetooth
+import androidx.compose.material.icons.twotone.BluetoothConnected
 import androidx.compose.material.icons.twotone.Lock
-import androidx.compose.material.icons.twotone.SettingsInputAntenna
+import androidx.compose.material.icons.twotone.Sensors
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -29,7 +29,7 @@ fun DeviceConnectionBadge(
     state: ConnectionState,
     modifier: Modifier = Modifier,
 ) {
-    if (!state.hasBleData && state.bleKeyState == BleKeyState.NONE && !state.isAapConnected) return
+    if (!state.hasBleData && state.bleKeyState == BleKeyState.NONE && !state.isAapReady) return
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(8.dp),
@@ -42,7 +42,7 @@ fun DeviceConnectionBadge(
         ) {
             if (state.hasBleData) {
                 Icon(
-                    imageVector = Icons.TwoTone.SettingsInputAntenna,
+                    imageVector = Icons.TwoTone.Sensors,
                     contentDescription = stringResource(R.string.signal_badge_ble_cd),
                     modifier = Modifier.size(12.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -64,12 +64,12 @@ fun DeviceConnectionBadge(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (state.isAapConnected) {
+            if (state.isAapReady) {
                 Icon(
-                    imageVector = Icons.TwoTone.Bluetooth,
+                    imageVector = Icons.TwoTone.BluetoothConnected,
                     contentDescription = stringResource(R.string.signal_badge_aap_cd),
                     modifier = Modifier.size(12.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = MaterialTheme.colorScheme.primary,
                 )
             }
         }
@@ -83,7 +83,7 @@ private fun DeviceConnectionBadgeAllIconsPreview() = PreviewWrapper {
         state = ConnectionState(
             hasBleData = true,
             bleKeyState = BleKeyState.IRK_AND_ENCRYPTED,
-            isAapConnected = true,
+            isAapReady = true,
             rssiQuality = 1f,
         ),
     )
@@ -96,7 +96,7 @@ private fun DeviceConnectionBadgeBleOnlyPreview() = PreviewWrapper {
         state = ConnectionState(
             hasBleData = true,
             bleKeyState = BleKeyState.NONE,
-            isAapConnected = false,
+            isAapReady = false,
             rssiQuality = 0.7f,
         ),
     )
@@ -109,7 +109,7 @@ private fun DeviceConnectionBadgeBleIrkPreview() = PreviewWrapper {
         state = ConnectionState(
             hasBleData = true,
             bleKeyState = BleKeyState.IRK_ONLY,
-            isAapConnected = false,
+            isAapReady = false,
             rssiQuality = 0.5f,
         ),
     )
@@ -122,7 +122,7 @@ private fun DeviceConnectionBadgeAapOnlyPreview() = PreviewWrapper {
         state = ConnectionState(
             hasBleData = false,
             bleKeyState = BleKeyState.NONE,
-            isAapConnected = true,
+            isAapReady = true,
             rssiQuality = 0f,
         ),
     )
@@ -135,7 +135,7 @@ private fun DeviceConnectionBadgeEmptyPreview() = PreviewWrapper {
         state = ConnectionState(
             hasBleData = false,
             bleKeyState = BleKeyState.NONE,
-            isAapConnected = false,
+            isAapReady = false,
             rssiQuality = 0f,
         ),
     )

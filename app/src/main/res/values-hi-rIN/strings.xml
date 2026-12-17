@@ -426,11 +426,6 @@
     <string name="device_settings_not_connected_description">यह डिवाइस पास में है लेकिन इस फ़ोन से कनेक्ट नहीं है। सेटिंग्स और नियंत्रण तक पहुंचने के लिए कनेक्ट करें।</string>
     <string name="device_settings_not_connected_connect_action">कनेक्ट करें</string>
     <string name="device_settings_not_connected_open_settings_action">ब्लूटूथ सेटिंग्स खोलें</string>
-    <string name="device_settings_not_nearby_label">डिवाइस पास में नहीं है</string>
-    <string name="device_settings_not_nearby_description">सेटिंग्स केवल तभी उपलब्ध होती हैं जब यह डिवाइस आपके फ़ोन के पास और उससे कनेक्ट हो।</string>
-    <string name="device_settings_aap_unavailable_label">उन्नत सेटिंग्स अनुपलब्ध</string>
-    <string name="device_settings_aap_unavailable_description">उन्नत AirPods सेटिंग के लिए Bluetooth फ़ीचर की आवश्यकता है जो इस फ़ोन पर उपलब्ध नहीं है। आपके डिवाइस निर्माता के भविष्य के Android अपडेट से यह समस्या हल हो सकती है।</string>
-    <string name="device_settings_aap_unavailable_action">संगतता ट्रैकर देखें</string>
     <string name="device_settings_category_sound_label">ध्वनि</string>
     <string name="device_settings_category_controls_label">नियंत्रण</string>
     <string name="device_settings_nc_one_airpod_label">एक पॉड के साथ ANC</string>

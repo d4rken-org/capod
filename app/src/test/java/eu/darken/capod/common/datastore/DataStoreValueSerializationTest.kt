@@ -246,4 +246,16 @@ class DataStoreValueSerializationTest : BaseTest() {
         restored.identityKey!!.toList() shouldBe listOf<Byte>(0x01, 0x02)
         restored.encryptionKey!!.toList() shouldBe listOf<Byte>(0x03, 0x04)
     }
+
+    @Test
+    fun `fallback returns the default instance, a stored empty list a new one`() {
+        val default = DeviceProfilesContainer()
+        val reader = serializationReader(json, default, onErrorFallbackToDefault = true)
+
+        (reader(null) === default) shouldBe true
+        (reader("{not json") === default) shouldBe true
+        val storedEmpty = reader("""{"profiles":[]}""")
+        storedEmpty shouldBe default
+        (storedEmpty === default) shouldBe false
+    }
 }

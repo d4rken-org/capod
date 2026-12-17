@@ -397,6 +397,9 @@
     <string name="support_contact_sent_message">ഇമെയിൽ വിജയകരമായി അയച്ചോ? അറ്റാച്ച് ചെയ്ത ഡീബഗ് ലോഗ് ഇല്ലാതാക്കപ്പെടും.</string>
     <string name="device_settings_title">ഉപകരണ ക്രമീകരണങ്ങൾ</string>
     <string name="device_settings_subtitle_profile_prefix">പ്രൊഫൈൽ: %s</string>
+    <string name="device_settings_status_not_nearby">അടുത്തില്ല</string>
+    <string name="device_settings_status_connecting">കണക്ട് ചെയ്യുന്നു…</string>
+    <string name="device_settings_aap_requirement_dismiss_action">മനസ്സിലായി</string>
     <string name="device_settings_info_bt_name_label">ബ്ലൂടൂത്ത് ഡിവൈസ് ലേബൽ</string>
     <string name="device_settings_info_model_label">മോഡൽ</string>
     <string name="device_settings_info_manufacturer_label">നിർമ്മാതാവ്</string>
@@ -423,14 +426,8 @@
     <string name="device_settings_info_last_seen_label">അവസാനമായി കണ്ടത്</string>
     <string name="device_settings_info_first_seen_label">ആദ്യമായി കണ്ടത്</string>
     <string name="device_settings_not_connected_label">കണക്റ്റ് ചെയ്തിട്ടില്ല</string>
-    <string name="device_settings_not_connected_description">ഈ ഉപകരണം സമീപത്താണ്, പക്ഷേ ഈ ഫോണുമായി കണക്റ്റ് ചെയ്തിട്ടില്ല. ക്രമീകരണങ്ങളും നിയന്ത്രണങ്ങളും ആക്‌സസ് ചെയ്യാൻ കണക്റ്റ് ചെയ്യുക.</string>
     <string name="device_settings_not_connected_connect_action">കണക്റ്റ് ചെയ്യുക</string>
     <string name="device_settings_not_connected_open_settings_action">ബ്ലൂടൂത്ത് ക്രമീകരണങ്ങൾ തുറക്കുക</string>
-    <string name="device_settings_not_nearby_label">ഉപകരണം അടുത്തില്ല</string>
-    <string name="device_settings_not_nearby_description">ഈ ഉപകരണം അടുത്തും നിങ്ങളുടെ ഫോണുമായി ബന്ധിപ്പിച്ചിരിക്കുമ്പോൾ മാത്രമേ ക്രമീകരണങ്ങൾ ലഭ്യമാകൂ.</string>
-    <string name="device_settings_aap_unavailable_label">വിപുലമായ ക്രമീകരണങ്ങൾ ലഭ്യമല്ല</string>
-    <string name="device_settings_aap_unavailable_description">വിന്ന്യാസപ്പെട്ട എയർപോഡ്സ് ക്രമീകരണങ്ങൾക്ക് ഈ ഫോണിൽ ലഭ്യമല്ലാത്ത ഒരു ബ്ലൂടൂത്ത് സവിശേഷത ആവശ്യമാണ്. നിങ്ങളുടെ ഡിവൈസ് നിർമാതാവിൽ നിന്നുള്ള ഭാവി ആന്ഡ്രോയ്ഡ് അപ്ടൊഡേറ്റ് വഴി ഇത് പരിഹരിക്കുന്ന സാധ്യതയുണ്ട്.</string>
-    <string name="device_settings_aap_unavailable_action">അനുയോജ്യതാ ട്രാക്കർ കാണുക</string>
     <string name="device_settings_category_sound_label">ശബ്ദം</string>
     <string name="device_settings_category_controls_label">നിയന്ത്രണങ്ങൾ</string>
     <string name="device_settings_nc_one_airpod_label">ഒരു പോഡ് ഉപയോഗിച്ചുള്ള ANC</string>

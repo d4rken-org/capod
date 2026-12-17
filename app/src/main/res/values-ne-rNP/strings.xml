@@ -397,6 +397,9 @@
     <string name="support_contact_sent_message">इमेल सफलतापूर्वक पठाइयो? संलग्न डिबग लग मेटिनेछ।</string>
     <string name="device_settings_title">उपकरण सेटिङहरू</string>
     <string name="device_settings_subtitle_profile_prefix">प्रोफाइल: %s</string>
+    <string name="device_settings_status_not_nearby">नजिकै छैन</string>
+    <string name="device_settings_status_connecting">जडान हुँदैछ…</string>
+    <string name="device_settings_aap_requirement_dismiss_action">बुझे</string>
     <string name="device_settings_info_bt_name_label">ब्लुटुथ उपकरण लेबल</string>
     <string name="device_settings_info_model_label">मोडेल</string>
     <string name="device_settings_info_manufacturer_label">निर्माता</string>
@@ -423,14 +426,8 @@
     <string name="device_settings_info_last_seen_label">अन्तिम देखिएको</string>
     <string name="device_settings_info_first_seen_label">पहिलो देखिएको</string>
     <string name="device_settings_not_connected_label">जडान छैन</string>
-    <string name="device_settings_not_connected_description">यो उपकरण नजिक छ तर यस फोनमा जडान छैन। सेटिङ र नियन्त्रणहरू पहुँच गर्न जडान गर्नुहोस्।</string>
     <string name="device_settings_not_connected_connect_action">जडान गर्नुहोस्</string>
     <string name="device_settings_not_connected_open_settings_action">ब्लुटुथ सेटिङ खोल्नुहोस्</string>
-    <string name="device_settings_not_nearby_label">यन्त्र नजिकमा छैन</string>
-    <string name="device_settings_not_nearby_description">सेटिङहरू केवल तब उपलब्ध हुन्छन् जब यो यन्त्र नजिकमा छ र तपाईंको फोनमा जडान छ।</string>
-    <string name="device_settings_aap_unavailable_label">उन्नत सेटिङहरू उपलब्ध छैनन्</string>
-    <string name="device_settings_aap_unavailable_description">उन्नत AirPods सेटिङहरूका लागि ब्लुटुथ सुविधा आवश्यक छ जु यस फोनमा उपलब्ध छैन। यो तपाईंको उपकरण निर्माताको भविष्यको Android अपडेटले समाधान गर्न सक्छ।</string>
-    <string name="device_settings_aap_unavailable_action">अनुकूलता ट्र्याकर हेर्नुहोस्</string>
     <string name="device_settings_category_sound_label">ध्वनि</string>
     <string name="device_settings_category_controls_label">नियन्त्रणहरू</string>
     <string name="device_settings_nc_one_airpod_label">एउटा पडसँग ANC</string>

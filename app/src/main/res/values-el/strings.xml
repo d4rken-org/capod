@@ -397,6 +397,10 @@
     <string name="support_contact_sent_message">Στάλθηκε επιτυχώς το email; Το συνημμένο αρχείο καταγραφής εντοπισμού σφαλμάτων θα διαγραφεί.</string>
     <string name="device_settings_title">Ρυθμίσεις Συσκευής</string>
     <string name="device_settings_subtitle_profile_prefix">Προφίλ: %s</string>
+    <string name="device_settings_status_not_nearby">Μη κοντά</string>
+    <string name="device_settings_status_connecting">Σύνδεση…</string>
+    <string name="device_settings_status_connected">Συνδέθηκε</string>
+    <string name="device_settings_aap_requirement_dismiss_action">Κατάλαβα</string>
     <string name="device_settings_info_bt_name_label">Ετικέτα Συσκευής Bluetooth</string>
     <string name="device_settings_info_model_label">Μοντέλο</string>
     <string name="device_settings_info_manufacturer_label">Κατασκευαστής</string>
@@ -423,14 +427,8 @@
     <string name="device_settings_info_last_seen_label">Τελευταία Εμφάνιση</string>
     <string name="device_settings_info_first_seen_label">Πρώτη Εμφάνιση</string>
     <string name="device_settings_not_connected_label">Μη συνδεδεμένο</string>
-    <string name="device_settings_not_connected_description">Αυτή η συσκευή είναι κοντά αλλά δεν είναι συνδεδεμένη σε αυτό το τηλέφωνο. Συνδεθείτε για πρόσβαση στις ρυθμίσεις και τις επιλογές ελέγχου.</string>
     <string name="device_settings_not_connected_connect_action">Σύνδεση</string>
     <string name="device_settings_not_connected_open_settings_action">Άνοιγμα Ρυθμίσεων Bluetooth</string>
-    <string name="device_settings_not_nearby_label">Η συσκευή δεν βρίσκεται κοντά</string>
-    <string name="device_settings_not_nearby_description">Οι ρυθμίσεις είναι διαθέσιμες μόνο όταν αυτή η συσκευή βρίσκεται κοντά και είναι συνδεδεμένη στο τηλέφωνό σας.</string>
-    <string name="device_settings_aap_unavailable_label">Οι προηγμένες ρυθμίσεις δεν είναι διαθέσιμες</string>
-    <string name="device_settings_aap_unavailable_description">Οι προηγμένες ρυθμίσεις AirPods απαιτούν λειτουργία Bluetooth που δεν είναι διαθέσιμη σε αυτό το τηλέφωνο. Αυτό μπορεί να επιλυθεί με μελλοντική ενημέρωση Android από τον κατασκευαστή της συσκευής σας.</string>
-    <string name="device_settings_aap_unavailable_action">Προβολή εργαλείου παρακολούθησης συμβατότητας</string>
     <string name="device_settings_category_sound_label">Ήχος</string>
     <string name="device_settings_category_controls_label">Χειριστήρια</string>
     <string name="device_settings_nc_one_airpod_label">ANC με ένα pod</string>

@@ -426,11 +426,6 @@
     <string name="device_settings_not_connected_description">Ev cîhaz li nêzîkê ye lê bi vê têlefonê ve girêdayî nine. Girêde da bigihîjî mîheng û kontrolan.</string>
     <string name="device_settings_not_connected_connect_action">Girêde</string>
     <string name="device_settings_not_connected_open_settings_action">Mîhengên Bluetooth veke</string>
-    <string name="device_settings_not_nearby_label">Amûr li nêzîkê nîne</string>
-    <string name="device_settings_not_nearby_description">Mîheng tenê dema ku ev amûr li nêzîkê be û bi têlefona we ve girêdayî be tê peyda kirin.</string>
-    <string name="device_settings_aap_unavailable_label">Mîhengên pêşkeftî nepeyda ne</string>
-    <string name="device_settings_aap_unavailable_description">Mêhengîn pêşkeftî yîn AirPods taybetmendiyek Bluetooth hewce dike ku li ser vê têlefonê berdest nêne. Ev dibe ku bi nûvekirina pêşerojê ya Android ji çêkerê amûra we were çareserkirin.</string>
-    <string name="device_settings_aap_unavailable_action">Şopnerê lihevhatinê bibîne</string>
     <string name="device_settings_category_sound_label">Deng</string>
     <string name="device_settings_category_controls_label">Kontrol</string>
     <string name="device_settings_nc_one_airpod_label">ANC bi yek pod</string>

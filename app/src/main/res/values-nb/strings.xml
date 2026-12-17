@@ -397,6 +397,10 @@
     <string name="support_contact_sent_message">Ble e-posten sendt? Den vedlagte feilsøkingsloggen vil bli slettet.</string>
     <string name="device_settings_title">Enhetsinnstillinger</string>
     <string name="device_settings_subtitle_profile_prefix">Profil: %s</string>
+    <string name="device_settings_status_not_nearby">Ikke i nærheten</string>
+    <string name="device_settings_status_connecting">Kobler til…</string>
+    <string name="device_settings_status_connected">Tilkoblet</string>
+    <string name="device_settings_aap_requirement_dismiss_action">Forstått</string>
     <string name="device_settings_info_bt_name_label">Bluetooth-enhetsnavn</string>
     <string name="device_settings_info_model_label">Modell</string>
     <string name="device_settings_info_manufacturer_label">Produsent</string>
@@ -423,14 +427,8 @@
     <string name="device_settings_info_last_seen_label">Sist sett</string>
     <string name="device_settings_info_first_seen_label">Først sett</string>
     <string name="device_settings_not_connected_label">Ikke tilkoblet</string>
-    <string name="device_settings_not_connected_description">Denne enheten er i nærheten, men ikke tilkoblet denne telefonen. Koble til for å få tilgang til innstillinger og kontroller.</string>
     <string name="device_settings_not_connected_connect_action">Koble til</string>
     <string name="device_settings_not_connected_open_settings_action">Åpne Bluetooth-innstillinger</string>
-    <string name="device_settings_not_nearby_label">Enheten er ikke i nærheten</string>
-    <string name="device_settings_not_nearby_description">Innstillinger er kun tilgjengelige når denne enheten er i nærheten og koblet til telefonen din.</string>
-    <string name="device_settings_aap_unavailable_label">Avanserte innstillinger utilgjengelige</string>
-    <string name="device_settings_aap_unavailable_description">Avanserte AirPods-innstillinger krever en Bluetooth-funksjon som ikke er tilgjengelig på denne telefonen. Dette kan bli løst av en fremtidig Android-oppdatering fra enhetsprodusenten din.</string>
-    <string name="device_settings_aap_unavailable_action">Vis kompatibilitetssporing</string>
     <string name="device_settings_category_sound_label">Lyd</string>
     <string name="device_settings_category_controls_label">Kontroller</string>
     <string name="device_settings_nc_one_airpod_label">ANC med én pod</string>

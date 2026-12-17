@@ -9,6 +9,7 @@ import eu.darken.capod.pods.core.apple.aap.AapPodState
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 import eu.darken.capod.pods.core.apple.aap.protocol.ConversationAwarenessEvent
 import eu.darken.capod.profiles.core.ReactionConfig
+import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -149,6 +150,57 @@ class ConversationReactionTest : BaseTest() {
         advanceTimeBy(stopSettleMs + 50)
         runCurrent()
         verify(exactly = 1) { mediaControl.restoreMusicVolume(10) }
+        job.cancel()
+    }
+
+    @Test
+    fun `a duck is reported as pending restore until it is restored`() = runTest(UnconfinedTestDispatcher()) {
+        val reaction = ConversationReaction(
+            aapManager = aapManager,
+            deviceMonitor = deviceMonitor,
+            mediaControl = mediaControl,
+            appScope = this,
+            timeSource = timeSource,
+        )
+        val job = reaction.monitor().launchIn(this)
+        reaction.pendingVolumeRestore.value shouldBe null
+
+        emit(primaryAddress, ConversationAwarenessEvent.START)
+        reaction.pendingVolumeRestore.value shouldBe primaryAddress
+
+        var pendingDuringRestore: String? = null
+        every { mediaControl.restoreMusicVolume(any()) } answers {
+            pendingDuringRestore = reaction.pendingVolumeRestore.value
+        }
+        emit(primaryAddress, ConversationAwarenessEvent.STOP)
+        advanceTimeBy(stopSettleMs + 50)
+        runCurrent()
+        pendingDuringRestore shouldBe primaryAddress
+        reaction.pendingVolumeRestore.value shouldBe null
+        job.cancel()
+    }
+
+    @Test
+    fun `held duck focus is reported as pending restore until released`() = runTest(UnconfinedTestDispatcher()) {
+        every { mediaControl.duckMusicVolume(any()) } returns MediaControl.DuckOutcome.Unchanged(priorVolume = 10)
+        every { mediaControl.requestDuckFocus() } returns true
+        every { mediaControl.currentMusicVolume() } returns 10
+        val reaction = ConversationReaction(
+            aapManager = aapManager,
+            deviceMonitor = deviceMonitor,
+            mediaControl = mediaControl,
+            appScope = this,
+            timeSource = timeSource,
+        )
+        val job = reaction.monitor().launchIn(this)
+
+        emit(primaryAddress, ConversationAwarenessEvent.START)
+        reaction.pendingVolumeRestore.value shouldBe primaryAddress
+
+        emit(primaryAddress, ConversationAwarenessEvent.STOP)
+        advanceBoth(stopSettleMs + 50)
+        verify(exactly = 1) { mediaControl.abandonDuckFocus() }
+        reaction.pendingVolumeRestore.value shouldBe null
         job.cancel()
     }
 

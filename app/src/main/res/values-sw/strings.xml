@@ -397,6 +397,9 @@
     <string name="support_contact_sent_message">Je, barua pepe ilitumwa kwa mafanikio? Kumbukumbu ya utatuzi iliyoambatanishwa itafutwa.</string>
     <string name="device_settings_title">Mipangilio ya Kifaa</string>
     <string name="device_settings_subtitle_profile_prefix">Profaili: %s</string>
+    <string name="device_settings_status_not_nearby">Si karibu</string>
+    <string name="device_settings_status_connecting">Inaunganisha…</string>
+    <string name="device_settings_aap_requirement_dismiss_action">Nimeelewa</string>
     <string name="device_settings_info_bt_name_label">Lebo ya Kifaa cha Bluetooth</string>
     <string name="device_settings_info_model_label">Mfano</string>
     <string name="device_settings_info_manufacturer_label">Mtengenezaji</string>
@@ -423,14 +426,8 @@
     <string name="device_settings_info_last_seen_label">Ilionekana Mwisho</string>
     <string name="device_settings_info_first_seen_label">Ilionekana Kwanza</string>
     <string name="device_settings_not_connected_label">Haijaunganishwa</string>
-    <string name="device_settings_not_connected_description">Kifaa hiki kipo karibu lakini hakijaunganishwa na simu hii. Unganisha ili kufikia mipangilio na vidhibiti.</string>
     <string name="device_settings_not_connected_connect_action">Unganisha</string>
     <string name="device_settings_not_connected_open_settings_action">Fungua Mipangilio ya Bluetooth</string>
-    <string name="device_settings_not_nearby_label">Kifaa kiko mbali</string>
-    <string name="device_settings_not_nearby_description">Mipangilio inapatikana tu wakati kifaa hiki kiko karibu na kimeunganishwa na simu yako.</string>
-    <string name="device_settings_aap_unavailable_label">Mipangilio ya hali ya juu haipatikani</string>
-    <string name="device_settings_aap_unavailable_description">Mipangilio ya AirPods ya hali ya juu inahitaji kipengele cha Bluetooth ambacho hakipatikani kwenye simu hii. Hii inaweza kutatuliwa na sasisho la baadaye la Android kutoka kwa mtengenezaji wa kifaa chako.</string>
-    <string name="device_settings_aap_unavailable_action">Angalia kifuatiliaji cha uoanifu</string>
     <string name="device_settings_category_sound_label">Sauti</string>
     <string name="device_settings_category_controls_label">Vidhibiti</string>
     <string name="device_settings_nc_one_airpod_label">ANC na pod moja</string>

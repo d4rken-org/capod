@@ -397,6 +397,10 @@
     <string name="support_contact_sent_message">¿Se envió el email correctamente? El log de depuración adjunto será eliminado.</string>
     <string name="device_settings_title">Configuración del dispositivo</string>
     <string name="device_settings_subtitle_profile_prefix">Perfil: %s</string>
+    <string name="device_settings_status_not_nearby">No está cerca</string>
+    <string name="device_settings_status_connecting">Conectando…</string>
+    <string name="device_settings_status_connected">Conectado</string>
+    <string name="device_settings_aap_requirement_dismiss_action">Entendido</string>
     <string name="device_settings_info_bt_name_label">Nombre de dispositivo Bluetooth</string>
     <string name="device_settings_info_model_label">Modelo</string>
     <string name="device_settings_info_manufacturer_label">Fabricante</string>
@@ -423,14 +427,8 @@
     <string name="device_settings_info_last_seen_label">Última vez visto</string>
     <string name="device_settings_info_first_seen_label">Visto por primera vez</string>
     <string name="device_settings_not_connected_label">No conectado</string>
-    <string name="device_settings_not_connected_description">Este dispositivo está cerca pero no conectado a este teléfono. Conectate para acceder a la configuración y los controles.</string>
     <string name="device_settings_not_connected_connect_action">Conectar</string>
     <string name="device_settings_not_connected_open_settings_action">Abrir ajustes de Bluetooth</string>
-    <string name="device_settings_not_nearby_label">Dispositivo no está cerca</string>
-    <string name="device_settings_not_nearby_description">La configuración solo está disponible cuando este dispositivo está cerca y conectado a tu teléfono.</string>
-    <string name="device_settings_aap_unavailable_label">Configuración avanzada no disponible</string>
-    <string name="device_settings_aap_unavailable_description">La configuración avanzada de AirPods requiere una función de Bluetooth que no está disponible en este teléfono. Esto puede resolverse con una futura actualización de Android del fabricante de tu dispositivo.</string>
-    <string name="device_settings_aap_unavailable_action">Ver rastreador de compatibilidad</string>
     <string name="device_settings_category_sound_label">Sonido</string>
     <string name="device_settings_category_controls_label">Controles</string>
     <string name="device_settings_nc_one_airpod_label">ANC con un solo auricular</string>

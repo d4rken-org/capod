@@ -390,6 +390,9 @@
     <string name="support_contact_sent_message">အီးမေးလ်ကို အောင်မြင်စွာ ပို့ပြီးပြီလား? ပူးတွဲပါသော debug log ကို ဖျက်ပစ်မည်။</string>
     <string name="device_settings_title">ကိရိယာ ဆက်တင်များ</string>
     <string name="device_settings_subtitle_profile_prefix">ပရိုဖိုင်: %s</string>
+    <string name="device_settings_status_not_nearby">အနီးမရှိပါ</string>
+    <string name="device_settings_status_connecting">ချိတ်ဆက်နေသည်…</string>
+    <string name="device_settings_aap_requirement_dismiss_action">နား လည်ပါပြီ</string>
     <string name="device_settings_info_bt_name_label">Bluetooth ကိရိယာ အညွှန်း</string>
     <string name="device_settings_info_model_label">မော်ဒယ်</string>
     <string name="device_settings_info_manufacturer_label">ထုတ်လုပ်သူ</string>
@@ -416,14 +419,8 @@
     <string name="device_settings_info_last_seen_label">နောက်ဆုံးတွေ့သည်</string>
     <string name="device_settings_info_first_seen_label">ပထမတွေ့သည်</string>
     <string name="device_settings_not_connected_label">ချိတ်ဆက်မထားပါ</string>
-    <string name="device_settings_not_connected_description">ဤစက်ပစ္စည်းသည် နီးကပ်ရာတွင် ရှိသော်လည်း ဤဖုန်းနှင့် ချိတ်ဆက်မထားပါ။ ဆက်တင်နှင့် ထိန်းချုပ်မှုများကို ဝင်ရောက်ရန် ချိတ်ဆက်ပါ။</string>
     <string name="device_settings_not_connected_connect_action">ချိတ်ဆက်ပါ</string>
     <string name="device_settings_not_connected_open_settings_action">Bluetooth ဆက်တင်ဖွင့်ပါ</string>
-    <string name="device_settings_not_nearby_label">စက်ပစ္စည်း မနီးစပ်ဘူး</string>
-    <string name="device_settings_not_nearby_description">ဤစက်ပစ္စည်း နီးစပ်ပြီး သင့်ဖုန်းနှင့် ချိတ်ဆက်ထားသောအခါမှသာ ဆက်တင်များကို ရနိုင်သည်။</string>
-    <string name="device_settings_aap_unavailable_label">အဆင့်မြင့်ဆက်တင်များ မရရှိနိုင်ပါ</string>
-    <string name="device_settings_aap_unavailable_description">အဆင့်မြင့် AirPods ဆက်တင်များသည် ဤဖုန်းတွင် မရနိုင်သော Bluetooth လုပ်ဆောင်ချက်ကို လိုအပ်သည်။ ၎င်းကို သင့်ကိရိယာ ထုတ်လုပ်သူ၏ Android အပ်ဒိတ်မှ ဖြေရှင်းနိုင်သည်။</string>
-    <string name="device_settings_aap_unavailable_action">လိုက်ဖက်ညီမှု ခြေရာခံကိရိယာကို ကြည့်ရှုရန်</string>
     <string name="device_settings_category_sound_label">အသံ</string>
     <string name="device_settings_category_controls_label">ထိန်းချုပ်မှုများ</string>
     <string name="device_settings_nc_one_airpod_label">Pod တစ်ခုနှင့် ANC</string>
@@ -476,6 +473,7 @@
     <string name="device_settings_equalizer_label">အိကွလိုင်ဇာ</string>
     <string name="device_settings_equalizer_state_unavailable">မရရှိနိုင်ပါ</string>
     <string name="device_settings_equalizer_state_off">ပိတ်</string>
+    <string name="device_settings_equalizer_state_custom">စိတ်ကြိုက်</string>
     <string name="device_settings_equalizer_state_custom_summary">%1$s · %2$s</string>
     <string name="device_settings_equalizer_summary_separator">"၊ "</string>
     <string name="device_settings_equalizer_band_low">ဘေ့စ်</string>

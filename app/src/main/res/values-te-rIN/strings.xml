@@ -397,6 +397,9 @@
     <string name="support_contact_sent_message">ఇమెయిల్ విజయవంతంగా పంపబడిందా? జతచేసిన డీబగ్ లాగ్ తొలగించబడుతుంది.</string>
     <string name="device_settings_title">పరికర సెట్టింగ్‌లు</string>
     <string name="device_settings_subtitle_profile_prefix">ప్రొఫైల్: %s</string>
+    <string name="device_settings_status_not_nearby">దగ్గరలో లేదు</string>
+    <string name="device_settings_status_connecting">కనెక్ట్ అవుతోంది…</string>
+    <string name="device_settings_aap_requirement_dismiss_action">అర్థమైంది</string>
     <string name="device_settings_info_bt_name_label">బ్లూటూత్ పరికరం లేబుల్</string>
     <string name="device_settings_info_model_label">మోడల్</string>
     <string name="device_settings_info_manufacturer_label">తయారీదారు</string>
@@ -423,14 +426,8 @@
     <string name="device_settings_info_last_seen_label">చివరిగా చూసినది</string>
     <string name="device_settings_info_first_seen_label">మొదట చూసినది</string>
     <string name="device_settings_not_connected_label">కనెక్ట్ కాలేదు</string>
-    <string name="device_settings_not_connected_description">ఈ పరికరం దగ్గరలో ఉంది కానీ ఈ ఫోన్‌కు కనెక్ట్ కాలేదు. సెట్టింగ్‌లు మరియు నియంత్రణలను యాక్సెస్ చేయడానికి కనెక్ట్ చేయండి.</string>
     <string name="device_settings_not_connected_connect_action">కనెక్ట్ చేయండి</string>
     <string name="device_settings_not_connected_open_settings_action">Bluetooth సెట్టింగ్‌లు తెరవండి</string>
-    <string name="device_settings_not_nearby_label">పరికరం సమీపంలో లేదు</string>
-    <string name="device_settings_not_nearby_description">ఈ పరికరం మీ ఫోన్‌కు సమీపంలో మరియు కనెక్ట్ చేయబడినప్పుడు మాత్రమే సెట్టింగ్‌లు అందుబాటులో ఉంటాయి.</string>
-    <string name="device_settings_aap_unavailable_label">అధునాతన సెట్టింగ్‌లు అందుబాటులో లేవు</string>
-    <string name="device_settings_aap_unavailable_description">అడ్వాన్స్డ్ AirPods సెట్టింగ్‌లకు ఈ ఫోన్‌లో అందుబాటు లేని బ్లూటూత్ ఫీచర్ అవసరం. మీ పరికరం తయారీదారు నుంచి భవిష్యత్ Android అప్డేట్‌ద్వారా ఇది పరిహరించబడవచ్చు.</string>
-    <string name="device_settings_aap_unavailable_action">అనుకూలత ట్రాకర్‌ను చూడండి</string>
     <string name="device_settings_category_sound_label">శబ్దం</string>
     <string name="device_settings_category_controls_label">నియంత్రణలు</string>
     <string name="device_settings_nc_one_airpod_label">ఒకే పాడ్‌తో ANC</string>

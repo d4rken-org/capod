@@ -404,6 +404,9 @@
     <string name="support_contact_sent_message">Да ли је е-пошта успешно послата? Приложени дневник за отклањање грешака ће бити обрисан.</string>
     <string name="device_settings_title">Подешавања уређаја</string>
     <string name="device_settings_subtitle_profile_prefix">Профил: %s</string>
+    <string name="device_settings_status_not_nearby">Није у близини</string>
+    <string name="device_settings_status_connecting">Повезивање…</string>
+    <string name="device_settings_aap_requirement_dismiss_action">Разумем</string>
     <string name="device_settings_info_bt_name_label">Bluetooth ознака уређаја</string>
     <string name="device_settings_info_model_label">Модел</string>
     <string name="device_settings_info_manufacturer_label">Произвођач</string>
@@ -430,14 +433,8 @@
     <string name="device_settings_info_last_seen_label">Последњи пут виђено</string>
     <string name="device_settings_info_first_seen_label">Први пут виђено</string>
     <string name="device_settings_not_connected_label">Није повезано</string>
-    <string name="device_settings_not_connected_description">Овај уређај је у близини, али није повезан са овим телефоном. Повежите се да бисте приступили подешавањима и контролама.</string>
     <string name="device_settings_not_connected_connect_action">Повежи се</string>
     <string name="device_settings_not_connected_open_settings_action">Отвори Bluetooth подешавања</string>
-    <string name="device_settings_not_nearby_label">Уређај није у близини</string>
-    <string name="device_settings_not_nearby_description">Подешавања су доступна само када је овај уређај у близини и повезан са вашим телефоном.</string>
-    <string name="device_settings_aap_unavailable_label">Напредна подешавања нису доступна</string>
-    <string name="device_settings_aap_unavailable_description">Напредна подешавања AirPods-а захтевају Bluetooth функцију која није доступна на овом телефону. Ово може бити решено будућим Android ажурирањем произвођача вашег уређаја.</string>
-    <string name="device_settings_aap_unavailable_action">Погледај листу компатибилности</string>
     <string name="device_settings_category_sound_label">Звук</string>
     <string name="device_settings_category_controls_label">Контроле</string>
     <string name="device_settings_nc_one_airpod_label">ANC са једним слушалицом</string>

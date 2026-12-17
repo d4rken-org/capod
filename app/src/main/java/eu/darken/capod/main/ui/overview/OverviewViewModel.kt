@@ -28,8 +28,11 @@ import eu.darken.capod.monitor.core.PodDevice
 import eu.darken.capod.monitor.core.battery.BatteryEstimate
 import eu.darken.capod.monitor.core.battery.BatteryEstimator
 import eu.darken.capod.monitor.core.battery.estimateFor
+import eu.darken.capod.monitor.core.companion.CompanionAudioAccess
+import eu.darken.capod.monitor.core.companion.LinkRequest
 import eu.darken.capod.monitor.core.podDeviceTierComparator
 import eu.darken.capod.monitor.core.worker.MonitorControl
+import eu.darken.capod.pods.core.apple.PodModel
 import eu.darken.capod.pods.core.apple.aap.AapConnectionManager
 import eu.darken.capod.pods.core.apple.aap.protocol.AapCommand
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
@@ -68,18 +71,27 @@ class OverviewViewModel @Inject constructor(
     private val batteryEstimator: BatteryEstimator,
     private val timeSource: TimeSource,
     private val reviewTool: ReviewTool,
+    private val companionAudioAccess: CompanionAudioAccess,
 ) : ViewModel4(dispatcherProvider) {
 
     val requestPermissionEvent = SingleEventFlow<Permission>()
+    val requestCompanionLinkEvent = SingleEventFlow<LinkRequest.Consent>()
+    @Volatile private var pendingLinkRequestId: Long? = null
 
     sealed interface Event {
         data object OffModeRejectedByDevice : Event
         data object AncModeNotConfirmedByDevice : Event
+        data object CompanionLinkFailed : Event
     }
 
     val events = SingleEventFlow<Event>()
 
     init {
+        launch {
+            companionAudioAccess.linkFailures.collect { failure ->
+                if (failure.requestId == pendingLinkRequestId) events.tryEmit(Event.CompanionLinkFailed)
+            }
+        }
         launch {
             aapManager.offRejectedEvents.collect {
                 events.tryEmit(Event.OffModeRejectedByDevice)
@@ -106,6 +118,7 @@ class OverviewViewModel @Inject constructor(
         val batteryEstimates: Map<String, BatteryEstimate>,
         val effectiveMode: MonitorMode,
         val reviewState: ReviewTool.State,
+        val companionLinkProfiles: List<DeviceProfile>,
     )
 
     /**
@@ -147,8 +160,9 @@ class OverviewViewModel @Inject constructor(
         // The review prompt is a nice-to-have: a failing review backend must never take the whole
         // overview down with it, so it falls back to "don't ask".
         reviewTool.state.catch { emit(ReviewTool.State()) },
+        companionAudioAccess.profilesMissingAssociation,
     ) { reactionsHintDismissed, hideUnmatched, hideEqualizerWhileOff, showTroubleshootSuggestion, batteryEstimates,
-        effectiveMode, reviewState ->
+        effectiveMode, reviewState, companionLinkProfiles ->
         OverviewUiSettings(
             reactionsHintDismissed = reactionsHintDismissed,
             hideUnmatchedDevices = hideUnmatched,
@@ -157,6 +171,7 @@ class OverviewViewModel @Inject constructor(
             batteryEstimates = batteryEstimates,
             effectiveMode = effectiveMode,
             reviewState = reviewState,
+            companionLinkProfiles = companionLinkProfiles,
         )
     }
 
@@ -173,8 +188,8 @@ class OverviewViewModel @Inject constructor(
     val workerAutolaunch = combine(
         permissionTool.missingScanPermissions,
         monitorModeResolver.effectiveMode,
-        // BluetoothManager2.connectedDevices is gated by a slow HEADSET-profile lookup. Without
-        // an onStart seed the combine wouldn't fire until that profile is bound, so ALWAYS mode
+        // BluetoothManager2.connectedDevices is gated by slow Bluetooth profile lookups. Without
+        // an onStart seed the combine wouldn't fire until those lookups produce a value, so ALWAYS mode
         // would silently delay autolaunch until the first connected-device emission.
         bluetoothManager.connectedDevices
             .onStart { emit(emptyList()) }
@@ -249,6 +264,7 @@ class OverviewViewModel @Inject constructor(
             hideEqualizerWhileOff = uiSettings.hideEqualizerWhileOff,
             showTroubleshootSuggestion = uiSettings.showTroubleshootSuggestion,
             batteryEstimates = uiSettings.batteryEstimates,
+            companionLinkProfiles = uiSettings.companionLinkProfiles,
         )
 
         // Asking for a review is the lowest priority thing the overview can say: it only appears on
@@ -282,6 +298,7 @@ class OverviewViewModel @Inject constructor(
         val showTroubleshootSuggestion: Boolean = false,
         val batteryEstimates: Map<String, BatteryEstimate> = emptyMap(),
         val showReviewCard: Boolean = false,
+        val companionLinkProfiles: List<DeviceProfile> = emptyList(),
     ) {
         val isScanBlocked: Boolean get() = permissions.any { it.isScanBlocking }
 
@@ -319,6 +336,14 @@ class OverviewViewModel @Inject constructor(
                     .toSet()
                 return profiledDevices.filter { it.profileId in allowedProfileIds }
             }
+
+        /** The profile to link from [device]'s card; only the dual and single pod cards show the banner. */
+        fun companionLinkProfileFor(device: PodDevice): DeviceProfile? =
+            companionLinkProfiles.firstOrNull { it.id == device.profileId }
+                ?.takeIf { device.hasDualPods || device.model != PodModel.UNKNOWN }
+
+        val showsCompanionLinkBanner: Boolean
+            get() = !isScanBlocked && isBluetoothEnabled && visibleProfiledDevices.any { companionLinkProfileFor(it) != null }
 
         /** Number of distinct profiles whose cards are hidden by the free limit. */
         val hiddenProfiledDeviceCount: Int
@@ -359,12 +384,14 @@ class OverviewViewModel @Inject constructor(
 
         /**
          * Whether the overview is currently showing a card that outranks the review prompt: a
-         * missing permission, the troubleshooter hint, the background-monitoring-off notice, the
-         * no-profiles setup card or the enable-Bluetooth prompt. All of those ask the user to do
-         * something, so the review prompt stays hidden while any of them is on screen.
+         * missing permission, a companion link banner, the troubleshooter hint, the
+         * background-monitoring-off notice, the no-profiles setup card or the enable-Bluetooth prompt.
+         * All of those ask the user to do something, so the review prompt stays hidden while any of
+         * them is on screen.
          */
         val hasHigherPriorityCard: Boolean
             get() = permissions.isNotEmpty() ||
+                    showsCompanionLinkBanner ||
                     showTroubleshootSuggestion ||
                     monitoringStatus == MonitoringStatus.BACKGROUND_OFF ||
                     !isBluetoothEnabled ||
@@ -469,6 +496,34 @@ class OverviewViewModel @Inject constructor(
     fun requestPermission(permission: Permission) {
         log(TAG, INFO) { "requestPermission($permission)" }
         requestPermissionEvent.tryEmit(permission)
+    }
+
+    fun linkCompanion(profile: DeviceProfile) {
+        val address = profile.address ?: return
+        log(TAG, INFO) { "linkCompanion(${profile.id})" }
+        launch {
+            when (val request = companionAudioAccess.link(address)) {
+                is LinkRequest.Consent -> {
+                pendingLinkRequestId = request.requestId
+                requestCompanionLinkEvent.tryEmit(request)
+            }
+                LinkRequest.Failed -> events.tryEmit(Event.CompanionLinkFailed)
+                LinkRequest.Busy, LinkRequest.Cancelled -> Unit
+            }
+        }
+    }
+
+    fun isCompanionLinkCurrent(consent: LinkRequest.Consent): Boolean =
+        companionAudioAccess.isLinkActive(consent.requestId)
+
+    fun onCompanionLinkResult(launchFailed: Boolean) {
+        if (launchFailed) events.tryEmit(Event.CompanionLinkFailed)
+        val requestId = pendingLinkRequestId
+        if (requestId != null) companionAudioAccess.finishLink(requestId) else companionAudioAccess.refresh()
+    }
+
+    fun refreshCompanionLinks() {
+        companionAudioAccess.refresh()
     }
 
     fun setAncMode(device: PodDevice, mode: AapSetting.AncMode.Value) {

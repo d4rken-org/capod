@@ -397,6 +397,10 @@
     <string name="support_contact_sent_message">Is de e-mail succesvol verzonden? Het bijgevoegde foutopsporingslogboek wordt verwijderd.</string>
     <string name="device_settings_title">Apparaatinstellingen</string>
     <string name="device_settings_subtitle_profile_prefix">Profiel: %s</string>
+    <string name="device_settings_status_not_nearby">Niet in de buurt</string>
+    <string name="device_settings_status_connecting">Verbinden…</string>
+    <string name="device_settings_status_connected">Verbonden</string>
+    <string name="device_settings_aap_requirement_dismiss_action">Begrepen</string>
     <string name="device_settings_info_bt_name_label">Bluetooth-apparaatlabel</string>
     <string name="device_settings_info_model_label">Model</string>
     <string name="device_settings_info_manufacturer_label">Fabrikant</string>
@@ -423,14 +427,8 @@
     <string name="device_settings_info_last_seen_label">Laatst gezien</string>
     <string name="device_settings_info_first_seen_label">Eerst gezien</string>
     <string name="device_settings_not_connected_label">Niet verbonden</string>
-    <string name="device_settings_not_connected_description">Dit apparaat bevindt zich in de buurt, maar is niet verbonden met deze telefoon. Maak verbinding om toegang te krijgen tot de instellingen en bedieningsopties.</string>
     <string name="device_settings_not_connected_connect_action">Verbinden</string>
     <string name="device_settings_not_connected_open_settings_action">Bluetooth-instellingen Openen</string>
-    <string name="device_settings_not_nearby_label">Apparaat niet in de buurt</string>
-    <string name="device_settings_not_nearby_description">Instellingen zijn alleen beschikbaar wanneer dit apparaat in de buurt is en verbonden is met je telefoon.</string>
-    <string name="device_settings_aap_unavailable_label">Geavanceerde instellingen niet beschikbaar</string>
-    <string name="device_settings_aap_unavailable_description">Geavanceerde AirPods-instellingen vereisen een Bluetooth-functie die niet beschikbaar is op deze telefoon. Dit probleem kan mogelijk worden opgelost met een toekomstige Android-update van de fabrikant van je apparaat.</string>
-    <string name="device_settings_aap_unavailable_action">Bekijk de compatibiliteitstracker</string>
     <string name="device_settings_category_sound_label">Geluid</string>
     <string name="device_settings_category_controls_label">Bediening</string>
     <string name="device_settings_nc_one_airpod_label">ANC met één pod</string>

@@ -397,6 +397,10 @@
     <string name="support_contact_sent_message">Sikeresen elküldtük az e-mailt? A csatolt hibakeresési napló törlésre kerül.</string>
     <string name="device_settings_title">Eszközbeállítások</string>
     <string name="device_settings_subtitle_profile_prefix">Profil: %s</string>
+    <string name="device_settings_status_not_nearby">Nincs a közelben</string>
+    <string name="device_settings_status_connecting">Csatlakozás…</string>
+    <string name="device_settings_status_connected">Csatlakozva</string>
+    <string name="device_settings_aap_requirement_dismiss_action">Megvan</string>
     <string name="device_settings_info_bt_name_label">Bluetooth-eszköz neve</string>
     <string name="device_settings_info_model_label">Modell</string>
     <string name="device_settings_info_manufacturer_label">Gyártó</string>
@@ -423,14 +427,8 @@
     <string name="device_settings_info_last_seen_label">Utoljára látva</string>
     <string name="device_settings_info_first_seen_label">Először látva</string>
     <string name="device_settings_not_connected_label">Nincs csatlakoztatva</string>
-    <string name="device_settings_not_connected_description">Ez az eszköz a közelben van, de nincs csatlakoztatva ehhez a telefonhoz. Csatlakozzon a beállítások és vezérlők eléréséhez.</string>
     <string name="device_settings_not_connected_connect_action">Csatlakozás</string>
     <string name="device_settings_not_connected_open_settings_action">Bluetooth beállítások megnyitása</string>
-    <string name="device_settings_not_nearby_label">Az eszköz nincs a közelben</string>
-    <string name="device_settings_not_nearby_description">A beállítások csak akkor érhetők el, ha az eszköz a közelben van és csatlakoztatva van a telefonodhoz.</string>
-    <string name="device_settings_aap_unavailable_label">Speciális beállítások nem elérhetők</string>
-    <string name="device_settings_aap_unavailable_description">A speciális AirPods beállításokhoz olyan Bluetooth-funkció szükséges, amely nem érhető el ezen a telefonon. Ez megoldódhat a készülékgyártó jövőbeli Android-frissítésével.</string>
-    <string name="device_settings_aap_unavailable_action">Kompatibilitási lista megtekintése</string>
     <string name="device_settings_category_sound_label">Hang</string>
     <string name="device_settings_category_controls_label">Vezérlők</string>
     <string name="device_settings_nc_one_airpod_label">ANC egyetlen fülhallgatóval</string>

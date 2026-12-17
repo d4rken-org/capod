@@ -390,6 +390,10 @@
     <string name="support_contact_sent_message">メールは正常に送信されましたか？添付のデバッグログは削除されます。</string>
     <string name="device_settings_title">デバイス設定</string>
     <string name="device_settings_subtitle_profile_prefix">プロファイル: %s</string>
+    <string name="device_settings_status_not_nearby">近くにいない</string>
+    <string name="device_settings_status_connecting">接続中…</string>
+    <string name="device_settings_status_connected">接続済み</string>
+    <string name="device_settings_aap_requirement_dismiss_action">わかりました。</string>
     <string name="device_settings_info_bt_name_label">Bluetoothデバイスラベル</string>
     <string name="device_settings_info_model_label">モデル</string>
     <string name="device_settings_info_manufacturer_label">メーカー</string>
@@ -416,14 +420,8 @@
     <string name="device_settings_info_last_seen_label">最終確認</string>
     <string name="device_settings_info_first_seen_label">初回確認</string>
     <string name="device_settings_not_connected_label">未接続</string>
-    <string name="device_settings_not_connected_description">このデバイスは近くにありますが、このスマートフォンに接続されていません。設定と操作にアクセスするには接続してください。</string>
     <string name="device_settings_not_connected_connect_action">接続</string>
     <string name="device_settings_not_connected_open_settings_action">Bluetooth設定を開く</string>
-    <string name="device_settings_not_nearby_label">デバイスが近くにありません</string>
-    <string name="device_settings_not_nearby_description">設定は、このデバイスが近くにあり、スマートフォンに接続されている場合にのみ利用可能です。</string>
-    <string name="device_settings_aap_unavailable_label">詳細設定を利用できません</string>
-    <string name="device_settings_aap_unavailable_description">高度なAirPods設定には、このスマートフォンで利用できないBluetooth機能が必要です。デバイスメーカーからの将来のAndroidアップデートで解決される可能性があります。</string>
-    <string name="device_settings_aap_unavailable_action">互換性トラッカーを表示</string>
     <string name="device_settings_category_sound_label">サウンド</string>
     <string name="device_settings_category_controls_label">コントロール</string>
     <string name="device_settings_nc_one_airpod_label">1つのポッドでANC</string>

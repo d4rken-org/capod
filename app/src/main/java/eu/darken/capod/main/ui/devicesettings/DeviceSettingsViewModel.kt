@@ -29,16 +29,20 @@ import eu.darken.capod.monitor.core.battery.BatteryHealth
 import eu.darken.capod.monitor.core.battery.DrainProfile
 import eu.darken.capod.monitor.core.resolvedAncCycleMask
 import eu.darken.capod.pods.core.apple.aap.AapConnectionManager
+import eu.darken.capod.pods.core.apple.aap.AapPodState
 import eu.darken.capod.pods.core.apple.aap.protocol.AapCommand
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 import eu.darken.capod.profiles.core.AppleDeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfilesRepo
 import eu.darken.capod.profiles.core.ProfileId
 import eu.darken.capod.profiles.core.ReactionConfig
+import eu.darken.capod.profiles.core.currentProfiles
 import eu.darken.capod.reaction.core.autoconnect.AutoConnectCondition
 import eu.darken.capod.reaction.core.charged.ChargedSlotScope
 import eu.darken.capod.reaction.core.conversation.ConversationAction
 import eu.darken.capod.reaction.core.stem.StemAction
+import eu.darken.capod.monitor.core.companion.CompanionAudioAccess
+import eu.darken.capod.monitor.core.companion.LinkRequest
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.channelFlow
@@ -67,6 +71,7 @@ class DeviceSettingsViewModel @Inject constructor(
     private val timeSource: TimeSource,
     private val webpageTool: WebpageTool,
     private val callStateMonitor: CallStateMonitor,
+    private val companionAudioAccess: CompanionAudioAccess,
 ) : ViewModel4(dispatcherProvider) {
 
     private val targetProfileId = MutableStateFlow<ProfileId?>(null)
@@ -94,11 +99,19 @@ class DeviceSettingsViewModel @Inject constructor(
         data object OffModeRejectedByDevice : Event
         data object AncModeNotConfirmedByDevice : Event
         data object DynamicEndOfChargeRejectedByDevice : Event
+        data object CompanionLinkFailed : Event
     }
 
     val events = SingleEventFlow<Event>()
+    val requestCompanionLinkEvent = SingleEventFlow<LinkRequest.Consent>()
+    @Volatile private var pendingLinkRequestId: Long? = null
 
     init {
+        launch {
+            companionAudioAccess.linkFailures.collect { failure ->
+                if (failure.requestId == pendingLinkRequestId) events.tryEmit(Event.CompanionLinkFailed)
+            }
+        }
         launch {
             aapManager.offRejectedEvents.collect { address ->
                 if (address == currentAddress()) {
@@ -129,7 +142,7 @@ class DeviceSettingsViewModel @Inject constructor(
             deviceForProfile(profileId),
             upgradeRepo.upgradeInfo,
             isForceConnecting,
-            // The Bluetooth HEADSET profile lookup can be slow to produce its first value.
+            // The Bluetooth profile lookups can be slow to produce their first value.
             // Seed this branch so the screen can render immediately after navigation.
             bluetoothManager.connectedDevices.onStart { emit(emptyList()) },
             monitorModeResolver.effectiveMode,
@@ -195,6 +208,8 @@ class DeviceSettingsViewModel @Inject constructor(
                     device.model.batterySpec != null &&
                     device.hasSelectedPairedDevice,
             )
+        }.combine(companionAudioAccess.profilesMissingAssociation) { state, missing ->
+            state.copy(needsCompanionLink = missing.any { it.id == profileId })
         }
     }.asLiveState()
 
@@ -231,8 +246,83 @@ class DeviceSettingsViewModel @Inject constructor(
         /** True when a runtime figure CAN be derived for this device (rated model, feature on) —
          * shows the "still determining" placeholder while [batteryHealth] is null. */
         val batteryHealthPending: Boolean = false,
+        /** The profile uses mute or lower volume, which on this Android version need a companion link. */
+        val needsCompanionLink: Boolean = false,
     ) {
         val reactions: ReactionConfig get() = device?.reactions ?: ReactionConfig()
+
+        /** Null when there is no device or the profile has no paired device to connect to. */
+        val connectionStatus: ConnectionStatus?
+            get() {
+                val device = device?.takeIf { it.hasSelectedPairedDevice } ?: return null
+                return when {
+                    device.isAapReady -> ConnectionStatus.DIRECTLY_CONNECTED
+                    // HANDSHAKING is the earliest session state that reaches the UI.
+                    device.aap?.connectionState == AapPodState.ConnectionState.HANDSHAKING -> ConnectionStatus.CONNECTING
+                    isClassicallyConnected -> ConnectionStatus.CONNECTED
+                    device.ble != null -> ConnectionStatus.NEARBY
+                    else -> ConnectionStatus.NOT_NEARBY
+                }
+            }
+
+        /** Device info is only cached from an AAP session, so cached info for this address means one worked before. */
+        val hadAapSessionBefore: Boolean
+            get() {
+                val cached = device?.cached ?: return false
+                return cached.deviceInfo != null && cached.address != null && cached.address == device.address
+            }
+
+        /** Sections this model offers that stay hidden until the AAP session is ready, while connected without it. */
+        val missingAapSections: List<AapSection>
+            get() {
+                val status = connectionStatus
+                if (status != ConnectionStatus.CONNECTED && status != ConnectionStatus.CONNECTING) return emptyList()
+                val features = device?.model?.features ?: return emptyList()
+                return buildList {
+                    if (features.hasAncControl) add(AapSection.NOISE_CONTROL)
+                    if (features.hasPersonalizedVolume || features.hasToneVolume || features.hasMicrophoneMode ||
+                        features.hasCustomEq
+                    ) {
+                        add(AapSection.SOUND)
+                    }
+                    if (features.hasStemConfig || features.hasEndCallMuteMic || features.hasPressSpeed ||
+                        features.hasPressHoldDuration || features.hasVolumeSwipe || features.hasVolumeSwipeLength
+                    ) {
+                        add(AapSection.CONTROLS)
+                    }
+                }
+            }
+    }
+
+    enum class ConnectionStatus { NOT_NEARBY, NEARBY, CONNECTING, CONNECTED, DIRECTLY_CONNECTED }
+
+    enum class AapSection { NOISE_CONTROL, SOUND, CONTROLS }
+
+    fun linkCompanion() = launch {
+        val profileId = targetProfileId.value ?: return@launch
+        val address = profilesRepo.profiles.first().firstOrNull { it.id == profileId }?.address ?: return@launch
+        log(TAG, INFO) { "linkCompanion($profileId)" }
+        when (val request = companionAudioAccess.link(address)) {
+            is LinkRequest.Consent -> {
+                pendingLinkRequestId = request.requestId
+                requestCompanionLinkEvent.tryEmit(request)
+            }
+            LinkRequest.Failed -> events.tryEmit(Event.CompanionLinkFailed)
+            LinkRequest.Busy, LinkRequest.Cancelled -> Unit
+        }
+    }
+
+    fun refreshCompanionLinks() {
+        companionAudioAccess.refresh()
+    }
+
+    fun isCompanionLinkCurrent(consent: LinkRequest.Consent): Boolean =
+        companionAudioAccess.isLinkActive(consent.requestId)
+
+    fun onCompanionLinkResult(launchFailed: Boolean) {
+        if (launchFailed) events.tryEmit(Event.CompanionLinkFailed)
+        val requestId = pendingLinkRequestId
+        if (requestId != null) companionAudioAccess.finishLink(requestId) else companionAudioAccess.refresh()
     }
 
     private suspend fun currentAddress(): String? {
@@ -448,23 +538,21 @@ class DeviceSettingsViewModel @Inject constructor(
     }
 
     /**
-     * Keeps the device-side Automatic Ear Detection setting in sync with the
-     * auto-play / auto-pause reaction toggles.  When either reaction is active
-     * the device must report ear-in / ear-out events; when both are off the
-     * setting is disabled to match the user's intent.
-     *
-     * Only sends when the model supports the setting and AAP is ready —
-     * silent no-op otherwise (reactions are per-profile and work offline).
+     * Disables the device-side Automatic Ear Detection setting when the user turns off the last of
+     * auto-play / auto-pause while AAP is ready. Turning it on is
+     * [eu.darken.capod.monitor.core.aap.EarDetectionSender]'s job.
      */
     private suspend fun syncEarDetection(autoPlay: Boolean? = null, autoPause: Boolean? = null) {
+        if (autoPlay == true || autoPause == true) return
         val profileId = targetProfileId.value ?: return
         val device = deviceMonitor.getDeviceForProfile(profileId) ?: return
         if (device.model?.features?.hasEarDetectionToggle != true) return
         if (!device.isAapReady) return
-        val reactions = device.reactions
-        val effectiveAutoPlay = autoPlay ?: reactions.autoPlay
-        val effectiveAutoPause = autoPause ?: reactions.autoPause
-        sendInternal(AapCommand.SetEarDetectionEnabled(effectiveAutoPlay || effectiveAutoPause))
+        val profile = profilesRepo.currentProfiles()
+            .filterIsInstance<AppleDeviceProfile>()
+            .firstOrNull { it.id == profileId } ?: return
+        if (profile.autoPlay || profile.autoPause) return
+        sendInternal(AapCommand.SetEarDetectionEnabled(false))
     }
 
     fun setAutoConnect(enabled: Boolean) = launch {
