@@ -1,7 +1,11 @@
 package eu.darken.capod.main.ui.devicesettings
 
+import android.app.Activity
 import android.content.Intent
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,6 +38,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.darken.capod.R
 import eu.darken.capod.common.compose.Preview2
@@ -58,6 +64,7 @@ import eu.darken.capod.main.ui.devicesettings.cards.NoiseControlCard
 import eu.darken.capod.main.ui.devicesettings.cards.NotConnectedCard
 import eu.darken.capod.main.ui.devicesettings.cards.HeadGesturesSwitch
 import eu.darken.capod.main.ui.devicesettings.cards.ReactionsCard
+import eu.darken.capod.main.ui.overview.cards.components.CompanionLinkBanner
 import eu.darken.capod.main.ui.overview.cards.components.MissingPairedDeviceBanner
 import eu.darken.capod.main.ui.devicesettings.cards.SoundCard
 import eu.darken.capod.main.ui.devicesettings.cards.buildDeviceInfoDetailItems
@@ -101,6 +108,27 @@ fun DeviceSettingsScreenHost(
     val ancNotConfirmedMessage = stringResource(R.string.anc_mode_not_confirmed_message)
     val chargeCapRejectedMessage = stringResource(R.string.device_settings_charge_cap_rejected_message)
     val pendingInfoMessage = stringResource(R.string.device_settings_pending_info)
+    val companionLinkFailedMessage = stringResource(R.string.overview_companion_link_failed_message)
+
+    val companionLinkLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        val launchFailed = result.resultCode == Activity.RESULT_CANCELED &&
+                result.data?.hasExtra(ActivityResultContracts.StartIntentSenderForResult.EXTRA_SEND_INTENT_EXCEPTION) == true
+        vm.onCompanionLinkResult(launchFailed)
+    }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        vm.refreshCompanionLinks()
+    }
+
+    LaunchedEffect(Unit) {
+        vm.requestCompanionLinkEvent.collect { consent ->
+            if (vm.isCompanionLinkCurrent(consent)) {
+                companionLinkLauncher.launch(IntentSenderRequest.Builder(consent.intentSender).build())
+            }
+        }
+    }
 
     val hasPendingSettings = state?.device?.hasPendingSettings
     var lastPendingState by remember { mutableStateOf<Boolean?>(null) }
@@ -140,6 +168,10 @@ fun DeviceSettingsScreenHost(
 
                 DeviceSettingsViewModel.Event.DynamicEndOfChargeRejectedByDevice -> {
                     snackbarHostState.showSnackbar(chargeCapRejectedMessage)
+                }
+
+                DeviceSettingsViewModel.Event.CompanionLinkFailed -> {
+                    snackbarHostState.showSnackbar(companionLinkFailedMessage)
                 }
             }
         }
@@ -202,6 +234,7 @@ fun DeviceSettingsScreenHost(
         onOpenAapTracker = { vm.openAapCompatibilityTracker() },
         onBatteryEstimateEnabledChange = { vm.setBatteryEstimateEnabled(it) },
         onResetBatteryEstimate = { vm.resetBatteryEstimate() },
+        onLinkCompanion = { vm.linkCompanion() },
     )
 }
 
@@ -251,6 +284,7 @@ fun DeviceSettingsScreen(
     onOpenAapTracker: () -> Unit = {},
     onBatteryEstimateEnabledChange: (Boolean) -> Unit = {},
     onResetBatteryEstimate: () -> Unit = {},
+    onLinkCompanion: () -> Unit = {},
 ) {
     val device = state.device
     val features = device?.model?.features
@@ -438,6 +472,15 @@ fun DeviceSettingsScreen(
                 item("missing_paired_device") {
                     MissingPairedDeviceBanner(
                         onClick = onEditProfile,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                }
+            }
+
+            if (device != null && state.needsCompanionLink) {
+                item("companion_link") {
+                    CompanionLinkBanner(
+                        onClick = onLinkCompanion,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     )
                 }

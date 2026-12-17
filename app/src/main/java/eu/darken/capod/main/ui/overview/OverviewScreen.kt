@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -71,6 +72,7 @@ import eu.darken.capod.monitor.core.PodDevice
 import eu.darken.capod.monitor.core.battery.BatteryEstimate
 import eu.darken.capod.pods.core.apple.PodModel
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
+import eu.darken.capod.profiles.core.DeviceProfile
 import java.time.Instant
 
 internal fun profiledDeviceKey(
@@ -98,6 +100,7 @@ fun OverviewScreenHost(vm: OverviewViewModel = hiltViewModel()) {
     val snackbarHostState = remember { SnackbarHostState() }
     val offRejectedMessage = stringResource(R.string.device_settings_anc_off_rejected_message)
     val ancNotConfirmedMessage = stringResource(R.string.anc_mode_not_confirmed_message)
+    val companionLinkFailedMessage = stringResource(R.string.overview_companion_link_failed_message)
 
     // Collect workerAutolaunch passively to keep it active
     LaunchedEffect(Unit) {
@@ -114,6 +117,10 @@ fun OverviewScreenHost(vm: OverviewViewModel = hiltViewModel()) {
                 OverviewViewModel.Event.AncModeNotConfirmedByDevice -> {
                     snackbarHostState.showSnackbar(ancNotConfirmedMessage)
                 }
+
+                OverviewViewModel.Event.CompanionLinkFailed -> {
+                    snackbarHostState.showSnackbar(companionLinkFailedMessage)
+                }
             }
         }
     }
@@ -129,6 +136,7 @@ fun OverviewScreenHost(vm: OverviewViewModel = hiltViewModel()) {
 
     // When returning from settings-based permissions
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        vm.refreshCompanionLinks()
         if (awaitingPermission) {
             awaitingPermission = false
             vm.onSettingsPermissionResult()
@@ -166,6 +174,22 @@ fun OverviewScreenHost(vm: OverviewViewModel = hiltViewModel()) {
         }
     }
 
+    val companionLinkLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        val launchFailed = result.resultCode == Activity.RESULT_CANCELED &&
+                result.data?.hasExtra(ActivityResultContracts.StartIntentSenderForResult.EXTRA_SEND_INTENT_EXCEPTION) == true
+        vm.onCompanionLinkResult(launchFailed)
+    }
+
+    LaunchedEffect(Unit) {
+        vm.requestCompanionLinkEvent.collect { consent ->
+            if (vm.isCompanionLinkCurrent(consent)) {
+                companionLinkLauncher.launch(IntentSenderRequest.Builder(consent.intentSender).build())
+            }
+        }
+    }
+
     val state by vm.state.collectAsStateWithLifecycle(initialValue = null)
     val currentState = state ?: return
 
@@ -177,6 +201,7 @@ fun OverviewScreenHost(vm: OverviewViewModel = hiltViewModel()) {
         state = currentState,
         snackbarHostState = snackbarHostState,
         onRequestPermission = { vm.requestPermission(it) },
+        onLinkCompanion = { vm.linkCompanion(it) },
         onBluetoothSettings = {
             try {
                 context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
@@ -212,6 +237,7 @@ fun OverviewScreen(
     state: OverviewViewModel.State,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onRequestPermission: (Permission) -> Unit,
+    onLinkCompanion: (DeviceProfile) -> Unit = {},
     onBluetoothSettings: () -> Unit,
     onManageDevices: () -> Unit,
     onSettings: () -> Unit,
@@ -364,6 +390,7 @@ fun OverviewScreen(
                 ) { index, device ->
                     val isCollapsed = !state.isExpanded(device, index)
                     val isToggleable = state.isToggleable(device, index)
+                    val linkProfile = state.companionLinkProfileFor(device)
                     PodDeviceCard(
                         device = device,
                         isPro = state.upgradeInfo.isPro,
@@ -380,6 +407,7 @@ fun OverviewScreen(
                         onEditProfile = { onEditProfile(device) },
                         onEqualizer = { onEqualizer(device) },
                         showEqualizerWhileOff = !state.hideEqualizerWhileOff,
+                        onLinkCompanion = linkProfile?.let { profile -> { onLinkCompanion(profile) } },
                     )
                 }
 
@@ -455,6 +483,7 @@ private fun PodDeviceCard(
     onEditProfile: (() -> Unit)? = null,
     onEqualizer: (() -> Unit)? = null,
     showEqualizerWhileOff: Boolean = true,
+    onLinkCompanion: (() -> Unit)? = null,
 ) {
     when {
         device.hasDualPods -> DualPodsCard(
@@ -468,6 +497,7 @@ private fun PodDeviceCard(
             onEditProfile = onEditProfile,
             onEqualizer = onEqualizer,
             showEqualizerWhileOff = showEqualizerWhileOff,
+            onLinkCompanion = onLinkCompanion,
         )
         device.model != PodModel.UNKNOWN -> SinglePodsCard(
             device = device, isPro = isPro, showDebug = showDebug, now = now,
@@ -480,6 +510,7 @@ private fun PodDeviceCard(
             onEditProfile = onEditProfile,
             onEqualizer = onEqualizer,
             showEqualizerWhileOff = showEqualizerWhileOff,
+            onLinkCompanion = onLinkCompanion,
         )
         else -> UnknownPodDeviceCard(device = device, showDebug = showDebug)
     }

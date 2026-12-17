@@ -8,8 +8,8 @@ open class ProjectConfig {
     val packageName = "eu.darken.capod"
     val minSdk = 26
 
-    val compileSdk = 36
-    val targetSdk = 36
+    val compileSdk = 37
+    val targetSdk = 37
 
     lateinit var version: Version
 

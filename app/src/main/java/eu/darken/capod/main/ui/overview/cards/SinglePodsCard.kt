@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import eu.darken.capod.R
 import eu.darken.capod.monitor.core.visibleAncModes
 import eu.darken.capod.main.ui.overview.cards.components.AncModeSelector
+import eu.darken.capod.main.ui.overview.cards.components.CompanionLinkBanner
 import eu.darken.capod.main.ui.overview.cards.components.CompactBatterySummary
 import eu.darken.capod.main.ui.overview.cards.components.DebugSection
 import eu.darken.capod.main.ui.overview.cards.components.DeviceConnectionBadge
@@ -88,6 +89,7 @@ fun SinglePodsCard(
     onUpgrade: (() -> Unit)? = null,
     onDeviceSettings: (() -> Unit)? = null,
     onEditProfile: (() -> Unit)? = null,
+    onLinkCompanion: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
 
@@ -179,6 +181,11 @@ fun SinglePodsCard(
             ) {
                 Spacer(modifier = Modifier.height(12.dp))
                 MissingPairedDeviceBanner(onClick = onEditProfile)
+            }
+
+            if (onLinkCompanion != null) {
+                Spacer(modifier = Modifier.height(12.dp))
+                CompanionLinkBanner(onClick = onLinkCompanion)
             }
 
             if (isCollapsed) {

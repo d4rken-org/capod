@@ -27,7 +27,7 @@ class DeviceProfilesSettings @Inject constructor(
 
     val profiles = dataStore.createValue(
         "profiles.data",
-        DeviceProfilesContainer(),
+        NOT_STORED,
         json,
         onErrorFallbackToDefault = true,
     )
@@ -35,5 +35,10 @@ class DeviceProfilesSettings @Inject constructor(
     val defaultProfileCreated = dataStore.createValue("profiles.default.v2.created", false)
     val reactionMigrationDone = dataStore.createValue("profiles.reactions.migration.done", false)
     val hadLegacyReactionData = dataStore.createValue("profiles.reactions.had_legacy_data", false)
+
+    companion object {
+        /** Read back, by identity, when nothing is stored or the stored data failed to decode. */
+        val NOT_STORED = DeviceProfilesContainer()
+    }
 
 }

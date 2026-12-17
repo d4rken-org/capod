@@ -21,6 +21,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -113,6 +115,15 @@ class ConversationReaction @Inject constructor(
 
     private val mutex = Mutex()
     private var active: Active? = null
+
+    private val _pendingVolumeRestore = MutableStateFlow<BluetoothAddress?>(null)
+
+    /**
+     * The device whose duck or held focus still has to be torn down, including the volume restore that
+     * must stay possible until then. Cleared only after the restore ran.
+     */
+    val pendingVolumeRestore: StateFlow<BluetoothAddress?> = _pendingVolumeRestore
+
     private var disengageJob: Job? = null
     private var timerPhase: TimerPhase? = null
     // Bumped on every (re)arm. A timer job captures its generation and only acts if still current —
@@ -209,6 +220,7 @@ class ConversationReaction @Inject constructor(
                                 timeSource.elapsedRealtime(),
                             )
                             active = record
+                            _pendingVolumeRestore.value = address
                             armTimer(record, TimerPhase.STALE_BACKSTOP)
                             log(TAG, INFO) {
                                 "START on $address → ducked volume ${outcome.priorVolume}→${outcome.appliedVolume}"
@@ -229,6 +241,7 @@ class ConversationReaction @Inject constructor(
                                     timeSource.elapsedRealtime(),
                                 )
                                 active = record
+                                _pendingVolumeRestore.value = address
                                 armTimer(record, TimerPhase.STALE_BACKSTOP)
                                 log(TAG, INFO) { "START on $address → volume write ignored, holding duck focus" }
                             } else {
@@ -399,11 +412,21 @@ class ConversationReaction @Inject constructor(
         // baseline ratchet down across conversations. Restoring deterministically to the level we
         // saved at engage avoids that; the trade-off is overriding a deliberate mid-conversation
         // volume change (rare). Matches librepods' unconditional restore.
-        log(TAG, INFO) { "Restoring volume to ${kind.priorVolume} (ducked to ${kind.appliedVolume}, now ${mediaControl.currentMusicVolume()}, $reason)" }
-        mediaControl.restoreMusicVolume(kind.priorVolume)
+        try {
+            log(TAG, INFO) { "Restoring volume to ${kind.priorVolume} (ducked to ${kind.appliedVolume}, now ${mediaControl.currentMusicVolume()}, $reason)" }
+            mediaControl.restoreMusicVolume(kind.priorVolume)
+        } finally {
+            _pendingVolumeRestore.value = null
+        }
     }
 
-    private fun revertFocus(kind: Kind.FocusHeld, reason: String) {
+    private fun revertFocus(kind: Kind.FocusHeld, reason: String) = try {
+        revertFocusAndLateWrite(kind, reason)
+    } finally {
+        _pendingVolumeRestore.value = null
+    }
+
+    private fun revertFocusAndLateWrite(kind: Kind.FocusHeld, reason: String) {
         mediaControl.abandonDuckFocus()
         log(TAG, INFO) { "Released duck focus ($reason)" }
         // Late-write guard: a device may apply the volume write asynchronously. The read-back showed

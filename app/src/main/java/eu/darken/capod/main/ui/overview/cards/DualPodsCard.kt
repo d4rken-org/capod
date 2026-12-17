@@ -53,6 +53,7 @@ import eu.darken.capod.R
 import eu.darken.capod.monitor.core.visibleAncModes
 import eu.darken.capod.main.ui.overview.cards.components.AncModeSelector
 import eu.darken.capod.main.ui.overview.cards.components.BatteryCapsule
+import eu.darken.capod.main.ui.overview.cards.components.CompanionLinkBanner
 import eu.darken.capod.main.ui.overview.cards.components.CompactBatterySummary
 import eu.darken.capod.main.ui.overview.cards.components.batteryTierState
 import eu.darken.capod.main.ui.overview.cards.components.DebugSection
@@ -103,6 +104,7 @@ fun DualPodsCard(
     onUpgrade: (() -> Unit)? = null,
     onDeviceSettings: (() -> Unit)? = null,
     onEditProfile: (() -> Unit)? = null,
+    onLinkCompanion: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
 
@@ -205,6 +207,11 @@ fun DualPodsCard(
             ) {
                 Spacer(modifier = Modifier.height(12.dp))
                 MissingPairedDeviceBanner(onClick = onEditProfile)
+            }
+
+            if (onLinkCompanion != null) {
+                Spacer(modifier = Modifier.height(12.dp))
+                CompanionLinkBanner(onClick = onLinkCompanion)
             }
 
             if (isCollapsed) {
