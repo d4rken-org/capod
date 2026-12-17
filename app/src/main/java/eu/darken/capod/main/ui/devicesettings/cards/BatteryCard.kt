@@ -139,7 +139,7 @@ internal fun BatteryCard(
                     SettingsBaseItem(
                         icon = Icons.TwoTone.Workspaces,
                         title = stringResource(R.string.settings_charged_scope_label),
-                        subtitle = stringResource(reactions.chargedSlotScope.labelRes),
+                        value = stringResource(reactions.chargedSlotScope.labelRes),
                         onClick = { showChargedScopeDialog = true },
                     )
                 }

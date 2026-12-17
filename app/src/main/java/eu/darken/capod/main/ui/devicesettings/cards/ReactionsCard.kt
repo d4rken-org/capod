@@ -16,7 +16,6 @@ import androidx.compose.material.icons.twotone.RecordVoiceOver
 import androidx.compose.material.icons.twotone.Workspaces
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -108,20 +107,13 @@ internal fun ReactionsCard(
                     reactions.autoPlay ||
                     reactions.autoPause ||
                     (reactions.autoConnect && reactions.autoConnectCondition == AutoConnectCondition.IN_EAR)
-                SettingsBaseItem(
+                SettingsSwitchItem(
+                    icon = Icons.TwoTone.LooksOne,
                     title = stringResource(R.string.settings_onepod_mode_label),
                     subtitle = stringResource(R.string.settings_onepod_mode_description),
-                    icon = Icons.TwoTone.LooksOne,
-                    onClick = { if (onePodModeActive) onOnePodModeChange(!reactions.onePodMode) },
+                    checked = reactions.onePodMode,
+                    onCheckedChange = onOnePodModeChange,
                     enabled = onePodModeActive,
-                    trailingContent = {
-                        Switch(
-                            checked = reactions.onePodMode,
-                            onCheckedChange = onOnePodModeChange,
-                            enabled = onePodModeActive,
-                            modifier = Modifier.padding(start = 16.dp),
-                        )
-                    },
                 )
             }
             val earDetectionWarningVisible =
@@ -157,7 +149,7 @@ internal fun ReactionsCard(
                     SettingsBaseItem(
                         icon = Icons.TwoTone.RecordVoiceOver,
                         title = stringResource(R.string.settings_conversation_action_label),
-                        subtitle = stringResource(reactions.conversationAction.labelRes),
+                        value = stringResource(reactions.conversationAction.labelRes),
                         onClick = { showConversationActionDialog = true },
                         enabled = enabled,
                         requiresUpgrade = !isPro,
@@ -227,7 +219,7 @@ internal fun ReactionsCard(
         )
         SettingsBaseItem(
             title = stringResource(R.string.settings_autoconnect_condition_label),
-            subtitle = stringResource(reactions.autoConnectCondition.labelRes),
+            value = stringResource(reactions.autoConnectCondition.labelRes),
             icon = Icons.TwoTone.Workspaces,
             onClick = { if (reactions.autoConnect) showAutoConnectConditionDialog = true },
             enabled = reactions.autoConnect,
