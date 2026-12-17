@@ -132,6 +132,14 @@ class DeviceProfilesRepo @Inject constructor(
 
     val profiles: Flow<List<DeviceProfile>> = settings.profiles.flow.map { it.profiles }
 
+    /** [ProfilesSnapshot.isStored] tells a stored (possibly empty) list apart from a missing or unreadable one. */
+    val profilesSnapshot: Flow<ProfilesSnapshot> = settings.profiles.flow.map { container ->
+        ProfilesSnapshot(
+            profiles = container.profiles,
+            isStored = container !== DeviceProfilesSettings.NOT_STORED,
+        )
+    }
+
     val hadLegacyReactionData: Flow<Boolean> = settings.hadLegacyReactionData.flow
 
     suspend fun addProfile(profile: DeviceProfile, addFirst: Boolean = false) = mutex.withLock {
@@ -217,3 +225,8 @@ class DeviceProfilesRepo @Inject constructor(
         val TAG = logTag("Profiles", "Repo")
     }
 }
+
+data class ProfilesSnapshot(
+    val profiles: List<DeviceProfile>,
+    val isStored: Boolean,
+)

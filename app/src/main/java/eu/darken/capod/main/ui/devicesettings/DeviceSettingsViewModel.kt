@@ -41,6 +41,8 @@ import eu.darken.capod.reaction.core.autoconnect.AutoConnectCondition
 import eu.darken.capod.reaction.core.charged.ChargedSlotScope
 import eu.darken.capod.reaction.core.conversation.ConversationAction
 import eu.darken.capod.reaction.core.stem.StemAction
+import eu.darken.capod.monitor.core.companion.CompanionAudioAccess
+import eu.darken.capod.monitor.core.companion.LinkRequest
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.channelFlow
@@ -69,6 +71,7 @@ class DeviceSettingsViewModel @Inject constructor(
     private val timeSource: TimeSource,
     private val webpageTool: WebpageTool,
     private val callStateMonitor: CallStateMonitor,
+    private val companionAudioAccess: CompanionAudioAccess,
 ) : ViewModel4(dispatcherProvider) {
 
     private val targetProfileId = MutableStateFlow<ProfileId?>(null)
@@ -96,11 +99,19 @@ class DeviceSettingsViewModel @Inject constructor(
         data object OffModeRejectedByDevice : Event
         data object AncModeNotConfirmedByDevice : Event
         data object DynamicEndOfChargeRejectedByDevice : Event
+        data object CompanionLinkFailed : Event
     }
 
     val events = SingleEventFlow<Event>()
+    val requestCompanionLinkEvent = SingleEventFlow<LinkRequest.Consent>()
+    @Volatile private var pendingLinkRequestId: Long? = null
 
     init {
+        launch {
+            companionAudioAccess.linkFailures.collect { failure ->
+                if (failure.requestId == pendingLinkRequestId) events.tryEmit(Event.CompanionLinkFailed)
+            }
+        }
         launch {
             aapManager.offRejectedEvents.collect { address ->
                 if (address == currentAddress()) {
@@ -197,6 +208,8 @@ class DeviceSettingsViewModel @Inject constructor(
                     device.model.batterySpec != null &&
                     device.hasSelectedPairedDevice,
             )
+        }.combine(companionAudioAccess.profilesMissingAssociation) { state, missing ->
+            state.copy(needsCompanionLink = missing.any { it.id == profileId })
         }
     }.asLiveState()
 
@@ -233,6 +246,8 @@ class DeviceSettingsViewModel @Inject constructor(
         /** True when a runtime figure CAN be derived for this device (rated model, feature on) —
          * shows the "still determining" placeholder while [batteryHealth] is null. */
         val batteryHealthPending: Boolean = false,
+        /** The profile uses mute or lower volume, which on this Android version need a companion link. */
+        val needsCompanionLink: Boolean = false,
     ) {
         val reactions: ReactionConfig get() = device?.reactions ?: ReactionConfig()
 
@@ -282,6 +297,33 @@ class DeviceSettingsViewModel @Inject constructor(
     enum class ConnectionStatus { NOT_NEARBY, NEARBY, CONNECTING, CONNECTED, DIRECTLY_CONNECTED }
 
     enum class AapSection { NOISE_CONTROL, SOUND, CONTROLS }
+
+    fun linkCompanion() = launch {
+        val profileId = targetProfileId.value ?: return@launch
+        val address = profilesRepo.profiles.first().firstOrNull { it.id == profileId }?.address ?: return@launch
+        log(TAG, INFO) { "linkCompanion($profileId)" }
+        when (val request = companionAudioAccess.link(address)) {
+            is LinkRequest.Consent -> {
+                pendingLinkRequestId = request.requestId
+                requestCompanionLinkEvent.tryEmit(request)
+            }
+            LinkRequest.Failed -> events.tryEmit(Event.CompanionLinkFailed)
+            LinkRequest.Busy, LinkRequest.Cancelled -> Unit
+        }
+    }
+
+    fun refreshCompanionLinks() {
+        companionAudioAccess.refresh()
+    }
+
+    fun isCompanionLinkCurrent(consent: LinkRequest.Consent): Boolean =
+        companionAudioAccess.isLinkActive(consent.requestId)
+
+    fun onCompanionLinkResult(launchFailed: Boolean) {
+        if (launchFailed) events.tryEmit(Event.CompanionLinkFailed)
+        val requestId = pendingLinkRequestId
+        if (requestId != null) companionAudioAccess.finishLink(requestId) else companionAudioAccess.refresh()
+    }
 
     private suspend fun currentAddress(): String? {
         val profileId = targetProfileId.value ?: return null

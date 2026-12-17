@@ -50,6 +50,12 @@
         android:name="android.hardware.bluetooth_le"
         android:required="true" />
 
+    <!-- Companion device presence, see CompanionAudioAccess -->
+    <uses-permission android:name="android.permission.REQUEST_OBSERVE_COMPANION_DEVICE_PRESENCE" />
+    <uses-feature
+        android:name="android.software.companion_device_setup"
+        android:required="false" />
+
     <application
         android:name=".App"
         android:allowBackup="true"
@@ -162,6 +168,15 @@
             android:name=".monitor.core.worker.MonitorService"
             android:foregroundServiceType="connectedDevice"
             android:exported="false" />
+
+        <service
+            android:name=".monitor.core.companion.CapodCompanionService"
+            android:exported="true"
+            android:permission="android.permission.BIND_COMPANION_DEVICE_SERVICE">
+            <intent-filter>
+                <action android:name="android.companion.CompanionDeviceService" />
+            </intent-filter>
+        </service>
 
         <service
             android:name=".main.ui.tile.AncTileService"
