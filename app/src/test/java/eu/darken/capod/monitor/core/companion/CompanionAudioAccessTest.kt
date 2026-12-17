@@ -6,6 +6,7 @@ import eu.darken.capod.profiles.core.DeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfilesRepo
 import eu.darken.capod.profiles.core.ProfilesSnapshot
 import eu.darken.capod.reaction.core.conversation.ConversationAction
+import eu.darken.capod.reaction.core.conversation.ConversationReaction
 import eu.darken.capod.reaction.core.stem.StemAction
 import eu.darken.capod.reaction.core.stem.StemActionsConfig
 import io.kotest.matchers.collections.shouldContainExactly
@@ -115,6 +116,18 @@ class CompanionAudioAccessTest : BaseTest() {
         }
 
         @Test
+        fun `a pending volume restore keeps its association observed`() {
+            planCompanionSync(
+                profiles = listOf(profile(address = OTHER_ADDRESS)),
+                associations = listOf(
+                    CompanionAssociation(id = 1, address = ADDRESS),
+                    CompanionAssociation(id = 2, address = OTHER_ADDRESS),
+                ),
+                keepObserving = ADDRESS.lowercase(),
+            ) shouldBe CompanionSyncPlan(observe = setOf(1), unobserve = setOf(2), remove = emptySet())
+        }
+
+        @Test
         fun `an empty profile list removes only when authoritative`() {
             planCompanionSync(
                 profiles = emptyList(),
@@ -138,6 +151,7 @@ class CompanionAudioAccessTest : BaseTest() {
         private val gateway = FakeGateway()
         private val profiles = MutableStateFlow<List<DeviceProfile>>(emptyList())
         private val profilesStored = MutableStateFlow(true)
+        private val pendingRestore = MutableStateFlow<String?>(null)
 
         private fun TestScope.createAccess(scope: CoroutineScope = backgroundScope) = CompanionAudioAccess(
             appScope = scope,
@@ -149,6 +163,9 @@ class CompanionAudioAccessTest : BaseTest() {
                 }
             },
             gateway = gateway,
+            conversationReaction = mockk<ConversationReaction>().also {
+                every { it.pendingVolumeRestore } returns pendingRestore
+            },
         )
 
         @Test
@@ -205,6 +222,23 @@ class CompanionAudioAccessTest : BaseTest() {
 
             gateway.calls shouldBe listOf("unobserve 2", "disassociate 2")
             gateway.stored shouldBe emptyList()
+        }
+
+        @Test
+        fun `stops observing only after a pending volume restore finished`() = runTest {
+            gateway.stored += CompanionAssociation(id = 1, address = ADDRESS)
+            profiles.value = listOf(needing())
+            createAccess().start()
+            runCurrent()
+
+            pendingRestore.value = ADDRESS.lowercase()
+            profiles.value = listOf(profile())
+            runCurrent()
+            gateway.calls shouldBe listOf("observe 1")
+
+            pendingRestore.value = null
+            runCurrent()
+            gateway.calls shouldBe listOf("observe 1", "unobserve 1")
         }
 
         @Test

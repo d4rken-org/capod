@@ -15,6 +15,7 @@ import eu.darken.capod.profiles.core.DeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfilesRepo
 import eu.darken.capod.profiles.core.ProfilesSnapshot
 import eu.darken.capod.reaction.core.conversation.ConversationAction
+import eu.darken.capod.reaction.core.conversation.ConversationReaction
 import eu.darken.capod.reaction.core.stem.StemAction
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -52,6 +53,7 @@ class CompanionAudioAccess @Inject constructor(
     private val dispatcherProvider: DispatcherProvider,
     private val profilesRepo: DeviceProfilesRepo,
     private val gateway: CompanionDeviceGateway,
+    private val conversationReaction: ConversationReaction,
 ) {
 
     val isSupported: Boolean get() = gateway.isSupported
@@ -93,14 +95,18 @@ class CompanionAudioAccess @Inject constructor(
             return
         }
         log(TAG) { "start()" }
-        combine(profilesRepo.profilesSnapshot, refreshRequests.onStart { emit(Unit) }) { snapshot, _ -> snapshot }
-            .onEach { sync(it) }
+        combine(
+            profilesRepo.profilesSnapshot,
+            conversationReaction.pendingVolumeRestore,
+            refreshRequests.onStart { emit(Unit) },
+        ) { snapshot, pendingRestore, _ -> snapshot to pendingRestore }
+            .onEach { (snapshot, pendingRestore) -> sync(snapshot, pendingRestore) }
             .flowOn(dispatcherProvider.IO)
             .setupCommonEventHandlers(TAG) { "companionSync" }
             .launchIn(appScope)
     }
 
-    private fun sync(snapshot: ProfilesSnapshot) {
+    private fun sync(snapshot: ProfilesSnapshot, pendingRestore: String?) {
         val profiles = snapshot.profiles
         val read = try {
             gateway.associations()
@@ -111,7 +117,12 @@ class CompanionAudioAccess @Inject constructor(
         if (read != null) associationsState.value = read
         val associations = read ?: associationsState.value ?: return
 
-        val plan = planCompanionSync(profiles, associations, emptyProfilesAreAuthoritative = snapshot.isStored)
+        val plan = planCompanionSync(
+            profiles = profiles,
+            associations = associations,
+            emptyProfilesAreAuthoritative = snapshot.isStored,
+            keepObserving = pendingRestore,
+        )
         // Without a fresh read nothing can be judged stale.
         val removed = apply(if (read != null) plan else plan.copy(remove = emptySet()))
         if (removed) refresh()
@@ -287,11 +298,13 @@ internal fun profilesMissingAssociation(
  * Associations matching a profile are kept, observed only while that profile needs audio control.
  * An empty profile list removes associations only when [emptyProfilesAreAuthoritative], i.e. the empty
  * list was actually stored (the user deleted the last profile), not read back from an unreadable store.
+ * The association of [keepObserving] stays observed regardless, until its pending volume restore is done.
  */
 internal fun planCompanionSync(
     profiles: List<DeviceProfile>,
     associations: List<CompanionAssociation>,
     emptyProfilesAreAuthoritative: Boolean = false,
+    keepObserving: String? = null,
 ): CompanionSyncPlan {
     val observe = mutableSetOf<Int>()
     val unobserve = mutableSetOf<Int>()
@@ -299,6 +312,9 @@ internal fun planCompanionSync(
     associations.forEach { association ->
         val matching = profiles.filter { it.address?.equals(association.address, ignoreCase = true) == true }
         when {
+            keepObserving != null && keepObserving.equals(association.address, ignoreCase = true) ->
+                observe.add(association.id)
+
             matching.any { it.needsAudioControlAssociation() } -> observe.add(association.id)
             matching.isNotEmpty() -> unobserve.add(association.id)
             profiles.isNotEmpty() || emptyProfilesAreAuthoritative -> remove.add(association.id)
