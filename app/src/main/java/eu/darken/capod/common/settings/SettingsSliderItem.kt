@@ -43,7 +43,7 @@ fun SettingsSliderItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 56.dp)
+                .padding(horizontal = 16.dp)
                 .padding(bottom = 8.dp),
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),

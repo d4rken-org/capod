@@ -45,7 +45,8 @@ fun <T> SettingsListPreferenceItem(
     SettingsBaseItem(
         icon = icon,
         title = title,
-        subtitle = subtitle ?: entryLabel(selectedEntry),
+        subtitle = subtitle,
+        value = entryLabel(selectedEntry),
         onClick = { if (enabled) showDialog = true },
         modifier = modifier,
         enabled = enabled,
