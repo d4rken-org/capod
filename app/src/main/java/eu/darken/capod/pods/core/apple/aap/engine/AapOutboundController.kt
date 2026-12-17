@@ -8,6 +8,22 @@ import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 internal data class VerificationState(
     val command: AapCommand,
     val attempt: Int = 0,
+    /** Identifies one send of [command]; a re-send gets a new one. */
+    val attemptId: Long = 0L,
+    /** Listening mode before the write; a refusal echoes it back. Null unless [command] is SetAncMode. */
+    val previousAncMode: AapSetting.AncMode.Value? = null,
+    /** [TimeSource.elapsedRealtime] when the ANC send completed. Null until then: no report is attributed before it. */
+    val sentAtMs: Long? = null,
+    /** The first listening mode report since [sentAtMs], with how long it took to arrive. */
+    val observedAncEcho: AncEcho? = null,
+    /** True once another listening mode write or a stem press happened while this one was outstanding. */
+    val superseded: Boolean = false,
+)
+
+/** A listening mode report attributed to an outstanding write. */
+internal data class AncEcho(
+    val mode: AapSetting.AncMode.Value,
+    val latencyMs: Long,
 )
 
 internal data class OutboundRuntimeState(
@@ -29,6 +45,7 @@ internal class AapOutboundController(
 ) {
 
     private val coordinator = AapSettingsCoordinator(timeSource)
+    private var lastAttemptId = 0L
 
     companion object {
         /**
@@ -45,6 +62,12 @@ internal class AapOutboundController(
          * still costs two full deadlines before the user is told about it.
          */
         const val VERIFICATION_TIMEOUT_MS = 2000L
+
+        /**
+         * Below this, a listening mode report is a refusal rather than the result of a change.
+         * Captured refusals answer in 25-267ms, real mode changes in 815-1010ms.
+         */
+        const val ANC_CHANGE_LATENCY_MIN_MS = 500L
     }
 
     fun onCommandRequested(
@@ -104,7 +127,16 @@ internal class AapOutboundController(
         return OutboundDecision(
             podState = updatedPodState,
             runtimeState = updatedRuntimeState.copy(
-                verification = verificationCheck?.let { VerificationState(command = command, attempt = 0) }
+                verification = verificationCheck?.let {
+                    newVerification(
+                        command = command,
+                        podState = podState,
+                        // A second listening mode write while one is outstanding makes the echoes
+                        // ambiguous: we can no longer say which write any given report answers.
+                        superseded = command is AapCommand.SetAncMode &&
+                                updatedRuntimeState.verification?.command is AapCommand.SetAncMode,
+                    )
+                }
                     ?: updatedRuntimeState.verification,
             ),
             commandsToSend = listOf(command),
@@ -136,7 +168,12 @@ internal class AapOutboundController(
             runtimeState = runtimeState.copy(
                 pendingCommands = result.pendingCommands,
                 verification = if (verificationCheck != null) {
-                    VerificationState(command = checkNotNull(toVerify), attempt = 0)
+                    newVerification(
+                        command = checkNotNull(toVerify),
+                        podState = podState,
+                        superseded = toVerify is AapCommand.SetAncMode &&
+                                runtimeState.verification?.command is AapCommand.SetAncMode,
+                    )
                 } else {
                     runtimeState.verification
                 },
@@ -149,6 +186,48 @@ internal class AapOutboundController(
             },
             logs = listOf("Pod in ear, flushing ${result.commands.size} queued commands"),
         )
+    }
+
+    /**
+     * Arm echo attribution for the ANC send [attemptId] once its write has completed. Reports seen
+     * before this point cannot be answers to it.
+     */
+    fun onAncWriteSent(
+        runtimeState: OutboundRuntimeState,
+        attemptId: Long,
+        nowMs: Long,
+    ): OutboundRuntimeState {
+        val verification = runtimeState.verification ?: return runtimeState
+        if (verification.attemptId != attemptId || verification.sentAtMs != null) return runtimeState
+        return runtimeState.copy(verification = verification.copy(sentAtMs = nowMs, observedAncEcho = null))
+    }
+
+    /** Record the first listening mode report after the armed write, with how long it took to arrive. */
+    fun onAncReportObserved(
+        runtimeState: OutboundRuntimeState,
+        mode: AapSetting.AncMode.Value,
+        nowMs: Long,
+    ): OutboundRuntimeState {
+        val verification = runtimeState.verification ?: return runtimeState
+        if (verification.command !is AapCommand.SetAncMode) return runtimeState
+        val sentAtMs = verification.sentAtMs ?: return runtimeState
+        if (verification.observedAncEcho != null) return runtimeState
+        return runtimeState.copy(
+            verification = verification.copy(
+                observedAncEcho = AncEcho(mode = mode, latencyMs = nowMs - sentAtMs),
+            ),
+        )
+    }
+
+    /**
+     * Mark an outstanding listening mode write ambiguous because of a stem press seen while it was
+     * outstanding: a report arriving now could answer either.
+     */
+    fun onExternalAncChange(runtimeState: OutboundRuntimeState): OutboundRuntimeState {
+        val verification = runtimeState.verification ?: return runtimeState
+        if (verification.command !is AapCommand.SetAncMode) return runtimeState
+        if (verification.superseded) return runtimeState
+        return runtimeState.copy(verification = verification.copy(superseded = true))
     }
 
     /**
@@ -197,6 +276,8 @@ internal class AapOutboundController(
             )
         }
 
+        offReportForAdaptive(podState, runtimeState, verification)?.let { return it }
+
         val ear = podState.setting<AapSetting.EarDetection>()
         if (ear != null && !ear.isEitherPodInEar) {
             // Drop the pending mode too: nothing is going to confirm it now, and leaving it set
@@ -211,7 +292,15 @@ internal class AapOutboundController(
         if (verification.attempt == 0) {
             return OutboundDecision(
                 podState = podState,
-                runtimeState = runtimeState.copy(verification = verification.copy(attempt = 1)),
+                runtimeState = runtimeState.copy(
+                    // A re-send is a fresh question: the retry must not be judged on the previous
+                    // attempt's echo, send time or starting mode.
+                    verification = newVerification(
+                        command = verification.command,
+                        podState = podState,
+                        superseded = verification.superseded,
+                    ).copy(attempt = 1),
+                ),
                 commandsToSend = listOf(verification.command),
                 timerActions = listOf(EngineTimerAction.Start(EngineTimerKey.Verification, VERIFICATION_TIMEOUT_MS)),
                 logs = listOf("Divergence detected for ${verification.command::class.simpleName}, re-sending"),
@@ -223,6 +312,63 @@ internal class AapOutboundController(
             runtimeState = runtimeState.copy(verification = null),
             logs = listOf("Rejected after retry: ${verification.command::class.simpleName}"),
             rejectedCommand = verification.command,
+        )
+    }
+
+    private fun newVerification(
+        command: AapCommand,
+        podState: AapPodState,
+        superseded: Boolean,
+    ): VerificationState = VerificationState(
+        command = command,
+        attemptId = ++lastAttemptId,
+        previousAncMode = if (command is AapCommand.SetAncMode) podState.setting<AapSetting.AncMode>()?.current else null,
+        superseded = superseded,
+    )
+
+    /**
+     * AirPods Pro 3 can answer an ADAPTIVE write with OFF at change latency while switching to
+     * Adaptive (CAPOD-31, GitHub #594). That answer is neither a refusal nor a confirmation, so the
+     * requested mode is kept and the write is neither re-sent nor reported as rejected.
+     *
+     * If the device has reported another mode since, the OFF echo no longer describes it: the
+     * verification ends without touching state, a re-send or a rejection.
+     */
+    private fun offReportForAdaptive(
+        podState: AapPodState,
+        runtimeState: OutboundRuntimeState,
+        verification: VerificationState,
+    ): OutboundDecision? {
+        val command = verification.command as? AapCommand.SetAncMode ?: return null
+        if (command.mode != AapSetting.AncMode.Value.ADAPTIVE) return null
+        if (verification.superseded) return null
+        val previous = verification.previousAncMode ?: return null
+        if (previous == AapSetting.AncMode.Value.OFF) return null
+        val echo = verification.observedAncEcho ?: return null
+        if (echo.mode != AapSetting.AncMode.Value.OFF) return null
+        if (echo.latencyMs < ANC_CHANGE_LATENCY_MIN_MS) return null
+        val ancMode = podState.setting<AapSetting.AncMode>() ?: return null
+
+        if (ancMode.current != echo.mode) {
+            return OutboundDecision(
+                podState = clearPendingForCommand(podState, command),
+                runtimeState = runtimeState.copy(verification = null),
+                logs = listOf(
+                    "OFF echo for ADAPTIVE (was=$previous, after ${echo.latencyMs}ms) displaced by " +
+                            "${ancMode.current}: ending verification",
+                ),
+            )
+        }
+
+        return OutboundDecision(
+            podState = clearPendingForCommand(
+                podState.withSetting(AapSetting.AncMode::class, ancMode.copy(current = command.mode)),
+                command,
+            ),
+            runtimeState = runtimeState.copy(verification = null),
+            logs = listOf(
+                "OFF echo for ADAPTIVE (was=$previous, after ${echo.latencyMs}ms), not a refusal: keeping ADAPTIVE",
+            ),
         )
     }
 

@@ -41,10 +41,22 @@ import kotlin.reflect.KClass
 
 class AapSessionEngineTest : BaseTest() {
 
+    /**
+     * Wall clock the engine reads. Advanceable because classification of a listening mode echo
+     * depends on how long the device took to answer, so tests must be able to simulate a reply
+     * that is slow enough to be a real mode change rather than a refusal.
+     */
+    private var fakeNowMs = 1000L
+
     private val timeSource = mockk<TimeSource> {
-        every { now() } returns Instant.ofEpochMilli(1000L)
-        every { currentTimeMillis() } returns 1000L
-        every { elapsedRealtime() } returns 1000L
+        every { now() } answers { Instant.ofEpochMilli(fakeNowMs) }
+        every { currentTimeMillis() } answers { fakeNowMs }
+        every { elapsedRealtime() } answers { fakeNowMs }
+    }
+
+    /** Simulate the device taking a realistic amount of time to answer a mode change. */
+    private fun elapseChangeLatency() {
+        fakeNowMs += AapOutboundController.ANC_CHANGE_LATENCY_MIN_MS + 400L
     }
 
     private fun dummyMessage(commandType: Int = 0x0009): AapMessage {
@@ -86,6 +98,62 @@ class AapSessionEngineTest : BaseTest() {
         // Non-0x0009 message triggers HANDSHAKING → READY
         processMessage(dummyMessage(commandType = 0x0002))
     }
+
+    private val allAncModes = listOf(
+        AapSetting.AncMode.Value.OFF,
+        AapSetting.AncMode.Value.ON,
+        AapSetting.AncMode.Value.TRANSPARENCY,
+        AapSetting.AncMode.Value.ADAPTIVE,
+    )
+
+    /** A ready engine with one pod in ear, recording what it sends and what it reports as rejected. */
+    private inner class AncHarness(scope: TestScope, initialMode: AapSetting.AncMode.Value?, inEar: Boolean = true) {
+        private var nextSetting: Pair<KClass<out AapSetting>, AapSetting>? = null
+        private var nextStemPress: StemPressEvent? = null
+        val engine = AapSessionEngine(
+            mockProfile {
+                every { decodeSetting(any()) } answers { nextSetting }
+                every { decodeStemPress(any()) } answers { nextStemPress }
+            },
+            timeSource,
+        )
+        val sent = mutableListOf<AapCommand>()
+        val rejected = mutableListOf<AapCommand>()
+
+        init {
+            engine.startReady(scope)
+            scope.backgroundScope.launch { engine.settingRejected.collect { rejected += it } }
+            earDetection(inEar)
+            if (initialMode != null) reportAnc(initialMode)
+        }
+
+        fun earDetection(inEar: Boolean) = report(
+            AapSetting.EarDetection(
+                primaryPod = if (inEar) AapSetting.EarDetection.PodPlacement.IN_EAR else AapSetting.EarDetection.PodPlacement.NOT_IN_EAR,
+                secondaryPod = AapSetting.EarDetection.PodPlacement.NOT_IN_EAR,
+            )
+        )
+
+        fun reportAnc(mode: AapSetting.AncMode.Value) = report(AapSetting.AncMode(current = mode, supported = allAncModes))
+
+        fun stemPress() {
+            nextStemPress = StemPressEvent(pressType = StemPressEvent.PressType.LONG, bud = StemPressEvent.Bud.LEFT)
+            engine.processMessage(dummyMessage())
+            nextStemPress = null
+        }
+
+        suspend fun send(command: AapCommand) = engine.send(command) { sent += it }
+
+        val current: AapSetting.AncMode.Value? get() = engine.state.value.setting<AapSetting.AncMode>()?.current
+
+        private fun report(setting: AapSetting) {
+            nextSetting = settingPair(setting)
+            engine.processMessage(dummyMessage())
+            nextSetting = null
+        }
+    }
+
+    private fun adaptive() = AapCommand.SetAncMode(AapSetting.AncMode.Value.ADAPTIVE)
 
     // ── Lifecycle ───────────────────────────────────────────
 
@@ -978,6 +1046,249 @@ class AapSessionEngineTest : BaseTest() {
             }
 
         @Test
+        fun `Pro 3 answering Adaptive with Off after a confirmed Transparency write keeps Adaptive`() =
+            runTest(UnconfinedTestDispatcher()) {
+                // CAPOD-31, AirPods Pro 3 (A3064), cycle mask 0x0E:
+                //   SEND 0D 03 -> MSG 0D 03
+                //   SEND 0D 04 -> MSG 0D 01 -> "Divergence detected", SEND 0D 04 -> "Rejected after retry"
+                val h = AncHarness(this, initialMode = AapSetting.AncMode.Value.ON)
+
+                h.send(AapCommand.SetAncMode(AapSetting.AncMode.Value.TRANSPARENCY))
+                elapseChangeLatency()
+                h.reportAnc(AapSetting.AncMode.Value.TRANSPARENCY)
+
+                fakeNowMs += 2000L
+                advanceTimeBy(2000L)
+
+                h.send(adaptive())
+                elapseChangeLatency()
+                h.reportAnc(AapSetting.AncMode.Value.OFF)
+                advanceTimeBy(AapOutboundController.VERIFICATION_TIMEOUT_MS * 2 + 100L)
+
+                h.sent shouldBe listOf(AapCommand.SetAncMode(AapSetting.AncMode.Value.TRANSPARENCY), adaptive())
+                h.rejected shouldBe emptyList()
+                h.current shouldBe AapSetting.AncMode.Value.ADAPTIVE
+                h.engine.state.value.pendingAncMode.shouldBeNull()
+                h.engine.state.value.setting<AapSetting.AllowOffOption>().shouldBeNull()
+            }
+
+        @Test
+        fun `Off answer at exactly the change latency keeps Adaptive`() = runTest(UnconfinedTestDispatcher()) {
+            val h = AncHarness(this, initialMode = AapSetting.AncMode.Value.ON)
+
+            h.send(adaptive())
+            fakeNowMs += AapOutboundController.ANC_CHANGE_LATENCY_MIN_MS
+            h.reportAnc(AapSetting.AncMode.Value.OFF)
+            advanceTimeBy(AapOutboundController.VERIFICATION_TIMEOUT_MS * 2 + 100L)
+
+            h.sent shouldBe listOf(adaptive())
+            h.rejected shouldBe emptyList()
+            h.current shouldBe AapSetting.AncMode.Value.ADAPTIVE
+        }
+
+        @Test
+        fun `Off answer just under the change latency is a refusal`() = runTest(UnconfinedTestDispatcher()) {
+            val h = AncHarness(this, initialMode = AapSetting.AncMode.Value.ON)
+
+            h.send(adaptive())
+            fakeNowMs += AapOutboundController.ANC_CHANGE_LATENCY_MIN_MS - 1
+            h.reportAnc(AapSetting.AncMode.Value.OFF)
+            advanceTimeBy(AapOutboundController.VERIFICATION_TIMEOUT_MS * 2 + 100L)
+
+            h.sent shouldBe listOf(adaptive(), adaptive())
+            h.rejected shouldBe listOf(adaptive())
+            h.current shouldBe AapSetting.AncMode.Value.OFF
+            h.engine.state.value.pendingAncMode.shouldBeNull()
+        }
+
+        @Test
+        fun `Off answer is a refusal when the pods were already Off`() = runTest(UnconfinedTestDispatcher()) {
+            val h = AncHarness(this, initialMode = AapSetting.AncMode.Value.OFF)
+
+            h.send(adaptive())
+            elapseChangeLatency()
+            h.reportAnc(AapSetting.AncMode.Value.OFF)
+            advanceTimeBy(AapOutboundController.VERIFICATION_TIMEOUT_MS * 2 + 100L)
+
+            h.rejected shouldBe listOf(adaptive())
+            h.current shouldBe AapSetting.AncMode.Value.OFF
+        }
+
+        @Test
+        fun `slow third-mode answers other than Off for Adaptive are refusals`() = runTest(UnconfinedTestDispatcher()) {
+            val transparencyAnsweredWithOff = AncHarness(this, initialMode = AapSetting.AncMode.Value.ON)
+            val transparency = AapCommand.SetAncMode(AapSetting.AncMode.Value.TRANSPARENCY)
+            transparencyAnsweredWithOff.send(transparency)
+            elapseChangeLatency()
+            transparencyAnsweredWithOff.reportAnc(AapSetting.AncMode.Value.OFF)
+            advanceTimeBy(AapOutboundController.VERIFICATION_TIMEOUT_MS * 2 + 100L)
+
+            transparencyAnsweredWithOff.rejected shouldBe listOf(transparency)
+            transparencyAnsweredWithOff.current shouldBe AapSetting.AncMode.Value.OFF
+
+            val adaptiveAnsweredWithTransparency = AncHarness(this, initialMode = AapSetting.AncMode.Value.ON)
+            adaptiveAnsweredWithTransparency.send(adaptive())
+            elapseChangeLatency()
+            adaptiveAnsweredWithTransparency.reportAnc(AapSetting.AncMode.Value.TRANSPARENCY)
+            advanceTimeBy(AapOutboundController.VERIFICATION_TIMEOUT_MS * 2 + 100L)
+
+            adaptiveAnsweredWithTransparency.rejected shouldBe listOf(adaptive())
+            adaptiveAnsweredWithTransparency.current shouldBe AapSetting.AncMode.Value.TRANSPARENCY
+        }
+
+        @Test
+        fun `a newer report after the Off echo ends verification without overwriting it`() =
+            runTest(UnconfinedTestDispatcher()) {
+                val h = AncHarness(this, initialMode = AapSetting.AncMode.Value.ON)
+
+                h.send(adaptive())
+                elapseChangeLatency()
+                h.reportAnc(AapSetting.AncMode.Value.OFF)
+                fakeNowMs += 600L
+                h.reportAnc(AapSetting.AncMode.Value.TRANSPARENCY)
+                advanceTimeBy(AapOutboundController.VERIFICATION_TIMEOUT_MS * 2 + 100L)
+
+                h.sent shouldBe listOf(adaptive())
+                h.rejected shouldBe emptyList()
+                h.current shouldBe AapSetting.AncMode.Value.TRANSPARENCY
+                h.engine.state.value.pendingAncMode.shouldBeNull()
+            }
+
+        @Test
+        fun `only the first report after the write counts as its answer`() = runTest(UnconfinedTestDispatcher()) {
+            val h = AncHarness(this, initialMode = AapSetting.AncMode.Value.ON)
+
+            h.send(adaptive())
+            fakeNowMs += 40L
+            h.reportAnc(AapSetting.AncMode.Value.OFF)
+            elapseChangeLatency()
+            h.reportAnc(AapSetting.AncMode.Value.OFF)
+            advanceTimeBy(AapOutboundController.VERIFICATION_TIMEOUT_MS * 2 + 100L)
+
+            h.sent shouldBe listOf(adaptive(), adaptive())
+            h.rejected shouldBe listOf(adaptive())
+            h.current shouldBe AapSetting.AncMode.Value.OFF
+        }
+
+        @Test
+        fun `a retry is judged against the mode the pods were in when it was sent`() =
+            runTest(UnconfinedTestDispatcher()) {
+                val h = AncHarness(this, initialMode = AapSetting.AncMode.Value.ON)
+
+                h.send(adaptive())
+                fakeNowMs += 40L
+                h.reportAnc(AapSetting.AncMode.Value.OFF)
+                advanceTimeBy(AapOutboundController.VERIFICATION_TIMEOUT_MS + 100L)
+
+                // The retry starts from OFF, so another OFF is the pods staying put.
+                elapseChangeLatency()
+                h.reportAnc(AapSetting.AncMode.Value.OFF)
+                advanceTimeBy(AapOutboundController.VERIFICATION_TIMEOUT_MS + 100L)
+
+                h.sent shouldBe listOf(adaptive(), adaptive())
+                h.rejected shouldBe listOf(adaptive())
+                h.current shouldBe AapSetting.AncMode.Value.OFF
+            }
+
+        @Test
+        fun `a retry is not judged on the first attempt's answer`() = runTest(UnconfinedTestDispatcher()) {
+            val h = AncHarness(this, initialMode = AapSetting.AncMode.Value.ON)
+
+            h.send(adaptive())
+            fakeNowMs += 40L
+            h.reportAnc(AapSetting.AncMode.Value.TRANSPARENCY)
+            advanceTimeBy(AapOutboundController.VERIFICATION_TIMEOUT_MS + 100L)
+
+            elapseChangeLatency()
+            h.reportAnc(AapSetting.AncMode.Value.OFF)
+            advanceTimeBy(AapOutboundController.VERIFICATION_TIMEOUT_MS + 100L)
+
+            h.sent shouldBe listOf(adaptive(), adaptive())
+            h.rejected shouldBe emptyList()
+            h.current shouldBe AapSetting.AncMode.Value.ADAPTIVE
+        }
+
+        @Test
+        fun `a superseded Adaptive write is not reinterpreted`() = runTest(UnconfinedTestDispatcher()) {
+            val h = AncHarness(this, initialMode = AapSetting.AncMode.Value.ON)
+
+            h.send(AapCommand.SetAncMode(AapSetting.AncMode.Value.OFF))
+            h.send(adaptive())
+            elapseChangeLatency()
+            h.reportAnc(AapSetting.AncMode.Value.OFF)
+            advanceTimeBy(AapOutboundController.VERIFICATION_TIMEOUT_MS * 2 + 100L)
+
+            h.rejected shouldBe listOf(adaptive())
+            h.current shouldBe AapSetting.AncMode.Value.OFF
+        }
+
+        @Test
+        fun `a stem press during the Adaptive write prevents reinterpretation`() = runTest(UnconfinedTestDispatcher()) {
+            val h = AncHarness(this, initialMode = AapSetting.AncMode.Value.ON)
+
+            h.send(adaptive())
+            h.stemPress()
+            elapseChangeLatency()
+            h.reportAnc(AapSetting.AncMode.Value.OFF)
+            advanceTimeBy(AapOutboundController.VERIFICATION_TIMEOUT_MS * 2 + 100L)
+
+            h.rejected shouldBe listOf(adaptive())
+            h.current shouldBe AapSetting.AncMode.Value.OFF
+        }
+
+        @Test
+        fun `a report arriving before the write completed is not its answer`() = runTest(UnconfinedTestDispatcher()) {
+            val h = AncHarness(this, initialMode = AapSetting.AncMode.Value.ON)
+            val writeDone = CompletableDeferred<Unit>()
+
+            launch { h.engine.send(adaptive()) { writeDone.await(); h.sent += it } }
+            elapseChangeLatency()
+            h.reportAnc(AapSetting.AncMode.Value.OFF)
+            writeDone.complete(Unit)
+            runCurrent()
+            advanceTimeBy(AapOutboundController.VERIFICATION_TIMEOUT_MS * 2 + 100L)
+
+            h.sent shouldBe listOf(adaptive(), adaptive())
+            h.rejected shouldBe listOf(adaptive())
+        }
+
+        @Test
+        fun `answer latency is measured from when the write completed`() = runTest(UnconfinedTestDispatcher()) {
+            val h = AncHarness(this, initialMode = AapSetting.AncMode.Value.ON)
+            val writeDone = CompletableDeferred<Unit>()
+
+            launch { h.engine.send(adaptive()) { writeDone.await(); h.sent += it } }
+            fakeNowMs += 800L
+            writeDone.complete(Unit)
+            runCurrent()
+            fakeNowMs += 40L
+            h.reportAnc(AapSetting.AncMode.Value.OFF)
+            advanceTimeBy(AapOutboundController.VERIFICATION_TIMEOUT_MS * 2 + 100L)
+
+            h.rejected shouldBe listOf(adaptive())
+            h.current shouldBe AapSetting.AncMode.Value.OFF
+        }
+
+        @Test
+        fun `Off answer to an Adaptive write flushed on ear-in keeps Adaptive`() = runTest(UnconfinedTestDispatcher()) {
+            val h = AncHarness(this, initialMode = AapSetting.AncMode.Value.ON, inEar = false)
+
+            h.send(AapCommand.SetListeningModeCycle(0x0E))
+            h.send(adaptive())
+            h.sent shouldBe emptyList()
+
+            h.earDetection(inEar = true)
+            runCurrent()
+            elapseChangeLatency()
+            h.reportAnc(AapSetting.AncMode.Value.OFF)
+            advanceTimeBy(AapOutboundController.VERIFICATION_TIMEOUT_MS * 2 + 100L)
+
+            h.sent shouldBe listOf(AapCommand.SetListeningModeCycle(0x0E), adaptive())
+            h.rejected shouldBe emptyList()
+            h.current shouldBe AapSetting.AncMode.Value.ADAPTIVE
+        }
+
+        @Test
         fun `unrelated setting report does not prematurely confirm a non-ANC command`() =
             runTest(UnconfinedTestDispatcher()) {
                 var nextSetting: Pair<KClass<out AapSetting>, AapSetting>? = null
@@ -1455,6 +1766,7 @@ fun `matching ANC echo clears pending mode without optimistic current overwrite`
 
             val timeSource = mockk<TimeSource> {
                 every { currentTimeMillis() } returns 1000L
+                every { elapsedRealtime() } returns 1000L
                 every { now() } answers {
                     if (blockOn.compareAndSet(Thread.currentThread(), null)) {
                         parked.countDown()
