@@ -12,6 +12,7 @@ fun SettingsPreferenceItem(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     value: String? = null,
+    showValueArrow: Boolean = true,
     enabled: Boolean = true,
     requiresUpgrade: Boolean = false,
 ) {
@@ -22,6 +23,7 @@ fun SettingsPreferenceItem(
         modifier = modifier,
         subtitle = subtitle,
         value = value,
+        showValueArrow = showValueArrow,
         enabled = enabled,
         requiresUpgrade = requiresUpgrade,
     )

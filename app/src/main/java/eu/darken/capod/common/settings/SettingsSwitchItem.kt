@@ -48,7 +48,7 @@ fun SettingsSwitchItem(
 
 private const val SWITCH_SCALE = 0.75f
 
-// Modifier.scale() alone would keep the switch's full 52x32dp layout bounds.
+// scale() only affects drawing; this also shrinks the measured size.
 private fun Modifier.scaledLayout(scale: Float) = layout { measurable, constraints ->
     val placeable = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
     val width = (placeable.width * scale).roundToInt()

@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -41,6 +42,7 @@ fun SettingsBaseItem(
     iconSize: Dp = 24.dp,
     subtitle: String? = null,
     value: String? = null,
+    showValueArrow: Boolean = true,
     enabled: Boolean = true,
     requiresUpgrade: Boolean = false,
     checked: Boolean? = null,
@@ -138,14 +140,17 @@ fun SettingsBaseItem(
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                     color = valueColor,
+                    textAlign = TextAlign.End,
                     modifier = Modifier.weight(1f, fill = false),
                 )
-                Icon(
-                    imageVector = Icons.Filled.ArrowDropDown,
-                    contentDescription = null,
-                    tint = valueColor,
-                    modifier = Modifier.size(20.dp),
-                )
+                if (showValueArrow) {
+                    Icon(
+                        imageVector = Icons.Filled.ArrowDropDown,
+                        contentDescription = null,
+                        tint = valueColor,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             }
         }
     }

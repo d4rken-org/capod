@@ -132,6 +132,7 @@ fun GeneralSettingsScreen(
                         icon = Icons.TwoTone.DarkMode,
                         title = stringResource(R.string.ui_theme_mode_label),
                         value = stringResource(state.themeState.mode.labelRes),
+                        showValueArrow = false,
                         onClick = onUpgrade,
                         requiresUpgrade = true,
                     )
@@ -152,6 +153,7 @@ fun GeneralSettingsScreen(
                         icon = Icons.TwoTone.Contrast,
                         title = stringResource(R.string.ui_theme_style_label),
                         value = stringResource(state.themeState.style.labelRes),
+                        showValueArrow = false,
                         onClick = onUpgrade,
                         requiresUpgrade = true,
                     )
@@ -166,6 +168,7 @@ fun GeneralSettingsScreen(
                         null
                     },
                     value = if (isMaterialYouActive) null else stringResource(state.themeState.color.labelRes),
+                    showValueArrow = !state.isUpgradeLocked,
                     icon = Icons.TwoTone.Palette,
                     onClick = {
                         if (state.isUpgradeLocked) onUpgrade() else showColorDialog = true
