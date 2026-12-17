@@ -114,7 +114,10 @@ class MonitorNotificationViewFactory @Inject constructor(
         setViewVisibility(R.id.pod_left_ear, if (isLeftPodInEar) View.VISIBLE else View.GONE)
 
         // Case
-        setViewVisibility(R.id.pod_case_container, if (device.hasCase) View.VISIBLE else View.GONE)
+        val caseVisibility = if (device.hasCase) View.VISIBLE else View.GONE
+        listOf(R.id.pod_case_icon, R.id.pod_case_progress, R.id.pod_case_label, R.id.pod_case_status).forEach {
+            setViewVisibility(it, caseVisibility)
+        }
         if (device.hasCase) {
             setImageViewResource(R.id.pod_case_icon, device.caseIcon)
             val casePercent = device.batteryCase

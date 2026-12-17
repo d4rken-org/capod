@@ -8,193 +8,195 @@
     android:paddingEnd="@dimen/notification_big_content_inset_end"
     android:paddingVertical="0dp">
 
-    <LinearLayout
+    <!-- One grid instead of one row per pod: the label column is shared, so every visible bar gets the same width -->
+    <GridLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:columnCount="4"
+        android:orientation="horizontal"
+        android:useDefaultMargins="false">
 
         <!-- Left pod row -->
-        <LinearLayout
-            android:layout_width="match_parent"
+        <ImageView
+            android:id="@+id/pod_left_icon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"
+            android:layout_gravity="center_vertical"
+            android:tint="@color/notification_icon_tint"
+            android:tintMode="src_in"
+            android:src="@drawable/device_airpods_gen1_left" />
+
+        <ProgressBar
+            android:id="@+id/pod_left_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="0dp"
+            android:layout_height="8dp"
+            android:layout_columnWeight="1"
+            android:layout_gravity="fill_horizontal|center_vertical"
+            android:layout_marginStart="8dp"
+            android:max="100"
+            android:progressDrawable="@drawable/notification_battery_progress"
+            tools:progress="95" />
+
+        <TextView
+            android:id="@+id/pod_left_label"
+            style="@style/PodInfoItemText.Notification"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="start|center_vertical"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"
+            android:maxWidth="144dp"
+            tools:text="95% · 5h 40m" />
+
+        <LinearLayout
+            android:layout_width="36dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
             android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingVertical="4dp">
+            android:orientation="horizontal">
 
             <ImageView
-                android:id="@+id/pod_left_icon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:id="@+id/pod_left_charging"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginStart="2dp"
                 android:tint="@color/notification_icon_tint"
                 android:tintMode="src_in"
-                android:src="@drawable/device_airpods_gen1_left" />
+                android:src="@drawable/ic_baseline_power_24" />
 
-            <ProgressBar
-                android:id="@+id/pod_left_progress"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="0dp"
-                android:layout_height="8dp"
-                android:layout_weight="1"
-                android:layout_marginStart="8dp"
-                android:max="100"
-                android:progressDrawable="@drawable/notification_battery_progress"
-                tools:progress="95" />
-
-            <TextView
-                android:id="@+id/pod_left_label"
-                style="@style/PodInfoItemText.Notification"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                tools:text="95% · 5h 40m" />
-
-            <LinearLayout
-                android:layout_width="36dp"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:id="@+id/pod_left_charging"
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:layout_marginStart="2dp"
-                    android:tint="@color/notification_icon_tint"
-                    android:tintMode="src_in"
-                    android:src="@drawable/ic_baseline_power_24" />
-
-                <ImageView
-                    android:id="@+id/pod_left_ear"
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:layout_marginStart="2dp"
-                    android:tint="@color/notification_icon_tint"
-                    android:tintMode="src_in"
-                    android:src="@drawable/ic_baseline_hearing_24" />
-
-            </LinearLayout>
+            <ImageView
+                android:id="@+id/pod_left_ear"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginStart="2dp"
+                android:tint="@color/notification_icon_tint"
+                android:tintMode="src_in"
+                android:src="@drawable/ic_baseline_hearing_24" />
 
         </LinearLayout>
 
-        <!-- Case row -->
-        <LinearLayout
-            android:id="@+id/pod_case_container"
-            android:layout_width="match_parent"
+        <!-- Case row. A grid row has no container: hiding the row means setting all four cells GONE -->
+        <ImageView
+            android:id="@+id/pod_case_icon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"
+            android:layout_gravity="center_vertical"
+            android:tint="@color/notification_icon_tint"
+            android:tintMode="src_in"
+            android:src="@drawable/device_airpods_gen1_case" />
+
+        <ProgressBar
+            android:id="@+id/pod_case_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="0dp"
+            android:layout_height="8dp"
+            android:layout_columnWeight="1"
+            android:layout_gravity="fill_horizontal|center_vertical"
+            android:layout_marginStart="8dp"
+            android:max="100"
+            android:progressDrawable="@drawable/notification_battery_progress"
+            tools:progress="88" />
+
+        <TextView
+            android:id="@+id/pod_case_label"
+            style="@style/PodInfoItemText.Notification"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="start|center_vertical"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"
+            android:maxWidth="144dp"
+            tools:text="88% · 0.8 charges" />
+
+        <LinearLayout
+            android:id="@+id/pod_case_status"
+            android:layout_width="36dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
             android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingVertical="4dp">
+            android:orientation="horizontal">
 
             <ImageView
-                android:id="@+id/pod_case_icon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:id="@+id/pod_case_charging"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginStart="2dp"
                 android:tint="@color/notification_icon_tint"
                 android:tintMode="src_in"
-                android:src="@drawable/device_airpods_gen1_case" />
-
-            <ProgressBar
-                android:id="@+id/pod_case_progress"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="0dp"
-                android:layout_height="8dp"
-                android:layout_weight="1"
-                android:layout_marginStart="8dp"
-                android:max="100"
-                android:progressDrawable="@drawable/notification_battery_progress"
-                tools:progress="88" />
-
-            <TextView
-                android:id="@+id/pod_case_label"
-                style="@style/PodInfoItemText.Notification"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:maxWidth="144dp"
-                tools:text="88% · 0.8 charges" />
-
-            <LinearLayout
-                android:layout_width="36dp"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:id="@+id/pod_case_charging"
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:layout_marginStart="2dp"
-                    android:tint="@color/notification_icon_tint"
-                    android:tintMode="src_in"
-                    android:src="@drawable/ic_baseline_power_24" />
-
-            </LinearLayout>
+                android:src="@drawable/ic_baseline_power_24" />
 
         </LinearLayout>
 
         <!-- Right pod row -->
-        <LinearLayout
-            android:layout_width="match_parent"
+        <ImageView
+            android:id="@+id/pod_right_icon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"
+            android:layout_gravity="center_vertical"
+            android:tint="@color/notification_icon_tint"
+            android:tintMode="src_in"
+            android:src="@drawable/device_airpods_gen1_right" />
+
+        <ProgressBar
+            android:id="@+id/pod_right_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="0dp"
+            android:layout_height="8dp"
+            android:layout_columnWeight="1"
+            android:layout_gravity="fill_horizontal|center_vertical"
+            android:layout_marginStart="8dp"
+            android:max="100"
+            android:progressDrawable="@drawable/notification_battery_progress"
+            tools:progress="92" />
+
+        <TextView
+            android:id="@+id/pod_right_label"
+            style="@style/PodInfoItemText.Notification"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="start|center_vertical"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"
+            android:maxWidth="144dp"
+            tools:text="92% · 5h 25m" />
+
+        <LinearLayout
+            android:layout_width="36dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
             android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingVertical="4dp">
+            android:orientation="horizontal">
 
             <ImageView
-                android:id="@+id/pod_right_icon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:id="@+id/pod_right_charging"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginStart="2dp"
                 android:tint="@color/notification_icon_tint"
                 android:tintMode="src_in"
-                android:src="@drawable/device_airpods_gen1_right" />
+                android:src="@drawable/ic_baseline_power_24" />
 
-            <ProgressBar
-                android:id="@+id/pod_right_progress"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="0dp"
-                android:layout_height="8dp"
-                android:layout_weight="1"
-                android:layout_marginStart="8dp"
-                android:max="100"
-                android:progressDrawable="@drawable/notification_battery_progress"
-                tools:progress="92" />
-
-            <TextView
-                android:id="@+id/pod_right_label"
-                style="@style/PodInfoItemText.Notification"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                tools:text="92% · 5h 25m" />
-
-            <LinearLayout
-                android:layout_width="36dp"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:id="@+id/pod_right_charging"
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:layout_marginStart="2dp"
-                    android:tint="@color/notification_icon_tint"
-                    android:tintMode="src_in"
-                    android:src="@drawable/ic_baseline_power_24" />
-
-                <ImageView
-                    android:id="@+id/pod_right_ear"
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:layout_marginStart="2dp"
-                    android:tint="@color/notification_icon_tint"
-                    android:tintMode="src_in"
-                    android:src="@drawable/ic_baseline_hearing_24" />
-
-            </LinearLayout>
+            <ImageView
+                android:id="@+id/pod_right_ear"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginStart="2dp"
+                android:tint="@color/notification_icon_tint"
+                android:tintMode="src_in"
+                android:src="@drawable/ic_baseline_hearing_24" />
 
         </LinearLayout>
 
-    </LinearLayout>
+    </GridLayout>
 
 </FrameLayout>
