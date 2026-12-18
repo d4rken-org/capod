@@ -92,6 +92,12 @@ class GeneralSettings @Inject constructor(
         onErrorFallbackToDefault = true,
     )
 
+    /** Profiles that got the one-time notification about a needed link, see CompanionLinkReminder. */
+    val companionLinkRemindedProfiles = dataStore.createValue(
+        "core.companion_link.reminded", emptySet<ProfileId>(), json,
+        onErrorFallbackToDefault = true,
+    )
+
     val hideUnmatchedDevices = dataStore.createValue("ui.overview.unmatched.hidden", false)
 
     val hideEqualizerWhileOff = dataStore.createValue("ui.overview.equalizer.off.hidden", false)

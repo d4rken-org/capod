@@ -52,6 +52,7 @@ class CompanionLinkManager @Inject constructor(
     private val profilesRepo: DeviceProfilesRepo,
     private val gateway: CompanionDeviceGateway,
     private val conversationReaction: ConversationReaction,
+    private val notifications: CompanionLinkNotifications,
 ) {
 
     val isSupported: Boolean get() = gateway.isSupported
@@ -116,7 +117,10 @@ class CompanionLinkManager @Inject constructor(
             log(TAG, ERROR) { "Reading associations failed: ${e.asLog()}" }
             null
         }
-        if (read != null) associationsState.value = read
+        if (read != null) {
+            associationsState.value = read
+            if (gateway.linkGrantsAudioControl) cancelRemindersOfLinked(profiles, read)
+        }
         val associations = read ?: associationsState.value ?: return
 
         val plan = planCompanionSync(
@@ -128,6 +132,12 @@ class CompanionLinkManager @Inject constructor(
         // Without a fresh read nothing can be judged stale.
         val removed = apply(if (read != null) plan else plan.copy(remove = emptySet()))
         if (removed) refresh()
+    }
+
+    private fun cancelRemindersOfLinked(profiles: List<DeviceProfile>, associations: List<CompanionAssociation>) {
+        profiles
+            .filter { profile -> profile.canLink() && associations.any { it.address.equals(profile.address, ignoreCase = true) } }
+            .forEach { notifications.cancel(it.id) }
     }
 
     /** Returns whether an association was removed. */

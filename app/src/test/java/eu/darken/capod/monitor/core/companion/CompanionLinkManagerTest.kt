@@ -14,6 +14,7 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -155,6 +156,7 @@ class CompanionLinkManagerTest : BaseTest() {
         private val profiles = MutableStateFlow<List<DeviceProfile>>(emptyList())
         private val profilesStored = MutableStateFlow(true)
         private val pendingRestore = MutableStateFlow<String?>(null)
+        private val notifications = mockk<CompanionLinkNotifications>(relaxed = true)
 
         private fun TestScope.createAccess(scope: CoroutineScope = backgroundScope) = CompanionLinkManager(
             appScope = scope,
@@ -169,7 +171,25 @@ class CompanionLinkManagerTest : BaseTest() {
             conversationReaction = mockk<ConversationReaction>().also {
                 every { it.pendingVolumeRestore } returns pendingRestore
             },
+            notifications = notifications,
         )
+
+        @Test
+        fun `cancels the link reminder of a linked profile where the link grants audio control`() = runTest {
+            gateway.stored += CompanionAssociation(id = 1, address = ADDRESS)
+            val linked = needing()
+            profiles.value = listOf(linked, needing(address = OTHER_ADDRESS))
+
+            gateway.linkGrantsAudioControl = false
+            createAccess().start()
+            runCurrent()
+            verify(exactly = 0) { notifications.cancel(any()) }
+
+            gateway.linkGrantsAudioControl = true
+            createAccess().start()
+            runCurrent()
+            verify(exactly = 1) { notifications.cancel(linked.id) }
+        }
 
         @Test
         fun `does nothing when unsupported`() = runTest {
