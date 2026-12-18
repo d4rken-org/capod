@@ -163,7 +163,9 @@ class EqualizerScreenHostTest : BaseComposeRobolectricTest() {
         composeRule
             .onNodeWithText(context.getString(R.string.device_settings_equalizer_unavailable_description))
             .assertDoesNotExist()
-        composeRule.onNodeWithText(context.getString(R.string.upgrade_badge_label)).assertExists()
+        composeRule
+            .onNodeWithContentDescription(context.getString(R.string.upgrade_badge_chip_label), substring = true)
+            .assertExists()
         composeRule
             .onNodeWithText(
                 context.getString(
