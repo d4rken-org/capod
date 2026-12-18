@@ -892,10 +892,10 @@ class OverviewViewModelTest : BaseTest() {
         }
 
         @Test
-        fun `onSettingsPermissionResult retries permission recheck`() = runTest(testDispatcher) {
+        fun `resume rechecks permissions now and once more shortly after`() = runTest(testDispatcher) {
             val vm = createViewModel()
 
-            vm.onSettingsPermissionResult()
+            vm.onResumeRecheck()
             advanceUntilIdle()
 
             verify(exactly = 2) { permissionTool.recheck() }

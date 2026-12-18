@@ -422,7 +422,7 @@ class OverviewViewModel @Inject constructor(
         permissionTool.recheck()
     }
 
-    fun onSettingsPermissionResult() {
+    fun onResumeRecheck() {
         permissionTool.recheck()
 
         launch {

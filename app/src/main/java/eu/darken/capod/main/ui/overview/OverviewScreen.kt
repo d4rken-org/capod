@@ -29,10 +29,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
@@ -125,22 +122,17 @@ fun OverviewScreenHost(vm: OverviewViewModel = hiltViewModel()) {
         }
     }
 
-    // Permission handling
-    var awaitingPermission by rememberSaveable { mutableStateOf(false) }
-
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) {
         vm.onPermissionResult()
     }
 
-    // When returning from settings-based permissions
+    // Settings-based permissions return here, and a linked device's presence changes the battery
+    // optimization exemption while CAPod is in the background.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         vm.refreshCompanionLinks()
-        if (awaitingPermission) {
-            awaitingPermission = false
-            vm.onSettingsPermissionResult()
-        }
+        vm.onResumeRecheck()
     }
 
     // Handle permission request events
@@ -148,7 +140,6 @@ fun OverviewScreenHost(vm: OverviewViewModel = hiltViewModel()) {
         vm.requestPermissionEvent.collect { permission ->
             when (permission) {
                 Permission.IGNORE_BATTERY_OPTIMIZATION -> {
-                    awaitingPermission = true
                     context.startActivity(
                         Intent(
                             Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
@@ -158,7 +149,6 @@ fun OverviewScreenHost(vm: OverviewViewModel = hiltViewModel()) {
                 }
 
                 Permission.SYSTEM_ALERT_WINDOW -> {
-                    awaitingPermission = true
                     context.startActivity(
                         Intent(
                             Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
