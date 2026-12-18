@@ -143,6 +143,7 @@ internal fun NoiseControlCard(
                 onCheckedChange = { onAllowOffOptionChange(it) },
                 enabled = if (isPro) enabled else true,
                 requiresUpgrade = !isPro,
+                onUpgrade = onUpgrade,
             )
             HorizontalDivider(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),

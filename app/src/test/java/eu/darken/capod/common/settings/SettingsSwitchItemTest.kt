@@ -1,5 +1,6 @@
 package eu.darken.capod.common.settings
 
+import android.content.Context
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Notifications
 import androidx.compose.ui.semantics.Role
@@ -14,6 +15,8 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.test.core.app.ApplicationProvider
+import eu.darken.capod.R
 import eu.darken.capod.common.compose.PreviewWrapper
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
@@ -22,9 +25,21 @@ import testhelpers.compose.BaseComposeRobolectricTest
 
 class SettingsSwitchItemTest : BaseComposeRobolectricTest() {
 
-    private val changes = mutableListOf<Boolean>()
+    private val context: Context
+        get() = ApplicationProvider.getApplicationContext()
 
-    private fun setContent(checked: Boolean, enabled: Boolean = true) {
+    private val changes = mutableListOf<Boolean>()
+    private var upgradeClicks = 0
+
+    private val switchRole = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch)
+    private val buttonRole = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
+
+    private fun setContent(
+        checked: Boolean,
+        enabled: Boolean = true,
+        requiresUpgrade: Boolean = false,
+        withUpgradeHandler: Boolean = true,
+    ) {
         composeRule.setContent {
             PreviewWrapper {
                 SettingsSwitchItem(
@@ -34,6 +49,8 @@ class SettingsSwitchItemTest : BaseComposeRobolectricTest() {
                     checked = checked,
                     onCheckedChange = { changes += it },
                     enabled = enabled,
+                    requiresUpgrade = requiresUpgrade,
+                    onUpgrade = if (withUpgradeHandler) ({ upgradeClicks++ }) else null,
                 )
             }
         }
@@ -67,7 +84,6 @@ class SettingsSwitchItemTest : BaseComposeRobolectricTest() {
 
         composeRule.onAllNodes(isToggleable()).assertCountEquals(1)
 
-        val switchRole = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch)
         val row = isToggleable() and switchRole and
             hasText("Extra notification") and
             hasText("Shows a second notification")
@@ -85,5 +101,55 @@ class SettingsSwitchItemTest : BaseComposeRobolectricTest() {
         composeRule.runOnIdle {
             changes.shouldBeEmpty()
         }
+    }
+
+    @Test
+    fun `a locked row that is off is a button that opens the upgrade`() {
+        setContent(checked = false, requiresUpgrade = true)
+
+        composeRule.onAllNodes(isToggleable()).assertCountEquals(0)
+        composeRule.onNode(buttonRole and hasText("Extra notification")).performClick()
+
+        composeRule.runOnIdle {
+            upgradeClicks shouldBe 1
+            changes.shouldBeEmpty()
+        }
+    }
+
+    @Test
+    fun `a locked row that is off never turns on without an upgrade handler`() {
+        setContent(checked = false, requiresUpgrade = true, withUpgradeHandler = false)
+
+        composeRule.onNode(buttonRole and hasText("Extra notification")).performClick()
+
+        composeRule.runOnIdle {
+            changes.shouldBeEmpty()
+        }
+    }
+
+    @Test
+    fun `a locked row that is on stays a switch and turns off`() {
+        setContent(checked = true, requiresUpgrade = true)
+
+        composeRule.onNode(isToggleable() and switchRole).assertIsOn().performClick()
+
+        composeRule.runOnIdle {
+            changes shouldBe listOf(false)
+            upgradeClicks shouldBe 0
+        }
+    }
+
+    @Test
+    fun `TalkBack reads the title, then the upgrade badge, then the description`() {
+        setContent(checked = false, requiresUpgrade = true)
+
+        val row = composeRule.onNode(buttonRole, useUnmergedTree = true).fetchSemanticsNode()
+        val spoken = row.children.flatMap { child ->
+            child.config.getOrElse(SemanticsProperties.Text) { emptyList() }.map { it.text } +
+                child.config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() }
+        }
+        val badge = spoken.single { it.contains(context.getString(R.string.upgrade_badge_chip_label)) }
+
+        spoken shouldBe listOf("Extra notification", badge, "Shows a second notification")
     }
 }

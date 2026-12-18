@@ -425,7 +425,7 @@ class DeviceSettingsViewModel @Inject constructor(
     fun setListeningModeCycle(modeMask: Int) = sendProGated(AapCommand.SetListeningModeCycle(modeMask))
 
     fun setAllowOffOption(enabled: Boolean) = launch {
-        if (!upgradeRepo.isProForUi()) {
+        if (enabled && !upgradeRepo.isProForUi()) {
             navTo(Nav.Main.Upgrade())
             return@launch
         }

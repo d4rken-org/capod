@@ -5,6 +5,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.twotone.Notifications
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.SemanticsActions
@@ -15,6 +18,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
@@ -23,10 +27,12 @@ import eu.darken.capod.common.compose.PreviewWrapper
 import io.kotest.assertions.withClue
 import io.kotest.matchers.comparables.shouldBeGreaterThan
 import io.kotest.matchers.comparables.shouldBeGreaterThanOrEqualTo
+import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import org.junit.Test
 import org.robolectric.annotation.GraphicsMode
 import testhelpers.compose.BaseComposeRobolectricTest
+import kotlin.math.absoluteValue
 
 class SettingsBaseItemTest : BaseComposeRobolectricTest() {
 
@@ -136,13 +142,7 @@ class SettingsBaseItemTest : BaseComposeRobolectricTest() {
             )
         }
 
-        val layouts = mutableListOf<TextLayoutResult>()
-        composeRule.onNodeWithText(title, useUnmergedTree = true)
-            .fetchSemanticsNode()
-            .config[SemanticsActions.GetTextLayoutResult]
-            .action!!
-            .invoke(layouts)
-        val layout = layouts.single()
+        val layout = titleLayout(title)
         withClue("lines=${layout.lineCount} size=${layout.size} paragraphWidth=${layout.multiParagraph.width}") {
             layout.hasVisualOverflow shouldBe false
             layout.isLineEllipsized(layout.lineCount - 1) shouldBe false
@@ -152,5 +152,84 @@ class SettingsBaseItemTest : BaseComposeRobolectricTest() {
         val label = context.getString(R.string.upgrade_badge_chip_label)
         composeRule.onNodeWithText(label, useUnmergedTree = true).assertDoesNotExist()
         composeRule.onNodeWithContentDescription(label, substring = true).assertExists()
+    }
+
+    private fun titleLayout(title: String): TextLayoutResult {
+        val layouts = mutableListOf<TextLayoutResult>()
+        composeRule.onNodeWithText(title, useUnmergedTree = true)
+            .fetchSemanticsNode()
+            .config[SemanticsActions.GetTextLayoutResult]
+            .action!!
+            .invoke(layouts)
+        return layouts.single()
+    }
+
+    private fun DpRect.centerY() = (top + bottom) / 2
+
+    private fun assertCenteredOnFirstTitleLine(title: String) {
+        val layout = titleLayout(title)
+        val titleTop = composeRule.onNodeWithText(title, useUnmergedTree = true).getUnclippedBoundsInRoot().top
+        val firstLineCenter = with(composeRule.density) {
+            titleTop + ((layout.getLineTop(0) + layout.getLineBottom(0)) / 2).toDp()
+        }
+        val label = context.getString(R.string.upgrade_badge_chip_label)
+        val parts = mapOf(
+            "icon" to composeRule.onNodeWithTag(SettingsItemTags.ICON, useUnmergedTree = true),
+            "badge" to composeRule.onNodeWithContentDescription(label, substring = true, useUnmergedTree = true),
+            "switch" to composeRule.onNodeWithTag(SettingsItemTags.TRAILING, useUnmergedTree = true),
+        )
+        parts.forEach { (name, node) ->
+            withClue("$name vs first line center $firstLineCenter") {
+                (node.getUnclippedBoundsInRoot().centerY() - firstLineCenter).value.absoluteValue shouldBeLessThan 1f
+            }
+        }
+    }
+
+    private fun setLockedSwitchRow(title: String, fontScale: Float) = setContent(fontScale = fontScale) {
+        SettingsSwitchItem(
+            icon = Icons.TwoTone.Notifications,
+            title = title,
+            subtitle = "Description below the title",
+            checked = false,
+            onCheckedChange = {},
+            requiresUpgrade = true,
+        )
+    }
+
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Test
+    fun `icon, chip and switch center on the first line of a wrapped title`() {
+        val title = "Wiedergabe automatisch unterbrechen beim Herausnehmen"
+        setLockedSwitchRow(title, fontScale = 2f)
+
+        titleLayout(title).lineCount shouldBeGreaterThan 1
+        assertCenteredOnFirstTitleLine(title)
+    }
+
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Test
+    fun `icon, chip and switch center on a title line shorter than the icon`() {
+        val title = "Auto play"
+        setLockedSwitchRow(title, fontScale = 0.85f)
+
+        assertCenteredOnFirstTitleLine(title)
+    }
+
+    @Test
+    fun `the disabled reason only shows while the row is disabled`() {
+        var enabled by mutableStateOf(false)
+        setContent {
+            SettingsBaseItem(
+                icon = Icons.TwoTone.Notifications,
+                title = "Theme color",
+                disabledReason = "Material You picks the colors",
+                enabled = enabled,
+                onClick = {},
+            )
+        }
+
+        composeRule.onNodeWithText("Material You picks the colors", useUnmergedTree = true).assertExists()
+        enabled = true
+        composeRule.onNodeWithText("Material You picks the colors", useUnmergedTree = true).assertDoesNotExist()
     }
 }

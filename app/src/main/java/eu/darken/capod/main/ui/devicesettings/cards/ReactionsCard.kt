@@ -67,6 +67,7 @@ internal fun ReactionsCard(
     headGesturesSupported: Boolean = false,
     onHeadGesturesChange: (Boolean) -> Unit = {},
     onOpenIssueTracker: () -> Unit = {},
+    onUpgrade: () -> Unit = {},
 ) {
     val reactions = device.reactions
     val enabled = device.isAapReady
@@ -83,6 +84,7 @@ internal fun ReactionsCard(
                 checked = reactions.autoPlay,
                 onCheckedChange = onAutoPlayChange,
                 requiresUpgrade = !isPro,
+                onUpgrade = onUpgrade,
             )
             if (reactions.autoPlay) {
                 SettingsSwitchItem(
@@ -92,6 +94,7 @@ internal fun ReactionsCard(
                     checked = reactions.startMusicOnWear,
                     onCheckedChange = onStartMusicOnWearChange,
                     requiresUpgrade = !isPro,
+                    onUpgrade = onUpgrade,
                 )
             }
             SettingsSwitchItem(
@@ -101,6 +104,7 @@ internal fun ReactionsCard(
                 checked = reactions.autoPause,
                 onCheckedChange = onAutoPauseChange,
                 requiresUpgrade = !isPro,
+                onUpgrade = onUpgrade,
             )
             if (features.hasDualPods) {
                 val onePodModeActive = reactions.onePodMode ||
@@ -134,7 +138,10 @@ internal fun ReactionsCard(
             val showConversationAwareness = features.hasConversationAwareness && convAwareness != null
             val hasAnyAapReaction = showConversationAwareness || features.hasSleepDetection
             if (showConversationAwareness) {
-                SettingsCategoryHeader(text = stringResource(R.string.conversation_awareness_label))
+                SettingsCategoryHeader(
+                    text = stringResource(R.string.conversation_awareness_label),
+                    insideCard = true,
+                )
                 SettingsSwitchItem(
                     icon = Icons.TwoTone.Hearing,
                     title = stringResource(R.string.conversation_awareness_label),
@@ -184,6 +191,7 @@ internal fun ReactionsCard(
                     onCheckedChange = onSleepDetectionChange,
                     enabled = enabled,
                     requiresUpgrade = !isPro,
+                    onUpgrade = onUpgrade,
                 )
                 if (sleepDet.enabled) {
                     SettingsInfoBox(
@@ -207,6 +215,7 @@ internal fun ReactionsCard(
                 checked = reactions.headGestures,
                 isPro = isPro,
                 onCheckedChange = onHeadGesturesChange,
+                onUpgrade = onUpgrade,
             )
             ReactionsDivider()
         }
@@ -238,6 +247,7 @@ internal fun ReactionsCard(
                 checked = reactions.showPopUpOnCaseOpen,
                 onCheckedChange = onShowPopUpOnCaseOpenChange,
                 requiresUpgrade = !isPro,
+                onUpgrade = onUpgrade,
             )
         }
         SettingsSwitchItem(
@@ -247,6 +257,7 @@ internal fun ReactionsCard(
             checked = reactions.showPopUpOnConnection,
             onCheckedChange = onShowPopUpOnConnectionChange,
             requiresUpgrade = !isPro,
+            onUpgrade = onUpgrade,
         )
         val anyPopupEnabled = reactions.showPopUpOnCaseOpen || reactions.showPopUpOnConnection
         if (anyPopupEnabled) {
@@ -286,6 +297,7 @@ internal fun HeadGesturesSwitch(
     checked: Boolean,
     isPro: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    onUpgrade: () -> Unit = {},
 ) {
     SettingsSwitchItem(
         icon = Icons.TwoTone.Face,
@@ -294,6 +306,7 @@ internal fun HeadGesturesSwitch(
         checked = checked,
         onCheckedChange = onCheckedChange,
         requiresUpgrade = !isPro,
+        onUpgrade = onUpgrade,
     )
 }
 

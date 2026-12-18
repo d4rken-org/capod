@@ -67,6 +67,7 @@ internal fun BatteryCard(
     onCaseLowThresholdChange: (Int) -> Unit = {},
     onEstimateEnabledChange: (Boolean) -> Unit = {},
     onResetEstimate: () -> Unit = {},
+    onUpgrade: () -> Unit = {},
 ) {
     val chargeCap = device.dynamicEndOfCharge?.takeIf { features.hasDynamicEndOfCharge }
     // Per-profile controls (charge notification + estimate) apply to any live, profile-matched device.
@@ -118,6 +119,7 @@ internal fun BatteryCard(
                 checked = reactions.notifyWhenCharged,
                 onCheckedChange = onNotifyWhenChargedChange,
                 requiresUpgrade = !isPro,
+                onUpgrade = onUpgrade,
             )
             if (reactions.notifyWhenCharged) {
                 var thresholdValue by remember(reactions.chargedThreshold) {
@@ -152,6 +154,7 @@ internal fun BatteryCard(
                     checked = reactions.notifyWhenCaseLow,
                     onCheckedChange = onNotifyWhenCaseLowChange,
                     requiresUpgrade = !isPro,
+                    onUpgrade = onUpgrade,
                 )
                 if (reactions.notifyWhenCaseLow) {
                     var caseLowValue by remember(reactions.caseLowThreshold) {
