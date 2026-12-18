@@ -28,7 +28,7 @@ import eu.darken.capod.monitor.core.PodDevice
 import eu.darken.capod.monitor.core.battery.BatteryEstimate
 import eu.darken.capod.monitor.core.battery.BatteryEstimator
 import eu.darken.capod.monitor.core.battery.estimateFor
-import eu.darken.capod.monitor.core.companion.CompanionAudioAccess
+import eu.darken.capod.monitor.core.companion.CompanionLinkManager
 import eu.darken.capod.monitor.core.companion.LinkRequest
 import eu.darken.capod.monitor.core.podDeviceTierComparator
 import eu.darken.capod.monitor.core.worker.MonitorControl
@@ -71,7 +71,7 @@ class OverviewViewModel @Inject constructor(
     private val batteryEstimator: BatteryEstimator,
     private val timeSource: TimeSource,
     private val reviewTool: ReviewTool,
-    private val companionAudioAccess: CompanionAudioAccess,
+    private val companionLinkManager: CompanionLinkManager,
 ) : ViewModel4(dispatcherProvider) {
 
     val requestPermissionEvent = SingleEventFlow<Permission>()
@@ -88,7 +88,7 @@ class OverviewViewModel @Inject constructor(
 
     init {
         launch {
-            companionAudioAccess.linkFailures.collect { failure ->
+            companionLinkManager.linkFailures.collect { failure ->
                 if (failure.requestId == pendingLinkRequestId) events.tryEmit(Event.CompanionLinkFailed)
             }
         }
@@ -160,7 +160,7 @@ class OverviewViewModel @Inject constructor(
         // The review prompt is a nice-to-have: a failing review backend must never take the whole
         // overview down with it, so it falls back to "don't ask".
         reviewTool.state.catch { emit(ReviewTool.State()) },
-        companionAudioAccess.profilesMissingAssociation,
+        companionLinkManager.profilesMissingAssociation,
     ) { reactionsHintDismissed, hideUnmatched, hideEqualizerWhileOff, showTroubleshootSuggestion, batteryEstimates,
         effectiveMode, reviewState, companionLinkProfiles ->
         OverviewUiSettings(
@@ -502,7 +502,7 @@ class OverviewViewModel @Inject constructor(
         val address = profile.address ?: return
         log(TAG, INFO) { "linkCompanion(${profile.id})" }
         launch {
-            when (val request = companionAudioAccess.link(address)) {
+            when (val request = companionLinkManager.link(address)) {
                 is LinkRequest.Consent -> {
                 pendingLinkRequestId = request.requestId
                 requestCompanionLinkEvent.tryEmit(request)
@@ -514,16 +514,16 @@ class OverviewViewModel @Inject constructor(
     }
 
     fun isCompanionLinkCurrent(consent: LinkRequest.Consent): Boolean =
-        companionAudioAccess.isLinkActive(consent.requestId)
+        companionLinkManager.isLinkActive(consent.requestId)
 
     fun onCompanionLinkResult(launchFailed: Boolean) {
         if (launchFailed) events.tryEmit(Event.CompanionLinkFailed)
         val requestId = pendingLinkRequestId
-        if (requestId != null) companionAudioAccess.finishLink(requestId) else companionAudioAccess.refresh()
+        if (requestId != null) companionLinkManager.finishLink(requestId) else companionLinkManager.refresh()
     }
 
     fun refreshCompanionLinks() {
-        companionAudioAccess.refresh()
+        companionLinkManager.refresh()
     }
 
     fun setAncMode(device: PodDevice, mode: AapSetting.AncMode.Value) {

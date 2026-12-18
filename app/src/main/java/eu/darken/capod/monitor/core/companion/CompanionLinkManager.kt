@@ -48,7 +48,7 @@ import kotlin.time.Duration.Companion.seconds
  * [CapodCompanionService], and that binding gives the process audio control (CAPOD-29).
  */
 @Singleton
-class CompanionAudioAccess @Inject constructor(
+class CompanionLinkManager @Inject constructor(
     @AppScope private val appScope: CoroutineScope,
     private val dispatcherProvider: DispatcherProvider,
     private val profilesRepo: DeviceProfilesRepo,
@@ -248,7 +248,7 @@ class CompanionAudioAccess @Inject constructor(
     }
 
     companion object {
-        private val TAG = logTag("Monitor", "Companion", "AudioAccess")
+        private val TAG = logTag("Monitor", "Companion", "Link")
 
         /** The consent screen waits for CDM to find the device, which can take a while. */
         private val LINK_TIMEOUT = 60.seconds

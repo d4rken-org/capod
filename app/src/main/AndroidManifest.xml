@@ -50,7 +50,7 @@
         android:name="android.hardware.bluetooth_le"
         android:required="true" />
 
-    <!-- Companion device presence, see CompanionAudioAccess -->
+    <!-- Companion device presence, see CompanionLinkManager -->
     <uses-permission android:name="android.permission.REQUEST_OBSERVE_COMPANION_DEVICE_PRESENCE" />
     <uses-feature
         android:name="android.software.companion_device_setup"

@@ -32,7 +32,7 @@ import testhelpers.coroutine.TestDispatcherProvider
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-class CompanionAudioAccessTest : BaseTest() {
+class CompanionLinkManagerTest : BaseTest() {
 
     private fun profile(
         address: String? = ADDRESS,
@@ -153,7 +153,7 @@ class CompanionAudioAccessTest : BaseTest() {
         private val profilesStored = MutableStateFlow(true)
         private val pendingRestore = MutableStateFlow<String?>(null)
 
-        private fun TestScope.createAccess(scope: CoroutineScope = backgroundScope) = CompanionAudioAccess(
+        private fun TestScope.createAccess(scope: CoroutineScope = backgroundScope) = CompanionLinkManager(
             appScope = scope,
             dispatcherProvider = TestDispatcherProvider(UnconfinedTestDispatcher(testScheduler)),
             profilesRepo = mockk<DeviceProfilesRepo>().also {

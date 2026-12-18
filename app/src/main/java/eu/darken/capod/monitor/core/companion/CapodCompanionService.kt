@@ -5,7 +5,7 @@ import android.companion.DevicePresenceEvent
 import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 
-/** Bound by the system while an associated device is present, see [CompanionAudioAccess]. */
+/** Bound by the system while an associated device is present, see [CompanionLinkManager]. */
 class CapodCompanionService : CompanionDeviceService() {
 
     override fun onDevicePresenceEvent(event: DevicePresenceEvent) {
