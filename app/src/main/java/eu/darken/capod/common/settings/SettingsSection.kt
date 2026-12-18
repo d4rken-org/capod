@@ -27,7 +27,7 @@ fun SettingsSection(
     ) {
         Column {
             if (title != null) {
-                SettingsCategoryHeader(text = title, insideCard = true)
+                SettingsCategoryHeader(text = title, atCardTop = true)
             }
             content()
         }

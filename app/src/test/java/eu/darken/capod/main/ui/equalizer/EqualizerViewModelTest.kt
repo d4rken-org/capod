@@ -143,8 +143,6 @@ class EqualizerViewModelTest : BaseTest() {
 
         val vm = startedVm()
 
-        vm.setEnabled(false)
-        goesToUpgrade(vm.navEvents.first())
         vm.setLow(70)
         goesToUpgrade(vm.navEvents.first())
         vm.resetToNeutral()
@@ -153,6 +151,22 @@ class EqualizerViewModelTest : BaseTest() {
         coVerify(exactly = 0) { aapManager.sendCommand(any(), any(), any()) }
         // Nothing was applied, so the draft still mirrors what the device reported.
         vm.state.first().draft shouldBe eq(enabled = true, 60, 50, 40)
+    }
+
+    @Test
+    fun `a free user can turn the equalizer off but not back on`() = runVmTest {
+        setDevice(eq(enabled = true, 60, 50, 40))
+        every { upgradeInfoFlow.value.isPro } returns false
+
+        val vm = startedVm()
+
+        vm.setEnabled(false)
+        coVerify { aapManager.sendCommand(testProfileId, command(enabled = false, 60, 50, 40), SESSION) }
+        vm.state.first().draft shouldBe eq(enabled = false, 60, 50, 40)
+
+        vm.setEnabled(true)
+        goesToUpgrade(vm.navEvents.first())
+        coVerify(exactly = 0) { aapManager.sendCommand(any(), command(enabled = true, 60, 50, 40), any()) }
     }
 
     @Test

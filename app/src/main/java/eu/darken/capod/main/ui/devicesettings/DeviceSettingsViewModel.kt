@@ -440,7 +440,9 @@ class DeviceSettingsViewModel @Inject constructor(
             // Always send the cycle-mask update first — local state can diverge from the
             // device's actual mask since 0x1A is never echoed. Stripping OFF unconditionally
             // keeps the stem cycle consistent with the disabled capability.
-            val newMask = currentMask and OFF_BIT.inv()
+            val withoutOff = currentMask and OFF_BIT.inv()
+            // The cycle needs two modes; noise cancellation and transparency are what the AirPods fall back to.
+            val newMask = if (Integer.bitCount(withoutOff) < 2) withoutOff or NC_BIT or TRANSPARENCY_BIT else withoutOff
             sendInternal(AapCommand.SetListeningModeCycle(newMask))
             sendInternal(AapCommand.SetAllowOffOption(enabled = false))
         }
@@ -675,9 +677,9 @@ class DeviceSettingsViewModel @Inject constructor(
         navTo(Nav.Main.DeviceProfileCreation(profileId = profileId))
     }
 
-    fun launchUpgrade() {
+    fun launchUpgrade() = launch {
         log(TAG, INFO) { "launchUpgrade()" }
-        navTo(Nav.Main.Upgrade())
+        if (!upgradeRepo.isProForUi()) navTo(Nav.Main.Upgrade())
     }
 
     fun openIssueTracker() {
@@ -691,6 +693,8 @@ class DeviceSettingsViewModel @Inject constructor(
     companion object {
         private val TAG = logTag("DeviceSettings", "VM")
         private const val OFF_BIT = 0x01
+        private const val NC_BIT = 0x02
+        private const val TRANSPARENCY_BIT = 0x04
 
         // Apple's factory-default listening-mode cycle mask: ON | TRANSPARENCY | ADAPTIVE.
         // Used as a conservative fallback when disabling Allow Off and we don't have a

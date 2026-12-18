@@ -138,10 +138,7 @@ internal fun ReactionsCard(
             val showConversationAwareness = features.hasConversationAwareness && convAwareness != null
             val hasAnyAapReaction = showConversationAwareness || features.hasSleepDetection
             if (showConversationAwareness) {
-                SettingsCategoryHeader(
-                    text = stringResource(R.string.conversation_awareness_label),
-                    insideCard = true,
-                )
+                SettingsCategoryHeader(text = stringResource(R.string.conversation_awareness_label))
                 SettingsSwitchItem(
                     icon = Icons.TwoTone.Hearing,
                     title = stringResource(R.string.conversation_awareness_label),
@@ -182,7 +179,7 @@ internal fun ReactionsCard(
             if (features.hasSleepDetection) {
                 if (showConversationAwareness) ReactionsDivider()
                 val sleepDet = device.sleepDetection
-                    ?: AapSetting.SleepDetection(enabled = true)
+                    ?: AapSetting.SleepDetection(enabled = isPro)
                 SettingsSwitchItem(
                     icon = Icons.TwoTone.Nightlight,
                     title = stringResource(R.string.device_settings_sleep_detection_label),

@@ -26,6 +26,7 @@ fun SettingsSliderItem(
     onValueChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    disabledReason: String? = null,
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
     steps: Int = 0,
     enabled: Boolean = true,
@@ -37,7 +38,8 @@ fun SettingsSliderItem(
             icon = icon,
             title = title,
             subtitle = subtitle,
-            onClick = {},
+            disabledReason = disabledReason,
+            onClick = null,
             enabled = enabled,
         )
         Row(

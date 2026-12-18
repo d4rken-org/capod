@@ -25,6 +25,7 @@ import eu.darken.capod.monitor.core.companion.LinkRequest
 import eu.darken.capod.pods.core.apple.PodModel
 import eu.darken.capod.pods.core.apple.aap.AapConnectionManager
 import eu.darken.capod.pods.core.apple.aap.protocol.AapCommand
+import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 import eu.darken.capod.profiles.core.AppleDeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfilesRepo
@@ -544,6 +545,38 @@ class DeviceSettingsViewModelTest : BaseTest() {
             aapManager.sendCommand(testAddress, AapCommand.SetListeningModeCycle(0x0E))
             aapManager.sendCommand(testAddress, AapCommand.SetAllowOffOption(false))
         }
+    }
+
+    @Test
+    fun `setAllowOffOption(false) never leaves a single-mode listening cycle`() = runVmTest {
+        every { upgradeInfoFlow.value.isPro } returns false
+        coEvery { deviceMonitor.getDeviceForProfile(testAddress) } returns aapReadyEarDetectionDevice().also {
+            every { it.listeningModeCycle } returns AapSetting.ListeningModeCycle(modeMask = 0x03)
+        }
+
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+        vm.state.first()
+
+        vm.setAllowOffOption(false)
+
+        // Off + noise cancellation loses Off and gains transparency.
+        coVerify { aapManager.sendCommand(testAddress, AapCommand.SetListeningModeCycle(0x06)) }
+    }
+
+    @Test
+    fun `launchUpgrade opens the upgrade for a free user only`() = runVmTest {
+        every { upgradeInfoFlow.value.isPro } returns true
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+        vm.state.first()
+
+        vm.launchUpgrade()
+        withTimeoutOrNull(1_000) { vm.navEvents.first() }.shouldBeNull()
+
+        every { upgradeInfoFlow.value.isPro } returns false
+        vm.launchUpgrade()
+        vm.navEvents.first().shouldBeInstanceOf<NavEvent.GoTo>().destination shouldBe Nav.Main.Upgrade()
     }
 
     @Test

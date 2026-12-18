@@ -165,7 +165,7 @@ class EqualizerViewModel @Inject constructor(
 
     /**
      * Queues [transform] for the draft. Dropped while no equalizer is reported, otherwise
-     * Pro-gated when it runs.
+     * Pro-gated when it runs, except for turning the equalizer off.
      */
     private fun edit(transform: (AapSetting.CustomEq) -> AapSetting.CustomEq) {
         draftActions.trySend(DraftAction.Edit(transform))
@@ -177,11 +177,13 @@ class EqualizerViewModel @Inject constructor(
             log(TAG, WARN) { "applyEdit(): no equalizer reported, ignoring edit" }
             return
         }
-        if (!upgradeRepo.isProForUi()) {
+        val next = transform(current)
+        // Turning the equalizer off is always allowed; everything else needs Pro.
+        val onlyTurnsOff = current.enabled && next == current.copy(enabled = false)
+        if (!onlyTurnsOff && !upgradeRepo.isProForUi()) {
             navTo(Nav.Main.Upgrade())
             return
         }
-        val next = transform(current)
         if (next == current && undelivered != (draftSessionId to current)) {
             log(TAG) { "applyEdit(): $next is already applied" }
             return

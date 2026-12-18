@@ -44,7 +44,7 @@ internal object SettingsItemTags {
 @Composable
 fun SettingsBaseItem(
     title: String,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     iconPainter: Painter? = null,
@@ -59,15 +59,16 @@ fun SettingsBaseItem(
     disabledReason: String? = null,
     trailingContent: @Composable (() -> Unit)? = null,
 ) {
-    val interaction = if (checked != null) {
-        Modifier.toggleable(
+    val interaction = when {
+        checked != null -> Modifier.toggleable(
             value = checked,
             enabled = enabled,
             role = Role.Switch,
-            onValueChange = { onClick() },
+            onValueChange = { onClick?.invoke() },
         )
-    } else {
-        Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+
+        onClick != null -> Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+        else -> Modifier
     }
     Column(
         modifier = modifier

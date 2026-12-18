@@ -139,7 +139,7 @@ internal fun NoiseControlCard(
                 icon = Icons.TwoTone.DoNotDisturbOn,
                 title = stringResource(R.string.device_settings_allow_off_label),
                 subtitle = stringResource(R.string.device_settings_allow_off_description),
-                checked = device.allowOffOption?.enabled != false,
+                checked = device.allowOffOption?.enabled ?: isPro,
                 onCheckedChange = { onAllowOffOptionChange(it) },
                 enabled = if (isPro) enabled else true,
                 requiresUpgrade = !isPro,
@@ -230,15 +230,11 @@ private fun AdaptiveNoiseSlider(
     isAdaptiveMode: Boolean,
 ) {
     var sliderValue by remember(level) { mutableIntStateOf(level) }
-    val subtitleRes = if (isAdaptiveMode) {
-        R.string.device_settings_adaptive_noise_description
-    } else {
-        R.string.device_settings_adaptive_noise_requires_adaptive
-    }
     SettingsSliderItem(
         icon = Icons.TwoTone.GraphicEq,
         title = stringResource(R.string.device_settings_adaptive_noise_label),
-        subtitle = stringResource(subtitleRes),
+        subtitle = if (isAdaptiveMode) stringResource(R.string.device_settings_adaptive_noise_description) else null,
+        disabledReason = stringResource(R.string.device_settings_adaptive_noise_requires_adaptive).takeIf { !isAdaptiveMode },
         value = sliderValue.toFloat(),
         onValueChange = { sliderValue = it.toInt() },
         onValueChangeFinished = { onLevelChange(sliderValue) },

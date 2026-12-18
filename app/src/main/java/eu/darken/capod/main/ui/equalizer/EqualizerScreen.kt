@@ -216,6 +216,7 @@ fun EqualizerScreen(
                             onCheckedChange = onEnabledChange,
                             enabled = state.isAapReady,
                             requiresUpgrade = locked,
+                            onUpgrade = onUpgrade,
                         )
                     }
                 }

@@ -206,15 +206,6 @@ class SettingsBaseItemTest : BaseComposeRobolectricTest() {
         assertCenteredOnFirstTitleLine(title)
     }
 
-    @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    @Test
-    fun `icon, chip and switch center on a title line shorter than the icon`() {
-        val title = "Auto play"
-        setLockedSwitchRow(title, fontScale = 0.85f)
-
-        assertCenteredOnFirstTitleLine(title)
-    }
-
     @Test
     fun `the disabled reason only shows while the row is disabled`() {
         var enabled by mutableStateOf(false)

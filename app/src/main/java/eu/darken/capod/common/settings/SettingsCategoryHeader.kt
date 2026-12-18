@@ -16,10 +16,10 @@ fun SettingsCategoryHeader(
     text: String,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    insideCard: Boolean = false,
+    atCardTop: Boolean = false,
 ) {
     Column(
-        modifier = if (insideCard) {
+        modifier = if (atCardTop) {
             modifier.padding(horizontal = 16.dp, vertical = 12.dp)
         } else {
             modifier.padding(start = 16.dp, top = 24.dp, end = 16.dp, bottom = 8.dp)
