@@ -105,6 +105,8 @@ fun DualPodsCard(
     onDeviceSettings: (() -> Unit)? = null,
     onEditProfile: (() -> Unit)? = null,
     onLinkCompanion: (() -> Unit)? = null,
+    companionLinkRequiredForVolume: Boolean = false,
+    onDismissCompanionLink: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
 
@@ -211,7 +213,11 @@ fun DualPodsCard(
 
             if (onLinkCompanion != null) {
                 Spacer(modifier = Modifier.height(12.dp))
-                CompanionLinkBanner(onClick = onLinkCompanion)
+                CompanionLinkBanner(
+                    requiredForVolume = companionLinkRequiredForVolume,
+                    onClick = onLinkCompanion,
+                    onDismiss = onDismissCompanionLink,
+                )
             }
 
             if (isCollapsed) {

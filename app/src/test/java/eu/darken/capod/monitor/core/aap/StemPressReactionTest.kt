@@ -2,6 +2,7 @@ package eu.darken.capod.monitor.core.aap
 
 import android.view.KeyEvent
 import eu.darken.capod.common.MediaControl
+import eu.darken.capod.monitor.core.companion.CompanionLinkReminder
 import eu.darken.capod.common.VoiceAssistantLauncher
 import eu.darken.capod.pods.core.apple.PodModel
 import eu.darken.capod.pods.core.apple.aap.AapConnectionManager
@@ -32,6 +33,7 @@ class StemPressReactionTest : BaseTest() {
 
     private val addressA = "AA:AA:AA:AA:AA:AA"
     private val addressB = "BB:BB:BB:BB:BB:BB"
+    private val reminder = mockk<CompanionLinkReminder>(relaxed = true)
 
     private fun profile(address: String, stemActions: StemActionsConfig) = AppleDeviceProfile(
         label = "Test",
@@ -54,7 +56,7 @@ class StemPressReactionTest : BaseTest() {
             every { this@mockk.profiles } returns flowOf(profiles)
         }
         val mediaControl = mockk<MediaControl>(relaxed = true)
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true))
+        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder)
 
         val job = launch { reaction.monitor().collect {} }
 
@@ -81,7 +83,7 @@ class StemPressReactionTest : BaseTest() {
             )
         }
         val mediaControl = mockk<MediaControl>(relaxed = true)
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true))
+        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder)
 
         val job = launch { reaction.monitor().collect {} }
 
@@ -113,7 +115,7 @@ class StemPressReactionTest : BaseTest() {
             )
         }
         val mediaControl = mockk<MediaControl>(relaxed = true)
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true))
+        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder)
 
         val job = launch { reaction.monitor().collect {} }
 
@@ -149,7 +151,7 @@ class StemPressReactionTest : BaseTest() {
             )
         }
         val mediaControl = mockk<MediaControl>(relaxed = true)
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true))
+        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder)
         val job = launch { reaction.monitor().collect {} }
 
         events.emit(addressA to StemPressEvent(StemPressEvent.PressType.SINGLE, StemPressEvent.Bud.LEFT))
@@ -169,6 +171,76 @@ class StemPressReactionTest : BaseTest() {
     }
 
     @Test
+    fun `an ignored mute toggle asks the link reminder`() = runTest(UnconfinedTestDispatcher()) {
+        val events = MutableSharedFlow<Pair<String, StemPressEvent>>(extraBufferCapacity = 8)
+        val aapManager = mockk<AapConnectionManager>(relaxed = true) {
+            every { stemPressEvents } returns events
+        }
+        val profilesRepo = mockk<DeviceProfilesRepo>(relaxed = true) {
+            every { this@mockk.profiles } returns flowOf(
+                listOf<DeviceProfile>(
+                    profile(
+                        addressA,
+                        StemActionsConfig(
+                            leftSingle = StemAction.Stop,
+                            leftDouble = StemAction.FastForward,
+                            leftTriple = StemAction.Rewind,
+                            leftLong = StemAction.MuteToggle,
+                        ),
+                    )
+                )
+            )
+        }
+        val mediaControl = mockk<MediaControl>(relaxed = true) {
+            every { toggleMuteMusic() } returns false
+        }
+        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder)
+        val job = launch { reaction.monitor().collect {} }
+
+        events.emit(addressA to StemPressEvent(StemPressEvent.PressType.LONG, StemPressEvent.Bud.LEFT))
+        advanceUntilIdle()
+
+        verify(exactly = 1) { reminder.onAudioControlIgnored(addressA, any()) }
+
+        job.cancel()
+    }
+
+    @Test
+    fun `an applied mute toggle does not ask the link reminder`() = runTest(UnconfinedTestDispatcher()) {
+        val events = MutableSharedFlow<Pair<String, StemPressEvent>>(extraBufferCapacity = 8)
+        val aapManager = mockk<AapConnectionManager>(relaxed = true) {
+            every { stemPressEvents } returns events
+        }
+        val profilesRepo = mockk<DeviceProfilesRepo>(relaxed = true) {
+            every { this@mockk.profiles } returns flowOf(
+                listOf<DeviceProfile>(
+                    profile(
+                        addressA,
+                        StemActionsConfig(
+                            leftSingle = StemAction.Stop,
+                            leftDouble = StemAction.FastForward,
+                            leftTriple = StemAction.Rewind,
+                            leftLong = StemAction.MuteToggle,
+                        ),
+                    )
+                )
+            )
+        }
+        val mediaControl = mockk<MediaControl>(relaxed = true) {
+            every { toggleMuteMusic() } returns true
+        }
+        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder)
+        val job = launch { reaction.monitor().collect {} }
+
+        events.emit(addressA to StemPressEvent(StemPressEvent.PressType.LONG, StemPressEvent.Bud.LEFT))
+        advanceUntilIdle()
+
+        verify(exactly = 0) { reminder.onAudioControlIgnored(any(), any()) }
+
+        job.cancel()
+    }
+
+    @Test
     fun `VoiceAssistant launches the voice assistant without sending media keys`() = runTest(UnconfinedTestDispatcher()) {
         val events = MutableSharedFlow<Pair<String, StemPressEvent>>(extraBufferCapacity = 8)
         val aapManager = mockk<AapConnectionManager>(relaxed = true) {
@@ -183,7 +255,7 @@ class StemPressReactionTest : BaseTest() {
         }
         val mediaControl = mockk<MediaControl>(relaxed = true)
         val voiceAssistantLauncher = mockk<VoiceAssistantLauncher>(relaxed = true)
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, voiceAssistantLauncher)
+        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, voiceAssistantLauncher, reminder)
         val job = launch { reaction.monitor().collect {} }
 
         events.emit(addressA to StemPressEvent(StemPressEvent.PressType.LONG, StemPressEvent.Bud.RIGHT))
@@ -226,7 +298,7 @@ class StemPressReactionTest : BaseTest() {
             )
         }
         val mediaControl = mockk<MediaControl>(relaxed = true)
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true))
+        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder)
         val job = launch { reaction.monitor().collect {} }
 
         events.emit(addressA to StemPressEvent(StemPressEvent.PressType.SINGLE, StemPressEvent.Bud.LEFT))
@@ -263,7 +335,7 @@ class StemPressReactionTest : BaseTest() {
             )
         }
         val mediaControl = mockk<MediaControl>(relaxed = true)
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true))
+        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder)
         val job = launch { reaction.monitor().collect {} }
 
         events.emit(addressA to StemPressEvent(StemPressEvent.PressType.SINGLE, StemPressEvent.Bud.LEFT))
@@ -293,7 +365,7 @@ class StemPressReactionTest : BaseTest() {
             every { this@mockk.profiles } returns flowOf(listOf<DeviceProfile>(noCycleProfile))
         }
         val mediaControl = mockk<MediaControl>(relaxed = true)
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true))
+        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder)
         val job = launch { reaction.monitor().collect {} }
 
         events.emit(addressA to StemPressEvent(StemPressEvent.PressType.SINGLE, StemPressEvent.Bud.LEFT))

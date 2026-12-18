@@ -19,7 +19,8 @@ import eu.darken.capod.monitor.core.battery.BatteryDrainStore
 import eu.darken.capod.monitor.core.battery.BatteryEstimator
 import eu.darken.capod.monitor.core.battery.BatteryHealth
 import eu.darken.capod.monitor.core.battery.DrainProfile
-import eu.darken.capod.monitor.core.companion.CompanionAudioAccess
+import eu.darken.capod.monitor.core.companion.CompanionLinkManager
+import eu.darken.capod.monitor.core.companion.CompanionLinkPrompt
 import eu.darken.capod.monitor.core.companion.LinkRequest
 import eu.darken.capod.pods.core.apple.PodModel
 import eu.darken.capod.pods.core.apple.aap.AapConnectionManager
@@ -90,8 +91,8 @@ class DeviceSettingsViewModelTest : BaseTest() {
     private lateinit var upgradeInfoFlow: MutableStateFlow<UpgradeRepo.Info>
     private lateinit var connectedDevicesFlow: MutableStateFlow<List<BluetoothDevice2>>
     private lateinit var profilesFlow: MutableStateFlow<List<DeviceProfile>>
-    private lateinit var missingAssociationFlow: MutableStateFlow<List<AppleDeviceProfile>>
-    private lateinit var companionAudioAccess: CompanionAudioAccess
+    private lateinit var missingAssociationFlow: MutableStateFlow<List<CompanionLinkPrompt>>
+    private lateinit var companionLinkManager: CompanionLinkManager
     private lateinit var offRejectedFlow: kotlinx.coroutines.flow.MutableSharedFlow<BluetoothAddress>
 
     private fun mockBondedDevice(address: BluetoothAddress): BluetoothDevice2 = mockk {
@@ -101,8 +102,8 @@ class DeviceSettingsViewModelTest : BaseTest() {
     @BeforeEach
     fun setupCompanion() {
         missingAssociationFlow = MutableStateFlow(emptyList())
-        companionAudioAccess = mockk<CompanionAudioAccess>(relaxed = true).also {
-            every { it.profilesMissingAssociation } returns missingAssociationFlow
+        companionLinkManager = mockk<CompanionLinkManager>(relaxed = true).also {
+            every { it.missingLinks } returns missingAssociationFlow
             every { it.linkFailures } returns kotlinx.coroutines.flow.MutableSharedFlow()
         }
     }
@@ -185,7 +186,7 @@ class DeviceSettingsViewModelTest : BaseTest() {
         timeSource = timeSource,
         webpageTool = mockk(relaxed = true),
         callStateMonitor = mockk(relaxed = true),
-        companionAudioAccess = companionAudioAccess,
+        companionLinkManager = companionLinkManager,
     ).also { vm = it }
 
     private fun runVmTest(testBody: suspend TestScope.() -> Unit) = runTest(testDispatcher) {
@@ -926,9 +927,15 @@ class DeviceSettingsViewModelTest : BaseTest() {
         vm.initialize(testAddress)
         vm.state.first().needsCompanionLink shouldBe false
 
-        missingAssociationFlow.value = listOf(AppleDeviceProfile(id = testAddress, label = "Test", address = testAddress))
+        val profile = AppleDeviceProfile(id = testAddress, label = "Test", address = testAddress)
+        missingAssociationFlow.value = listOf(CompanionLinkPrompt(profile, requiredForVolume = false))
 
         vm.state.first().needsCompanionLink shouldBe true
+        vm.state.first().companionLinkRequiredForVolume shouldBe false
+
+        missingAssociationFlow.value = listOf(CompanionLinkPrompt(profile, requiredForVolume = true))
+
+        vm.state.first().companionLinkRequiredForVolume shouldBe true
     }
 
     @Test
@@ -941,9 +948,9 @@ class DeviceSettingsViewModelTest : BaseTest() {
         backgroundScope.launch { vm.requestCompanionLinkEvent.collect { consents.add(it) } }
         backgroundScope.launch { vm.events.collect { events.add(it) } }
 
-        coEvery { companionAudioAccess.link(testAddress) } returns LinkRequest.Consent(1, sender)
+        coEvery { companionLinkManager.link(testAddress) } returns LinkRequest.Consent(1, sender)
         vm.linkCompanion()
-        coEvery { companionAudioAccess.link(testAddress) } returns LinkRequest.Failed
+        coEvery { companionLinkManager.link(testAddress) } returns LinkRequest.Failed
         vm.linkCompanion()
         advanceUntilIdle()
 

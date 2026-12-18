@@ -42,18 +42,17 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * At targetSdk 37, Android 17's audio hardening (AOSP android17-release HardeningEnforcer) ignores mute
- * and volume writes from a foreground service without while-in-use, which a service started from the
- * background doesn't get. While an associated device is present the system binds
- * [CapodCompanionService], and that binding gives the process audio control (CAPOD-29).
+ * Links addressed Apple profiles' devices through CompanionDeviceManager and keeps presence observation in
+ * sync with the profiles (CAPOD-29, CAPOD-30). Bound service: [CapodCompanionService].
  */
 @Singleton
-class CompanionAudioAccess @Inject constructor(
+class CompanionLinkManager @Inject constructor(
     @AppScope private val appScope: CoroutineScope,
     private val dispatcherProvider: DispatcherProvider,
     private val profilesRepo: DeviceProfilesRepo,
     private val gateway: CompanionDeviceGateway,
     private val conversationReaction: ConversationReaction,
+    private val notifications: CompanionLinkNotifications,
 ) {
 
     val isSupported: Boolean get() = gateway.isSupported
@@ -72,26 +71,30 @@ class CompanionAudioAccess @Inject constructor(
     val linkFailures: Flow<LinkFailure> = _linkFailures
 
     /** Presence observation as requested by this process; absent means unknown. */
-    private val observing = mutableMapOf<Int, Boolean>()
+    private val observing = mutableMapOf<CompanionAssociation, Boolean>()
 
-    /** Addressed Apple profiles that use a mute or volume write but have no association yet. */
-    val profilesMissingAssociation: Flow<List<AppleDeviceProfile>> =
+    /** Addressed Apple profiles without an association yet. */
+    val missingLinks: Flow<List<CompanionLinkPrompt>> =
         if (!isSupported) {
             flowOf(emptyList())
         } else {
             combine(profilesRepo.profiles, associationsState) { profiles, associations ->
-                if (associations == null) emptyList() else profilesMissingAssociation(profiles, associations)
+                if (associations == null) {
+                    emptyList()
+                } else {
+                    findMissingLinks(profiles, associations, linkGrantsAudioControl = gateway.linkGrantsAudioControl)
+                }
             }.distinctUntilChanged()
         }
 
-    /** The platform (API 37) has no public association change listener, so callers request a re-read. */
+    /** The platform has no public association change listener, so callers request a re-read. */
     fun refresh() {
         refreshRequests.tryEmit(Unit)
     }
 
     fun start() {
         if (!isSupported) {
-            log(TAG) { "start(): CDM not supported or not needed on this API level" }
+            log(TAG) { "start(): CDM not supported on this device" }
             return
         }
         log(TAG) { "start()" }
@@ -114,7 +117,10 @@ class CompanionAudioAccess @Inject constructor(
             log(TAG, ERROR) { "Reading associations failed: ${e.asLog()}" }
             null
         }
-        if (read != null) associationsState.value = read
+        if (read != null) {
+            associationsState.value = read
+            if (gateway.linkGrantsAudioControl) cancelRemindersOfLinked(profiles, read)
+        }
         val associations = read ?: associationsState.value ?: return
 
         val plan = planCompanionSync(
@@ -128,41 +134,38 @@ class CompanionAudioAccess @Inject constructor(
         if (removed) refresh()
     }
 
+    private fun cancelRemindersOfLinked(profiles: List<DeviceProfile>, associations: List<CompanionAssociation>) {
+        profiles
+            .filter { profile -> profile.canLink() && associations.any { it.address.equals(profile.address, ignoreCase = true) } }
+            .forEach { notifications.cancel(it.id) }
+    }
+
     /** Returns whether an association was removed. */
     private fun apply(plan: CompanionSyncPlan): Boolean {
         var removed = false
-        plan.remove.forEach { id ->
-            log(TAG, INFO) { "Removing association $id, no profile uses its address anymore" }
+        plan.remove.forEach { association ->
+            log(TAG, INFO) { "Removing association ${association.id}, no profile uses its address anymore" }
             try {
-                gateway.stopObserving(id)
-                observing[id] = false
+                gateway.stopObserving(association)
+                observing[association] = false
             } catch (e: Exception) {
-                log(TAG, WARN) { "stopObserving($id) failed: ${e.asLog()}" }
+                log(TAG, WARN) { "stopObserving(${association.id}) failed: ${e.asLog()}" }
             }
             try {
-                gateway.disassociate(id)
-                observing.remove(id)
+                gateway.disassociate(association)
+                observing.remove(association)
                 removed = true
             } catch (e: Exception) {
-                log(TAG, ERROR) { "disassociate($id) failed: ${e.asLog()}" }
+                log(TAG, ERROR) { "disassociate(${association.id}) failed: ${e.asLog()}" }
             }
         }
-        plan.observe.filter { observing[it] != true }.forEach { id ->
+        plan.observe.filter { observing[it] != true }.forEach { association ->
             try {
-                gateway.startObserving(id)
-                observing[id] = true
-                log(TAG, INFO) { "Observing presence of association $id" }
+                gateway.startObserving(association)
+                observing[association] = true
+                log(TAG, INFO) { "Observing presence of association ${association.id}" }
             } catch (e: Exception) {
-                log(TAG, ERROR) { "startObserving($id) failed: ${e.asLog()}" }
-            }
-        }
-        plan.unobserve.filter { observing[it] != false }.forEach { id ->
-            try {
-                gateway.stopObserving(id)
-                observing[id] = false
-                log(TAG, INFO) { "Stopped observing association $id, its profile needs no audio control" }
-            } catch (e: Exception) {
-                log(TAG, WARN) { "stopObserving($id) failed: ${e.asLog()}" }
+                log(TAG, ERROR) { "startObserving(${association.id}) failed: ${e.asLog()}" }
             }
         }
         return removed
@@ -180,7 +183,7 @@ class CompanionAudioAccess @Inject constructor(
     suspend fun link(address: String): LinkRequest {
         val requestId = requestIds.incrementAndGet()
         if (!activeLink.compareAndSet(0, requestId)) {
-            log(TAG) { "link($address): a request is already pending" }
+            log(TAG) { "link(request=$requestId): a request is already pending" }
             return LinkRequest.Busy
         }
         var handedOut = false
@@ -191,12 +194,12 @@ class CompanionAudioAccess @Inject constructor(
                 appScope.launch {
                     delay(LINK_COMPLETION_TIMEOUT)
                     if (activeLink.compareAndSet(requestId, 0)) {
-                        log(TAG, WARN) { "link($address): no answer within $LINK_COMPLETION_TIMEOUT, releasing" }
+                        log(TAG, WARN) { "link(request=$requestId): no answer within $LINK_COMPLETION_TIMEOUT, releasing" }
                     }
                 }
                 LinkRequest.Consent(requestId, sender)
             } else {
-                log(TAG, WARN) { "link($address): no consent screen within $LINK_TIMEOUT" }
+                log(TAG, WARN) { "link(request=$requestId): no consent screen within $LINK_TIMEOUT" }
                 LinkRequest.Failed
             }
         } catch (e: CompanionAssociationException) {
@@ -217,7 +220,7 @@ class CompanionAudioAccess @Inject constructor(
 
     private suspend fun requestAssociation(address: String, requestId: Long): IntentSender {
         check(isSupported) { "CompanionDeviceManager not supported" }
-        log(TAG) { "requestAssociation($address, request=$requestId)" }
+        log(TAG) { "requestAssociation(request=$requestId)" }
         return suspendCancellableCoroutine { cont ->
             var delivered = false
             gateway.associate(address, object : CompanionDeviceGateway.Callback {
@@ -248,7 +251,7 @@ class CompanionAudioAccess @Inject constructor(
     }
 
     companion object {
-        private val TAG = logTag("Monitor", "Companion", "AudioAccess")
+        private val TAG = logTag("Monitor", "Companion", "Link")
 
         /** The consent screen waits for CDM to find the device, which can take a while. */
         private val LINK_TIMEOUT = 60.seconds
@@ -276,29 +279,39 @@ class CompanionAssociationException(
 ) : Exception("Companion association failed: $reason")
 
 data class CompanionSyncPlan(
-    val observe: Set<Int>,
-    val unobserve: Set<Int>,
-    val remove: Set<Int>,
+    val observe: Set<CompanionAssociation>,
+    val remove: Set<CompanionAssociation>,
 )
 
-internal fun DeviceProfile.needsAudioControlAssociation(): Boolean {
-    if (this !is AppleDeviceProfile || address.isNullOrBlank()) return false
-    return stemActions.uses(StemAction.MuteToggle) || conversationAction == ConversationAction.LOWER_VOLUME
-}
+/**
+ * A profile whose device is not linked yet. [requiredForVolume]: on this Android version the profile's
+ * mute or "Lower volume" only work while linked.
+ */
+data class CompanionLinkPrompt(
+    val profile: AppleDeviceProfile,
+    val requiredForVolume: Boolean,
+)
 
-internal fun profilesMissingAssociation(
+internal fun DeviceProfile.canLink(): Boolean = this is AppleDeviceProfile && !address.isNullOrBlank()
+
+internal fun AppleDeviceProfile.usesAudioControl(): Boolean =
+    stemActions.uses(StemAction.MuteToggle) || conversationAction == ConversationAction.LOWER_VOLUME
+
+internal fun findMissingLinks(
     profiles: List<DeviceProfile>,
     associations: List<CompanionAssociation>,
-): List<AppleDeviceProfile> = profiles
+    linkGrantsAudioControl: Boolean,
+): List<CompanionLinkPrompt> = profiles
+    .filter { it.canLink() }
     .filterIsInstance<AppleDeviceProfile>()
-    .filter { it.needsAudioControlAssociation() }
     .filter { profile -> associations.none { it.address.equals(profile.address, ignoreCase = true) } }
+    .map { CompanionLinkPrompt(it, requiredForVolume = linkGrantsAudioControl && it.usesAudioControl()) }
 
 /**
- * Associations matching a profile are kept, observed only while that profile needs audio control.
- * An empty profile list removes associations only when [emptyProfilesAreAuthoritative], i.e. the empty
- * list was actually stored (the user deleted the last profile), not read back from an unreadable store.
- * The association of [keepObserving] stays observed regardless, until its pending volume restore is done.
+ * Associations matching a profile are kept and observed, the others removed. An empty profile list
+ * removes associations only when [emptyProfilesAreAuthoritative], i.e. the empty list was actually
+ * stored (the user deleted the last profile), not read back from an unreadable store. The association
+ * of [keepObserving] stays observed regardless, until its pending volume restore is done.
  */
 internal fun planCompanionSync(
     profiles: List<DeviceProfile>,
@@ -306,19 +319,17 @@ internal fun planCompanionSync(
     emptyProfilesAreAuthoritative: Boolean = false,
     keepObserving: String? = null,
 ): CompanionSyncPlan {
-    val observe = mutableSetOf<Int>()
-    val unobserve = mutableSetOf<Int>()
-    val remove = mutableSetOf<Int>()
+    val observe = mutableSetOf<CompanionAssociation>()
+    val remove = mutableSetOf<CompanionAssociation>()
     associations.forEach { association ->
-        val matching = profiles.filter { it.address?.equals(association.address, ignoreCase = true) == true }
+        val matched = profiles.any { it.canLink() && it.address.equals(association.address, ignoreCase = true) }
         when {
             keepObserving != null && keepObserving.equals(association.address, ignoreCase = true) ->
-                observe.add(association.id)
+                observe.add(association)
 
-            matching.any { it.needsAudioControlAssociation() } -> observe.add(association.id)
-            matching.isNotEmpty() -> unobserve.add(association.id)
-            profiles.isNotEmpty() || emptyProfilesAreAuthoritative -> remove.add(association.id)
+            matched -> observe.add(association)
+            profiles.isNotEmpty() || emptyProfilesAreAuthoritative -> remove.add(association)
         }
     }
-    return CompanionSyncPlan(observe = observe, unobserve = unobserve, remove = remove)
+    return CompanionSyncPlan(observe = observe, remove = remove)
 }

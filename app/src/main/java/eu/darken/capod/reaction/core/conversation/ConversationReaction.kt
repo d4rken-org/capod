@@ -10,6 +10,7 @@ import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.flow.setupCommonEventHandlers
 import eu.darken.capod.monitor.core.DeviceMonitor
 import eu.darken.capod.monitor.core.PodDevice
+import eu.darken.capod.monitor.core.companion.CompanionLinkReminder
 import eu.darken.capod.monitor.core.primaryDevice
 import eu.darken.capod.pods.core.apple.aap.AapConnectionManager
 import eu.darken.capod.pods.core.apple.aap.AapPodState
@@ -79,6 +80,7 @@ class ConversationReaction @Inject constructor(
     private val mediaControl: MediaControl,
     @AppScope private val appScope: CoroutineScope,
     private val timeSource: TimeSource,
+    private val companionLinkReminder: CompanionLinkReminder,
 ) {
 
     private sealed interface Kind {
@@ -233,6 +235,11 @@ class ConversationReaction @Inject constructor(
                             // instead. A grant does not prove anything was attenuated: a player whose
                             // content is marked speech (podcasts) may pause instead of duck, and a
                             // player that never requested focus need not be attenuated at all.
+                            val prior = outcome.priorVolume
+                            companionLinkReminder.onAudioControlIgnored(address) {
+                                delay(LATE_WRITE_GRACE)
+                                mediaControl.currentMusicVolume() >= prior
+                            }
                             if (mediaControl.requestDuckFocus()) {
                                 val record = Active(
                                     nextId(),
@@ -527,6 +534,9 @@ class ConversationReaction @Inject constructor(
          * failure).
          */
         private val STALE_TIMEOUT = 5.minutes
+
+        /** How long a volume write may take to land before it counts as ignored for the link reminder. */
+        private val LATE_WRITE_GRACE = 2.seconds
 
         /**
          * Short fuse armed by a transitional [ConversationAwarenessEvent.HOLD] frame: the wind-down

@@ -555,8 +555,12 @@
     <string name="device_settings_open_cd">Open device settings</string>
     <string name="overview_card_missing_paired_device">This profile has no paired Bluetooth device.</string>
     <string name="overview_card_missing_paired_device_consequence">Without one, device settings and auto-connect aren\'t available.</string>
-    <string name="overview_card_companion_link">Link for background volume</string>
-    <string name="overview_card_companion_link_consequence">Link this device so CAPod can mute media and apply your chosen volume reduction while running in the background. Tap to link.</string>
+    <string name="overview_card_companion_link_title">Improve reliability</string>
+    <string name="overview_card_companion_link_body">Link your AirPods so Android lets CAPod start in the background and restarts it if the system closes it. Tap to link.</string>
+    <string name="overview_card_companion_link_body_volume">Link your AirPods so Android lets CAPod start in the background and restarts it if the system closes it. Tap to link. Without a link, Android 17 also blocks muting and volume changes while CAPod runs in the background.</string>
+    <string name="notification_channel_device_link_label">Device link</string>
+    <string name="device_link_notification_title">Link your AirPods</string>
+    <string name="device_link_notification_text">Android 17 blocked a mute or volume change for %1$s. Open CAPod and tap the link banner to fix it.</string>
     <string name="overview_reactions_hint_title">Reactions are per device</string>
     <string name="overview_reactions_hint_body">Auto-play, auto-pause and pop-ups are now configured per device. Tap the settings icon on a card while your headphones are connected.</string>
     <string name="review_app_review_action">Review</string>

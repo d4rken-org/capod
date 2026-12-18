@@ -574,7 +574,7 @@ internal fun monitorModeFlow(
                     log(tag, WARN) { "Main device address not set, staying alive while any is connected" }
                 }
 
-                state.knownAddresses.any { it in state.connectedAddresses } || state.hasAapSession -> {
+                state.wantsSession() -> {
                     log(tag) { "A device is connected, aborting any timeout." }
                 }
 
@@ -593,6 +593,15 @@ internal fun monitorModeFlow(
             }
         }
     }
+}
+
+/** Whether [this] calls for a running monitor session, see [monitorModeFlow]. */
+internal fun MonitorModeState.wantsSession(): Boolean = when (mode) {
+    MonitorMode.MANUAL -> false
+    MonitorMode.ALWAYS -> true
+    MonitorMode.AUTOMATIC -> (!hasProfiles && connectedAddresses.isNotEmpty()) ||
+            knownAddresses.any { it in connectedAddresses } ||
+            hasAapSession
 }
 
 internal fun buildMonitorModeState(

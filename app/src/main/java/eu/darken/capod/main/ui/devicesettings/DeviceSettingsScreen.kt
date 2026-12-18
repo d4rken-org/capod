@@ -480,6 +480,7 @@ fun DeviceSettingsScreen(
             if (device != null && state.needsCompanionLink) {
                 item("companion_link") {
                     CompanionLinkBanner(
+                        requiredForVolume = state.companionLinkRequiredForVolume,
                         onClick = onLinkCompanion,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     )

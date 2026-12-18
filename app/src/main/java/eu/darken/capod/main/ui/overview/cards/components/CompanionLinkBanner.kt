@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.VolumeUp
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -24,8 +26,10 @@ import eu.darken.capod.common.compose.PreviewWrapper
 
 @Composable
 fun CompanionLinkBanner(
+    requiredForVolume: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onDismiss: (() -> Unit)? = null,
 ) {
     Surface(
         onClick = onClick,
@@ -42,7 +46,7 @@ fun CompanionLinkBanner(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Outlined.VolumeUp,
+                    imageVector = Icons.Outlined.Link,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.tertiary,
                     modifier = Modifier
@@ -50,13 +54,32 @@ fun CompanionLinkBanner(
                         .size(20.dp),
                 )
                 Text(
-                    text = stringResource(R.string.overview_card_companion_link),
+                    text = stringResource(R.string.overview_card_companion_link_title),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f),
+                    modifier = Modifier.weight(1f),
                 )
+                if (onDismiss != null) {
+                    IconButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.size(32.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Close,
+                            contentDescription = stringResource(R.string.general_dismiss_action),
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
             }
             Text(
-                text = stringResource(R.string.overview_card_companion_link_consequence),
+                text = stringResource(
+                    if (requiredForVolume) {
+                        R.string.overview_card_companion_link_body_volume
+                    } else {
+                        R.string.overview_card_companion_link_body
+                    }
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                 modifier = Modifier.padding(top = 4.dp),
@@ -68,5 +91,11 @@ fun CompanionLinkBanner(
 @Preview2
 @Composable
 private fun CompanionLinkBannerPreview() = PreviewWrapper {
-    CompanionLinkBanner(onClick = {})
+    CompanionLinkBanner(requiredForVolume = false, onClick = {}, onDismiss = {})
+}
+
+@Preview2
+@Composable
+private fun CompanionLinkBannerVolumePreview() = PreviewWrapper {
+    CompanionLinkBanner(requiredForVolume = true, onClick = {})
 }

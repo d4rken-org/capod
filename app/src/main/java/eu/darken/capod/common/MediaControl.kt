@@ -258,13 +258,17 @@ class MediaControl @Inject constructor(
         )
     }
 
-    fun toggleMuteMusic() {
-        log(TAG, INFO) { "toggleMuteMusic()" }
+    /** Returns false when the mute state didn't change, i.e. the system ignored the toggle. */
+    fun toggleMuteMusic(): Boolean {
+        val before = audioManager.isStreamMute(AudioManager.STREAM_MUSIC)
         audioManager.adjustStreamVolume(
             AudioManager.STREAM_MUSIC,
             AudioManager.ADJUST_TOGGLE_MUTE,
             AudioManager.FLAG_SHOW_UI,
         )
+        val after = audioManager.isStreamMute(AudioManager.STREAM_MUSIC)
+        log(TAG, INFO) { "toggleMuteMusic(): muted $before -> $after" }
+        return before != after
     }
 
     /** Current STREAM_MUSIC volume index. Used to detect user-initiated volume changes after a duck. */
