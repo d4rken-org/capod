@@ -127,7 +127,12 @@ class CapodApp {
     private fun allowPermissionDialog() {
         repeat(MAX_ALLOW_TAPS) {
             val allow = device.wait(Until.findObject(PERMISSION_ALLOW), PERMISSION_SETTLE_MS) ?: return
-            click(allow)
+            // The dialog can close or redraw between finding the button and tapping it.
+            try {
+                click(allow)
+            } catch (e: StaleObjectException) {
+                return@repeat
+            }
             if (device.wait(Until.gone(PERMISSION_ALLOW), PERMISSION_SETTLE_MS)) return
         }
         throw AssertionError("The permission dialog stayed open after $MAX_ALLOW_TAPS taps on Allow")
