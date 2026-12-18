@@ -178,4 +178,31 @@ class MonitorModeStateTest : BaseTest() {
         )
         (auto == manual) shouldBe false
     }
+
+    private fun state(
+        mode: MonitorMode,
+        profiles: List<AppleDeviceProfile> = listOf(profileA),
+        connected: List<BluetoothAddress> = emptyList(),
+        aap: Map<BluetoothAddress, AapPodState> = emptyMap(),
+    ) = buildMonitorModeState(mode, profiles, connected.map { mockDevice(it) }, aap)
+
+    @Test
+    fun `wantsSession - ALWAYS always, MANUAL never`() {
+        state(MonitorMode.ALWAYS).wantsSession() shouldBe true
+        state(MonitorMode.MANUAL, connected = listOf(addressA)).wantsSession() shouldBe false
+    }
+
+    @Test
+    fun `wantsSession - AUTOMATIC only with a known device connected or an AAP session`() {
+        state(MonitorMode.AUTOMATIC).wantsSession() shouldBe false
+        state(MonitorMode.AUTOMATIC, connected = listOf(addressB)).wantsSession() shouldBe false
+        state(MonitorMode.AUTOMATIC, connected = listOf(addressA)).wantsSession() shouldBe true
+        state(MonitorMode.AUTOMATIC, aap = mapOf(addressA to aapStateA)).wantsSession() shouldBe true
+    }
+
+    @Test
+    fun `wantsSession - AUTOMATIC without profiles stays with any connected device`() {
+        state(MonitorMode.AUTOMATIC, profiles = emptyList(), connected = listOf(addressB)).wantsSession() shouldBe true
+        state(MonitorMode.AUTOMATIC, profiles = emptyList()).wantsSession() shouldBe false
+    }
 }

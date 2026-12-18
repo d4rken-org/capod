@@ -17,6 +17,7 @@ import eu.darken.capod.monitor.core.PodDevice
 import eu.darken.capod.monitor.core.battery.BatteryEstimate
 import eu.darken.capod.monitor.core.battery.BatteryEstimator
 import eu.darken.capod.monitor.core.companion.CompanionLinkManager
+import eu.darken.capod.monitor.core.companion.CompanionLinkPrompt
 import eu.darken.capod.monitor.core.companion.LinkFailure
 import eu.darken.capod.monitor.core.companion.LinkRequest
 import eu.darken.capod.monitor.core.worker.MonitorControl
@@ -82,9 +83,10 @@ class OverviewViewModelTest : BaseTest() {
     private lateinit var upgradeInfoFlow: MutableStateFlow<UpgradeRepo.Info>
     private lateinit var effectiveModeFlow: MutableStateFlow<MonitorMode>
     private lateinit var reviewStateFlow: MutableStateFlow<ReviewTool.State>
-    private lateinit var missingAssociationFlow: MutableStateFlow<List<AppleDeviceProfile>>
+    private lateinit var missingAssociationFlow: MutableStateFlow<List<CompanionLinkPrompt>>
     private lateinit var linkFailuresFlow: MutableSharedFlow<LinkFailure>
     private lateinit var fakeReactionsHintDismissed: FakeDataStoreValue<Boolean>
+    private lateinit var fakeCompanionLinkDismissed: FakeDataStoreValue<Set<String>>
     private lateinit var fakeHideUnmatchedDevices: FakeDataStoreValue<Boolean>
     private lateinit var fakeHideEqualizerWhileOff: FakeDataStoreValue<Boolean>
 
@@ -105,6 +107,7 @@ class OverviewViewModelTest : BaseTest() {
         effectiveModeFlow = MutableStateFlow(MonitorMode.AUTOMATIC)
         reviewStateFlow = MutableStateFlow(ReviewTool.State())
         fakeReactionsHintDismissed = FakeDataStoreValue(false)
+        fakeCompanionLinkDismissed = FakeDataStoreValue(emptySet())
         fakeHideUnmatchedDevices = FakeDataStoreValue(false)
         fakeHideEqualizerWhileOff = FakeDataStoreValue(false)
         Bugs.isDebug.value = false
@@ -124,6 +127,7 @@ class OverviewViewModelTest : BaseTest() {
 
         generalSettings = mockk<GeneralSettings>().also {
             every { it.reactionsHintDismissed } returns fakeReactionsHintDismissed.mock
+            every { it.companionLinkDismissedProfiles } returns fakeCompanionLinkDismissed.mock
             every { it.hideUnmatchedDevices } returns fakeHideUnmatchedDevices.mock
             every { it.hideEqualizerWhileOff } returns fakeHideEqualizerWhileOff.mock
         }
@@ -159,7 +163,7 @@ class OverviewViewModelTest : BaseTest() {
         missingAssociationFlow = MutableStateFlow(emptyList())
         linkFailuresFlow = MutableSharedFlow(extraBufferCapacity = 4)
         companionLinkManager = mockk<CompanionLinkManager>(relaxed = true).also {
-            every { it.profilesMissingAssociation } returns missingAssociationFlow
+            every { it.missingLinks } returns missingAssociationFlow
             every { it.linkFailures } returns linkFailuresFlow
         }
     }
@@ -1031,7 +1035,7 @@ class OverviewViewModelTest : BaseTest() {
         fun `suppressed by a visible companion link banner`() = runTest(testDispatcher) {
             quietOverview()
             val profile = profile() as AppleDeviceProfile
-            missingAssociationFlow.value = listOf(profile)
+            missingAssociationFlow.value = listOf(CompanionLinkPrompt(profile, requiredForVolume = false))
             val ble = mockk<BlePodSnapshot>(relaxed = true) { every { model } returns PodModel.AIRPODS_PRO3 }
             devicesFlow.value = listOf(PodDevice(profileId = profile.id, ble = ble, aap = null))
 
@@ -1043,7 +1047,7 @@ class OverviewViewModelTest : BaseTest() {
         @Test
         fun `not suppressed by a missing link of a profile without a card`() = runTest(testDispatcher) {
             quietOverview()
-            missingAssociationFlow.value = listOf(linkProfile)
+            missingAssociationFlow.value = listOf(CompanionLinkPrompt(linkProfile, requiredForVolume = false))
 
             val vm = createViewModel()
 
@@ -1115,11 +1119,34 @@ class OverviewViewModelTest : BaseTest() {
 
         @Test
         fun `profiles missing an association reach the state`() = runTest(testDispatcher) {
-            missingAssociationFlow.value = listOf(linkProfile)
+            missingAssociationFlow.value = listOf(CompanionLinkPrompt(linkProfile, requiredForVolume = false))
 
             val vm = createViewModel()
 
-            vm.state.first().companionLinkProfiles shouldBe listOf(linkProfile)
+            vm.state.first().companionLinkPrompts shouldBe listOf(CompanionLinkPrompt(linkProfile, requiredForVolume = false))
+        }
+
+        @Test
+        fun `a dismissed prompt is hidden unless the link is required for volume`() = runTest(testDispatcher) {
+            val volumeProfile = AppleDeviceProfile(label = "Volume", address = "AA:BB:CC:DD:EE:FF")
+            val volumePrompt = CompanionLinkPrompt(volumeProfile, requiredForVolume = true)
+            missingAssociationFlow.value = listOf(CompanionLinkPrompt(linkProfile, requiredForVolume = false), volumePrompt)
+            fakeCompanionLinkDismissed.value = setOf(linkProfile.id, volumeProfile.id)
+
+            val vm = createViewModel()
+
+            vm.state.first().companionLinkPrompts shouldBe listOf(volumePrompt)
+        }
+
+        @Test
+        fun `dismissing stores the profile and hides its prompt`() = runTest(testDispatcher) {
+            missingAssociationFlow.value = listOf(CompanionLinkPrompt(linkProfile, requiredForVolume = false))
+            val vm = createViewModel()
+
+            vm.dismissCompanionLink(linkProfile)
+
+            fakeCompanionLinkDismissed.value shouldBe setOf(linkProfile.id)
+            vm.state.first().companionLinkPrompts shouldBe emptyList()
         }
 
         @Test

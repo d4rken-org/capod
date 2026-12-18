@@ -208,8 +208,12 @@ class DeviceSettingsViewModel @Inject constructor(
                     device.model.batterySpec != null &&
                     device.hasSelectedPairedDevice,
             )
-        }.combine(companionLinkManager.profilesMissingAssociation) { state, missing ->
-            state.copy(needsCompanionLink = missing.any { it.id == profileId })
+        }.combine(companionLinkManager.missingLinks) { state, missing ->
+            val prompt = missing.firstOrNull { it.profile.id == profileId }
+            state.copy(
+                needsCompanionLink = prompt != null,
+                companionLinkRequiredForVolume = prompt?.requiredForVolume == true,
+            )
         }
     }.asLiveState()
 
@@ -246,8 +250,10 @@ class DeviceSettingsViewModel @Inject constructor(
         /** True when a runtime figure CAN be derived for this device (rated model, feature on) —
          * shows the "still determining" placeholder while [batteryHealth] is null. */
         val batteryHealthPending: Boolean = false,
-        /** The profile uses mute or lower volume, which on this Android version need a companion link. */
+        /** The profile's device is not linked through CompanionDeviceManager yet. */
         val needsCompanionLink: Boolean = false,
+        /** On this Android version, the profile's mute or "Lower volume" only work while linked. */
+        val companionLinkRequiredForVolume: Boolean = false,
     ) {
         val reactions: ReactionConfig get() = device?.reactions ?: ReactionConfig()
 

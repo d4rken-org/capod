@@ -202,6 +202,7 @@ fun OverviewScreenHost(vm: OverviewViewModel = hiltViewModel()) {
         snackbarHostState = snackbarHostState,
         onRequestPermission = { vm.requestPermission(it) },
         onLinkCompanion = { vm.linkCompanion(it) },
+        onDismissCompanionLink = { vm.dismissCompanionLink(it) },
         onBluetoothSettings = {
             try {
                 context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
@@ -238,6 +239,7 @@ fun OverviewScreen(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onRequestPermission: (Permission) -> Unit,
     onLinkCompanion: (DeviceProfile) -> Unit = {},
+    onDismissCompanionLink: (DeviceProfile) -> Unit = {},
     onBluetoothSettings: () -> Unit,
     onManageDevices: () -> Unit,
     onSettings: () -> Unit,
@@ -390,7 +392,7 @@ fun OverviewScreen(
                 ) { index, device ->
                     val isCollapsed = !state.isExpanded(device, index)
                     val isToggleable = state.isToggleable(device, index)
-                    val linkProfile = state.companionLinkProfileFor(device)
+                    val linkPrompt = state.companionLinkPromptFor(device)
                     PodDeviceCard(
                         device = device,
                         isPro = state.upgradeInfo.isPro,
@@ -407,7 +409,11 @@ fun OverviewScreen(
                         onEditProfile = { onEditProfile(device) },
                         onEqualizer = { onEqualizer(device) },
                         showEqualizerWhileOff = !state.hideEqualizerWhileOff,
-                        onLinkCompanion = linkProfile?.let { profile -> { onLinkCompanion(profile) } },
+                        onLinkCompanion = linkPrompt?.let { prompt -> { onLinkCompanion(prompt.profile) } },
+                        companionLinkRequiredForVolume = linkPrompt?.requiredForVolume == true,
+                        onDismissCompanionLink = linkPrompt
+                            ?.takeIf { !it.requiredForVolume }
+                            ?.let { prompt -> { onDismissCompanionLink(prompt.profile) } },
                     )
                 }
 
@@ -484,6 +490,8 @@ private fun PodDeviceCard(
     onEqualizer: (() -> Unit)? = null,
     showEqualizerWhileOff: Boolean = true,
     onLinkCompanion: (() -> Unit)? = null,
+    companionLinkRequiredForVolume: Boolean = false,
+    onDismissCompanionLink: (() -> Unit)? = null,
 ) {
     when {
         device.hasDualPods -> DualPodsCard(
@@ -498,6 +506,8 @@ private fun PodDeviceCard(
             onEqualizer = onEqualizer,
             showEqualizerWhileOff = showEqualizerWhileOff,
             onLinkCompanion = onLinkCompanion,
+            companionLinkRequiredForVolume = companionLinkRequiredForVolume,
+            onDismissCompanionLink = onDismissCompanionLink,
         )
         device.model != PodModel.UNKNOWN -> SinglePodsCard(
             device = device, isPro = isPro, showDebug = showDebug, now = now,
@@ -511,6 +521,8 @@ private fun PodDeviceCard(
             onEqualizer = onEqualizer,
             showEqualizerWhileOff = showEqualizerWhileOff,
             onLinkCompanion = onLinkCompanion,
+            companionLinkRequiredForVolume = companionLinkRequiredForVolume,
+            onDismissCompanionLink = onDismissCompanionLink,
         )
         else -> UnknownPodDeviceCard(device = device, showDebug = showDebug)
     }

@@ -150,6 +150,17 @@ class DataStoreValueSerializationTest : BaseTest() {
     }
 
     @Test
+    fun `string set round-trip - dismissed companion link profiles`() = runTest2 {
+        val ds = createDataStore()
+        val pref = ds.createValue("dismissed", emptySet<String>(), json, onErrorFallbackToDefault = true)
+
+        pref.value() shouldBe emptySet()
+
+        pref.update { it + "profile-1" + "profile-2" }
+        pref.value() shouldBe setOf("profile-1", "profile-2")
+    }
+
+    @Test
     fun `enum round-trip - ThemeStyle`() = runTest2 {
         val ds = createDataStore()
         val pref = ds.createValue("style", ThemeStyle.DEFAULT, json)

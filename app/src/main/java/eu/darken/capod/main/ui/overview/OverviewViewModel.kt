@@ -29,6 +29,7 @@ import eu.darken.capod.monitor.core.battery.BatteryEstimate
 import eu.darken.capod.monitor.core.battery.BatteryEstimator
 import eu.darken.capod.monitor.core.battery.estimateFor
 import eu.darken.capod.monitor.core.companion.CompanionLinkManager
+import eu.darken.capod.monitor.core.companion.CompanionLinkPrompt
 import eu.darken.capod.monitor.core.companion.LinkRequest
 import eu.darken.capod.monitor.core.podDeviceTierComparator
 import eu.darken.capod.monitor.core.worker.MonitorControl
@@ -118,7 +119,7 @@ class OverviewViewModel @Inject constructor(
         val batteryEstimates: Map<String, BatteryEstimate>,
         val effectiveMode: MonitorMode,
         val reviewState: ReviewTool.State,
-        val companionLinkProfiles: List<DeviceProfile>,
+        val companionLinkPrompts: List<CompanionLinkPrompt>,
     )
 
     /**
@@ -150,6 +151,14 @@ class OverviewViewModel @Inject constructor(
         .onStart { emit(false) }
         .distinctUntilChanged()
 
+    /** A prompt the user dismissed stays hidden, unless the profile's volume features need the link. */
+    private val companionLinkPrompts = combineFlows(
+        companionLinkManager.missingLinks,
+        generalSettings.companionLinkDismissedProfiles.flow,
+    ) { prompts, dismissed ->
+        prompts.filter { it.requiredForVolume || it.profile.id !in dismissed }
+    }
+
     private val overviewUiSettings = combine(
         generalSettings.reactionsHintDismissed.flow,
         generalSettings.hideUnmatchedDevices.flow,
@@ -160,9 +169,9 @@ class OverviewViewModel @Inject constructor(
         // The review prompt is a nice-to-have: a failing review backend must never take the whole
         // overview down with it, so it falls back to "don't ask".
         reviewTool.state.catch { emit(ReviewTool.State()) },
-        companionLinkManager.profilesMissingAssociation,
+        companionLinkPrompts,
     ) { reactionsHintDismissed, hideUnmatched, hideEqualizerWhileOff, showTroubleshootSuggestion, batteryEstimates,
-        effectiveMode, reviewState, companionLinkProfiles ->
+        effectiveMode, reviewState, companionLinkPrompts ->
         OverviewUiSettings(
             reactionsHintDismissed = reactionsHintDismissed,
             hideUnmatchedDevices = hideUnmatched,
@@ -171,7 +180,7 @@ class OverviewViewModel @Inject constructor(
             batteryEstimates = batteryEstimates,
             effectiveMode = effectiveMode,
             reviewState = reviewState,
-            companionLinkProfiles = companionLinkProfiles,
+            companionLinkPrompts = companionLinkPrompts,
         )
     }
 
@@ -264,7 +273,7 @@ class OverviewViewModel @Inject constructor(
             hideEqualizerWhileOff = uiSettings.hideEqualizerWhileOff,
             showTroubleshootSuggestion = uiSettings.showTroubleshootSuggestion,
             batteryEstimates = uiSettings.batteryEstimates,
-            companionLinkProfiles = uiSettings.companionLinkProfiles,
+            companionLinkPrompts = uiSettings.companionLinkPrompts,
         )
 
         // Asking for a review is the lowest priority thing the overview can say: it only appears on
@@ -298,7 +307,7 @@ class OverviewViewModel @Inject constructor(
         val showTroubleshootSuggestion: Boolean = false,
         val batteryEstimates: Map<String, BatteryEstimate> = emptyMap(),
         val showReviewCard: Boolean = false,
-        val companionLinkProfiles: List<DeviceProfile> = emptyList(),
+        val companionLinkPrompts: List<CompanionLinkPrompt> = emptyList(),
     ) {
         val isScanBlocked: Boolean get() = permissions.any { it.isScanBlocking }
 
@@ -338,12 +347,12 @@ class OverviewViewModel @Inject constructor(
             }
 
         /** The profile to link from [device]'s card; only the dual and single pod cards show the banner. */
-        fun companionLinkProfileFor(device: PodDevice): DeviceProfile? =
-            companionLinkProfiles.firstOrNull { it.id == device.profileId }
+        fun companionLinkPromptFor(device: PodDevice): CompanionLinkPrompt? =
+            companionLinkPrompts.firstOrNull { it.profile.id == device.profileId }
                 ?.takeIf { device.hasDualPods || device.model != PodModel.UNKNOWN }
 
         val showsCompanionLinkBanner: Boolean
-            get() = !isScanBlocked && isBluetoothEnabled && visibleProfiledDevices.any { companionLinkProfileFor(it) != null }
+            get() = !isScanBlocked && isBluetoothEnabled && visibleProfiledDevices.any { companionLinkPromptFor(it) != null }
 
         /** Number of distinct profiles whose cards are hidden by the free limit. */
         val hiddenProfiledDeviceCount: Int
@@ -510,6 +519,13 @@ class OverviewViewModel @Inject constructor(
                 LinkRequest.Failed -> events.tryEmit(Event.CompanionLinkFailed)
                 LinkRequest.Busy, LinkRequest.Cancelled -> Unit
             }
+        }
+    }
+
+    fun dismissCompanionLink(profile: DeviceProfile) {
+        log(TAG, INFO) { "dismissCompanionLink(${profile.id})" }
+        launch {
+            generalSettings.companionLinkDismissedProfiles.update { it + profile.id }
         }
     }
 

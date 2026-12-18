@@ -19,6 +19,7 @@ import eu.darken.capod.common.theming.ThemeStyle
 import eu.darken.capod.pods.core.apple.PodModel
 import eu.darken.capod.pods.core.apple.ble.protocol.IdentityResolvingKey
 import eu.darken.capod.pods.core.apple.ble.protocol.ProximityEncryptionKey
+import eu.darken.capod.profiles.core.ProfileId
 import kotlinx.serialization.builtins.nullable
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
@@ -84,6 +85,12 @@ class GeneralSettings @Inject constructor(
     val isOnboardingDone = dataStore.createValue("core.onboarding.done", false)
 
     val reactionsHintDismissed = dataStore.createValue("ui.hint.reactions_per_device.dismissed", false)
+
+    /** Profiles whose dashboard link banner was dismissed, see CompanionLinkManager. */
+    val companionLinkDismissedProfiles = dataStore.createValue(
+        "ui.overview.companion_link.dismissed", emptySet<ProfileId>(), json,
+        onErrorFallbackToDefault = true,
+    )
 
     val hideUnmatchedDevices = dataStore.createValue("ui.overview.unmatched.hidden", false)
 

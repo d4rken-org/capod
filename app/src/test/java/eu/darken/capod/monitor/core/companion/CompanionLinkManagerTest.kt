@@ -52,96 +52,99 @@ class CompanionLinkManagerTest : BaseTest() {
     inner class Requirement {
 
         @Test
-        fun `mute toggle on any stem slot needs the association`() {
+        fun `mute toggle on any stem slot uses audio control`() {
             profile(stemActions = StemActionsConfig(rightLong = StemAction.MuteToggle))
-                .needsAudioControlAssociation() shouldBe true
+                .usesAudioControl() shouldBe true
             profile(stemActions = StemActionsConfig(leftDouble = StemAction.MuteToggle))
-                .needsAudioControlAssociation() shouldBe true
+                .usesAudioControl() shouldBe true
         }
 
         @Test
-        fun `lower volume on speech needs the association`() {
-            needing().needsAudioControlAssociation() shouldBe true
+        fun `lower volume on speech uses audio control`() {
+            needing().usesAudioControl() shouldBe true
         }
 
         @Test
-        fun `volume up and down and pause on speech do not need it`() {
+        fun `volume up and down and pause on speech do not use audio control`() {
             profile(
                 stemActions = StemActionsConfig(leftSingle = StemAction.VolumeUp, rightSingle = StemAction.VolumeDown),
                 conversationAction = ConversationAction.PAUSE,
-            ).needsAudioControlAssociation() shouldBe false
+            ).usesAudioControl() shouldBe false
         }
 
         @Test
-        fun `a profile without address never needs it`() {
-            needing().copy(address = null).needsAudioControlAssociation() shouldBe false
-            needing().copy(address = " ").needsAudioControlAssociation() shouldBe false
+        fun `every addressed profile can link, one without address cannot`() {
+            profile().canLink() shouldBe true
+            profile(address = null).canLink() shouldBe false
+            profile(address = " ").canLink() shouldBe false
         }
 
         @Test
         fun `an associated profile is not reported as missing, matched case-insensitively`() {
-            val associated = needing()
-            val other = needing(address = OTHER_ADDRESS)
+            val associated = profile()
+            val other = profile(address = OTHER_ADDRESS)
 
-            profilesMissingAssociation(
-                profiles = listOf(associated, other),
+            findMissingLinks(
+                profiles = listOf(associated, other, profile(address = null)),
                 associations = listOf(CompanionAssociation(id = 1, address = ADDRESS.lowercase())),
-            ) shouldContainExactly listOf(other)
+                linkGrantsAudioControl = false,
+            ) shouldContainExactly listOf(CompanionLinkPrompt(other, requiredForVolume = false))
+        }
 
-            profilesMissingAssociation(listOf(associated), emptyList()) shouldContainExactly listOf(associated)
+        @Test
+        fun `the link is required for volume only where it grants audio control and the profile uses it`() {
+            val plain = profile()
+            val volume = needing(address = OTHER_ADDRESS)
+
+            findMissingLinks(listOf(plain, volume), emptyList(), linkGrantsAudioControl = true) shouldContainExactly listOf(
+                CompanionLinkPrompt(plain, requiredForVolume = false),
+                CompanionLinkPrompt(volume, requiredForVolume = true),
+            )
+            findMissingLinks(listOf(volume), emptyList(), linkGrantsAudioControl = false) shouldContainExactly listOf(
+                CompanionLinkPrompt(volume, requiredForVolume = false),
+            )
         }
     }
 
     @Nested
     inner class Plan {
 
-        @Test
-        fun `observes associations whose profile needs audio control and removes stale ones`() {
-            planCompanionSync(
-                profiles = listOf(needing()),
-                associations = listOf(
-                    CompanionAssociation(id = 1, address = ADDRESS.lowercase()),
-                    CompanionAssociation(id = 2, address = OTHER_ADDRESS),
-                    CompanionAssociation(id = 3, address = null),
-                ),
-            ) shouldBe CompanionSyncPlan(observe = setOf(1), unobserve = emptySet(), remove = setOf(2, 3))
-        }
+        private val first = CompanionAssociation(id = 1, address = ADDRESS.lowercase())
+        private val second = CompanionAssociation(id = 2, address = OTHER_ADDRESS)
+        private val addressless = CompanionAssociation(id = 3, address = null)
 
         @Test
-        fun `keeps but stops observing an association whose profile needs no audio control`() {
+        fun `observes associations matching a profile and removes stale ones`() {
             planCompanionSync(
                 profiles = listOf(profile()),
-                associations = listOf(CompanionAssociation(id = 1, address = ADDRESS)),
-            ) shouldBe CompanionSyncPlan(observe = emptySet(), unobserve = setOf(1), remove = emptySet())
+                associations = listOf(first, second, addressless),
+            ) shouldBe CompanionSyncPlan(observe = setOf(first), remove = setOf(second, addressless))
         }
 
         @Test
-        fun `a pending volume restore keeps its association observed`() {
+        fun `a pending volume restore keeps its association observed without a profile`() {
             planCompanionSync(
                 profiles = listOf(profile(address = OTHER_ADDRESS)),
-                associations = listOf(
-                    CompanionAssociation(id = 1, address = ADDRESS),
-                    CompanionAssociation(id = 2, address = OTHER_ADDRESS),
-                ),
+                associations = listOf(first, second),
                 keepObserving = ADDRESS.lowercase(),
-            ) shouldBe CompanionSyncPlan(observe = setOf(1), unobserve = setOf(2), remove = emptySet())
+            ) shouldBe CompanionSyncPlan(observe = setOf(first, second), remove = emptySet())
         }
 
         @Test
         fun `an empty profile list removes only when authoritative`() {
             planCompanionSync(
                 profiles = emptyList(),
-                associations = listOf(CompanionAssociation(id = 1, address = ADDRESS)),
+                associations = listOf(first),
                 emptyProfilesAreAuthoritative = true,
-            ) shouldBe CompanionSyncPlan(observe = emptySet(), unobserve = emptySet(), remove = setOf(1))
+            ) shouldBe CompanionSyncPlan(observe = emptySet(), remove = setOf(first))
         }
 
         @Test
         fun `an empty profile list removes nothing`() {
             planCompanionSync(
                 profiles = emptyList(),
-                associations = listOf(CompanionAssociation(id = 1, address = ADDRESS)),
-            ) shouldBe CompanionSyncPlan(observe = emptySet(), unobserve = emptySet(), remove = emptySet())
+                associations = listOf(first),
+            ) shouldBe CompanionSyncPlan(observe = emptySet(), remove = emptySet())
         }
     }
 
@@ -179,7 +182,7 @@ class CompanionLinkManagerTest : BaseTest() {
             runCurrent()
 
             gateway.calls shouldBe emptyList()
-            access.profilesMissingAssociation.first() shouldBe emptyList()
+            access.missingLinks.first() shouldBe emptyList()
         }
 
         @Test
@@ -225,21 +228,33 @@ class CompanionLinkManagerTest : BaseTest() {
         }
 
         @Test
-        fun `stops observing only after a pending volume restore finished`() = runTest {
+        fun `removes a deleted profile's association only after its pending volume restore finished`() = runTest {
             gateway.stored += CompanionAssociation(id = 1, address = ADDRESS)
             profiles.value = listOf(needing())
             createAccess().start()
             runCurrent()
 
             pendingRestore.value = ADDRESS.lowercase()
-            profiles.value = listOf(profile())
+            profiles.value = listOf(profile(address = OTHER_ADDRESS))
             runCurrent()
             gateway.calls shouldBe listOf("observe 1")
 
             pendingRestore.value = null
             runCurrent()
-            gateway.calls shouldBe listOf("observe 1", "unobserve 1")
+            gateway.calls shouldBe listOf("observe 1", "unobserve 1", "disassociate 1")
         }
+
+        @Test
+        fun `observes an association of a profile without volume features`() = runTest {
+            gateway.stored += CompanionAssociation(id = 1, address = ADDRESS)
+            profiles.value = listOf(profile())
+
+            createAccess().start()
+            runCurrent()
+
+            gateway.calls shouldBe listOf("observe 1")
+        }
+
 
         @Test
         fun `an unreadable profile store keeps every association`() = runTest {
@@ -267,7 +282,7 @@ class CompanionLinkManagerTest : BaseTest() {
             runCurrent()
 
             gateway.calls shouldBe listOf("observe 1")
-            access.profilesMissingAssociation.first() shouldBe listOf(moved)
+            access.missingLinks.first() shouldBe listOf(CompanionLinkPrompt(moved, requiredForVolume = false))
         }
 
         @Test
@@ -278,7 +293,7 @@ class CompanionLinkManagerTest : BaseTest() {
             val access = createAccess()
             access.start()
             val missing = mutableListOf<List<AppleDeviceProfile>>()
-            backgroundScope.launch { access.profilesMissingAssociation.collect { missing.add(it) } }
+            backgroundScope.launch { access.missingLinks.collect { prompts -> missing.add(prompts.map { it.profile }) } }
             runCurrent()
 
             missing shouldBe listOf(emptyList())
@@ -460,6 +475,7 @@ class CompanionLinkManagerTest : BaseTest() {
 
     private class FakeGateway : CompanionDeviceGateway {
         override var isSupported = true
+        override var linkGrantsAudioControl = false
         val stored = mutableListOf<CompanionAssociation>()
         val calls = mutableListOf<String>()
         var failRead = false
@@ -472,25 +488,25 @@ class CompanionLinkManagerTest : BaseTest() {
             return stored.toList()
         }
 
-        override fun startObserving(associationId: Int) {
+        override fun startObserving(association: CompanionAssociation) {
             if (failObserve) {
-                calls += "observe $associationId failed"
+                calls += "observe ${association.id} failed"
                 throw IllegalStateException("observe failed")
             }
-            calls += "observe $associationId"
+            calls += "observe ${association.id}"
         }
 
-        override fun stopObserving(associationId: Int) {
-            calls += "unobserve $associationId"
+        override fun stopObserving(association: CompanionAssociation) {
+            calls += "unobserve ${association.id}"
         }
 
-        override fun disassociate(associationId: Int) {
+        override fun disassociate(association: CompanionAssociation) {
             if (failDisassociate) {
-                calls += "disassociate $associationId failed"
+                calls += "disassociate ${association.id} failed"
                 throw IllegalStateException("disassociate failed")
             }
-            calls += "disassociate $associationId"
-            stored.removeAll { it.id == associationId }
+            calls += "disassociate ${association.id}"
+            stored.remove(association)
         }
 
         var associateCalls = 0
