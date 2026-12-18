@@ -60,15 +60,15 @@ fun SettingsBaseItem(
     trailingContent: @Composable (() -> Unit)? = null,
 ) {
     val interaction = when {
+        onClick == null -> Modifier
         checked != null -> Modifier.toggleable(
             value = checked,
             enabled = enabled,
             role = Role.Switch,
-            onValueChange = { onClick?.invoke() },
+            onValueChange = { onClick() },
         )
 
-        onClick != null -> Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-        else -> Modifier
+        else -> Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
     }
     Column(
         modifier = modifier

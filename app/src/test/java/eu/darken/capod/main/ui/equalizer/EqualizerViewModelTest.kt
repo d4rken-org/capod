@@ -154,6 +154,23 @@ class EqualizerViewModelTest : BaseTest() {
     }
 
     @Test
+    fun `a free user's failed turn-off leaves the equalizer on so it can be retried`() = runVmTest {
+        setDevice(eq(enabled = true, 60, 50, 40))
+        every { upgradeInfoFlow.value.isPro } returns false
+        coEvery { aapManager.sendCommand(any(), any(), any()) } throws IllegalStateException("socket closed")
+
+        val vm = startedVm()
+
+        vm.setEnabled(false)
+        vm.state.first().draft shouldBe eq(enabled = true, 60, 50, 40)
+
+        coEvery { aapManager.sendCommand(any(), any(), any()) } returns Unit
+        vm.setEnabled(false)
+        coVerify(exactly = 2) { aapManager.sendCommand(testProfileId, command(enabled = false, 60, 50, 40), SESSION) }
+        vm.state.first().draft shouldBe eq(enabled = false, 60, 50, 40)
+    }
+
+    @Test
     fun `a free user can turn the equalizer off but not back on`() = runVmTest {
         setDevice(eq(enabled = true, 60, 50, 40))
         every { upgradeInfoFlow.value.isPro } returns false

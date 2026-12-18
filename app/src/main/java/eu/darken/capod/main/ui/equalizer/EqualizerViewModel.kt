@@ -180,7 +180,8 @@ class EqualizerViewModel @Inject constructor(
         val next = transform(current)
         // Turning the equalizer off is always allowed; everything else needs Pro.
         val onlyTurnsOff = current.enabled && next == current.copy(enabled = false)
-        if (!onlyTurnsOff && !upgradeRepo.isProForUi()) {
+        val isPro = upgradeRepo.isProForUi()
+        if (!onlyTurnsOff && !isPro) {
             navTo(Nav.Main.Upgrade())
             return
         }
@@ -191,6 +192,8 @@ class EqualizerViewModel @Inject constructor(
         draftEdited = true
         draft.value = next
         sendEq(next, draftSessionId)
+        // A free user retries by turning it off again, which needs the switch back on.
+        if (!isPro && undelivered == (draftSessionId to next)) draft.value = current
     }
 
     /** Disabling keeps the bands, so switching back restores the user's curve. */

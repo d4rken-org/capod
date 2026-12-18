@@ -63,7 +63,7 @@ fun SettingsSliderItem(
                 Text(
                     text = valueLabel(value),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 0.6f else 0.3f),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 0.6f else 0.38f),
                     modifier = Modifier.width(42.dp),
                 )
             }
