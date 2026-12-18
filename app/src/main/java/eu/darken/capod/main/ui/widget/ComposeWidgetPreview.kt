@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -92,13 +93,12 @@ private fun DualPodPreview(
         BatteryLayout.WIDE -> {
             WidgetContainer(bgColor = bgColor, modifier = modifier) {
                 Row(
-                    modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
-                    horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    PodItemRow(state.leftIcon, state.leftPercent, state.leftCharging, state.leftInEar, textColor, iconTint, iconSize = 40, estimate = state.leftEstimate, estimateBelow = true, modifier = Modifier.padding(end = 12.dp))
-                    PodItemRow(state.caseIcon, state.casePercent, state.caseCharging, false, textColor, iconTint, iconSize = 40, modifier = Modifier.padding(end = 12.dp))
-                    PodItemRow(state.rightIcon, state.rightPercent, state.rightCharging, state.rightInEar, textColor, iconTint, iconSize = 40, estimate = state.rightEstimate, estimateBelow = true)
+                    PodItemRow(state.leftIcon, state.leftPercent, state.leftCharging, state.leftInEar, textColor, iconTint, iconSize = 40, estimate = state.leftEstimate, estimateBelow = true, modifier = Modifier.weight(1f))
+                    PodItemRow(state.caseIcon, state.casePercent, state.caseCharging, false, textColor, iconTint, iconSize = 40, modifier = Modifier.weight(1f))
+                    PodItemRow(state.rightIcon, state.rightPercent, state.rightCharging, state.rightInEar, textColor, iconTint, iconSize = 40, estimate = state.rightEstimate, estimateBelow = true, modifier = Modifier.weight(1f))
                 }
                 DeviceLabel(
                     label = state.deviceLabel,
@@ -111,9 +111,11 @@ private fun DualPodPreview(
 
         BatteryLayout.NARROW -> {
             WidgetContainer(bgColor = bgColor, modifier = modifier) {
-                PodItemRow(state.leftIcon, state.leftPercent, state.leftCharging, state.leftInEar, textColor, iconTint, estimate = state.leftEstimate)
-                PodItemRow(state.rightIcon, state.rightPercent, state.rightCharging, state.rightInEar, textColor, iconTint, estimate = state.rightEstimate)
-                PodItemRow(state.caseIcon, state.casePercent, state.caseCharging, false, textColor, iconTint)
+                Column(horizontalAlignment = Alignment.Start) {
+                    PodItemRow(state.leftIcon, state.leftPercent, state.leftCharging, state.leftInEar, textColor, iconTint, estimate = state.leftEstimate)
+                    PodItemRow(state.rightIcon, state.rightPercent, state.rightCharging, state.rightInEar, textColor, iconTint, estimate = state.rightEstimate)
+                    PodItemRow(state.caseIcon, state.casePercent, state.caseCharging, false, textColor, iconTint)
+                }
                 DeviceLabel(
                     label = state.deviceLabel,
                     visible = state.theme.showDeviceLabel,
@@ -129,9 +131,11 @@ private fun DualPodPreview(
                 horizontalPadding = 4.dp,
                 verticalPadding = 0.dp,
             ) {
-                TinyPodItem(state.leftIcon, state.leftPercent, textColor, iconTint)
-                TinyPodItem(state.rightIcon, state.rightPercent, textColor, iconTint)
-                TinyPodItem(state.caseIcon, state.casePercent, textColor, iconTint)
+                Column(horizontalAlignment = Alignment.Start) {
+                    TinyPodItem(state.leftIcon, state.leftPercent, textColor, iconTint)
+                    TinyPodItem(state.rightIcon, state.rightPercent, textColor, iconTint)
+                    TinyPodItem(state.caseIcon, state.casePercent, textColor, iconTint)
+                }
             }
         }
     }
@@ -304,7 +308,7 @@ private fun PodItemRow(
 ) {
     Column(
         modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalAlignment = Alignment.Start,
     ) {
         Row(
             horizontalArrangement = Arrangement.Center,
@@ -430,5 +434,8 @@ private fun PreviewDualNarrow() = PreviewWrapper {
 @Preview2
 @Composable
 private fun PreviewDualWide() = PreviewWrapper {
-    ComposeWidgetPreview(state = WidgetRenderState.previewDualPod(layout = BatteryLayout.WIDE))
+    ComposeWidgetPreview(
+        state = WidgetRenderState.previewDualPod(layout = BatteryLayout.WIDE),
+        modifier = Modifier.width(340.dp),
+    )
 }
