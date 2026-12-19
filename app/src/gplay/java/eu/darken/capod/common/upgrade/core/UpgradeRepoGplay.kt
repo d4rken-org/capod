@@ -569,7 +569,7 @@ class UpgradeRepoGplay @Inject constructor(
         // settles" (loud), never as a settled pre-reconciliation flash. Mapping-only
         // constructions (trackProState, recordProState) never read this.
         override val isSettled: Boolean = false,
-    ) : UpgradeRepo.Info {
+    ) : UpgradeRepo.Info, UpgradeRepo.StoreAnswer {
 
         override val type: UpgradeRepo.Type = UpgradeRepo.Type.GPLAY
 
@@ -618,6 +618,10 @@ class UpgradeRepoGplay @Inject constructor(
             get() = billingData?.purchases?.any { it.isAutoRenewing } == true
 
         override val isPro: Boolean = upgrades.isNotEmpty() || gracePeriod
+
+        // A null billingData that is settled comes from a connection failure, not from Play.
+        override val isAnsweredByStore: Boolean
+            get() = billingData != null
 
         override val upgradedAt: Instant? = upgrades
             .maxByOrNull { it.purchase.purchaseTime }

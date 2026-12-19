@@ -32,6 +32,14 @@ interface UpgradeRepo {
         val error: Throwable?
     }
 
+    /**
+     * An [Info] that can be settled without the store having answered, e.g. Google Play unreachable.
+     * Such a "not Pro" is unconfirmed and gets the benefit of the doubt, see `proFeaturesEnabled`.
+     */
+    interface StoreAnswer {
+        val isAnsweredByStore: Boolean
+    }
+
     enum class Type {
         GPLAY,
         FOSS

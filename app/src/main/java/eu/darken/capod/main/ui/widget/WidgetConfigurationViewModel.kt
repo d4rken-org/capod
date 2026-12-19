@@ -14,6 +14,7 @@ import eu.darken.capod.common.flow.combine
 import eu.darken.capod.common.uix.ViewModel2
 import eu.darken.capod.common.upgrade.UpgradeRepo
 import eu.darken.capod.common.upgrade.isProForUi
+import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import eu.darken.capod.profiles.core.DeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfilesRepo
 import eu.darken.capod.profiles.core.ProfileId
@@ -81,7 +82,7 @@ class WidgetConfigurationViewModel @Inject constructor(
         val activePreset = if (forceCustom) null else WidgetTheme.matchPreset(theme)
         State(
             profiles = profiles,
-            isPro = upgradeInfo.isPro,
+            isPro = upgradeInfo.proFeaturesEnabled,
             selectedProfile = selected,
             theme = theme,
             activePreset = activePreset,

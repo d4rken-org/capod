@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.performClick
@@ -152,5 +153,19 @@ class SettingsSwitchItemTest : BaseComposeRobolectricTest() {
         val badge = spoken.single { it.contains(context.getString(R.string.upgrade_badge_chip_label)) }
 
         spoken shouldBe listOf("Extra notification", badge, "Shows a second notification")
+    }
+
+    @Test
+    fun `TalkBack hears whether a locked row is in effect`() {
+        setContent(checked = true, requiresUpgrade = true)
+        composeRule.onNode(buttonRole and hasStateDescription(context.getString(R.string.general_state_on_label)))
+            .assertExists()
+    }
+
+    @Test
+    fun `TalkBack hears a locked row that is off`() {
+        setContent(checked = false, requiresUpgrade = true)
+        composeRule.onNode(buttonRole and hasStateDescription(context.getString(R.string.general_state_off_label)))
+            .assertExists()
     }
 }

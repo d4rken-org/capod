@@ -6,6 +6,7 @@ import com.android.billingclient.api.BillingResult
 import com.android.billingclient.api.Purchase
 import eu.darken.capod.common.datastore.DataStoreValue
 import eu.darken.capod.common.upgrade.UpgradeRepo
+import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import eu.darken.capod.common.upgrade.core.billing.BillingData
 import eu.darken.capod.common.upgrade.core.billing.BillingManager
 import eu.darken.capod.common.upgrade.core.billing.GplayServiceUnavailableException
@@ -1054,6 +1055,23 @@ class UpgradeRepoGplayTest : BaseTest() {
         coVerify { billingManager.startIapFlow(any(), any(), null) }
     }
 
+
+    // endregion
+
+    // region benefit of the doubt
+
+    @Test
+    fun `a Play outage that settles on the cached seed doesn't confirm not-Pro`() {
+        val outage = UpgradeRepoGplay.Info(billingData = null, isSettled = true)
+        outage.isPro shouldBe false
+        outage.proFeaturesEnabled shouldBe true
+    }
+
+    @Test
+    fun `an answered Play lookup without a purchase confirms not-Pro`() {
+        UpgradeRepoGplay.Info(billingData = BillingData(purchases = emptyList()), isSettled = true)
+            .proFeaturesEnabled shouldBe false
+    }
 
     // endregion
 }

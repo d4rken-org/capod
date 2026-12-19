@@ -139,14 +139,14 @@ class WidgetConfigurationViewModelTest : BaseTest() {
     }
 
     @Test
-    fun `billing that never settles falls back to the current state`() = runVmTest {
+    fun `billing that never settles gets the benefit of the doubt`() = runVmTest {
         upgradeInfoFlow.value = info(isPro = false, isSettled = false)
         val vm = createViewModel()
 
         val outcome = async { vm.decideConfirm() }
         advanceUntilIdle()
 
-        outcome.await() shouldBe WidgetConfigurationViewModel.ConfirmOutcome.UpgradeRequired
+        outcome.await() shouldBe WidgetConfigurationViewModel.ConfirmOutcome.Confirmed
     }
 
     /**
