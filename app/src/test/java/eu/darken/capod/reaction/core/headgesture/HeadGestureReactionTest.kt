@@ -91,9 +91,9 @@ class HeadGestureReactionTest : BaseTest() {
         allStates.value = aap?.let { mapOf(address to it.copy(sessionId = session)) } ?: emptyMap()
     }
 
-    private fun info(pro: Boolean): UpgradeRepo.Info = mockk {
+    private fun info(pro: Boolean, settled: Boolean = true): UpgradeRepo.Info = mockk {
         every { isPro } returns pro
-        every { isSettled } returns true
+        every { isSettled } returns settled
         every { error } returns null
     }
 
@@ -520,6 +520,17 @@ class HeadGestureReactionTest : BaseTest() {
         runCurrent()
 
         sent shouldBe emptyList()
+        job.cancel()
+    }
+
+    @Test
+    fun `a ring arms at once while billing is still connecting`() = runTest {
+        // A paying user's Pro state is unknown until Play answers; the gesture can't wait for it.
+        upgradeInfo.value = info(pro = false, settled = false)
+        val job = launchReaction()
+        ring()
+
+        starts() shouldBe 1
         job.cancel()
     }
 
