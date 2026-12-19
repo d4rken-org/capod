@@ -208,11 +208,19 @@ class DeviceSettingsViewModel @Inject constructor(
                     device.model.batterySpec != null &&
                     device.hasSelectedPairedDevice,
             )
-        }.combine(companionLinkManager.missingLinks) { state, missing ->
+        }.combine(
+            combine(
+                companionLinkManager.missingLinks,
+                companionLinkManager.linkedAddresses,
+                profilesRepo.profiles,
+            ) { missing, linked, profiles -> Triple(missing, linked, profiles) }
+        ) { state, (missing, linked, profiles) ->
             val prompt = missing.firstOrNull { it.profile.id == profileId }
+            val address = profiles.firstOrNull { it.id == profileId }?.address
             state.copy(
                 needsCompanionLink = prompt != null,
                 companionLinkRequiredForVolume = prompt?.requiredForVolume == true,
+                isCompanionLinked = address != null && linked?.contains(address.uppercase()) == true,
             )
         }
     }.asLiveState()
@@ -254,6 +262,7 @@ class DeviceSettingsViewModel @Inject constructor(
         val needsCompanionLink: Boolean = false,
         /** On this Android version, the profile's mute or "Lower volume" only work while linked. */
         val companionLinkRequiredForVolume: Boolean = false,
+        val isCompanionLinked: Boolean = false,
     ) {
         val reactions: ReactionConfig get() = device?.reactions ?: ReactionConfig()
 
