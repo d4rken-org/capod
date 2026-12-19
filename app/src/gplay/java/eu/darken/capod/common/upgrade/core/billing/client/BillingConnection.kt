@@ -269,10 +269,10 @@ class BillingConnection(
     // found AND a query failed, so the caller can tell "not owned" apart from "couldn't verify".
     suspend fun refreshPurchases(): PurchaseRefresh = refreshMutex.withLock {
         var didCommit = false
+        val genAtQueryStart = state.value.eventGen
         try {
             coroutineScope {
                 log(TAG) { "refreshPurchases()" }
-                val genAtQueryStart = state.value.eventGen
                 val iapJob = async { queryRelevantProducts(BillingClient.ProductType.INAPP) }
                 val subJob = async { queryRelevantProducts(BillingClient.ProductType.SUBS) }
                 val iap = iapJob.await()
@@ -351,11 +351,16 @@ class BillingConnection(
             }
         } finally {
             // A round that never committed (timed out, cancelled) didn't answer anything: the last
-            // answer stops counting as complete or current. Refreshes are serialized, so no newer round
-            // can be undone.
+            // answer stops counting as complete or current, and so do events from before this round
+            // started. Events that arrived during it stay current. Refreshes are serialized, so no
+            // newer round can be undone.
             if (!didCommit) {
                 synchronized(reducerLock) {
-                    state.value = state.value.copy(lastLookupComplete = false, lastLookupTypes = emptySet())
+                    state.value = state.value.copy(
+                        lastLookupComplete = false,
+                        lastLookupTypes = emptySet(),
+                        lastLookupStartGen = genAtQueryStart,
+                    )
                 }
             }
         }

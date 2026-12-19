@@ -378,22 +378,58 @@ class BillingConnectionTest : BaseTest() {
     }
 
     @Test fun `a purchase event during a partial lookup is current`() = runTest2 {
-        val owned = purchase(1_000, token = "event")
-        val connection = BillingConnection(
-            client = clientReturning(
-                result(BillingResponseCode.ERROR) to emptyList(),
-                result(BillingResponseCode.OK) to emptyList(),
-            ),
-        )
+        val pendingListeners = mutableListOf<PurchasesResponseListener>()
+        val client = mockk<BillingClient>().apply {
+            every { queryPurchasesAsync(any<QueryPurchasesParams>(), any()) } answers {
+                pendingListeners.add(secondArg())
+            }
+        }
+        val connection = BillingConnection(client = client)
 
-        // Nothing found next to a failed query: it throws, but the partial result is committed.
-        runCatching { connection.refreshPurchases() }
-        connection.onPurchasesUpdated(result(BillingResponseCode.OK), listOf(owned))
+        val refresh = async(start = CoroutineStart.UNDISPATCHED) { runCatching { connection.refreshPurchases() } }
+        runCurrent()
+        pendingListeners.size shouldBe 2
+
+        // The event lands between the lookup's start and its commit.
+        connection.onPurchasesUpdated(result(BillingResponseCode.OK), listOf(purchase(1_000, token = "event")))
+        pendingListeners[0].onQueryPurchasesResponse(result(BillingResponseCode.ERROR), mutableListOf())
+        pendingListeners[1].onQueryPurchasesResponse(result(BillingResponseCode.OK), mutableListOf())
+        runCurrent()
+        refresh.await()
 
         connection.purchases.first().apply {
             isComplete shouldBe false
             current.map { it.purchaseToken } shouldContainExactly listOf("event")
         }
+    }
+
+    @Test fun `a refresh that never commits ends events from before it, not events during it`() = runTest2 {
+        val pendingListeners = mutableListOf<PurchasesResponseListener>()
+        val client = mockk<BillingClient>().apply {
+            every { queryPurchasesAsync(any<QueryPurchasesParams>(), any()) } answers {
+                pendingListeners.add(secondArg())
+            }
+        }
+        val connection = BillingConnection(client = client)
+
+        val first = async(start = CoroutineStart.UNDISPATCHED) { connection.refreshPurchases() }
+        runCurrent()
+        pendingListeners.forEach { it.onQueryPurchasesResponse(result(BillingResponseCode.OK), mutableListOf()) }
+        pendingListeners.clear()
+        first.await()
+
+        connection.onPurchasesUpdated(result(BillingResponseCode.OK), listOf(purchase(1_000, token = "before")))
+        connection.purchases.first().current.map { it.purchaseToken } shouldContainExactly listOf("before")
+
+        // The next round's callbacks never arrive; an event lands while it waits.
+        val hung = async(start = CoroutineStart.UNDISPATCHED) {
+            withTimeoutOrNull(1_000) { connection.refreshPurchases() }
+        }
+        runCurrent()
+        connection.onPurchasesUpdated(result(BillingResponseCode.OK), listOf(purchase(2_000, token = "during")))
+        hung.await() shouldBe null
+
+        connection.purchases.first().current.map { it.purchaseToken } shouldContainExactly listOf("during")
     }
 
     @Test fun `a purchase event before a later failed lookup of its type is not current`() = runTest2 {

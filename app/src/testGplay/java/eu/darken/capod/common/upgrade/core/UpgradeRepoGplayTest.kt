@@ -193,13 +193,18 @@ class UpgradeRepoGplayTest : BaseTest() {
     }
 
     @Test fun `billing unavailable overrides a purchase an earlier connection reported`() = runTest2 {
+        // Through a current purchase first, so the free result can only come from the stale one.
+        val data = MutableStateFlow(BillingData(setOf(proPurchase())))
         val repo = repo(
             lastProAt = now - 1_000L,
-            billingData = BillingData(setOf(proPurchase()), isCurrent = false),
+            billingDataFlow = data,
             billingUnavailable = flowOf(true),
         )
+        repo.upgradeInfo.first { it.isPro }
 
-        repo.upgradeInfo.first().isPro shouldBe false
+        data.value = BillingData(setOf(proPurchase()), isCurrent = false)
+
+        repo.upgradeInfo.first { !it.isPro }.isPro shouldBe false
     }
 
     @Test fun `a purchase in the current answer outranks billing unavailable from another call`() = runTest2 {
@@ -1308,10 +1313,24 @@ class UpgradeRepoGplayTest : BaseTest() {
         // downward transition.
         repo(
             lastProAt = 0L,
-            freshBillingData = BillingManager.FreshData(BillingData(emptySet()), isFullSnapshot = false),
+            freshBillingData = BillingManager.FreshData(
+                BillingData(emptySet(), isComplete = false),
+                isFullSnapshot = false,
+                isPartialLookup = true,
+            ),
         )
 
         coVerify(exactly = 0) { curriculumVitae.updateProState(any()) }
+    }
+
+    @Test fun `a failing entitlement stamp still records the history`() = runTest2 {
+        repo(
+            lastProAt = 0L,
+            lastSkuFlow = flow { throw IOException("cache broken") },
+            freshBillingData = BillingManager.FreshData(BillingData(setOf(proPurchase())), isFullSnapshot = true),
+        )
+
+        coVerify(exactly = 1) { curriculumVitae.updateProState(CurriculumVitae.ProState.PURCHASED) }
     }
 
     // endregion
