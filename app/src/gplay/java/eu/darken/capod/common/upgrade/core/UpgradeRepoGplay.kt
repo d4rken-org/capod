@@ -589,9 +589,13 @@ class UpgradeRepoGplay @Inject constructor(
     )
 
     // Play said billing can't work here: not an outage to ride out, so no grace, and whatever an
-    // earlier connection reported is history now.
-    private suspend fun BillingState.toUpgradeInfo(): Info =
-        if (billingUnavailable) Info(billingData = null, isSettled = true) else data.toUpgradeInfo(settled = settled)
+    // earlier connection reported is history now. A purchase in the current answer still counts: the
+    // verdict can come from an acknowledgement or an offer lookup that failed next to it.
+    private suspend fun BillingState.toUpgradeInfo(): Info {
+        if (!billingUnavailable) return data.toUpgradeInfo(settled = settled)
+        val confirmed = Info(billingData = data?.takeIf { it.isCurrent }, isSettled = true)
+        return if (confirmed.upgrades.isNotEmpty()) confirmed else Info(billingData = null, isSettled = true)
+    }
 
     private suspend fun graceEndsAt(): Long = billingCache.lastProStateAt.value() + graceWindowMs()
 

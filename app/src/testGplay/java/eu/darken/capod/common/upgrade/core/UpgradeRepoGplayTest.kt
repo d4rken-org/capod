@@ -192,11 +192,26 @@ class UpgradeRepoGplayTest : BaseTest() {
     @Test fun `billing unavailable overrides a purchase an earlier connection reported`() = runTest2 {
         val repo = repo(
             lastProAt = now - 1_000L,
-            billingData = BillingData(setOf(proPurchase())),
+            billingData = BillingData(setOf(proPurchase()), isCurrent = false),
             billingUnavailable = flowOf(true),
         )
 
         repo.upgradeInfo.first().isPro shouldBe false
+    }
+
+    @Test fun `a purchase in the current answer outranks billing unavailable from another call`() = runTest2 {
+        // E.g. the acknowledgement or the offer lookup failed with BILLING_UNAVAILABLE.
+        val repo = repo(
+            lastProAt = 0L,
+            billingData = BillingData(setOf(proPurchase())),
+            billingUnavailable = flowOf(true),
+        )
+
+        // The first emission is the placeholder from before any Play data.
+        repo.upgradeInfo.take(2).toList().last().apply {
+            isPro shouldBe true
+            upgrades.isNotEmpty() shouldBe true
+        }
     }
 
     @Test fun `a purchase that isn't a current answer only counts as history`() = runTest2 {
