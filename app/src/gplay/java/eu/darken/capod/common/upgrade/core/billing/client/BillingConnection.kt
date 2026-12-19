@@ -246,78 +246,86 @@ class BillingConnection(
     // failure: found purchases are authoritative, and an error only propagates when nothing was
     // found AND a query failed, so the caller can tell "not owned" apart from "couldn't verify".
     suspend fun refreshPurchases(): PurchaseRefresh = refreshMutex.withLock {
-        coroutineScope {
-            log(TAG) { "refreshPurchases()" }
-            val genAtQueryStart = state.value.eventGen
-            val iapJob = async { queryRelevantProducts(BillingClient.ProductType.INAPP) }
-            val subJob = async { queryRelevantProducts(BillingClient.ProductType.SUBS) }
-            val iap = iapJob.await()
-            val sub = subJob.await()
-            log(TAG) { "Refreshed IAPs=${iap.getOrNull()?.redacted()}, SUBs=${sub.getOrNull()?.redacted()}" }
+        var didCommit = false
+        try {
+            coroutineScope {
+                log(TAG) { "refreshPurchases()" }
+                val genAtQueryStart = state.value.eventGen
+                val iapJob = async { queryRelevantProducts(BillingClient.ProductType.INAPP) }
+                val subJob = async { queryRelevantProducts(BillingClient.ProductType.SUBS) }
+                val iap = iapJob.await()
+                val sub = subJob.await()
+                log(TAG) { "Refreshed IAPs=${iap.getOrNull()?.redacted()}, SUBs=${sub.getOrNull()?.redacted()}" }
 
-            // Commit BEFORE the couldn't-verify error check: a successful per-type result is
-            // authoritative even when its sibling failed — verified absence (e.g. a refunded IAP)
-            // must not be discarded just because the SUB query errored.
-            val isComplete = iap.isSuccess && sub.isSuccess
-            // Only what the queries CONFIRMED as owned — retained stale data of a failed type, and
-            // pending payments, stay out (both would keep re-stamping the grace window).
-            val confirmed = (iap.getOrNull().orEmpty() + sub.getOrNull().orEmpty())
-                .filter { it.isPurchased }
-                .sortedByDescending { it.purchaseTime }
-            var committedAt = 0L
-            val committed = synchronized(reducerLock) {
-                val next = state.value.withQueryResults(
-                    iap = iap.getOrNull(),
-                    sub = sub.getOrNull(),
-                    genAtQueryStart = genAtQueryStart,
-                )
-                state.value = next
-                committedAt = System.currentTimeMillis()
-                if (iap.isSuccess || sub.isSuccess) {
-                    // A surviving OWNED overlay entry (purchase event newer than the query start,
-                    // or of a failed type) means this result does NOT prove total absence: it must
-                    // not count as a full snapshot, or an empty query racing a fresh purchase event
-                    // would start a false unconfirmed-grace episode. A surviving PENDING entry
-                    // proves nothing about ownership, so it must not suppress the bookkeeping
-                    // either — a payment in progress would otherwise freeze the episode clock.
-                    val provesAbsence = isComplete && next.overlay.none { it.purchase.isPurchased }
-                    freshUpdatesChannel.trySend(
-                        FreshUpdate(confirmed, isFullSnapshot = provesAbsence, occurredAt = committedAt)
+                // Commit BEFORE the couldn't-verify error check: a successful per-type result is
+                // authoritative even when its sibling failed — verified absence (e.g. a refunded IAP)
+                // must not be discarded just because the SUB query errored.
+                val isComplete = iap.isSuccess && sub.isSuccess
+                // Only what the queries CONFIRMED as owned — retained stale data of a failed type, and
+                // pending payments, stay out (both would keep re-stamping the grace window).
+                val confirmed = (iap.getOrNull().orEmpty() + sub.getOrNull().orEmpty())
+                    .filter { it.isPurchased }
+                    .sortedByDescending { it.purchaseTime }
+                var committedAt = 0L
+                val committed = synchronized(reducerLock) {
+                    val next = state.value.withQueryResults(
+                        iap = iap.getOrNull(),
+                        sub = sub.getOrNull(),
+                        genAtQueryStart = genAtQueryStart,
                     )
+                    state.value = next
+                    didCommit = true
+                    committedAt = System.currentTimeMillis()
+                    if (iap.isSuccess || sub.isSuccess) {
+                        // A surviving OWNED overlay entry (purchase event newer than the query start,
+                        // or of a failed type) means this result does NOT prove total absence: it must
+                        // not count as a full snapshot, or an empty query racing a fresh purchase event
+                        // would start a false unconfirmed-grace episode. A surviving PENDING entry
+                        // proves nothing about ownership, so it must not suppress the bookkeeping
+                        // either — a payment in progress would otherwise freeze the episode clock.
+                        val provesAbsence = isComplete && next.overlay.none { it.purchase.isPurchased }
+                        freshUpdatesChannel.trySend(
+                            FreshUpdate(confirmed, isFullSnapshot = provesAbsence, occurredAt = committedAt)
+                        )
+                    }
+                    next
                 }
-                next
+
+                // Support-log anchor, at INFO because purchase complaints arrive as debug recordings.
+                // Logs what these queries CONFIRMED, kept distinct from the committed view: merged()
+                // retains a failed type's previous purchases, so reporting it as "what Play returned"
+                // would be the same false-certainty trap the copy elsewhere had to fix. Pending ids are
+                // listed separately — "bought it, still not Pro" reports are exactly this state.
+                // Product IDs only -- never the Purchase, which carries order and token data.
+                log(TAG, INFO) {
+                    val returned = iap.getOrNull().orEmpty() + sub.getOrNull().orEmpty()
+                    val confirmedIds = returned.filter { it.isPurchased }.flatMap { it.products }
+                    val pendingIds = returned.filterNot { it.isPurchased }.flatMap { it.products }
+                    "refreshPurchases(): confirmed=$confirmedIds, pending=$pendingIds, isComplete=$isComplete, " +
+                        "iapOk=${iap.isSuccess}, subOk=${sub.isSuccess}, merged=${committed.merged().size}"
+                }
+
+                // Throws when nothing was found and a query failed, so the caller can tell "not
+                // owned" apart from "couldn't verify".
+                combinePurchaseResults(iap, sub, skuTypeOf)
+
+                PurchaseRefresh(
+                    purchases = committed.merged(),
+                    confirmed = confirmed,
+                    hasConfirmedProPurchase = confirmed.any { purchase ->
+                        purchase.products.any { skuTypeOf(it) != null }
+                    },
+                    isComplete = isComplete,
+                    occurredAt = committedAt,
+                    partialError = listOfNotNull(iap.exceptionOrNull(), sub.exceptionOrNull()).let { errors ->
+                        errors.firstOrNull { it.isBillingUnavailable() } ?: errors.firstOrNull()
+                    },
+                )
             }
-
-            // Support-log anchor, at INFO because purchase complaints arrive as debug recordings.
-            // Logs what these queries CONFIRMED, kept distinct from the committed view: merged()
-            // retains a failed type's previous purchases, so reporting it as "what Play returned"
-            // would be the same false-certainty trap the copy elsewhere had to fix. Pending ids are
-            // listed separately — "bought it, still not Pro" reports are exactly this state.
-            // Product IDs only -- never the Purchase, which carries order and token data.
-            log(TAG, INFO) {
-                val returned = iap.getOrNull().orEmpty() + sub.getOrNull().orEmpty()
-                val confirmedIds = returned.filter { it.isPurchased }.flatMap { it.products }
-                val pendingIds = returned.filterNot { it.isPurchased }.flatMap { it.products }
-                "refreshPurchases(): confirmed=$confirmedIds, pending=$pendingIds, isComplete=$isComplete, " +
-                    "iapOk=${iap.isSuccess}, subOk=${sub.isSuccess}, merged=${committed.merged().size}"
-            }
-
-            // Throws when nothing was found and a query failed, so the caller can tell "not
-            // owned" apart from "couldn't verify".
-            combinePurchaseResults(iap, sub, skuTypeOf)
-
-            PurchaseRefresh(
-                purchases = committed.merged(),
-                confirmed = confirmed,
-                hasConfirmedProPurchase = confirmed.any { purchase ->
-                    purchase.products.any { skuTypeOf(it) != null }
-                },
-                isComplete = isComplete,
-                occurredAt = committedAt,
-                partialError = listOfNotNull(iap.exceptionOrNull(), sub.exceptionOrNull()).let { errors ->
-                    errors.firstOrNull { it.isBillingUnavailable() } ?: errors.firstOrNull()
-                },
-            )
+        } finally {
+            // A round that never committed (timed out, cancelled) didn't answer anything: the last
+            // answer stops counting as current. Refreshes are serialized, so no newer round can be undone.
+            if (!didCommit) synchronized(reducerLock) { state.value = state.value.copy(lastLookupComplete = false) }
         }
     }
 

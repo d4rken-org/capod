@@ -305,6 +305,30 @@ class BillingConnectionTest : BaseTest() {
         connection.purchases.first().isComplete shouldBe false
     }
 
+    @Test fun `a refresh that never commits stops the last lookup counting as complete`() = runTest2 {
+        // Play answers the first round, then a later round's callbacks never arrive.
+        var answered = 0
+        val client = mockk<BillingClient>().apply {
+            every { queryPurchasesAsync(any<QueryPurchasesParams>(), any()) } answers {
+                if (answered < 2) {
+                    answered++
+                    secondArg<PurchasesResponseListener>().onQueryPurchasesResponse(
+                        result(BillingResponseCode.OK),
+                        mutableListOf(),
+                    )
+                }
+            }
+        }
+        val connection = BillingConnection(client = client)
+
+        connection.refreshPurchases()
+        connection.purchases.first().isComplete shouldBe true
+
+        withTimeoutOrNull(1_000) { connection.refreshPurchases() } shouldBe null
+
+        connection.purchases.first().isComplete shouldBe false
+    }
+
     @Test fun `two partial refreshes that failed different types are not a complete lookup`() = runTest2 {
         val pending = pendingPurchase(1_000)
         val connection = BillingConnection(

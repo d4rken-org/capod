@@ -110,8 +110,8 @@ class UpgradeRepoFoss @Inject constructor(
      *
      * Caveat from [FossCache]'s `onErrorFallbackToDefault = true`: a stored record that fails to
      * decode reads as null and therefore counts as ABSENT to this transaction, i.e. it gets
-     * replaced: re-creating it on the next successful sponsor visit is the recovery path. Until then
-     * [upgradeInfo], which reads the strict view, shows it as an error and keeps Pro because a record exists.
+     * replaced. [upgradeInfo] reads the strict view instead: it reports the decode failure as an error and
+     * keeps Pro because a record exists, so the sponsor-return flow (free users only) leaves such a record alone.
      *
      * @return true if a new record was created, false if an existing record was kept.
      */

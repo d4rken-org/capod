@@ -564,7 +564,10 @@ class UpgradeRepoGplay @Inject constructor(
         // Play answered for both product types and found nothing: that is the answer, not an outage.
         if (mapped.isLookupComplete) return mapped
 
-        log(TAG) { "toUpgradeInfo(): no complete answer, data=$this" }
+        log(TAG) {
+            "toUpgradeInfo(): no complete answer, purchases=${this?.purchases?.redacted()}, " +
+                "pending=${this?.pendingPurchases?.redacted()}, isComplete=${this?.isComplete}, isCurrent=${this?.isCurrent}"
+        }
         return when {
             graceApplies() -> {
                 log(TAG, VERBOSE) { "We are not pro, but were recently, did GPlay try annoy us again?" }

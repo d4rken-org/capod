@@ -156,7 +156,7 @@ class UpgradeRepoFossPersistTest : BaseTest() {
     }
 
     @Test
-    fun `sponsoring again replaces an undecodable record and restores Pro`() = runTest {
+    fun `persisting again replaces an undecodable record`() = runTest {
         val harness = buildHarness("undecodable_recovery")
         harness.dataStore.edit { it[stringPreferencesKey("foss.upgrade")] = "{not json" }
         harness.repo.upgradeInfo.first { it.error != null }

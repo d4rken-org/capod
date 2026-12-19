@@ -66,9 +66,9 @@ learned settings and session keys across restarts.
 
 ## FOSS is not "always pro"
 
-`UpgradeRepo` has two flavor implementations. `UpgradeControlFoss` starts users at `isPro = false`
-and only persists the pro flag after `upgrade()` is called via the local sponsor flow. Do not assume
-the FOSS flavor bypasses pro gating.
+`UpgradeRepo` has two flavor implementations. `UpgradeRepoFoss` starts users at `isPro = false`
+and only writes the unlock record via `persistUpgrade()`, which the sponsor-return flow
+(`UpgradeViewModel.checkSponsorReturn()`) calls. Do not assume the FOSS flavor bypasses pro gating.
 
 ## Navigation is mid-migration
 

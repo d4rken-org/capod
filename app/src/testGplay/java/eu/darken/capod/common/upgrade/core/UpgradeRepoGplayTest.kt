@@ -112,12 +112,15 @@ class UpgradeRepoGplayTest : BaseTest() {
             every { flow } returns (proUnconfirmedFlow ?: flowOf(proUnconfirmedSince))
         }
         every { billingCache.proUnconfirmedSince } returns proUnconfirmedMock
+        val lastAbsentState = MutableStateFlow(lastAbsentAt)
         lastAbsentMock = mockk<DataStoreValue<Long>>(relaxed = true).apply {
-            every { flow } returns flowOf(lastAbsentAt)
+            every { flow } returns lastAbsentState
         }
         every { billingCache.lastAbsentAt } returns lastAbsentMock
         coJustRun { billingCache.stampLastProState(any(), any()) }
-        coJustRun { billingCache.stampLastAbsent(any()) }
+        coEvery { billingCache.stampLastAbsent(any()) } answers {
+            lastAbsentState.value = maxOf(lastAbsentState.value, firstArg())
+        }
         return UpgradeRepoGplay(scope, billingManager, billingCache, curriculumVitae, ackScheduler)
     }
 
@@ -413,7 +416,7 @@ class UpgradeRepoGplayTest : BaseTest() {
     }
 
     @Test fun `restore is not pro when the query is empty and grace has expired`() = runTest2 {
-        coEvery { billingManager.refresh() } returns BillingData(emptySet())
+        coEvery { billingManager.refresh() } returns BillingData(emptySet(), isComplete = false)
 
         val expired = System.currentTimeMillis() - UpgradeRepoGplay.GRACE_PERIOD_MS - 1_000
         repo(lastProAt = expired).restorePurchaseNow().info.isPro shouldBe false
@@ -443,7 +446,7 @@ class UpgradeRepoGplayTest : BaseTest() {
     }
 
     @Test fun `subscription grace expires after the short window`() = runTest2 {
-        coEvery { billingManager.refresh() } returns BillingData(emptySet())
+        coEvery { billingManager.refresh() } returns BillingData(emptySet(), isComplete = false)
         val twentyDaysAgo = System.currentTimeMillis() - Duration.ofDays(20).toMillis()
 
         repo(lastProAt = twentyDaysAgo, lastSku = OurSku.Sub.PRO_UPGRADE.id)
@@ -451,7 +454,7 @@ class UpgradeRepoGplayTest : BaseTest() {
     }
 
     @Test fun `legacy empty last SKU falls back to the short window`() = runTest2 {
-        coEvery { billingManager.refresh() } returns BillingData(emptySet())
+        coEvery { billingManager.refresh() } returns BillingData(emptySet(), isComplete = false)
         val twentyDaysAgo = System.currentTimeMillis() - Duration.ofDays(20).toMillis()
 
         // Existing installs have a timestamp but no recorded SKU: they keep the old 7-day window
@@ -1112,13 +1115,13 @@ class UpgradeRepoGplayTest : BaseTest() {
         coVerify(exactly = 1) { curriculumVitae.updateProState(CurriculumVitae.ProState.PURCHASED) }
     }
 
-    @Test fun `an empty full snapshot within grace records GRACE`() = runTest2 {
+    @Test fun `an empty full snapshot ends recent Pro history and records FREE`() = runTest2 {
         repo(
             lastProAt = System.currentTimeMillis() - 1_000,
             freshBillingData = BillingManager.FreshData(BillingData(emptySet()), isFullSnapshot = true),
         )
 
-        coVerify(exactly = 1) { curriculumVitae.updateProState(CurriculumVitae.ProState.GRACE) }
+        coVerify(exactly = 1) { curriculumVitae.updateProState(CurriculumVitae.ProState.FREE) }
     }
 
     @Test fun `an empty full snapshot outside grace records FREE`() = runTest2 {
