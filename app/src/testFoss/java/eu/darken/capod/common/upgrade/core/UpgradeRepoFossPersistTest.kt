@@ -1,9 +1,14 @@
 package eu.darken.capod.common.upgrade.core
 
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import eu.darken.capod.common.WebpageTool
 import eu.darken.capod.common.datastore.value
 import eu.darken.capod.common.serialization.SerializationModule
+import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.mockk.mockk
@@ -48,7 +53,7 @@ class UpgradeRepoFossPersistTest : BaseTest() {
         storeScope = null
     }
 
-    private class Harness(val cache: FossCache, val repo: UpgradeRepoFoss)
+    private class Harness(val cache: FossCache, val repo: UpgradeRepoFoss, val dataStore: DataStore<Preferences>)
 
     // Unique file name per test method: DataStore forbids two active instances on the same file.
     private fun TestScope.buildHarness(storeName: String): Harness {
@@ -64,7 +69,7 @@ class UpgradeRepoFossPersistTest : BaseTest() {
             fossCache = cache,
             webpageTool = mockk<WebpageTool>(relaxed = true),
         )
-        return Harness(cache, repo)
+        return Harness(cache, repo, dataStore)
     }
 
     @Test
@@ -137,5 +142,35 @@ class UpgradeRepoFossPersistTest : BaseTest() {
         record!!.reason shouldBe FossUpgrade.Reason.DONATED
         (record.upgradedAt >= before) shouldBe true
         (record.upgradedAt <= after) shouldBe true
+    }
+
+    @Test
+    fun `a supporter record that can't be decoded is an unknown status, not a confirmed free one`() = runTest {
+        val harness = buildHarness("undecodable_record")
+        harness.dataStore.edit { it[stringPreferencesKey("foss.upgrade")] = "{not json" }
+
+        harness.repo.upgradeInfo.first().apply {
+            isPro shouldBe false
+            error shouldNotBe null
+            proFeaturesEnabled shouldBe true
+        }
+    }
+
+    @Test
+    fun `sponsoring again replaces an undecodable record and restores Pro`() = runTest {
+        val harness = buildHarness("undecodable_recovery")
+        harness.dataStore.edit { it[stringPreferencesKey("foss.upgrade")] = "{not json" }
+        harness.repo.upgradeInfo.first { it.error != null }
+
+        harness.repo.persistUpgrade() shouldBe true
+
+        harness.repo.upgradeInfo.first { it.isPro && it.error == null }.isPro shouldBe true
+    }
+
+    @Test
+    fun `no supporter record is a confirmed free status`() = runTest {
+        val harness = buildHarness("no_record")
+
+        harness.repo.upgradeInfo.first().proFeaturesEnabled shouldBe false
     }
 }

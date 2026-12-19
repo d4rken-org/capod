@@ -54,7 +54,10 @@ class UpgradeRepoFossTest : BaseTest() {
     // to actually interleave here, and the whole point is that a failure settles instead of hanging.
     private fun createRepo(appScope: CoroutineScope, upgradeValue: DataStoreValue<FossUpgrade?>) = UpgradeRepoFoss(
         appScope = appScope,
-        fossCache = mockk<FossCache>().apply { every { upgrade } returns upgradeValue },
+        fossCache = mockk<FossCache>().apply {
+            every { upgrade } returns upgradeValue
+            every { upgradeStrict } returns upgradeValue
+        },
         webpageTool = mockk(),
     )
 

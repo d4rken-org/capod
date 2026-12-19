@@ -232,6 +232,12 @@ class BillingManager @Inject constructor(
         .map { BillingData.from(it) }
         .shareIn(scope, WhileSubscribed(3000L, 0L), replay = 1)
 
+    // Play's current answer, null while disconnected. Unlike [billingData] it never replays an earlier
+    // connection's data, so the entitlement layer can tell a current "not Pro" from a stale one.
+    val currentAnswer: Flow<PlayAnswer?> = connectionHolder
+        .flatMapLatest { it?.answers ?: flowOf(null) }
+        .distinctUntilChanged()
+
     val purchaseFailures: Flow<BillingResult> = connectionHolder
         .flatMapLatest { it?.purchaseFailures ?: emptyFlow() }
         .setupCommonEventHandlers(TAG) { "purchaseFailures" }

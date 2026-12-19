@@ -166,16 +166,13 @@ class GeneralSettingsViewModelTest : BaseTest() {
     }
 
     @Test
-    fun `a paying user tapping during the unsettled cold start still gets the write`() = runVmTest {
-        // isProForUi waits for the first settled Info instead of denying off the seed.
+    fun `a tap while the Pro status is still unknown writes at once`() = runVmTest {
+        // Benefit of the doubt: the cold-start seed isn't a confirmed "not Pro", so nothing waits for billing.
         upgradeInfoFlow.value = info(isPro = false, isSettled = false)
         val vm = createViewModel()
         vm.state.first()
 
         vm.setThemeStyle(ThemeStyle.MATERIAL_YOU)
-        themeStyle.value shouldBe ThemeStyle.DEFAULT
-
-        upgradeInfoFlow.value = info(isPro = true, isSettled = true)
 
         themeStyle.value shouldBe ThemeStyle.MATERIAL_YOU
     }

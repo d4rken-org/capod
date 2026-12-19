@@ -196,6 +196,20 @@ class BillingConnectionTest : BaseTest() {
         state.merged().map { it.purchaseToken } shouldContainExactly listOf("sub", "iap")
     }
 
+    @Test fun `completeness follows the latest query round, not the retained snapshots`() {
+        val complete = BillingConnection.ReducerState()
+            .withQueryResults(iap = emptyList(), sub = emptyList(), genAtQueryStart = 0L)
+        complete.lastQueryComplete shouldBe true
+
+        // The failed SUBS query keeps its older snapshot, but this round didn't answer it.
+        val partial = complete.withQueryResults(iap = emptyList(), sub = null, genAtQueryStart = 0L)
+        partial.subSnapshot shouldBe emptyList()
+        partial.lastQueryComplete shouldBe false
+
+        // A purchase event doesn't change what the last query covered.
+        partial.withEvent(emptyList()) { null }.lastQueryComplete shouldBe false
+    }
+
     @Test fun `a per-type query clears its own older overlay entries even on a partial refresh`() {
         val iapEvent = purchase(1_000, token = "iap-event")
 
@@ -718,6 +732,30 @@ class BillingConnectionTest : BaseTest() {
         updates[0].isFullSnapshot shouldBe false
         updates[1].purchases shouldBe emptyList()
         updates[1].isFullSnapshot shouldBe false
+    }
+
+    @Test fun `a refresh that never commits stops the last answer counting as complete`() = runTest2 {
+        // Play answers the first round, then a later round's callbacks never arrive.
+        var answered = 0
+        val client = mockk<BillingClient>().apply {
+            every { queryPurchasesAsync(any<QueryPurchasesParams>(), any()) } answers {
+                if (answered < 2) {
+                    answered++
+                    secondArg<PurchasesResponseListener>().onQueryPurchasesResponse(
+                        result(BillingResponseCode.OK),
+                        mutableListOf(),
+                    )
+                }
+            }
+        }
+        val connection = BillingConnection(client = client)
+
+        connection.refreshPurchases()
+        connection.answers.first().isComplete shouldBe true
+
+        withTimeoutOrNull(1_000) { connection.refreshPurchases() } shouldBe null
+
+        connection.answers.first().isComplete shouldBe false
     }
 
     @Test fun `a hanging sku query callback cannot defeat the caller's timeout`() = runTest2 {

@@ -17,8 +17,10 @@ import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.flow.setupCommonEventHandlers
 import eu.darken.capod.common.upgrade.core.OurSku
+import eu.darken.capod.common.upgrade.core.billing.BillingData
 import eu.darken.capod.common.upgrade.core.billing.BillingManager.Companion.tryMapUserFriendly
 import eu.darken.capod.common.upgrade.core.billing.OfferUnavailableBillingException
+import eu.darken.capod.common.upgrade.core.billing.PlayAnswer
 import eu.darken.capod.common.upgrade.core.billing.Sku
 import eu.darken.capod.common.upgrade.core.billing.SkuDetails
 import kotlinx.coroutines.CancellationException
@@ -28,6 +30,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -60,6 +63,9 @@ class BillingConnection(
         val subSnapshot: Collection<Purchase>? = null,
         val overlay: List<OverlayEntry> = emptyList(),
         val eventGen: Long = 0L,
+        // Whether the LATEST query round answered both product types. A failed type keeps its older
+        // snapshot above, so the snapshots alone can't tell.
+        val lastQueryComplete: Boolean = false,
     ) {
 
         internal fun withEvent(
@@ -90,6 +96,7 @@ class BillingConnection(
             return copy(
                 iapSnapshot = iap ?: iapSnapshot,
                 subSnapshot = sub ?: subSnapshot,
+                lastQueryComplete = isComplete,
                 // A successful per-type query is authoritative for that type: overlay entries it
                 // could have seen (gen <= start) are superseded by its result. Entries of a FAILED
                 // type survive, as do events that arrived after the query started. Untyped entries
@@ -157,6 +164,13 @@ class BillingConnection(
     val purchases: Flow<Collection<Purchase>> = state
         .mapNotNull { current -> current.takeIf { it.isSettled }?.merged() }
         .setupCommonEventHandlers(TAG) { "purchases" }
+
+    // The committed data and the completeness of the latest query round, from one state emission.
+    val answers: Flow<PlayAnswer> = state
+        .mapNotNull { current ->
+            current.takeIf { it.isSettled }?.let { PlayAnswer(BillingData.from(it.merged()), it.lastQueryComplete) }
+        }
+        .distinctUntilChanged()
 
     // Called synchronously from the PurchasesUpdatedListener on Play's callback thread:
     // exactly-once per callback, ordered, and atomic with the fresh emission. Success and failure
@@ -230,77 +244,87 @@ class BillingConnection(
     // failure: found purchases are authoritative, and an error only propagates when nothing was
     // found AND a query failed, so the caller can tell "not owned" apart from "couldn't verify".
     suspend fun refreshPurchases(): PurchaseRefresh = refreshMutex.withLock {
-        coroutineScope {
-            log(TAG) { "refreshPurchases()" }
-            val genAtQueryStart = state.value.eventGen
-            val iapJob = async { queryRelevantProducts(BillingClient.ProductType.INAPP) }
-            val subJob = async { queryRelevantProducts(BillingClient.ProductType.SUBS) }
-            val iap = iapJob.await()
-            val sub = subJob.await()
-            log(TAG) { "Refreshed IAPs=${iap.getOrNull()?.redacted()}, SUBs=${sub.getOrNull()?.redacted()}" }
-
-            // Commit BEFORE the couldn't-verify error check: a successful per-type result is
-            // authoritative even when its sibling failed — verified absence (e.g. a refunded IAP)
-            // must not be discarded just because the SUB query errored.
-            val isComplete = iap.isSuccess && sub.isSuccess
-            // Only what the queries CONFIRMED as owned — retained stale data of a failed type, and
-            // pending payments, stay out (both would keep re-stamping the grace window).
-            val confirmed = (iap.getOrNull().orEmpty() + sub.getOrNull().orEmpty())
-                .filter { it.isPurchased }
-                .sortedByDescending { it.purchaseTime }
-            var committedAt = 0L
-            val committed = synchronized(reducerLock) {
-                val next = state.value.withQueryResults(
-                    iap = iap.getOrNull(),
-                    sub = sub.getOrNull(),
-                    genAtQueryStart = genAtQueryStart,
-                )
-                state.value = next
-                committedAt = System.currentTimeMillis()
-                if (iap.isSuccess || sub.isSuccess) {
-                    // A surviving OWNED overlay entry (purchase event newer than the query start,
-                    // or of a failed type) means this result does NOT prove total absence: it must
-                    // not count as a full snapshot, or an empty query racing a fresh purchase event
-                    // would start a false unconfirmed-grace episode. A surviving PENDING entry
-                    // proves nothing about ownership, so it must not suppress the bookkeeping
-                    // either — a payment in progress would otherwise freeze the episode clock.
-                    val provesAbsence = isComplete && next.overlay.none { it.purchase.isPurchased }
-                    freshUpdatesChannel.trySend(
-                        FreshUpdate(confirmed, isFullSnapshot = provesAbsence, occurredAt = committedAt)
-                    )
-                }
-                next
-            }
-
-            // Support-log anchor, at INFO because purchase complaints arrive as debug recordings.
-            // Logs what these queries CONFIRMED, kept distinct from the committed view: merged()
-            // retains a failed type's previous purchases, so reporting it as "what Play returned"
-            // would be the same false-certainty trap the copy elsewhere had to fix. Pending ids are
-            // listed separately — "bought it, still not Pro" reports are exactly this state.
-            // Product IDs only -- never the Purchase, which carries order and token data.
-            log(TAG, INFO) {
-                val returned = iap.getOrNull().orEmpty() + sub.getOrNull().orEmpty()
-                val confirmedIds = returned.filter { it.isPurchased }.flatMap { it.products }
-                val pendingIds = returned.filterNot { it.isPurchased }.flatMap { it.products }
-                "refreshPurchases(): confirmed=$confirmedIds, pending=$pendingIds, isComplete=$isComplete, " +
-                    "iapOk=${iap.isSuccess}, subOk=${sub.isSuccess}, merged=${committed.merged().size}"
-            }
-
-            // Throws when nothing was found and a query failed, so the caller can tell "not
-            // owned" apart from "couldn't verify".
-            combinePurchaseResults(iap, sub, skuTypeOf)
-
-            PurchaseRefresh(
-                purchases = committed.merged(),
-                confirmed = confirmed,
-                hasConfirmedProPurchase = confirmed.any { purchase ->
-                    purchase.products.any { skuTypeOf(it) != null }
-                },
-                isComplete = isComplete,
-                occurredAt = committedAt,
-                partialError = iap.exceptionOrNull() ?: sub.exceptionOrNull(),
-            )
+        var didCommit = false
+        try {
+            refreshPurchasesLocked { didCommit = true }
+        } finally {
+            // A round that never committed (timed out, cancelled) didn't answer anything: the last
+            // answer stops counting as current. Refreshes are serialized, so no newer round can be undone.
+            if (!didCommit) synchronized(reducerLock) { state.value = state.value.copy(lastQueryComplete = false) }
         }
+    }
+
+    private suspend fun refreshPurchasesLocked(onCommit: () -> Unit): PurchaseRefresh = coroutineScope {
+        log(TAG) { "refreshPurchases()" }
+        val genAtQueryStart = state.value.eventGen
+        val iapJob = async { queryRelevantProducts(BillingClient.ProductType.INAPP) }
+        val subJob = async { queryRelevantProducts(BillingClient.ProductType.SUBS) }
+        val iap = iapJob.await()
+        val sub = subJob.await()
+        log(TAG) { "Refreshed IAPs=${iap.getOrNull()?.redacted()}, SUBs=${sub.getOrNull()?.redacted()}" }
+
+        // Commit BEFORE the couldn't-verify error check: a successful per-type result is
+        // authoritative even when its sibling failed — verified absence (e.g. a refunded IAP)
+        // must not be discarded just because the SUB query errored.
+        val isComplete = iap.isSuccess && sub.isSuccess
+        // Only what the queries CONFIRMED as owned — retained stale data of a failed type, and
+        // pending payments, stay out (both would keep re-stamping the grace window).
+        val confirmed = (iap.getOrNull().orEmpty() + sub.getOrNull().orEmpty())
+            .filter { it.isPurchased }
+            .sortedByDescending { it.purchaseTime }
+        var committedAt = 0L
+        val committed = synchronized(reducerLock) {
+            val next = state.value.withQueryResults(
+                iap = iap.getOrNull(),
+                sub = sub.getOrNull(),
+                genAtQueryStart = genAtQueryStart,
+            )
+            state.value = next
+            onCommit()
+            committedAt = System.currentTimeMillis()
+            if (iap.isSuccess || sub.isSuccess) {
+                // A surviving OWNED overlay entry (purchase event newer than the query start,
+                // or of a failed type) means this result does NOT prove total absence: it must
+                // not count as a full snapshot, or an empty query racing a fresh purchase event
+                // would start a false unconfirmed-grace episode. A surviving PENDING entry
+                // proves nothing about ownership, so it must not suppress the bookkeeping
+                // either — a payment in progress would otherwise freeze the episode clock.
+                val provesAbsence = isComplete && next.overlay.none { it.purchase.isPurchased }
+                freshUpdatesChannel.trySend(
+                    FreshUpdate(confirmed, isFullSnapshot = provesAbsence, occurredAt = committedAt)
+                )
+            }
+            next
+        }
+
+        // Support-log anchor, at INFO because purchase complaints arrive as debug recordings.
+        // Logs what these queries CONFIRMED, kept distinct from the committed view: merged()
+        // retains a failed type's previous purchases, so reporting it as "what Play returned"
+        // would be the same false-certainty trap the copy elsewhere had to fix. Pending ids are
+        // listed separately — "bought it, still not Pro" reports are exactly this state.
+        // Product IDs only -- never the Purchase, which carries order and token data.
+        log(TAG, INFO) {
+            val returned = iap.getOrNull().orEmpty() + sub.getOrNull().orEmpty()
+            val confirmedIds = returned.filter { it.isPurchased }.flatMap { it.products }
+            val pendingIds = returned.filterNot { it.isPurchased }.flatMap { it.products }
+            "refreshPurchases(): confirmed=$confirmedIds, pending=$pendingIds, isComplete=$isComplete, " +
+                "iapOk=${iap.isSuccess}, subOk=${sub.isSuccess}, merged=${committed.merged().size}"
+        }
+
+        // Throws when nothing was found and a query failed, so the caller can tell "not
+        // owned" apart from "couldn't verify".
+        combinePurchaseResults(iap, sub, skuTypeOf)
+
+        PurchaseRefresh(
+            purchases = committed.merged(),
+            confirmed = confirmed,
+            hasConfirmedProPurchase = confirmed.any { purchase ->
+                purchase.products.any { skuTypeOf(it) != null }
+            },
+            isComplete = isComplete,
+            occurredAt = committedAt,
+            partialError = iap.exceptionOrNull() ?: sub.exceptionOrNull(),
+        )
     }
 
     // Never throws except on cancellation, so a single failing product-type query doesn't cancel

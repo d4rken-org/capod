@@ -6,6 +6,7 @@ import com.android.billingclient.api.BillingResult
 import com.android.billingclient.api.Purchase
 import eu.darken.capod.common.datastore.DataStoreValue
 import eu.darken.capod.common.upgrade.UpgradeRepo
+import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import eu.darken.capod.common.upgrade.core.billing.BillingData
 import eu.darken.capod.common.upgrade.core.billing.BillingManager
 import eu.darken.capod.common.upgrade.core.billing.GplayServiceUnavailableException
@@ -49,6 +50,8 @@ import testhelpers.coroutine.runTest2
 import java.io.IOException
 import java.time.Duration
 import java.time.Instant
+import kotlinx.coroutines.flow.map
+import eu.darken.capod.common.upgrade.core.billing.PlayAnswer
 
 class UpgradeRepoGplayTest : BaseTest() {
 
@@ -74,6 +77,8 @@ class UpgradeRepoGplayTest : BaseTest() {
         proUnconfirmedSince: Long = 0L,
         connectionFailures: Flow<Long> = emptyFlow(),
         failureSettled: Flow<Boolean> = flowOf(false),
+        // Play's current answer; defaults to a complete answer about the same data.
+        answerFlow: Flow<PlayAnswer?>? = null,
         // The cache-backed flows are dereferenced during construction, so a test that needs a
         // FAILING one has to install it here — overriding the mock afterwards is too late.
         lastProAtFlow: Flow<Long>? = null,
@@ -84,6 +89,8 @@ class UpgradeRepoGplayTest : BaseTest() {
             (freshBillingData?.let { flowOf(it) } ?: emptyFlow())
         every { billingManager.connectionFailures } returns connectionFailures
         every { billingManager.isFailureSettled } returns failureSettled
+        every { billingManager.currentAnswer } returns
+            (answerFlow ?: (billingDataFlow ?: flowOf(billingData)).map { PlayAnswer(it, isComplete = true) })
         // A hot flow lets a test drive async already-owned events AFTER construction, e.g. while an
         // earlier recovery is still in flight; the cold list covers the static wiring cases.
         every { billingManager.purchaseFailures } returns when {
@@ -854,9 +861,18 @@ class UpgradeRepoGplayTest : BaseTest() {
     }
 
     @Test fun `a connect-loop failure settles the seed`() = runTest2 {
-        val repo = repo(lastProAt = 0L, billingDataFlow = emptyFlow(), failureSettled = flowOf(true))
+        val repo = repo(
+            lastProAt = 0L,
+            billingDataFlow = emptyFlow(),
+            failureSettled = flowOf(true),
+            answerFlow = flowOf(null),
+        )
 
-        repo.upgradeInfo.first { it.isSettled }.isPro shouldBe false
+        repo.upgradeInfo.first { it.isSettled }.apply {
+            isPro shouldBe false
+            // Play never answered: not a confirmed "not Pro".
+            proFeaturesEnabled shouldBe true
+        }
     }
 
     @Test fun `a connect-loop failure settles the grace mapping for a recent owner`() = runTest2 {
@@ -936,6 +952,8 @@ class UpgradeRepoGplayTest : BaseTest() {
         val infos = repo.upgradeInfo.take(2).toList()
         infos[0].isPro shouldBe false
         infos[0].isSettled shouldBe true
+        // The seed carries no store answer, so the residual never locks a Pro feature.
+        infos[0].proFeaturesEnabled shouldBe true
         infos[1].isPro shouldBe true
         infos[1].isSettled shouldBe true
     }
@@ -1056,4 +1074,60 @@ class UpgradeRepoGplayTest : BaseTest() {
 
 
     // endregion
+
+    // region benefit of the doubt
+
+    @Test
+    fun `a Play outage that settles on the cached seed doesn't confirm not-Pro`() {
+        val outage = UpgradeRepoGplay.Info(billingData = null, isSettled = true)
+        outage.isPro shouldBe false
+        outage.proFeaturesEnabled shouldBe true
+    }
+
+    @Test
+    fun `an answered Play lookup without a purchase confirms not-Pro`() {
+        UpgradeRepoGplay.Info(
+            billingData = BillingData(purchases = emptyList()),
+            isSettled = true,
+            answeredByStore = true,
+        ).proFeaturesEnabled shouldBe false
+    }
+
+    // endregion
+
+    @Test fun `a partial answer without a purchase isn't a confirmed not-Pro`() = runTest2 {
+        val repo = repo(lastProAt = 0L, answerFlow = flowOf(PlayAnswer(BillingData(emptySet()), isComplete = false)))
+
+        repo.upgradeInfo.first { it.isSettled }.apply {
+            isPro shouldBe false
+            proFeaturesEnabled shouldBe true
+        }
+    }
+
+    @Test fun `a complete answer about other data confirms nothing`() = runTest2 {
+        // Reconnect race: the new connection's answer is through, the billing data still replays the old one.
+        val repo = repo(
+            lastProAt = 0L,
+            billingData = BillingData(emptySet()),
+            answerFlow = flowOf(PlayAnswer(BillingData(setOf(proPurchase())), isComplete = true)),
+        )
+
+        repo.upgradeInfo.first { it.isSettled }.apply {
+            isPro shouldBe false
+            proFeaturesEnabled shouldBe true
+        }
+    }
+
+    @Test fun `losing the Play connection turns a confirmed not-Pro back into unknown`() = runTest2 {
+        val data = BillingData(emptySet())
+        val answer = MutableStateFlow<PlayAnswer?>(PlayAnswer(data, isComplete = true))
+        val repo = repo(lastProAt = 0L, billingData = data, answerFlow = answer)
+
+        repo.upgradeInfo.first { it.isSettled }.proFeaturesEnabled shouldBe false
+        answer.value = null
+        // Each wait only returns once the expected state arrives.
+        repo.upgradeInfo.first { it.proFeaturesEnabled }
+        answer.value = PlayAnswer(data, isComplete = true)
+        repo.upgradeInfo.first { !it.proFeaturesEnabled }.isPro shouldBe false
+    }
 }

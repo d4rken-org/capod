@@ -48,6 +48,10 @@ the profile keeps the stored value. Code that reads profiles or settings directl
 mappings, ear-detection sync, permissions, theme) applies the same gate itself; the settings screens are
 not the enforcement point. Device-side settings written via `AapCommand` stay as the earbuds report them.
 
+Unknown Pro status gets the benefit of the doubt in every gate: `proFeaturesEnabled` and `isProForUi` treat
+billing that is connecting, erroring, or settled without a store answer (`UpgradeRepo.StoreAnswer`) as Pro. Only
+a confirmed "not Pro" applies the free default, and no gate waits for the store.
+
 ## `AapConnectionManager` owns sessions
 
 It holds every open AAP session keyed by `BluetoothAddress`. Consumers call `sendCommand(...)` and

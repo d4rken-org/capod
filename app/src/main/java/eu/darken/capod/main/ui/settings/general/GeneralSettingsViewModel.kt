@@ -2,6 +2,7 @@ package eu.darken.capod.main.ui.settings.general
 
 import dagger.hilt.android.lifecycle.HiltViewModel
 import eu.darken.capod.common.coroutine.DispatcherProvider
+import eu.darken.capod.common.datastore.valueBlocking
 import eu.darken.capod.common.debug.logging.Logging.Priority.INFO
 import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
@@ -13,12 +14,12 @@ import eu.darken.capod.common.theming.ThemeStyle
 import eu.darken.capod.common.uix.ViewModel4
 import eu.darken.capod.common.upgrade.UpgradeRepo
 import eu.darken.capod.common.upgrade.isProForUi
+import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import eu.darken.capod.main.core.GeneralSettings
 import eu.darken.capod.main.core.themeStateInEffect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
-import eu.darken.capod.common.datastore.valueBlocking
 
 @HiltViewModel
 class GeneralSettingsViewModel @Inject constructor(
@@ -28,12 +29,7 @@ class GeneralSettingsViewModel @Inject constructor(
 ) : ViewModel4(dispatcherProvider) {
 
     data class State(
-        /**
-         * True only when billing settled without an error and reports no entitlement — the
-         * presentation mirror of what [isProForUi] would deny. While billing is still connecting
-         * (GPlay cold-start seed) a paying user keeps the real controls instead of being shown the
-         * upgrade branch; the setters re-check via [isProForUi] before writing.
-         */
+        /** True only on a confirmed "not Pro"; the setters re-check via [isProForUi] before writing. */
         val isUpgradeLocked: Boolean,
         val showConnectedNotification: Boolean,
         val keepNotificationAfterDisconnect: Boolean,
@@ -46,10 +42,8 @@ class GeneralSettingsViewModel @Inject constructor(
         val hideEqualizerWhileOff: Boolean = false,
     )
 
-    // Hard-locked = settled, error-free and no entitlement. Anything else (unsettled seed, error)
-    // keeps the pro presentation, so the cold-start race can't route a paying user to upgrade.
     private val isUpgradeLocked = upgradeRepo.upgradeInfo
-        .map { it.error == null && it.isSettled && !it.isPro }
+        .map { !it.proFeaturesEnabled }
         .asLiveState()
 
     val state = combine(

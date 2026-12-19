@@ -12,6 +12,7 @@ import eu.darken.capod.common.navigation.Nav
 import eu.darken.capod.common.uix.ViewModel4
 import eu.darken.capod.common.upgrade.UpgradeRepo
 import eu.darken.capod.common.upgrade.isProForUi
+import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import eu.darken.capod.main.ui.devicesettings.cards.CUSTOM_EQ_NEUTRAL
 import eu.darken.capod.monitor.core.DeviceMonitor
 import eu.darken.capod.monitor.core.PodDevice
@@ -115,9 +116,7 @@ class EqualizerViewModel @Inject constructor(
         ) { device, currentDraft, upgrade ->
             State(
                 device = device,
-                // Settled, error-free and no entitlement. During the cold-start seed a paying user
-                // reads as non-Pro, which must not lock them out of their own equalizer.
-                isUpgradeLocked = upgrade.error == null && upgrade.isSettled && !upgrade.isPro,
+                isUpgradeLocked = !upgrade.proFeaturesEnabled,
                 isAapReady = device?.isAapReady == true,
                 hasPendingWrite = device?.hasPendingSettings == true,
                 deviceState = device?.customEq,

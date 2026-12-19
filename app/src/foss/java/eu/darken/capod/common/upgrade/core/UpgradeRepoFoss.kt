@@ -44,7 +44,7 @@ class UpgradeRepoFoss @Inject constructor(
 
     override val upgradeInfo: Flow<UpgradeRepo.Info> = refreshTrigger
         .flatMapLatest {
-            fossCache.upgrade.flow
+            fossCache.upgradeStrict.flow
                 .map { data ->
                     if (data == null) {
                         Info()
@@ -96,10 +96,8 @@ class UpgradeRepoFoss @Inject constructor(
      *
      * Caveat from [FossCache]'s `onErrorFallbackToDefault = true`: a stored record that fails to
      * decode reads as null and therefore counts as ABSENT to this transaction, i.e. it gets
-     * replaced. That matches the pre-existing read behaviour — such a record already presents the
-     * user as free — and re-creating it on the next successful sponsor visit is the recovery path.
-     * Decode failures therefore fall back to absent by design (the flag), so the error path around
-     * [upgradeInfo] covers IO/corruption throws, not schema mismatches.
+     * replaced: re-creating it on the next successful sponsor visit is the recovery path. Until then
+     * [upgradeInfo], which reads the strict view, shows it as an error (unknown status, Pro features stay on).
      *
      * @return true if a new record was created, false if an existing record was kept.
      */

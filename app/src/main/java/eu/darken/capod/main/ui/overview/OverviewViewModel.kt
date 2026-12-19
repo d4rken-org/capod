@@ -19,6 +19,7 @@ import eu.darken.capod.common.permissions.Permission
 import eu.darken.capod.common.review.ReviewTool
 import eu.darken.capod.common.uix.ViewModel4
 import eu.darken.capod.common.upgrade.UpgradeRepo
+import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import eu.darken.capod.main.core.GeneralSettings
 import eu.darken.capod.main.core.MonitorMode
 import eu.darken.capod.main.core.PermissionTool
@@ -50,9 +51,9 @@ import kotlinx.coroutines.flow.combine as combineFlows
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.isActive
@@ -341,18 +342,13 @@ class OverviewViewModel @Inject constructor(
         }
 
         /**
-         * Truncate to the free limit of profiles ONLY when the entitlement is hard-locked: billing
-         * settled, error-free and reporting no purchase. Every card of an allowed profile stays
-         * visible. During the GPlay cold-start seed (unsettled, and non-Pro even for paying users)
-         * or an error state the full list stays visible — a paying user's devices must not
-         * disappear and reappear on every launch.
-         *
-         * Predicate inlined on purpose: `UpgradeRepoExtensions` stays byte-identical to canonical.
+         * Truncate to the free limit of profiles ONLY when "not Pro" is confirmed. Every card of an allowed
+         * profile stays visible. While the status is unknown the full list stays visible — a paying user's
+         * devices must not disappear and reappear on every launch.
          */
         val visibleProfiledDevices: List<PodDevice>
             get() {
-                val hardLocked = upgradeInfo.error == null && upgradeInfo.isSettled && !upgradeInfo.isPro
-                if (!hardLocked) return profiledDevices
+                if (upgradeInfo.proFeaturesEnabled) return profiledDevices
                 val allowedProfileIds = profiledDevices.map { it.profileId }
                     .distinct()
                     .take(FREE_DEVICE_LIMIT)

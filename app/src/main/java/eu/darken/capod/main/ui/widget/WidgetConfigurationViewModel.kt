@@ -14,6 +14,7 @@ import eu.darken.capod.common.flow.combine
 import eu.darken.capod.common.uix.ViewModel2
 import eu.darken.capod.common.upgrade.UpgradeRepo
 import eu.darken.capod.common.upgrade.isProForUi
+import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import eu.darken.capod.profiles.core.DeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfilesRepo
 import eu.darken.capod.profiles.core.ProfileId
@@ -81,7 +82,7 @@ class WidgetConfigurationViewModel @Inject constructor(
         val activePreset = if (forceCustom) null else WidgetTheme.matchPreset(theme)
         State(
             profiles = profiles,
-            isPro = upgradeInfo.isPro,
+            isPro = upgradeInfo.proFeaturesEnabled,
             selectedProfile = selected,
             theme = theme,
             activePreset = activePreset,
@@ -169,9 +170,8 @@ class WidgetConfigurationViewModel @Inject constructor(
 
     /**
      * Validity first, entitlement second: an invalid configuration must not send the user shopping.
-     * The gate is [isProForUi] rather than the state's cached isPro, so a paying user tapping
-     * confirm during the GPlay cold-start seed waits for the entitlement instead of being bounced
-     * into the upgrade flow.
+     * The gate is [isProForUi] rather than the state's cached isPro: an unknown Pro status confirms
+     * instead of sending a paying user into the upgrade flow.
      */
     suspend fun decideConfirm(): ConfirmOutcome {
         if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
