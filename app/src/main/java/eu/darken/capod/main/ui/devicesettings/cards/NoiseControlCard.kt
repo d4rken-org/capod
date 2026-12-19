@@ -139,7 +139,7 @@ internal fun NoiseControlCard(
                 icon = Icons.TwoTone.DoNotDisturbOn,
                 title = stringResource(R.string.device_settings_allow_off_label),
                 subtitle = stringResource(R.string.device_settings_allow_off_description),
-                checked = device.allowOffOption?.enabled ?: isPro,
+                checked = device.allowOffOption?.enabled != false,
                 onCheckedChange = { onAllowOffOptionChange(it) },
                 enabled = if (isPro) enabled else true,
                 requiresUpgrade = !isPro,

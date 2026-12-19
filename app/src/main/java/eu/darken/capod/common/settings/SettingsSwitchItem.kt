@@ -22,20 +22,18 @@ fun SettingsSwitchItem(
     requiresUpgrade: Boolean = false,
     onUpgrade: (() -> Unit)? = null,
 ) {
-    // Locked and off: a button that opens the upgrade and never turns the feature on.
-    // Locked and on: still a switch, so the user can turn off a feature they don't pay for.
-    val lockedOff = requiresUpgrade && !checked
+    // A locked row is a button that opens the upgrade; its switch shows the state in effect, never toggled here.
     SettingsBaseItem(
         icon = icon,
         title = title,
         onClick = {
-            if (lockedOff) onUpgrade?.invoke() else onCheckedChange(!checked)
+            if (requiresUpgrade) onUpgrade?.invoke() else onCheckedChange(!checked)
         },
         modifier = modifier,
         subtitle = subtitle,
         enabled = enabled,
         requiresUpgrade = requiresUpgrade,
-        checked = if (lockedOff) null else checked,
+        checked = if (requiresUpgrade) null else checked,
         trailingContent = {
             CompactSwitch(
                 checked = checked,

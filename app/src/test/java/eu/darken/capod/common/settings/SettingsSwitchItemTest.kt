@@ -104,7 +104,7 @@ class SettingsSwitchItemTest : BaseComposeRobolectricTest() {
     }
 
     @Test
-    fun `a locked row that is off is a button that opens the upgrade`() {
+    fun `a locked row is a button that opens the upgrade`() {
         setContent(checked = false, requiresUpgrade = true)
 
         composeRule.onAllNodes(isToggleable()).assertCountEquals(0)
@@ -117,7 +117,7 @@ class SettingsSwitchItemTest : BaseComposeRobolectricTest() {
     }
 
     @Test
-    fun `a locked row that is off never turns on without an upgrade handler`() {
+    fun `a locked row never toggles without an upgrade handler`() {
         setContent(checked = false, requiresUpgrade = true, withUpgradeHandler = false)
 
         composeRule.onNode(buttonRole and hasText("Extra notification")).performClick()
@@ -128,14 +128,15 @@ class SettingsSwitchItemTest : BaseComposeRobolectricTest() {
     }
 
     @Test
-    fun `a locked row that is on stays a switch and turns off`() {
+    fun `a locked row that shows on is still a button that opens the upgrade`() {
         setContent(checked = true, requiresUpgrade = true)
 
-        composeRule.onNode(isToggleable() and switchRole).assertIsOn().performClick()
+        composeRule.onAllNodes(isToggleable()).assertCountEquals(0)
+        composeRule.onNode(buttonRole and hasText("Extra notification")).performClick()
 
         composeRule.runOnIdle {
-            changes shouldBe listOf(false)
-            upgradeClicks shouldBe 0
+            upgradeClicks shouldBe 1
+            changes.shouldBeEmpty()
         }
     }
 

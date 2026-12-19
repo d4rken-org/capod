@@ -25,7 +25,6 @@ import eu.darken.capod.monitor.core.companion.LinkRequest
 import eu.darken.capod.pods.core.apple.PodModel
 import eu.darken.capod.pods.core.apple.aap.AapConnectionManager
 import eu.darken.capod.pods.core.apple.aap.protocol.AapCommand
-import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 import eu.darken.capod.profiles.core.AppleDeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfilesRepo
@@ -517,7 +516,7 @@ class DeviceSettingsViewModelTest : BaseTest() {
         }
 
     @Test
-    fun `setAllowOffOption(true) as non-Pro opens upgrade and sends no commands`() = runVmTest {
+    fun `setAllowOffOption as non-Pro sends no commands`() = runVmTest {
         every { upgradeInfoFlow.value.isPro } returns false
 
         val vm = createViewModel()
@@ -525,43 +524,11 @@ class DeviceSettingsViewModelTest : BaseTest() {
         vm.state.first()
 
         vm.setAllowOffOption(true)
+        vm.setAllowOffOption(false)
 
-        vm.navEvents.first().shouldBeInstanceOf<NavEvent.GoTo>().destination shouldBe Nav.Main.Upgrade()
         coVerify(exactly = 0) { aapManager.sendCommand(any(), AapCommand.SetAllowOffOption(true)) }
+        coVerify(exactly = 0) { aapManager.sendCommand(any(), AapCommand.SetAllowOffOption(false)) }
         coVerify(exactly = 0) { aapManager.sendCommand(any(), AapCommand.SetListeningModeCycle(0x0E)) }
-    }
-
-    @Test
-    fun `setAllowOffOption(false) as non-Pro still turns it off`() = runVmTest {
-        every { upgradeInfoFlow.value.isPro } returns false
-
-        val vm = createViewModel()
-        vm.initialize(testAddress)
-        vm.state.first()
-
-        vm.setAllowOffOption(false)
-
-        coVerify(ordering = io.mockk.Ordering.ORDERED) {
-            aapManager.sendCommand(testAddress, AapCommand.SetListeningModeCycle(0x0E))
-            aapManager.sendCommand(testAddress, AapCommand.SetAllowOffOption(false))
-        }
-    }
-
-    @Test
-    fun `setAllowOffOption(false) never leaves a single-mode listening cycle`() = runVmTest {
-        every { upgradeInfoFlow.value.isPro } returns false
-        coEvery { deviceMonitor.getDeviceForProfile(testAddress) } returns aapReadyEarDetectionDevice().also {
-            every { it.listeningModeCycle } returns AapSetting.ListeningModeCycle(modeMask = 0x03)
-        }
-
-        val vm = createViewModel()
-        vm.initialize(testAddress)
-        vm.state.first()
-
-        vm.setAllowOffOption(false)
-
-        // Off + noise cancellation loses Off and gains transparency.
-        coVerify { aapManager.sendCommand(testAddress, AapCommand.SetListeningModeCycle(0x06)) }
     }
 
     @Test

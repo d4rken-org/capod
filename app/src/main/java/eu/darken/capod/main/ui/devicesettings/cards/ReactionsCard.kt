@@ -179,7 +179,7 @@ internal fun ReactionsCard(
             if (features.hasSleepDetection) {
                 if (showConversationAwareness) ReactionsDivider()
                 val sleepDet = device.sleepDetection
-                    ?: AapSetting.SleepDetection(enabled = isPro)
+                    ?: AapSetting.SleepDetection(enabled = true)
                 SettingsSwitchItem(
                     icon = Icons.TwoTone.Nightlight,
                     title = stringResource(R.string.device_settings_sleep_detection_label),

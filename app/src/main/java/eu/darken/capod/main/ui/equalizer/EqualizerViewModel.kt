@@ -165,7 +165,7 @@ class EqualizerViewModel @Inject constructor(
 
     /**
      * Queues [transform] for the draft. Dropped while no equalizer is reported, otherwise
-     * Pro-gated when it runs, except for turning the equalizer off.
+     * Pro-gated when it runs.
      */
     private fun edit(transform: (AapSetting.CustomEq) -> AapSetting.CustomEq) {
         draftActions.trySend(DraftAction.Edit(transform))
@@ -177,14 +177,11 @@ class EqualizerViewModel @Inject constructor(
             log(TAG, WARN) { "applyEdit(): no equalizer reported, ignoring edit" }
             return
         }
-        val next = transform(current)
-        // Turning the equalizer off is always allowed; everything else needs Pro.
-        val onlyTurnsOff = current.enabled && next == current.copy(enabled = false)
-        val isPro = upgradeRepo.isProForUi()
-        if (!onlyTurnsOff && !isPro) {
+        if (!upgradeRepo.isProForUi()) {
             navTo(Nav.Main.Upgrade())
             return
         }
+        val next = transform(current)
         if (next == current && undelivered != (draftSessionId to current)) {
             log(TAG) { "applyEdit(): $next is already applied" }
             return
@@ -192,8 +189,6 @@ class EqualizerViewModel @Inject constructor(
         draftEdited = true
         draft.value = next
         sendEq(next, draftSessionId)
-        // A free user retries by turning it off again, which needs the switch back on.
-        if (!isPro && undelivered == (draftSessionId to next)) draft.value = current
     }
 
     /** Disabling keeps the bands, so switching back restores the user's curve. */
