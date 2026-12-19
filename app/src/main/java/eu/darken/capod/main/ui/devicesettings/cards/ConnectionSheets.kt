@@ -19,7 +19,7 @@ import androidx.compose.material.icons.twotone.BluetoothAudio
 import androidx.compose.material.icons.twotone.BluetoothConnected
 import androidx.compose.material.icons.twotone.SettingsBluetooth
 import androidx.compose.material.icons.twotone.Sensors
-import androidx.compose.material.icons.twotone.LinkOff
+import androidx.compose.material.icons.twotone.SensorsOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -58,7 +58,7 @@ internal fun ConnectionStatusIcon(
 ) {
     Icon(
         imageVector = when (status) {
-            ConnectionStatus.NOT_NEARBY -> Icons.TwoTone.LinkOff
+            ConnectionStatus.NOT_NEARBY -> Icons.TwoTone.SensorsOff
             ConnectionStatus.NEARBY -> Icons.TwoTone.Sensors
             ConnectionStatus.CONNECTING -> Icons.TwoTone.SettingsBluetooth
             ConnectionStatus.CONNECTED -> Icons.TwoTone.BluetoothAudio

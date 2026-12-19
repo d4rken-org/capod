@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.twotone.LinkOff
+import androidx.compose.material.icons.twotone.SensorsOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -62,7 +62,7 @@ fun SignalIndicator(
 
     if (level == SignalLevel.DISCONNECTED) {
         Icon(
-            imageVector = Icons.TwoTone.LinkOff,
+            imageVector = Icons.TwoTone.SensorsOff,
             contentDescription = null,
             modifier = rootModifier,
             tint = tint,
