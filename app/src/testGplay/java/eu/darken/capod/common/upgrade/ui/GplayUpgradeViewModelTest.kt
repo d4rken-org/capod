@@ -1135,18 +1135,20 @@ class GplayUpgradeViewModelTest : BaseTest() {
     }
 
     @Test
-    fun `restore that only finds grace shows the troubleshooting dialog`() = runTest2(context = testDispatcher) {
+    fun `restore that only finds grace is inconclusive`() = runTest2(context = testDispatcher) {
         val repo = mockRepo()
-        // Grace keeps isPro=true, but no actual purchase came back — not a restore success.
-        coEvery { repo.restorePurchaseNow() } returns
-            checked(UpgradeRepoGplay.Info(gracePeriod = true, billingData = BillingData(emptyList()), isSettled = true))
+        // Grace keeps isPro=true, but no actual purchase came back. Only a lookup that didn't fully
+        // answer can end in grace, so this is not a check that came back empty either.
+        coEvery { repo.restorePurchaseNow() } returns checked(
+            UpgradeRepoGplay.Info(gracePeriod = true, billingData = BillingData(emptyList(), isComplete = false), isSettled = true),
+        )
         val vm = buildVm(repo)
 
         val event = async { vm.events.first() }
         vm.restorePurchase()
         advanceUntilIdle()
 
-        event.await() shouldBe UpgradeEvents.RestoreFailed
+        event.await() shouldBe UpgradeEvents.RestoreInconclusive
     }
 
     @Test

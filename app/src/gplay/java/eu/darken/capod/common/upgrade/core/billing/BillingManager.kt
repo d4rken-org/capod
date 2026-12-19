@@ -306,11 +306,11 @@ class BillingManager @Inject constructor(
         combine(
             // The canonical list is the ONLY data slot. The other side is signal-only, so a partial
             // (e.g. SUBS-only) fresh emission can never become the retried set.
-            // Deduped again past the no-connection nulls: a reconnect replaying the same list is not
-            // a new reason for an ack pass.
-            purchases.filterNotNull().distinctUntilChanged(),
+            // Deduped again on the list alone, past the no-connection nulls: a reconnect replaying the
+            // same list, or a lookup that only changed completeness, is not a new reason for an ack pass.
+            purchases.filterNotNull().map { it.purchases }.distinctUntilChanged(),
             merge(freshBillingData.map { }, ackRetryTrigger.map { }),
-        ) { current, _ -> current.purchases }
+        ) { current, _ -> current }
             .onEach { runAckPass(it) }
             .setupCommonEventHandlers(TAG) { "connection-acks" }
             // Never-dying belt: runAckPass only lets CancellationException escape, so this catches

@@ -111,6 +111,8 @@ class BillingManagerTest : BaseTest() {
         refreshes: List<BillingConnection.PurchaseRefresh>? = null,
         purchasesFlow: Flow<Collection<Purchase>> = flowOf(emptyList()),
         ownershipComplete: Boolean = true,
+        // Overrides purchasesFlow + ownershipComplete, for tests that change completeness on its own.
+        ownershipFlow: Flow<BillingConnection.Ownership>? = null,
         freshUpdatesFlow: Flow<BillingConnection.FreshUpdate> = emptyFlow(),
         failures: Flow<BillingResult> = emptyFlow(),
     ) = mockk<BillingConnection>().apply {
@@ -124,7 +126,8 @@ class BillingManagerTest : BaseTest() {
                 )
             }
             )
-        every { purchases } returns purchasesFlow.map { BillingConnection.Ownership(it, isComplete = ownershipComplete) }
+        every { purchases } returns
+            (ownershipFlow ?: purchasesFlow.map { BillingConnection.Ownership(it, isComplete = ownershipComplete) })
         every { freshUpdates } returns freshUpdatesFlow
         every { purchaseFailures } returns failures
     }
@@ -1044,6 +1047,23 @@ class BillingManagerTest : BaseTest() {
 
     private fun transientAckFailure(): Nothing =
         throw BillingClientException(result(BillingResponseCode.SERVICE_UNAVAILABLE))
+
+    @Test fun `a completeness-only change is not a new reason for an ack pass`() = runTest2 {
+        val unacked = unackedPurchase("token-1")
+        val ownership = MutableSharedFlow<BillingConnection.Ownership>(replay = 1, extraBufferCapacity = 8)
+        val conn = connection(ownershipFlow = ownership)
+        val acks = conn.scriptAck { _, _ -> result(BillingResponseCode.OK) }
+        manager(conn)
+        runCurrent() // connection established
+
+        ownership.tryEmit(BillingConnection.Ownership(listOf(unacked), isComplete = true))
+        runCurrent()
+        acks.size shouldBe 1
+
+        ownership.tryEmit(BillingConnection.Ownership(listOf(unacked), isComplete = false))
+        runCurrent()
+        acks.size shouldBe 1
+    }
 
     @Test fun `a transient ack failure is retried without a new purchases emission`() = runTest2 {
         val unacked = unackedPurchase("token-1")
