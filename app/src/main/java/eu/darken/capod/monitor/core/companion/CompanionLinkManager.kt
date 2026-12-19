@@ -20,6 +20,9 @@ import eu.darken.capod.reaction.core.stem.StemAction
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -57,10 +60,15 @@ class CompanionLinkManager @Inject constructor(
 
     val isSupported: Boolean get() = gateway.isSupported
 
+    val linkGrantsAudioControl: Boolean get() = gateway.linkGrantsAudioControl
+
     /** Null until the first successful read. */
     private val associationsState = MutableStateFlow<List<CompanionAssociation>?>(null)
 
     private val readFailed = MutableStateFlow(false)
+
+    /** Serializes [sync] and [unlink], which both touch the associations and [observing]. */
+    private val syncLock = Mutex()
 
     private val refreshRequests = MutableSharedFlow<Unit>(
         extraBufferCapacity = 1,
@@ -115,7 +123,7 @@ class CompanionLinkManager @Inject constructor(
             conversationReaction.pendingVolumeRestore,
             refreshRequests.onStart { emit(Unit) },
         ) { snapshot, pendingRestore, _ -> snapshot to pendingRestore }
-            .onEach { (snapshot, pendingRestore) -> sync(snapshot, pendingRestore) }
+            .onEach { (snapshot, pendingRestore) -> syncLock.withLock { sync(snapshot, pendingRestore) } }
             .flowOn(dispatcherProvider.IO)
             .setupCommonEventHandlers(TAG) { "companionSync" }
             .launchIn(appScope)
@@ -229,6 +237,50 @@ class CompanionLinkManager @Inject constructor(
     fun finishLink(requestId: Long) {
         activeLink.compareAndSet(requestId, 0)
         refresh()
+    }
+
+    /**
+     * Removes every link of the device at [address]. Returns false when the links couldn't be read or removed,
+     * or while a volume restore still needs the link (see planCompanionSync's keepObserving).
+     */
+    suspend fun unlink(address: String): Boolean = withContext(dispatcherProvider.IO) {
+        if (conversationReaction.pendingVolumeRestore.value.equals(address, ignoreCase = true)) {
+            log(TAG, WARN) { "unlink(): a volume restore still needs this link" }
+            return@withContext false
+        }
+        val removed = syncLock.withLock {
+            val associations = try {
+                gateway.associations()
+            } catch (e: Exception) {
+                log(TAG, ERROR) { "unlink(): reading associations failed: ${e.asLog()}" }
+                return@withLock false
+            }
+            val remaining = associations.toMutableList()
+            var allRemoved = true
+            associations.filter { it.address.equals(address, ignoreCase = true) }.forEach { association ->
+                log(TAG, INFO) { "unlink(): removing association ${association.id}" }
+                try {
+                    gateway.stopObserving(association)
+                    observing[association] = false
+                } catch (e: Exception) {
+                    log(TAG, WARN) { "unlink(): stopObserving(${association.id}) failed: ${e.asLog()}" }
+                }
+                try {
+                    gateway.disassociate(association)
+                    observing.remove(association)
+                    remaining.remove(association)
+                } catch (e: Exception) {
+                    log(TAG, ERROR) { "unlink(): disassociate(${association.id}) failed: ${e.asLog()}" }
+                    allRemoved = false
+                }
+            }
+            associationsState.value = remaining
+            readFailed.value = false
+            allRemoved
+        }
+        // A kept association whose observation was stopped above is observed again by the next sync.
+        refresh()
+        removed
     }
 
     private suspend fun requestAssociation(address: String, requestId: Long): IntentSender {

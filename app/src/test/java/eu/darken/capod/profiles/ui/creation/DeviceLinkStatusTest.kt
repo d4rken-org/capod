@@ -14,9 +14,11 @@ import eu.darken.capod.profiles.core.AppleDeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfilesRepo
 import eu.darken.capod.profiles.ui.creation.DeviceProfileCreationViewModel.Companion.deviceLinkStatus
+import eu.darken.capod.reaction.core.conversation.ConversationAction
 import eu.darken.capod.profiles.ui.creation.DeviceProfileCreationViewModel.DeviceLinkStatus
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -204,5 +206,36 @@ class DeviceLinkStatusTest : BaseTest() {
                 advanceUntilIdle()
                 consents.size shouldBe 1
             }
+
+        @Test
+        fun `the unlink dialog warns about mute and lower volume only where the link grants them`() = runVmTest {
+            linkedFlow.value = setOf(address)
+            every { linkManager.linkGrantsAudioControl } returns true
+            createViewModel().state.first { it.deviceLink != null }.unlinkStopsAudioControl shouldBe false
+
+            profilesFlow.value = listOf(profile.copy(conversationAction = ConversationAction.LOWER_VOLUME))
+            createViewModel().state.first { it.deviceLink != null }.unlinkStopsAudioControl shouldBe true
+
+            every { linkManager.linkGrantsAudioControl } returns false
+            createViewModel().state.first { it.deviceLink != null }.unlinkStopsAudioControl shouldBe false
+        }
+
+        @Test
+        fun `unlinking removes the saved device's link and reports a failure`() = runVmTest {
+            val vm = createViewModel()
+            var failures = 0
+            backgroundScope.launch { vm.companionUnlinkFailedEvent.collect { failures++ } }
+
+            coEvery { linkManager.unlink(address) } returns true
+            vm.unlinkCompanion()
+            advanceUntilIdle()
+            failures shouldBe 0
+
+            coEvery { linkManager.unlink(address) } returns false
+            vm.unlinkCompanion()
+            advanceUntilIdle()
+            failures shouldBe 1
+            coVerify(exactly = 2) { linkManager.unlink(address) }
+        }
     }
 }

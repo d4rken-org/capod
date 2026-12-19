@@ -18,6 +18,7 @@ import eu.darken.capod.common.toHex
 import eu.darken.capod.common.uix.ViewModel4
 import eu.darken.capod.monitor.core.companion.CompanionLinkManager
 import eu.darken.capod.monitor.core.companion.LinkRequest
+import eu.darken.capod.monitor.core.companion.usesAudioControl
 import eu.darken.capod.pods.core.apple.PodModel
 import eu.darken.capod.pods.core.apple.ble.protocol.IdentityResolvingKey
 import eu.darken.capod.pods.core.apple.ble.protocol.ProximityEncryptionKey
@@ -66,6 +67,7 @@ class DeviceProfileCreationViewModel @Inject constructor(
     val showDeleteConfirmationEvent = SingleEventFlow<Unit>()
     val requestCompanionLinkEvent = SingleEventFlow<LinkRequest.Consent>()
     val companionLinkFailedEvent = SingleEventFlow<Unit>()
+    val companionUnlinkFailedEvent = SingleEventFlow<Unit>()
     @Volatile private var pendingLinkRequestId: Long? = null
 
     init {
@@ -180,6 +182,11 @@ class DeviceProfileCreationViewModel @Inject constructor(
     }.combine(deviceLinkFlow) { state, link ->
         // A saved device that is no longer bonded shows as "None"; don't offer to link what the user can't see.
         state.copy(deviceLink = link.takeIf { state.selectedDevice != null })
+    }.combine(deviceProfilesRepo.profiles) { state, profiles ->
+        val saved = profiles.firstOrNull { it.id == profileId } as? AppleDeviceProfile
+        state.copy(
+            unlinkStopsAudioControl = companionLinkManager.linkGrantsAudioControl && saved?.usesAudioControl() == true,
+        )
     }.asLiveState()
 
     enum class DeviceLinkStatus { LINKED, NOT_LINKED }
@@ -198,6 +205,8 @@ class DeviceProfileCreationViewModel @Inject constructor(
         val canSave: Boolean,
         /** Null hides the section: CDM unsupported, new profile, or an unsaved paired-device change. */
         val deviceLink: DeviceLinkStatus? = null,
+        /** On this Android version the saved profile's mute or "Lower volume" only work while linked. */
+        val unlinkStopsAudioControl: Boolean = false,
     )
 
     fun updateName(name: String) {
@@ -372,6 +381,12 @@ class DeviceProfileCreationViewModel @Inject constructor(
             LinkRequest.Failed -> companionLinkFailedEvent.tryEmit(Unit)
             LinkRequest.Busy, LinkRequest.Cancelled -> Unit
         }
+    }
+
+    fun unlinkCompanion() = launch {
+        val address = linkTargetAddress() ?: return@launch
+        log(TAG, INFO) { "unlinkCompanion($profileId)" }
+        if (!companionLinkManager.unlink(address)) companionUnlinkFailedEvent.tryEmit(Unit)
     }
 
     fun refreshCompanionLinks() {

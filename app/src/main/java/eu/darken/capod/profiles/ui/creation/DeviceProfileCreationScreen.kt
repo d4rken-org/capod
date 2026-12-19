@@ -44,8 +44,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SuggestionChip
-import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -75,6 +73,7 @@ import eu.darken.capod.common.compose.PreviewWrapper
 import eu.darken.capod.common.error.ErrorEventHandler
 import eu.darken.capod.common.navigation.NavigationEventHandler
 import eu.darken.capod.common.toHex
+import eu.darken.capod.main.ui.overview.cards.components.StatusChip
 import eu.darken.capod.pods.core.apple.PodModel
 
 @Composable
@@ -105,6 +104,7 @@ fun DeviceProfileCreationScreenHost(
 
     val snackbarHostState = remember { SnackbarHostState() }
     val companionLinkFailedMessage = stringResource(R.string.overview_companion_link_failed_message)
+    val companionUnlinkFailedMessage = stringResource(R.string.profiles_device_link_unlink_failed_message)
     val companionLinkLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartIntentSenderForResult()
     ) { result ->
@@ -129,11 +129,16 @@ fun DeviceProfileCreationScreenHost(
         vm.companionLinkFailedEvent.collect { snackbarHostState.showSnackbar(companionLinkFailedMessage) }
     }
 
+    LaunchedEffect(Unit) {
+        vm.companionUnlinkFailedEvent.collect { snackbarHostState.showSnackbar(companionUnlinkFailedMessage) }
+    }
+
     state?.let {
         DeviceProfileCreationScreen(
             state = it,
             snackbarHostState = snackbarHostState,
             onLinkCompanion = { vm.linkCompanion() },
+            onUnlinkCompanion = { vm.unlinkCompanion() },
             onBack = { vm.onBackPressed() },
             onSave = { vm.saveProfile() },
             onDelete = { vm.requestDeleteProfile() },
@@ -190,6 +195,7 @@ fun DeviceProfileCreationScreen(
     onSignalQualityChange: (Float) -> Unit,
     onKeyGuide: () -> Unit,
     onLinkCompanion: () -> Unit = {},
+    onUnlinkCompanion: () -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val title = if (state.isEditMode) {
@@ -260,7 +266,12 @@ fun DeviceProfileCreationScreen(
 
             state.deviceLink?.let { link ->
                 Spacer(modifier = Modifier.height(16.dp))
-                DeviceLinkCard(status = link, onLink = onLinkCompanion)
+                DeviceLinkCard(
+                    status = link,
+                    unlinkStopsAudioControl = state.unlinkStopsAudioControl,
+                    onLink = onLinkCompanion,
+                    onUnlink = onUnlinkCompanion,
+                )
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -302,7 +313,7 @@ private fun ProfileSectionCard(
     description: String,
     modifier: Modifier = Modifier,
     headerEnd: (@Composable () -> Unit)? = null,
-    content: (@Composable ColumnScope.() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
     ElevatedCard(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -329,13 +340,11 @@ private fun ProfileSectionCard(
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = description,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (content != null) {
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-                content()
-            }
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+            content()
         }
     }
 }
@@ -343,9 +352,42 @@ private fun ProfileSectionCard(
 @Composable
 private fun DeviceLinkCard(
     status: DeviceProfileCreationViewModel.DeviceLinkStatus,
+    unlinkStopsAudioControl: Boolean,
     onLink: () -> Unit,
+    onUnlink: () -> Unit,
 ) {
     val isLinked = status == DeviceProfileCreationViewModel.DeviceLinkStatus.LINKED
+    var showUnlinkDialog by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(isLinked) { if (!isLinked) showUnlinkDialog = false }
+    if (showUnlinkDialog && isLinked) {
+        AlertDialog(
+            onDismissRequest = { showUnlinkDialog = false },
+            title = { Text(text = stringResource(R.string.profiles_device_link_unlink_title)) },
+            text = {
+                Text(
+                    text = stringResource(
+                        if (unlinkStopsAudioControl) R.string.profiles_device_link_unlink_message_volume
+                        else R.string.profiles_device_link_unlink_message
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showUnlinkDialog = false
+                        onUnlink()
+                    },
+                ) {
+                    Text(text = stringResource(R.string.profiles_device_link_unlink_action))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showUnlinkDialog = false }) {
+                    Text(text = stringResource(R.string.general_cancel_action))
+                }
+            },
+        )
+    }
     ProfileSectionCard(
         icon = Icons.TwoTone.Link,
         title = stringResource(R.string.profiles_device_link_title),
@@ -354,34 +396,47 @@ private fun DeviceLinkCard(
             else R.string.profiles_device_link_unlinked_description
         ),
         headerEnd = {
+            ProfileStatusChip(
+                label = stringResource(
+                    if (isLinked) R.string.profiles_device_link_status_linked
+                    else R.string.profiles_device_link_status_not_linked
+                ),
+                isPositive = isLinked,
+            )
+        },
+    ) {
+        Row(modifier = Modifier.fillMaxWidth()) {
+            Spacer(modifier = Modifier.weight(1f))
             if (isLinked) {
-                SuggestionChip(
-                    onClick = {},
-                    enabled = false,
-                    label = {
-                        Text(
-                            text = stringResource(R.string.profiles_device_link_status_linked),
-                            style = MaterialTheme.typography.labelSmall,
-                        )
-                    },
-                    icon = {
-                        Icon(
-                            imageVector = Icons.TwoTone.Check,
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp),
-                        )
-                    },
-                    colors = SuggestionChipDefaults.suggestionChipColors(
-                        disabledContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        disabledLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        disabledIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ),
-                )
+                OutlinedButton(onClick = { showUnlinkDialog = true }) {
+                    Text(text = stringResource(R.string.profiles_device_link_unlink_action))
+                }
             } else {
                 FilledTonalButton(onClick = onLink) {
                     Text(text = stringResource(R.string.profiles_device_link_action))
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ProfileStatusChip(
+    label: String,
+    isPositive: Boolean,
+) {
+    StatusChip(
+        icon = if (isPositive) Icons.TwoTone.Check else null,
+        label = label,
+        containerColor = if (isPositive) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant
+        },
+        contentColor = if (isPositive) {
+            MaterialTheme.colorScheme.onPrimaryContainer
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
         },
     )
 }
@@ -590,44 +645,12 @@ private fun KeyCard(
         title = title,
         description = description,
         headerEnd = {
-            SuggestionChip(
-                onClick = {},
-                enabled = false,
-                label = {
-                    Text(
-                        text = stringResource(
-                            if (isConfigured) R.string.profiles_key_status_configured
-                            else R.string.profiles_key_status_not_set
-                        ),
-                        style = MaterialTheme.typography.labelSmall,
-                    )
-                },
-                icon = if (isConfigured) {
-                    {
-                        Icon(
-                            imageVector = Icons.TwoTone.Check,
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp),
-                        )
-                    }
-                } else null,
-                colors = SuggestionChipDefaults.suggestionChipColors(
-                    disabledContainerColor = if (isConfigured) {
-                        MaterialTheme.colorScheme.primaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.surfaceVariant
-                    },
-                    disabledLabelColor = if (isConfigured) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    disabledIconContentColor = if (isConfigured) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
+            ProfileStatusChip(
+                label = stringResource(
+                    if (isConfigured) R.string.profiles_key_status_configured
+                    else R.string.profiles_key_status_not_set
                 ),
+                isPositive = isConfigured,
             )
         },
     ) {
@@ -683,10 +706,7 @@ private fun KeyCard(
             OutlinedButton(
                 onClick = onKeyGuide,
             ) {
-                Text(
-                    text = stringResource(R.string.general_guide_action),
-                    style = MaterialTheme.typography.labelSmall,
-                )
+                Text(text = stringResource(R.string.general_guide_action))
             }
         }
     }

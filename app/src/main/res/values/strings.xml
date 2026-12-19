@@ -357,7 +357,13 @@
     <string name="profiles_device_link_linked_description">Android lets CAPod start in the background and restarts it if the system closes it.</string>
     <string name="profiles_device_link_unlinked_description">Link this device so Android lets CAPod start in the background and restarts it if the system closes it.</string>
     <string name="profiles_device_link_status_linked">Linked</string>
+    <string name="profiles_device_link_status_not_linked">Not linked</string>
     <string name="profiles_device_link_action">Link</string>
+    <string name="profiles_device_link_unlink_title">Unlink device?</string>
+    <string name="profiles_device_link_unlink_message">Android will no longer start CAPod in the background or restart it if the system closes it. You can link this device again at any time.</string>
+    <string name="profiles_device_link_unlink_message_volume">Android will no longer start CAPod in the background or restart it if the system closes it. Android 17 also blocks muting and volume changes while CAPod runs in the background. You can link this device again at any time.</string>
+    <string name="profiles_device_link_unlink_action">Unlink</string>
+    <string name="profiles_device_link_unlink_failed_message">Couldn\'t unlink the device. Please try again.</string>
     <string name="profiles_signal_quality_min_label">Off</string>
     <string name="profiles_signal_quality_max_label">Strict</string>
     <string name="profiles_priority_hint">Profile order determines priority. Drag profiles to reorder them - profiles higher in the list take precedence when multiple devices match.</string>
