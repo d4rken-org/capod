@@ -3,6 +3,7 @@ package eu.darken.capod.main.ui.devicesettings.cards
 import android.content.Context
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ApplicationProvider
@@ -20,7 +21,8 @@ class SoundCardTest : BaseComposeRobolectricTest() {
         get() = ApplicationProvider.getApplicationContext()
 
     private val equalizerLabel get() = context.getString(R.string.device_settings_equalizer_label)
-    private val upgradeBadgeLabel get() = context.getString(R.string.upgrade_badge_label)
+    private val upgradeBadge
+        get() = hasContentDescription(context.getString(R.string.upgrade_badge_chip_label), substring = true)
 
     private var equalizerClicks = 0
     private var upgradeClicks = 0
@@ -48,7 +50,7 @@ class SoundCardTest : BaseComposeRobolectricTest() {
     fun `a free user sees the upgrade badge but still opens the equalizer screen`() {
         setContent(isPro = false)
 
-        val row = hasText(equalizerLabel) and hasText(upgradeBadgeLabel) and hasClickAction()
+        val row = hasText(equalizerLabel) and upgradeBadge and hasClickAction()
         composeRule.onNode(row).performSemanticsAction(SemanticsActions.OnClick)
 
         equalizerClicks shouldBe 1
@@ -71,7 +73,7 @@ class SoundCardTest : BaseComposeRobolectricTest() {
         setContent(isPro = false, customEq = null)
 
         val unavailable = context.getString(R.string.device_settings_equalizer_state_unavailable)
-        composeRule.onNode(hasText(equalizerLabel) and hasText(upgradeBadgeLabel)).assertDoesNotExist()
+        composeRule.onNode(hasText(equalizerLabel) and upgradeBadge).assertDoesNotExist()
         val row = hasText(equalizerLabel) and hasText(unavailable) and hasClickAction()
         composeRule.onNode(row).performSemanticsAction(SemanticsActions.OnClick)
 

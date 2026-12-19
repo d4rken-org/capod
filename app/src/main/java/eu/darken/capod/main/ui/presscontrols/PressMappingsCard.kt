@@ -137,7 +137,9 @@ private fun MappingsCardHeader(isPro: Boolean) {
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(end = 8.dp),
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .padding(end = 8.dp),
         )
         if (!isPro) {
             UpgradeBadge()
