@@ -19,6 +19,7 @@ import eu.darken.capod.pods.core.apple.ble.devices.ApplePods
 import eu.darken.capod.profiles.core.AppleDeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfilesRepo
+import eu.darken.capod.profiles.core.ReactionConfig
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.mockk.coEvery
@@ -28,17 +29,18 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 import testhelpers.TestTimeSource
+import testhelpers.upgrade.fakeUpgradeRepo
 import java.time.Instant
 
 class DeviceMonitorTest : BaseTest() {
@@ -141,6 +143,7 @@ class DeviceMonitorTest : BaseTest() {
         cache: Map<String, CachedDeviceState> = emptyMap(),
         profiles: List<DeviceProfile> = emptyList(),
         connected: List<BluetoothAddress> = emptyList(),
+        isPro: Boolean = true,
         scope: CoroutineScope,
     ): DeviceMonitor {
         val blePodMonitor: BlePodMonitor = mockk {
@@ -174,6 +177,7 @@ class DeviceMonitorTest : BaseTest() {
             profilesRepo = profilesRepo,
             aapLifecycleManager = aapLifecycleManager,
             timeSource = timeSource,
+            upgradeRepo = fakeUpgradeRepo(MutableStateFlow(isPro)),
         )
     }
 
@@ -634,6 +638,7 @@ class DeviceMonitorTest : BaseTest() {
                 profilesRepo = profilesRepo,
                 aapLifecycleManager = aapLifecycleManager,
                 timeSource = timeSource,
+                upgradeRepo = fakeUpgradeRepo(),
             )
 
             val received = mutableListOf<List<PodDevice>>()
@@ -719,6 +724,7 @@ class DeviceMonitorTest : BaseTest() {
             profilesRepo = profilesRepo,
             aapLifecycleManager = aapLifecycleManager,
             timeSource = timeSource,
+            upgradeRepo = fakeUpgradeRepo(),
         )
 
         val collector: Job = backgroundScope.launch {
@@ -739,5 +745,43 @@ class DeviceMonitorTest : BaseTest() {
 
         coVerify(exactly = 1) { deviceStateCache.save(testProfile.id, any()) }
         collector.cancel()
+    }
+
+    private val proProfile = testProfile.copy(
+        autoPlay = true,
+        autoPause = true,
+        onePodMode = true,
+        showPopUpOnCaseOpen = true,
+        notifyWhenCharged = true,
+        headGestures = true,
+    )
+
+    @Test
+    fun `without Pro, devices carry the free reactions but the profile keeps its own`() = runTest(testDispatcher) {
+        val monitor = createMonitor(profiles = listOf(proProfile), isPro = false, scope = backgroundScope)
+
+        val device = monitor.getDeviceForProfile(proProfile.id)!!
+
+        device.reactions shouldBe ReactionConfig(onePodMode = true)
+        proProfile.reactionConfig.autoPlay shouldBe true
+    }
+
+    @Test
+    fun `with Pro, devices carry the stored reactions`() = runTest(testDispatcher) {
+        val monitor = createMonitor(profiles = listOf(proProfile), isPro = true, scope = backgroundScope)
+
+        monitor.getDeviceForProfile(proProfile.id)!!.reactions shouldBe proProfile.reactionConfig
+    }
+
+    @Test
+    fun `without Pro, the devices flow carries the free reactions`() = runTest(testDispatcher) {
+        val monitor = createMonitor(
+            profiles = listOf(proProfile),
+            cache = mapOf(proProfile.id to testCachedState),
+            isPro = false,
+            scope = backgroundScope,
+        )
+
+        monitor.devices.first().single { it.profileId == proProfile.id }.reactions shouldBe ReactionConfig(onePodMode = true)
     }
 }

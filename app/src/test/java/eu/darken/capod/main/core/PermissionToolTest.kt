@@ -136,12 +136,13 @@ class PermissionToolTest : BaseTest() {
 
     @Test
     fun `head gesture permissions are needed when a profile enables them`() {
-        PermissionTool.needsHeadGesturePermissions(listOf(AppleDeviceProfile(label = "Test"))) shouldBe false
+        PermissionTool.needsHeadGesturePermissions(listOf(AppleDeviceProfile(label = "Test")), proFeatures = true) shouldBe false
         PermissionTool.needsHeadGesturePermissions(
             listOf(
                 AppleDeviceProfile(label = "A"),
                 AppleDeviceProfile(label = "B", model = PodModel.AIRPODS_PRO2_USBC, headGestures = true),
-            )
+            ),
+            proFeatures = true,
         ) shouldBe true
     }
 
@@ -149,27 +150,30 @@ class PermissionToolTest : BaseTest() {
     fun `head gesture permissions follow the toggle even when the stored model is unknown`() {
         // The auto-created default profile has no model; the live pod still decides the switch.
         PermissionTool.needsHeadGesturePermissions(
-            listOf(AppleDeviceProfile(label = "A", model = PodModel.UNKNOWN, headGestures = true))
+            listOf(AppleDeviceProfile(label = "A", model = PodModel.UNKNOWN, headGestures = true)),
+            proFeatures = true,
         ) shouldBe true
     }
 
     @Test
     fun `overlay is needed when a popup is enabled`() {
-        PermissionTool.needsOverlay(listOf(profile(popUpOnCaseOpen = true))) shouldBe true
-        PermissionTool.needsOverlay(listOf(AppleDeviceProfile(label = "Test", showPopUpOnConnection = true))) shouldBe true
+        PermissionTool.needsOverlay(listOf(profile(popUpOnCaseOpen = true)), proFeatures = true) shouldBe true
+        PermissionTool.needsOverlay(listOf(AppleDeviceProfile(label = "Test", showPopUpOnConnection = true)), proFeatures = true) shouldBe true
     }
 
     @Test
     fun `overlay is needed when a press is mapped to the voice assistant`() {
         PermissionTool.needsOverlay(
-            listOf(profile(stemActions = StemActionsConfig(leftDouble = StemAction.VoiceAssistant)))
+            listOf(profile(stemActions = StemActionsConfig(leftDouble = StemAction.VoiceAssistant))),
+            proFeatures = true,
         ) shouldBe true
     }
 
     @Test
     fun `overlay is not needed without popups or voice assistant`() {
         PermissionTool.needsOverlay(
-            listOf(profile(stemActions = StemActionsConfig(leftSingle = StemAction.PlayPause)))
+            listOf(profile(stemActions = StemActionsConfig(leftSingle = StemAction.PlayPause))),
+            proFeatures = true,
         ) shouldBe false
     }
 
@@ -179,12 +183,24 @@ class PermissionToolTest : BaseTest() {
             listOf(
                 profile(stemActions = StemActionsConfig(leftSingle = StemAction.PlayPause)),
                 profile(stemActions = StemActionsConfig(rightLong = StemAction.VoiceAssistant)),
-            )
+            ),
+            proFeatures = true,
         ) shouldBe true
     }
 
     @Test
     fun `overlay is not needed without profiles`() {
-        PermissionTool.needsOverlay(emptyList()) shouldBe false
+        PermissionTool.needsOverlay(emptyList(), proFeatures = true) shouldBe false
+    }
+
+    @Test
+    fun `without Pro, stored popups, head gestures and voice assistant mappings need no permissions`() {
+        val profiles = listOf(
+            profile(popUpOnCaseOpen = true, stemActions = StemActionsConfig(leftDouble = StemAction.VoiceAssistant)),
+            AppleDeviceProfile(label = "B", model = PodModel.AIRPODS_PRO2_USBC, headGestures = true),
+        )
+
+        PermissionTool.needsOverlay(profiles, proFeatures = false) shouldBe false
+        PermissionTool.needsHeadGesturePermissions(profiles, proFeatures = false) shouldBe false
     }
 }

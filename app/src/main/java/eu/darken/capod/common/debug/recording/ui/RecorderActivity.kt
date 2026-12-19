@@ -13,12 +13,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.compose.LifecycleResumeEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import eu.darken.capod.R
 import eu.darken.capod.common.compose.ConfirmationDialog
@@ -26,9 +26,11 @@ import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.error.ErrorEventHandler
 import eu.darken.capod.common.theming.CapodTheme
 import eu.darken.capod.common.uix.Activity2
+import eu.darken.capod.common.upgrade.UpgradeRepo
 import eu.darken.capod.main.core.GeneralSettings
 import eu.darken.capod.main.core.currentThemeState
 import eu.darken.capod.main.core.themeState
+import eu.darken.capod.main.core.themeStateInEffect
 import javax.inject.Inject
 
 private sealed interface RecorderDialog {
@@ -42,6 +44,7 @@ class RecorderActivity : Activity2() {
     private val vm: RecorderActivityVM by viewModels()
 
     @Inject lateinit var generalSettings: GeneralSettings
+    @Inject lateinit var upgradeRepo: UpgradeRepo
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -53,7 +56,8 @@ class RecorderActivity : Activity2() {
         }
 
         setContent {
-            val themeState by generalSettings.themeState.collectAsStateWithLifecycle(initialValue = generalSettings.currentThemeState)
+            val themeState by generalSettings.themeStateInEffect(upgradeRepo)
+                .collectAsStateWithLifecycle(initialValue = generalSettings.currentThemeState)
             CapodTheme(state = themeState) {
                 val backgroundColor = MaterialTheme.colorScheme.background
                 val useDarkIcons = backgroundColor.luminance() > 0.5f

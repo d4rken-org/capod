@@ -4,6 +4,8 @@ import eu.darken.capod.common.debug.logging.Logging.Priority.WARN
 import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.flow.setupCommonEventHandlers
+import eu.darken.capod.common.upgrade.UpgradeRepo
+import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import eu.darken.capod.pods.core.apple.aap.AapConnectionManager
 import eu.darken.capod.pods.core.apple.aap.AapPodState
 import eu.darken.capod.pods.core.apple.aap.protocol.AapCommand
@@ -23,11 +25,13 @@ import javax.inject.Singleton
 class StemConfigSender @Inject constructor(
     private val aapManager: AapConnectionManager,
     private val profilesRepo: DeviceProfilesRepo,
+    private val upgradeRepo: UpgradeRepo,
 ) {
     fun monitor(): Flow<Unit> = combine(
         aapManager.allStates,
         profilesRepo.profiles,
-    ) { states, profiles ->
+        upgradeRepo.proFeaturesEnabled,
+    ) { states, profiles, proFeatures ->
         val readyAddresses = states.entries
             .filter { (_, s) -> s.connectionState == AapPodState.ConnectionState.READY }
             .map { (address, _) -> address }
@@ -35,7 +39,7 @@ class StemConfigSender @Inject constructor(
         profiles
             .filterIsInstance<AppleDeviceProfile>()
             .filter { it.address != null && it.address in readyAddresses && it.model.features.hasStemConfig }
-            .map { profile -> profile.address!! to profile.stemActions.toMask() }
+            .map { profile -> profile.address!! to profile.stemActions.inEffect(proFeatures).toMask() }
     }
         .distinctUntilChanged()
         .onEach { commands ->

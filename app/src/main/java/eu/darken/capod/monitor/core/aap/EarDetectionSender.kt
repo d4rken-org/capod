@@ -5,6 +5,8 @@ import eu.darken.capod.common.debug.logging.Logging.Priority.WARN
 import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.flow.setupCommonEventHandlers
+import eu.darken.capod.common.upgrade.UpgradeRepo
+import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import eu.darken.capod.pods.core.apple.PodModel
 import eu.darken.capod.pods.core.apple.aap.AapConnectionManager
 import eu.darken.capod.pods.core.apple.aap.AapPodState
@@ -12,6 +14,7 @@ import eu.darken.capod.pods.core.apple.aap.protocol.AapCommand
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 import eu.darken.capod.profiles.core.AppleDeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfilesRepo
+import eu.darken.capod.profiles.core.inEffect
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -31,6 +34,7 @@ import javax.inject.Singleton
 class EarDetectionSender @Inject constructor(
     private val aapManager: AapConnectionManager,
     private val profilesRepo: DeviceProfilesRepo,
+    private val upgradeRepo: UpgradeRepo,
 ) {
     private data class Target(val address: BluetoothAddress, val sessionId: Long, val reportedOn: Boolean)
 
@@ -39,10 +43,11 @@ class EarDetectionSender @Inject constructor(
         return combine(
             aapManager.allStates,
             profilesRepo.profiles,
-        ) { states, profiles ->
+            upgradeRepo.proFeaturesEnabled,
+        ) { states, profiles, proFeatures ->
             profiles
                 .filterIsInstance<AppleDeviceProfile>()
-                .filter { it.autoPlay || it.autoPause }
+                .filter { profile -> profile.reactionConfig.inEffect(proFeatures).let { it.autoPlay || it.autoPause } }
                 .mapNotNull { profile ->
                     val address = profile.address ?: return@mapNotNull null
                     val state = states[address] ?: return@mapNotNull null

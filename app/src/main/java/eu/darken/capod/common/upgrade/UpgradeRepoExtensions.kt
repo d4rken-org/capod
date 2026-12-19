@@ -5,7 +5,10 @@ import eu.darken.capod.common.debug.logging.asLog
 import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -13,6 +16,17 @@ import kotlin.time.Duration.Companion.seconds
 private val TAG = logTag("Upgrade", "Repo", "Extensions")
 
 suspend fun UpgradeRepo.isPro(): Boolean = upgradeInfo.first().isPro
+
+/**
+ * Whether Pro features run, for runtime gates that follow the entitlement as it changes.
+ *
+ * Fails open like [isProSettled]: while billing is still connecting or reports an error, Pro features keep
+ * running, so a paying user never loses them to the GPlay cold-start race.
+ */
+val UpgradeRepo.proFeaturesEnabled: Flow<Boolean>
+    get() = upgradeInfo
+        .map { it.isPro || !it.isSettled || it.error != null }
+        .distinctUntilChanged()
 
 /**
  * Pro check for backend safety-net gates (e.g. a tool's task-submit boundary).

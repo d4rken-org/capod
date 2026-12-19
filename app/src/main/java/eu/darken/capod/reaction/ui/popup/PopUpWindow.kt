@@ -11,6 +11,8 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.WindowManager
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
@@ -28,8 +30,10 @@ import eu.darken.capod.common.debug.logging.asLog
 import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.theming.CapodTheme
+import eu.darken.capod.common.upgrade.UpgradeRepo
 import eu.darken.capod.main.core.GeneralSettings
 import eu.darken.capod.main.core.currentThemeState
+import eu.darken.capod.main.core.themeStateInEffect
 import eu.darken.capod.monitor.core.PodDevice
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -38,6 +42,7 @@ import javax.inject.Singleton
 class PopUpWindow @Inject constructor(
     @ApplicationContext private val appContext: Context,
     private val generalSettings: GeneralSettings,
+    private val upgradeRepo: UpgradeRepo,
 ) {
 
     private val windowManager = appContext.getSystemService(WINDOW_SERVICE) as WindowManager
@@ -125,7 +130,9 @@ class PopUpWindow @Inject constructor(
                 setContent {
                     val currentDevice = device.value
                     if (currentDevice != null) {
-                        CapodTheme(state = generalSettings.currentThemeState) {
+                        val themeState by generalSettings.themeStateInEffect(upgradeRepo)
+                            .collectAsState(initial = generalSettings.currentThemeState)
+                        CapodTheme(state = themeState) {
                             PopUpOverlay(
                                 device = currentDevice,
                                 target = targetHolder.value,

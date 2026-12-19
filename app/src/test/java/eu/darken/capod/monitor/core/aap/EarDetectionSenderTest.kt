@@ -20,6 +20,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
+import testhelpers.upgrade.fakeUpgradeRepo
 
 class EarDetectionSenderTest : BaseTest() {
 
@@ -66,7 +67,11 @@ class EarDetectionSenderTest : BaseTest() {
         allStates.value = mapOf(address to state)
     }
 
-    private fun TestScope.startSender() = launch { EarDetectionSender(aapManager, profilesRepo).monitor().collect {} }
+    private val isPro = MutableStateFlow(true)
+
+    private fun TestScope.startSender() = launch {
+        EarDetectionSender(aapManager, profilesRepo, fakeUpgradeRepo(isPro)).monitor().collect {}
+    }
 
     private fun verifyEnableSent(times: Int, sessionId: Long = 1L) = coVerify(exactly = times) {
         aapManager.sendCommand(address, AapCommand.SetEarDetectionEnabled(true), sessionId)
@@ -241,6 +246,19 @@ class EarDetectionSenderTest : BaseTest() {
         advanceUntilIdle()
         verifyEnableSent(1)
 
+        job.cancel()
+    }
+
+    @Test
+    fun `without Pro a stored auto-play doesn't turn ear detection on`() = runTest(UnconfinedTestDispatcher()) {
+        isPro.value = false
+        profiles.value = listOf(profile(autoPlay = true))
+        setState(state(earDetection = false))
+
+        val job = startSender()
+        advanceUntilIdle()
+
+        verifyNothingSent()
         job.cancel()
     }
 }
