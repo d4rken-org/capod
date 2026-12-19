@@ -196,6 +196,20 @@ class BillingConnectionTest : BaseTest() {
         state.merged().map { it.purchaseToken } shouldContainExactly listOf("sub", "iap")
     }
 
+    @Test fun `completeness follows the latest query round, not the retained snapshots`() {
+        val complete = BillingConnection.ReducerState()
+            .withQueryResults(iap = emptyList(), sub = emptyList(), genAtQueryStart = 0L)
+        complete.lastQueryComplete shouldBe true
+
+        // The failed SUBS query keeps its older snapshot, but this round didn't answer it.
+        val partial = complete.withQueryResults(iap = emptyList(), sub = null, genAtQueryStart = 0L)
+        partial.subSnapshot shouldBe emptyList()
+        partial.lastQueryComplete shouldBe false
+
+        // A purchase event doesn't change what the last query covered.
+        partial.withEvent(emptyList()) { null }.lastQueryComplete shouldBe false
+    }
+
     @Test fun `a per-type query clears its own older overlay entries even on a partial refresh`() {
         val iapEvent = purchase(1_000, token = "iap-event")
 

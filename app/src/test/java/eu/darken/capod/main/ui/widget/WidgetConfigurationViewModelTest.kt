@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -128,7 +128,10 @@ class WidgetConfigurationViewModelTest : BaseTest() {
         val vm = createViewModel()
 
         vm.state.first().isPro shouldBe true
+        val before = currentTime
         vm.decideConfirm() shouldBe WidgetConfigurationViewModel.ConfirmOutcome.Confirmed
+        // Decided at once, not after some wait for billing.
+        currentTime shouldBe before
 
         upgradeInfoFlow.value = info(isPro = false, isSettled = true)
 

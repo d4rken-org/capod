@@ -9,6 +9,12 @@ import eu.darken.capod.common.upgrade.core.billing.client.isRelevant
  * and PURCHASED-only by construction, so no consumer can grant Pro (or stamp the grace cache) from
  * a payment Play is still processing; [pendingPurchases] keeps that payment visible to the UI.
  */
+/** Play's current answer on a live connection: the data, and whether the latest reconciliation covered both product types. */
+data class PlayAnswer(
+    val data: BillingData,
+    val isComplete: Boolean,
+)
+
 data class BillingData(
     val purchases: Collection<Purchase>,
     val pendingPurchases: Collection<Purchase> = emptyList(),

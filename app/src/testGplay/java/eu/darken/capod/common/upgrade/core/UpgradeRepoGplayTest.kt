@@ -50,6 +50,8 @@ import testhelpers.coroutine.runTest2
 import java.io.IOException
 import java.time.Duration
 import java.time.Instant
+import kotlinx.coroutines.flow.map
+import eu.darken.capod.common.upgrade.core.billing.PlayAnswer
 
 class UpgradeRepoGplayTest : BaseTest() {
 
@@ -75,7 +77,8 @@ class UpgradeRepoGplayTest : BaseTest() {
         proUnconfirmedSince: Long = 0L,
         connectionFailures: Flow<Long> = emptyFlow(),
         failureSettled: Flow<Boolean> = flowOf(false),
-        storeAnswerComplete: Flow<Boolean> = flowOf(true),
+        // Play's current answer; defaults to a complete answer about the same data.
+        answerFlow: Flow<PlayAnswer?>? = null,
         // The cache-backed flows are dereferenced during construction, so a test that needs a
         // FAILING one has to install it here — overriding the mock afterwards is too late.
         lastProAtFlow: Flow<Long>? = null,
@@ -86,7 +89,8 @@ class UpgradeRepoGplayTest : BaseTest() {
             (freshBillingData?.let { flowOf(it) } ?: emptyFlow())
         every { billingManager.connectionFailures } returns connectionFailures
         every { billingManager.isFailureSettled } returns failureSettled
-        every { billingManager.isStoreAnswerComplete } returns storeAnswerComplete
+        every { billingManager.currentAnswer } returns
+            (answerFlow ?: (billingDataFlow ?: flowOf(billingData)).map { PlayAnswer(it, isComplete = true) })
         // A hot flow lets a test drive async already-owned events AFTER construction, e.g. while an
         // earlier recovery is still in flight; the cold list covers the static wiring cases.
         every { billingManager.purchaseFailures } returns when {
@@ -861,7 +865,7 @@ class UpgradeRepoGplayTest : BaseTest() {
             lastProAt = 0L,
             billingDataFlow = emptyFlow(),
             failureSettled = flowOf(true),
-            storeAnswerComplete = flowOf(false),
+            answerFlow = flowOf(null),
         )
 
         repo.upgradeInfo.first { it.isSettled }.apply {
@@ -1085,14 +1089,28 @@ class UpgradeRepoGplayTest : BaseTest() {
         UpgradeRepoGplay.Info(
             billingData = BillingData(purchases = emptyList()),
             isSettled = true,
-            storeAnswerComplete = true,
+            answeredByStore = true,
         ).proFeaturesEnabled shouldBe false
     }
 
     // endregion
 
     @Test fun `a partial answer without a purchase isn't a confirmed not-Pro`() = runTest2 {
-        val repo = repo(lastProAt = 0L, storeAnswerComplete = flowOf(false))
+        val repo = repo(lastProAt = 0L, answerFlow = flowOf(PlayAnswer(BillingData(emptySet()), isComplete = false)))
+
+        repo.upgradeInfo.first { it.isSettled }.apply {
+            isPro shouldBe false
+            proFeaturesEnabled shouldBe true
+        }
+    }
+
+    @Test fun `a complete answer about other data confirms nothing`() = runTest2 {
+        // Reconnect race: the new connection's answer is through, the billing data still replays the old one.
+        val repo = repo(
+            lastProAt = 0L,
+            billingData = BillingData(emptySet()),
+            answerFlow = flowOf(PlayAnswer(BillingData(setOf(proPurchase())), isComplete = true)),
+        )
 
         repo.upgradeInfo.first { it.isSettled }.apply {
             isPro shouldBe false
@@ -1101,14 +1119,15 @@ class UpgradeRepoGplayTest : BaseTest() {
     }
 
     @Test fun `losing the Play connection turns a confirmed not-Pro back into unknown`() = runTest2 {
-        val answerComplete = MutableStateFlow(true)
-        val repo = repo(lastProAt = 0L, storeAnswerComplete = answerComplete)
+        val data = BillingData(emptySet())
+        val answer = MutableStateFlow<PlayAnswer?>(PlayAnswer(data, isComplete = true))
+        val repo = repo(lastProAt = 0L, billingData = data, answerFlow = answer)
 
         repo.upgradeInfo.first { it.isSettled }.proFeaturesEnabled shouldBe false
-        answerComplete.value = false
+        answer.value = null
         // Each wait only returns once the expected state arrives.
         repo.upgradeInfo.first { it.proFeaturesEnabled }
-        answerComplete.value = true
+        answer.value = PlayAnswer(data, isComplete = true)
         repo.upgradeInfo.first { !it.proFeaturesEnabled }.isPro shouldBe false
     }
 }

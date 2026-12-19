@@ -232,10 +232,10 @@ class BillingManager @Inject constructor(
         .map { BillingData.from(it) }
         .shareIn(scope, WhileSubscribed(3000L, 0L), replay = 1)
 
-    // Whether [billingData] is Play's current, complete answer. False while disconnected (billingData
-    // then replays the last connection's data) and while only one product type has answered.
-    val isStoreAnswerComplete: Flow<Boolean> = connectionHolder
-        .flatMapLatest { it?.hasCompleteSnapshot ?: flowOf(false) }
+    // Play's current answer, null while disconnected. Unlike [billingData] it never replays an earlier
+    // connection's data, so the entitlement layer can tell a current "not Pro" from a stale one.
+    val currentAnswer: Flow<PlayAnswer?> = connectionHolder
+        .flatMapLatest { it?.answers ?: flowOf(null) }
         .distinctUntilChanged()
 
     val purchaseFailures: Flow<BillingResult> = connectionHolder

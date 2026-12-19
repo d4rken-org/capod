@@ -17,8 +17,10 @@ import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.flow.setupCommonEventHandlers
 import eu.darken.capod.common.upgrade.core.OurSku
+import eu.darken.capod.common.upgrade.core.billing.BillingData
 import eu.darken.capod.common.upgrade.core.billing.BillingManager.Companion.tryMapUserFriendly
 import eu.darken.capod.common.upgrade.core.billing.OfferUnavailableBillingException
+import eu.darken.capod.common.upgrade.core.billing.PlayAnswer
 import eu.darken.capod.common.upgrade.core.billing.Sku
 import eu.darken.capod.common.upgrade.core.billing.SkuDetails
 import kotlinx.coroutines.CancellationException
@@ -29,7 +31,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -62,6 +63,9 @@ class BillingConnection(
         val subSnapshot: Collection<Purchase>? = null,
         val overlay: List<OverlayEntry> = emptyList(),
         val eventGen: Long = 0L,
+        // Whether the LATEST query round answered both product types. A failed type keeps its older
+        // snapshot above, so the snapshots alone can't tell.
+        val lastQueryComplete: Boolean = false,
     ) {
 
         internal fun withEvent(
@@ -92,6 +96,7 @@ class BillingConnection(
             return copy(
                 iapSnapshot = iap ?: iapSnapshot,
                 subSnapshot = sub ?: subSnapshot,
+                lastQueryComplete = isComplete,
                 // A successful per-type query is authoritative for that type: overlay entries it
                 // could have seen (gen <= start) are superseded by its result. Entries of a FAILED
                 // type survive, as do events that arrived after the query started. Untyped entries
@@ -160,10 +165,11 @@ class BillingConnection(
         .mapNotNull { current -> current.takeIf { it.isSettled }?.merged() }
         .setupCommonEventHandlers(TAG) { "purchases" }
 
-    // Both product types answered on this connection. Until then a missing purchase may only mean the
-    // other type's query failed.
-    val hasCompleteSnapshot: Flow<Boolean> = state
-        .map { it.iapSnapshot != null && it.subSnapshot != null }
+    // The committed data and the completeness of the latest query round, from one state emission.
+    val answers: Flow<PlayAnswer> = state
+        .mapNotNull { current ->
+            current.takeIf { it.isSettled }?.let { PlayAnswer(BillingData.from(it.merged()), it.lastQueryComplete) }
+        }
         .distinctUntilChanged()
 
     // Called synchronously from the PurchasesUpdatedListener on Play's callback thread:
