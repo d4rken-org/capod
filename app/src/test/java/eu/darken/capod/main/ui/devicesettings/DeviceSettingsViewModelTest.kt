@@ -991,7 +991,20 @@ class DeviceSettingsViewModelTest : BaseTest() {
     }
 
     @Test
+    fun `setChargedThreshold as non-Pro opens upgrade and keeps the stored threshold`() = runVmTest {
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+        vm.state.first()
+
+        vm.setChargedThreshold(80)
+
+        vm.navEvents.first().shouldBeInstanceOf<NavEvent.GoTo>().destination shouldBe Nav.Main.Upgrade()
+        coVerify(exactly = 0) { profilesRepo.updateAppleProfile(any(), any()) }
+    }
+
+    @Test
     fun `setCaseLowThreshold snaps to the step and clamps to the range`() = runVmTest {
+        every { upgradeInfoFlow.value.isPro } returns true
         val vm = createViewModel()
         vm.initialize(testAddress)
         vm.state.first()

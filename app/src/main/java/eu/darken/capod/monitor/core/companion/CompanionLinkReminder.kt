@@ -57,6 +57,7 @@ class CompanionLinkReminder @Inject constructor(
             log(TAG) { "Write for ${profile.id} landed after all, no link reminder" }
             return
         }
+        if (!upgradeRepo.proFeaturesEnabled.first()) return
         if (!notifications.isEnabled) {
             log(TAG) { "Notifications disabled, no link reminder for ${profile.id}" }
             return

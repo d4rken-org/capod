@@ -19,6 +19,7 @@ import eu.darken.capod.common.telephony.CallStateMonitor
 import eu.darken.capod.common.uix.ViewModel4
 import eu.darken.capod.common.upgrade.UpgradeRepo
 import eu.darken.capod.common.upgrade.isProForUi
+import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import eu.darken.capod.main.core.MonitorMode
 import eu.darken.capod.monitor.core.DeviceMonitor
 import eu.darken.capod.monitor.core.MonitorModeResolver
@@ -166,8 +167,8 @@ class DeviceSettingsViewModel @Inject constructor(
             val drainProfiles = args[8] as Map<ProfileId, DrainProfile>
             val appleProfile = profiles.filterIsInstance<AppleDeviceProfile>()
                 .firstOrNull { it.id == profileId }
-            // Same predicate as UpgradeRepo.proFeaturesEnabled, so what's locked matches what runs.
-            val proFeatures = upgrade.isPro || !upgrade.isSettled || upgrade.error != null
+            // What's locked matches what runs.
+            val proFeatures = upgrade.proFeaturesEnabled
             val stemActions = appleProfile?.stemActions?.inEffect(proFeatures)
             val connectedAddresses = connectedDevices.map { it.address }.toSet()
             val systemBtName = device?.address?.let { addr ->
@@ -499,6 +500,13 @@ class DeviceSettingsViewModel @Inject constructor(
         }
     }
 
+    /** Opens the upgrade and returns false without Pro, so a stale control can't change a stored Pro setting. */
+    private suspend fun requirePro(): Boolean {
+        if (upgradeRepo.isProForUi()) return true
+        navTo(Nav.Main.Upgrade())
+        return false
+    }
+
     private fun proGatedReaction(transform: (AppleDeviceProfile) -> AppleDeviceProfile) = launch {
         // Pro in both directions: without it the stored value stays as it is.
         if (!upgradeRepo.isProForUi()) {
@@ -594,11 +602,13 @@ class DeviceSettingsViewModel @Inject constructor(
 
     fun setChargedSlotScope(scope: ChargedSlotScope) = launch {
         log(TAG, INFO) { "setChargedSlotScope($scope)" }
+        if (!requirePro()) return@launch
         updateProfileNow { it.copy(chargedSlotScope = scope) }
     }
 
     fun setChargedThreshold(percent: Int) = launch {
         log(TAG, INFO) { "setChargedThreshold($percent)" }
+        if (!requirePro()) return@launch
         val snapped = (percent.toFloat() / ReactionConfig.CHARGED_THRESHOLD_STEP)
             .let { Math.round(it) * ReactionConfig.CHARGED_THRESHOLD_STEP }
             .coerceIn(ReactionConfig.MIN_CHARGED_THRESHOLD, ReactionConfig.MAX_CHARGED_THRESHOLD)
@@ -612,6 +622,7 @@ class DeviceSettingsViewModel @Inject constructor(
 
     fun setCaseLowThreshold(percent: Int) = launch {
         log(TAG, INFO) { "setCaseLowThreshold($percent)" }
+        if (!requirePro()) return@launch
         val snapped = (percent.toFloat() / ReactionConfig.CASE_LOW_THRESHOLD_STEP)
             .let { Math.round(it) * ReactionConfig.CASE_LOW_THRESHOLD_STEP }
             .coerceIn(ReactionConfig.MIN_CASE_LOW_THRESHOLD, ReactionConfig.MAX_CASE_LOW_THRESHOLD)
@@ -631,6 +642,7 @@ class DeviceSettingsViewModel @Inject constructor(
 
     fun setConversationVolumeReduction(percent: Int) = launch {
         log(TAG, INFO) { "setConversationVolumeReduction($percent)" }
+        if (!requirePro()) return@launch
         updateProfileNow { it.copy(conversationVolumeReduction = percent) }
     }
 

@@ -18,14 +18,16 @@ private val TAG = logTag("Upgrade", "Repo", "Extensions")
 suspend fun UpgradeRepo.isPro(): Boolean = upgradeInfo.first().isPro
 
 /**
- * Whether Pro features run, for runtime gates that follow the entitlement as it changes.
- *
- * Fails open like [isProSettled]: while billing is still connecting or reports an error, Pro features keep
- * running, so a paying user never loses them to the GPlay cold-start race.
+ * Whether Pro features run. Fails open like [isProSettled]: while billing is still connecting or reports an
+ * error, Pro features keep running, so a paying user never loses them to the GPlay cold-start race.
  */
+val UpgradeRepo.Info.proFeaturesEnabled: Boolean
+    get() = isPro || !isSettled || error != null
+
+/** [UpgradeRepo.Info.proFeaturesEnabled] as it changes, for runtime gates. */
 val UpgradeRepo.proFeaturesEnabled: Flow<Boolean>
     get() = upgradeInfo
-        .map { it.isPro || !it.isSettled || it.error != null }
+        .map { it.proFeaturesEnabled }
         .distinctUntilChanged()
 
 /**
