@@ -42,6 +42,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withContext
@@ -112,14 +113,15 @@ class UpgradeRepoGplayTest : BaseTest() {
             every { flow } returns (proUnconfirmedFlow ?: flowOf(proUnconfirmedSince))
         }
         every { billingCache.proUnconfirmedSince } returns proUnconfirmedMock
+        // Stateful like the real cache: a stamp moves the value the grace decision reads next.
         val lastAbsentState = MutableStateFlow(lastAbsentAt)
         lastAbsentMock = mockk<DataStoreValue<Long>>(relaxed = true).apply {
             every { flow } returns lastAbsentState
         }
         every { billingCache.lastAbsentAt } returns lastAbsentMock
         coJustRun { billingCache.stampLastProState(any(), any()) }
-        coEvery { billingCache.stampLastAbsent(any()) } answers {
-            lastAbsentState.value = maxOf(lastAbsentState.value, firstArg())
+        coEvery { billingCache.stampLastAbsent(any()) } coAnswers {
+            lastAbsentState.update { current -> maxOf(current, firstArg()) }
         }
         return UpgradeRepoGplay(scope, billingManager, billingCache, curriculumVitae, ackScheduler)
     }
@@ -1130,13 +1132,57 @@ class UpgradeRepoGplayTest : BaseTest() {
         coVerify(exactly = 1) { curriculumVitae.updateProState(CurriculumVitae.ProState.PURCHASED) }
     }
 
-    @Test fun `an empty full snapshot ends recent Pro history and records FREE`() = runTest2 {
+    @Test fun `an empty full snapshot within the grace window records FREE`() = runTest2 {
+        // A complete answer decides, Pro history or not.
         repo(
             lastProAt = System.currentTimeMillis() - 1_000,
             freshBillingData = BillingManager.FreshData(BillingData(emptySet()), isFullSnapshot = true),
         )
 
         coVerify(exactly = 1) { curriculumVitae.updateProState(CurriculumVitae.ProState.FREE) }
+    }
+
+    @Test fun `an empty partial lookup within grace records GRACE`() = runTest2 {
+        repo(
+            lastProAt = System.currentTimeMillis() - 1_000,
+            freshBillingData = BillingManager.FreshData(
+                BillingData(emptySet(), isComplete = false),
+                isFullSnapshot = false,
+                isPartialLookup = true,
+            ),
+        )
+
+        coVerify(exactly = 1) { curriculumVitae.updateProState(CurriculumVitae.ProState.GRACE) }
+    }
+
+    @Test fun `an empty update from a complete refresh racing a purchase records nothing`() = runTest2 {
+        // Both queries answered, but a newer purchase event survived: not a full snapshot, no grace.
+        repo(
+            lastProAt = System.currentTimeMillis() - 1_000,
+            freshBillingData = BillingManager.FreshData(BillingData(emptySet(), isComplete = false), isFullSnapshot = false),
+        )
+
+        coVerify(exactly = 0) { curriculumVitae.updateProState(any()) }
+    }
+
+    @Test fun `a failing history write keeps the entitlement stamps`() = runTest2 {
+        coEvery { curriculumVitae.updateProState(any()) } throws IOException("disk full")
+        repo(
+            lastProAt = 0L,
+            freshBillingData = BillingManager.FreshData(BillingData(setOf(proPurchase())), isFullSnapshot = true),
+        )
+
+        coVerify(exactly = 1) { billingCache.stampLastProState(any(), any()) }
+    }
+
+    @Test fun `a failing history write keeps the absence stamp`() = runTest2 {
+        coEvery { curriculumVitae.updateProState(any()) } throws IOException("disk full")
+        repo(
+            lastProAt = 0L,
+            freshBillingData = BillingManager.FreshData(BillingData(emptySet()), isFullSnapshot = true, occurredAt = 4242L),
+        )
+
+        coVerify(exactly = 1) { billingCache.stampLastAbsent(4242L) }
     }
 
     @Test fun `an empty full snapshot outside grace records FREE`() = runTest2 {
@@ -1148,9 +1194,9 @@ class UpgradeRepoGplayTest : BaseTest() {
         coVerify(exactly = 1) { curriculumVitae.updateProState(CurriculumVitae.ProState.FREE) }
     }
 
-    @Test fun `an empty partial snapshot records nothing`() = runTest2 {
-        // A partial refresh proves ownership of what it contains, never absence: without a known
-        // upgrade it can't distinguish GRACE from FREE and must not fake a downward transition.
+    @Test fun `an empty partial snapshot without Pro history records nothing`() = runTest2 {
+        // A partial refresh proves ownership of what it contains, never absence: it must not fake a
+        // downward transition.
         repo(
             lastProAt = 0L,
             freshBillingData = BillingManager.FreshData(BillingData(emptySet()), isFullSnapshot = false),

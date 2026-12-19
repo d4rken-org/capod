@@ -162,6 +162,8 @@ class BillingConnection(
         // around to processing them — see UpgradeRepoGplay.recordProState / BillingCache
         // .stampLastProState.
         val occurredAt: Long = System.currentTimeMillis(),
+        // A refresh where one of the two product queries failed.
+        val isPartialLookup: Boolean = false,
     )
 
     // Guards state mutation + fresh emission as one atomic step. Kept a plain monitor (not a
@@ -305,7 +307,12 @@ class BillingConnection(
                         // either — a payment in progress would otherwise freeze the episode clock.
                         val provesAbsence = isComplete && next.overlay.none { it.purchase.isPurchased }
                         freshUpdatesChannel.trySend(
-                            FreshUpdate(confirmed, isFullSnapshot = provesAbsence, occurredAt = committedAt)
+                            FreshUpdate(
+                                confirmed,
+                                isFullSnapshot = provesAbsence,
+                                occurredAt = committedAt,
+                                isPartialLookup = !isComplete,
+                            )
                         )
                     }
                     next

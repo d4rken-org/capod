@@ -106,14 +106,21 @@ class UpgradeRepoGplay @Inject constructor(
         // must not keep re-stamping the grace window (e.g. after a refund).
         billingManager.freshBillingData
             .onEach { fresh ->
+                // Separately guarded: a failed DataStore write must not kill this process-lifetime
+                // collector, and a failing history write must not cost the entitlement stamps.
                 try {
                     recordProState(fresh)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    log(TAG, WARN) { "Failed to record pro state: ${e.asLog()}" }
+                }
+                try {
                     trackProState(fresh)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    // A failed DataStore write must not kill this process-lifetime collector.
-                    log(TAG, WARN) { "Failed to record pro state: ${e.asLog()}" }
+                    log(TAG, WARN) { "Failed to track pro state: ${e.asLog()}" }
                 }
             }
             .setupCommonEventHandlers(TAG) { "proStateRecorder" }
@@ -457,17 +464,18 @@ class UpgradeRepoGplay @Inject constructor(
     // Reports the Pro-state transition history to CurriculumVitae (grace engaged, Pro lost) —
     // lifetime counters that end up in every debug log recording. Fed from FRESH data only:
     // upgradeInfo's null-seeded replay would fake a PURCHASED->GRACE->PURCHASED round trip on
-    // every app launch. A partial snapshot without a known upgrade proves nothing about absence,
-    // so it records nothing — grace engagements during a TOTAL Play outage are only counted once
-    // Play answers again (accepted trade-off: no false positives).
+    // every app launch. A complete answer without a known upgrade is FREE; a lookup that only
+    // partly answered is GRACE when Pro history carries it. Anything else (a purchase event, a
+    // complete refresh racing one, a partial lookup without history) proves nothing about absence
+    // and records nothing. Grace engagements during a TOTAL Play outage are only counted once Play
+    // answers again (accepted trade-off: no false positives).
     private suspend fun trackProState(fresh: BillingManager.FreshData) {
         val info = Info(billingData = fresh.data)
         val state = when {
             info.upgrades.isNotEmpty() -> CurriculumVitae.ProState.PURCHASED
-            !fresh.isFullSnapshot -> return
-            graceApplies() -> CurriculumVitae.ProState.GRACE
-
-            else -> CurriculumVitae.ProState.FREE
+            fresh.isFullSnapshot -> CurriculumVitae.ProState.FREE
+            fresh.isPartialLookup && graceApplies() -> CurriculumVitae.ProState.GRACE
+            else -> return
         }
         curriculumVitae.updateProState(state)
     }

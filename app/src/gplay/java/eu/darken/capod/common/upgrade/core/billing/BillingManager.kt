@@ -47,6 +47,7 @@ class BillingManager @Inject constructor(
         val isFullSnapshot: Boolean,
         // Commit time of the underlying Play round-trip — see BillingConnection.FreshUpdate.occurredAt.
         val occurredAt: Long = System.currentTimeMillis(),
+        val isPartialLookup: Boolean = false,
     )
 
     // Bumped whenever someone actively wants billing NOW (see useConnection): a pending reconnect
@@ -283,6 +284,7 @@ class BillingManager @Inject constructor(
                 data = BillingData.from(it.purchases, isComplete = it.isFullSnapshot, isCurrent = true),
                 isFullSnapshot = it.isFullSnapshot,
                 occurredAt = it.occurredAt,
+                isPartialLookup = it.isPartialLookup,
             )
         }
         .setupCommonEventHandlers(TAG) { "freshBillingData" }

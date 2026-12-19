@@ -634,6 +634,23 @@ class BillingConnectionTest : BaseTest() {
         val update = connection.freshUpdates.first()
         update.purchases shouldBe emptyList()
         update.isFullSnapshot shouldBe true
+        update.isPartialLookup shouldBe false
+    }
+
+    @Test fun `a refresh with a failed query reports a partial lookup`() = runTest2 {
+        val connection = BillingConnection(
+            client = clientReturning(
+                result(BillingResponseCode.ERROR) to emptyList(),
+                result(BillingResponseCode.OK) to emptyList(),
+            ),
+        )
+
+        runCatching { connection.refreshPurchases() }
+
+        connection.freshUpdates.first().apply {
+            isFullSnapshot shouldBe false
+            isPartialLookup shouldBe true
+        }
     }
 
     @Test fun `a completing payment supersedes its own pending entry`() = runTest2 {
