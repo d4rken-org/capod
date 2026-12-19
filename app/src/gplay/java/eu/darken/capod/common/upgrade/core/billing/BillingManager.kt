@@ -241,12 +241,18 @@ class BillingManager @Inject constructor(
         .resubscribeOnFailure("purchases-share")
         .shareIn(scope, WhileSubscribed(3000L, 0L), replay = 1)
 
-    // A partial lookup mixes fresh answers with snapshots kept from earlier ones, so only a complete
-    // one lists current purchases; after the connection is gone, nothing it listed is current.
+    // A partial lookup mixes fresh answers with snapshots kept from earlier ones: only what its
+    // queries and later purchase events confirmed is listed as owned, pending payments stay visible.
+    // After the connection is gone, nothing it listed is current.
     val billingData: Flow<BillingData> = purchases
         .runningFold<BillingConnection.Ownership?, BillingData?>(null) { last, ownership ->
-            ownership?.let { BillingData.from(it.purchases, isComplete = it.isComplete, isCurrent = it.isComplete) }
-                ?: last?.copy(isCurrent = false)
+            ownership?.let {
+                BillingData.from(
+                    it.current.filter { p -> p.isPurchased } + it.purchases.filterNot { p -> p.isPurchased },
+                    isComplete = it.isComplete,
+                    isCurrent = true,
+                )
+            } ?: last?.copy(isCurrent = false)
         }
         .filterNotNull()
         .shareIn(scope, WhileSubscribed(3000L, 0L), replay = 1)

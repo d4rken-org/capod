@@ -305,8 +305,9 @@ class BillingConnectionTest : BaseTest() {
         connection.purchases.first().isComplete shouldBe false
     }
 
-    @Test fun `a refresh that never commits stops the last lookup counting as complete`() = runTest2 {
+    @Test fun `a refresh that never commits stops the last lookup counting as complete or current`() = runTest2 {
         // Play answers the first round, then a later round's callbacks never arrive.
+        val owned = purchase(1_000)
         var answered = 0
         val client = mockk<BillingClient>().apply {
             every { queryPurchasesAsync(any<QueryPurchasesParams>(), any()) } answers {
@@ -314,7 +315,7 @@ class BillingConnectionTest : BaseTest() {
                     answered++
                     secondArg<PurchasesResponseListener>().onQueryPurchasesResponse(
                         result(BillingResponseCode.OK),
-                        mutableListOf(),
+                        mutableListOf(owned),
                     )
                 }
             }
@@ -322,11 +323,19 @@ class BillingConnectionTest : BaseTest() {
         val connection = BillingConnection(client = client)
 
         connection.refreshPurchases()
-        connection.purchases.first().isComplete shouldBe true
+        connection.purchases.first().apply {
+            isComplete shouldBe true
+            current.map { it.purchaseToken } shouldBe listOf(owned.purchaseToken)
+        }
 
         withTimeoutOrNull(1_000) { connection.refreshPurchases() } shouldBe null
 
-        connection.purchases.first().isComplete shouldBe false
+        connection.purchases.first().apply {
+            isComplete shouldBe false
+            // Still listed as history, but no longer a current answer.
+            purchases.map { it.purchaseToken } shouldBe listOf(owned.purchaseToken)
+            current shouldBe emptyList()
+        }
     }
 
     @Test fun `two partial refreshes that failed different types are not a complete lookup`() = runTest2 {
@@ -368,6 +377,44 @@ class BillingConnectionTest : BaseTest() {
         connection.purchases.first().isComplete shouldBe true
     }
 
+    @Test fun `a purchase event during a partial lookup is current`() = runTest2 {
+        val owned = purchase(1_000, token = "event")
+        val connection = BillingConnection(
+            client = clientReturning(
+                result(BillingResponseCode.ERROR) to emptyList(),
+                result(BillingResponseCode.OK) to emptyList(),
+            ),
+        )
+
+        // Nothing found next to a failed query: it throws, but the partial result is committed.
+        runCatching { connection.refreshPurchases() }
+        connection.onPurchasesUpdated(result(BillingResponseCode.OK), listOf(owned))
+
+        connection.purchases.first().apply {
+            isComplete shouldBe false
+            current.map { it.purchaseToken } shouldContainExactly listOf("event")
+        }
+    }
+
+    @Test fun `a purchase event before a later failed lookup of its type is not current`() = runTest2 {
+        val owned = purchase(1_000, token = "event")
+        val connection = BillingConnection(
+            client = clientReturning(
+                // IAP fails, SUB answers empty: the earlier IAP event survives, unconfirmed.
+                result(BillingResponseCode.ERROR) to emptyList(),
+                result(BillingResponseCode.OK) to emptyList(),
+            ),
+        )
+
+        connection.onPurchasesUpdated(result(BillingResponseCode.OK), listOf(owned))
+        runCatching { connection.refreshPurchases() }
+
+        connection.purchases.first().apply {
+            purchases.map { it.purchaseToken } shouldContainExactly listOf("event")
+            current shouldBe emptyList()
+        }
+    }
+
     @Test fun `a failed sibling query keeps the previous refresh's snapshot for its type`() = runTest2 {
         val iapOwned = purchase(1_000, token = "iap")
         val subOwned = purchase(2_000, token = "sub", products = listOf(OurSku.Sub.PRO_UPGRADE.id))
@@ -391,6 +438,8 @@ class BillingConnectionTest : BaseTest() {
         connection.purchases.first().purchases.map { it.purchaseToken } shouldContainExactly listOf("sub", "iap")
         // The latest lookup was partial: a failed lookup, whatever an earlier one said.
         connection.purchases.first().isComplete shouldBe false
+        // What the successful query confirmed is current; the failed type's older snapshot is not.
+        connection.purchases.first().current.map { it.purchaseToken } shouldContainExactly listOf("sub")
     }
 
     @Test fun `a complete refresh clears event purchases it could have seen`() = runTest2 {

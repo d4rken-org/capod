@@ -556,8 +556,8 @@ class UpgradeRepoGplay @Inject constructor(
         // this app doesn't know maps to zero upgrades and is decided like an empty one. A known
         // purchase is decided before any grace-cache read, so failing local storage can't turn a
         // confirmed purchase into an error episode.
-        // Purchases that aren't a current answer (kept from an earlier lookup, or from a connection
-        // that is gone) are history: what decides then is grace, through the confirmation they left.
+        // Purchases that aren't a current answer (from a connection that is gone) are history: what
+        // decides then is grace, through the confirmation they left.
         val current = this?.let { if (it.isCurrent) it else it.copy(purchases = emptyList()) }
         val mapped = Info(billingData = current, isSettled = settled)
         if (mapped.upgrades.isNotEmpty()) return mapped
