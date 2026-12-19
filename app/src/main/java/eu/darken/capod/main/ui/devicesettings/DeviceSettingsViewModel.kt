@@ -19,6 +19,7 @@ import eu.darken.capod.common.telephony.CallStateMonitor
 import eu.darken.capod.common.uix.ViewModel4
 import eu.darken.capod.common.upgrade.UpgradeRepo
 import eu.darken.capod.common.upgrade.isProForUi
+import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import eu.darken.capod.main.core.MonitorMode
 import eu.darken.capod.monitor.core.DeviceMonitor
 import eu.darken.capod.monitor.core.MonitorModeResolver
@@ -166,7 +167,9 @@ class DeviceSettingsViewModel @Inject constructor(
             val drainProfiles = args[8] as Map<ProfileId, DrainProfile>
             val appleProfile = profiles.filterIsInstance<AppleDeviceProfile>()
                 .firstOrNull { it.id == profileId }
-            val stemActions = appleProfile?.stemActions
+            // What's locked matches what runs.
+            val proFeatures = upgrade.proFeaturesEnabled
+            val stemActions = appleProfile?.stemActions?.inEffect(proFeatures)
             val connectedAddresses = connectedDevices.map { it.address }.toSet()
             val systemBtName = device?.address?.let { addr ->
                 try {
@@ -184,7 +187,7 @@ class DeviceSettingsViewModel @Inject constructor(
             State(
                 device = device,
                 now = now,
-                isPro = upgrade.isPro,
+                isPro = proFeatures,
                 isNudgeAvailable = nudgeAvailability != NudgeAvailability.BROKEN,
                 isForceConnecting = forcing,
                 isClassicallyConnected = device?.address?.let { it in connectedAddresses } == true,
@@ -449,7 +452,9 @@ class DeviceSettingsViewModel @Inject constructor(
             // Always send the cycle-mask update first — local state can diverge from the
             // device's actual mask since 0x1A is never echoed. Stripping OFF unconditionally
             // keeps the stem cycle consistent with the disabled capability.
-            val newMask = currentMask and OFF_BIT.inv()
+            val withoutOff = currentMask and OFF_BIT.inv()
+            // The cycle needs two modes; noise cancellation and transparency are what the AirPods fall back to.
+            val newMask = if (Integer.bitCount(withoutOff) < 2) withoutOff or NC_BIT or TRANSPARENCY_BIT else withoutOff
             sendInternal(AapCommand.SetListeningModeCycle(newMask))
             sendInternal(AapCommand.SetAllowOffOption(enabled = false))
         }
@@ -457,7 +462,7 @@ class DeviceSettingsViewModel @Inject constructor(
 
     fun setSleepDetection(enabled: Boolean) = launch {
         log(TAG, INFO) { "setSleepDetection($enabled)" }
-        if (enabled && !upgradeRepo.isProForUi()) {
+        if (!upgradeRepo.isProForUi()) {
             navTo(Nav.Main.Upgrade())
             return@launch
         }
@@ -504,12 +509,16 @@ class DeviceSettingsViewModel @Inject constructor(
         }
     }
 
-    private fun proGatedReaction(
-        enabled: Boolean,
-        transform: (AppleDeviceProfile) -> AppleDeviceProfile,
-    ) = launch {
-        // Disabling never requires pro; enabling does.
-        if (enabled && !upgradeRepo.isProForUi()) {
+    /** Opens the upgrade and returns false without Pro, so a stale control can't change a stored Pro setting. */
+    private suspend fun requirePro(): Boolean {
+        if (upgradeRepo.isProForUi()) return true
+        navTo(Nav.Main.Upgrade())
+        return false
+    }
+
+    private fun proGatedReaction(transform: (AppleDeviceProfile) -> AppleDeviceProfile) = launch {
+        // Pro in both directions: without it the stored value stays as it is.
+        if (!upgradeRepo.isProForUi()) {
             navTo(Nav.Main.Upgrade())
             return@launch
         }
@@ -525,7 +534,7 @@ class DeviceSettingsViewModel @Inject constructor(
 
     fun setAutoPlay(enabled: Boolean) = launch {
         log(TAG, INFO) { "setAutoPlay($enabled)" }
-        if (enabled && !upgradeRepo.isProForUi()) {
+        if (!upgradeRepo.isProForUi()) {
             navTo(Nav.Main.Upgrade())
             return@launch
         }
@@ -535,7 +544,7 @@ class DeviceSettingsViewModel @Inject constructor(
 
     fun setAutoPause(enabled: Boolean) = launch {
         log(TAG, INFO) { "setAutoPause($enabled)" }
-        if (enabled && !upgradeRepo.isProForUi()) {
+        if (!upgradeRepo.isProForUi()) {
             navTo(Nav.Main.Upgrade())
             return@launch
         }
@@ -545,7 +554,7 @@ class DeviceSettingsViewModel @Inject constructor(
 
     fun setStartMusicOnWear(enabled: Boolean) = launch {
         log(TAG, INFO) { "setStartMusicOnWear($enabled)" }
-        if (enabled && !upgradeRepo.isProForUi()) {
+        if (!upgradeRepo.isProForUi()) {
             navTo(Nav.Main.Upgrade())
             return@launch
         }
@@ -582,31 +591,33 @@ class DeviceSettingsViewModel @Inject constructor(
 
     fun setShowPopUpOnCaseOpen(enabled: Boolean) {
         log(TAG, INFO) { "setShowPopUpOnCaseOpen($enabled)" }
-        proGatedReaction(enabled) { it.copy(showPopUpOnCaseOpen = enabled) }
+        proGatedReaction { it.copy(showPopUpOnCaseOpen = enabled) }
     }
 
     fun setShowPopUpOnConnection(enabled: Boolean) {
         log(TAG, INFO) { "setShowPopUpOnConnection($enabled)" }
-        proGatedReaction(enabled) { it.copy(showPopUpOnConnection = enabled) }
+        proGatedReaction { it.copy(showPopUpOnConnection = enabled) }
     }
 
     fun setHeadGestures(enabled: Boolean) {
         log(TAG, INFO) { "setHeadGestures($enabled)" }
-        proGatedReaction(enabled) { it.copy(headGestures = enabled) }
+        proGatedReaction { it.copy(headGestures = enabled) }
     }
 
     fun setNotifyWhenCharged(enabled: Boolean) {
         log(TAG, INFO) { "setNotifyWhenCharged($enabled)" }
-        proGatedReaction(enabled) { it.copy(notifyWhenCharged = enabled) }
+        proGatedReaction { it.copy(notifyWhenCharged = enabled) }
     }
 
     fun setChargedSlotScope(scope: ChargedSlotScope) = launch {
         log(TAG, INFO) { "setChargedSlotScope($scope)" }
+        if (!requirePro()) return@launch
         updateProfileNow { it.copy(chargedSlotScope = scope) }
     }
 
     fun setChargedThreshold(percent: Int) = launch {
         log(TAG, INFO) { "setChargedThreshold($percent)" }
+        if (!requirePro()) return@launch
         val snapped = (percent.toFloat() / ReactionConfig.CHARGED_THRESHOLD_STEP)
             .let { Math.round(it) * ReactionConfig.CHARGED_THRESHOLD_STEP }
             .coerceIn(ReactionConfig.MIN_CHARGED_THRESHOLD, ReactionConfig.MAX_CHARGED_THRESHOLD)
@@ -615,11 +626,12 @@ class DeviceSettingsViewModel @Inject constructor(
 
     fun setNotifyWhenCaseLow(enabled: Boolean) {
         log(TAG, INFO) { "setNotifyWhenCaseLow($enabled)" }
-        proGatedReaction(enabled) { it.copy(notifyWhenCaseLow = enabled) }
+        proGatedReaction { it.copy(notifyWhenCaseLow = enabled) }
     }
 
     fun setCaseLowThreshold(percent: Int) = launch {
         log(TAG, INFO) { "setCaseLowThreshold($percent)" }
+        if (!requirePro()) return@launch
         val snapped = (percent.toFloat() / ReactionConfig.CASE_LOW_THRESHOLD_STEP)
             .let { Math.round(it) * ReactionConfig.CASE_LOW_THRESHOLD_STEP }
             .coerceIn(ReactionConfig.MIN_CASE_LOW_THRESHOLD, ReactionConfig.MAX_CASE_LOW_THRESHOLD)
@@ -630,7 +642,7 @@ class DeviceSettingsViewModel @Inject constructor(
         log(TAG, INFO) { "setConversationAction($action)" }
         // The action picker is only shown while Conversation Awareness is already enabled (the pod
         // emits no speaking frames otherwise), so no need to auto-enable it here.
-        if (action != ConversationAction.NOTHING && !upgradeRepo.isProForUi()) {
+        if (!upgradeRepo.isProForUi()) {
             navTo(Nav.Main.Upgrade())
             return@launch
         }
@@ -639,6 +651,7 @@ class DeviceSettingsViewModel @Inject constructor(
 
     fun setConversationVolumeReduction(percent: Int) = launch {
         log(TAG, INFO) { "setConversationVolumeReduction($percent)" }
+        if (!requirePro()) return@launch
         updateProfileNow { it.copy(conversationVolumeReduction = percent) }
     }
 
@@ -684,9 +697,9 @@ class DeviceSettingsViewModel @Inject constructor(
         navTo(Nav.Main.DeviceProfileCreation(profileId = profileId))
     }
 
-    fun launchUpgrade() {
+    fun launchUpgrade() = launch {
         log(TAG, INFO) { "launchUpgrade()" }
-        navTo(Nav.Main.Upgrade())
+        if (!upgradeRepo.isProForUi()) navTo(Nav.Main.Upgrade())
     }
 
     fun openIssueTracker() {
@@ -700,6 +713,8 @@ class DeviceSettingsViewModel @Inject constructor(
     companion object {
         private val TAG = logTag("DeviceSettings", "VM")
         private const val OFF_BIT = 0x01
+        private const val NC_BIT = 0x02
+        private const val TRANSPARENCY_BIT = 0x04
 
         // Apple's factory-default listening-mode cycle mask: ON | TRANSPARENCY | ADAPTIVE.
         // Used as a conservative fallback when disabling Allow Off and we don't have a

@@ -20,4 +20,7 @@ data class StemActionsConfig(
         leftSingle, leftDouble, leftTriple, leftLong,
         rightSingle, rightDouble, rightTriple, rightLong,
     ).any { it == action }
+
+    /** The mappings in effect: without Pro every press keeps the earbuds' own behavior. The stored mappings stay. */
+    fun inEffect(isPro: Boolean): StemActionsConfig = if (isPro) this else StemActionsConfig()
 }

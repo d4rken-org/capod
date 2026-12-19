@@ -192,7 +192,8 @@ fun PressControlsScreen(
                     }
                 },
                 actions = {
-                    if (hasStemConfig) {
+                    // Without Pro the mappings in effect are already the defaults.
+                    if (hasStemConfig && state.isPro) {
                         IconButton(onClick = { showResetDialog = true }) {
                             Icon(
                                 imageVector = Icons.TwoTone.RestartAlt,

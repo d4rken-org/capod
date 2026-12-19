@@ -23,6 +23,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
+import testhelpers.upgrade.fakeUpgradeRepo
 
 class CaseLowReminderReactionTest : BaseTest() {
 
@@ -30,6 +31,8 @@ class CaseLowReminderReactionTest : BaseTest() {
     private lateinit var devicesFlow: MutableStateFlow<List<PodDevice>>
     private lateinit var deviceMonitor: DeviceMonitor
     private lateinit var profilesRepo: DeviceProfilesRepo
+    private val isPro = MutableStateFlow(true)
+    private val upgradeRepo = fakeUpgradeRepo(isPro)
 
     @BeforeEach
     fun setup() {
@@ -39,7 +42,7 @@ class CaseLowReminderReactionTest : BaseTest() {
         profilesRepo = mockk(relaxed = true) { every { profiles } returns profilesFlow }
     }
 
-    private fun reaction() = CaseLowReminderReaction(deviceMonitor, profilesRepo)
+    private fun reaction() = CaseLowReminderReaction(deviceMonitor, profilesRepo, upgradeRepo)
 
     private fun profile(
         id: String = "p1",
@@ -80,6 +83,24 @@ class CaseLowReminderReactionTest : BaseTest() {
     private fun List<Event>.shows() = filterIsInstance<Event.ShowNotification>()
     private fun List<Event>.cancels() = filterIsInstance<Event.CancelNotification>()
     private fun List<Event>.reconciles() = filterIsInstance<Event.Reconcile>()
+
+    @Test
+    fun `without Pro a stored toggle never shows`() = runTest(UnconfinedTestDispatcher()) {
+        isPro.value = false
+        val events = mutableListOf<Event>()
+        profilesFlow.value = listOf(profile())
+        devicesFlow.value = listOf(device(inCase = false, percent = 15))
+        val job = startCollecting(events)
+        runCurrent()
+
+        devicesFlow.value = listOf(device(inCase = true, percent = 15))
+        runCurrent()
+        devicesFlow.value = listOf(device(inCase = true, percent = 15))
+        runCurrent()
+
+        events.shows().shouldBeEmpty()
+        job.cancel()
+    }
 
     @Test
     fun `disabled profile never shows`() = runTest(UnconfinedTestDispatcher()) {

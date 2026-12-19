@@ -11,6 +11,8 @@ import eu.darken.capod.common.debug.logging.asLog
 import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.flow.replayingShare
+import eu.darken.capod.common.upgrade.UpgradeRepo
+import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import eu.darken.capod.monitor.core.aap.AapLifecycleManager
 import eu.darken.capod.monitor.core.ble.BlePodMonitor
 import eu.darken.capod.monitor.core.cache.DeviceStateCache
@@ -20,6 +22,7 @@ import eu.darken.capod.pods.core.apple.aap.AapConnectionManager
 import eu.darken.capod.pods.core.apple.ble.devices.ApplePods
 import eu.darken.capod.pods.core.apple.aap.AapPodState
 import eu.darken.capod.profiles.core.AppleDeviceProfile
+import eu.darken.capod.profiles.core.inEffect
 import eu.darken.capod.profiles.core.toReactionConfig
 import eu.darken.capod.profiles.core.DeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfilesRepo
@@ -27,6 +30,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
@@ -51,6 +55,7 @@ class DeviceMonitor @Inject constructor(
     private val profilesRepo: DeviceProfilesRepo,
     private val aapLifecycleManager: AapLifecycleManager,
     private val timeSource: TimeSource,
+    private val upgradeRepo: UpgradeRepo,
 ) {
     init {
         aapLifecycleManager.start()
@@ -127,7 +132,8 @@ class DeviceMonitor @Inject constructor(
     val devices: Flow<List<PodDevice>> = combine(
         liveState,
         deviceStateCache.cachedStates,
-    ) { liveState, cachedStates ->
+        upgradeRepo.proFeaturesEnabled,
+    ) { liveState, cachedStates, proFeatures ->
         val liveDevices = liveState.liveDevices.map { device ->
             device.copy(cached = device.profileId?.let { cachedStates[it] })
         }
@@ -215,7 +221,7 @@ class DeviceMonitor @Inject constructor(
             }
         }
 
-        dedupedLiveDevices + nonLiveDevices
+        (dedupedLiveDevices + nonLiveDevices).map { it.copy(reactions = it.reactions.inEffect(proFeatures)) }
     }.replayingShare(appScope)
 
     /**
@@ -294,7 +300,7 @@ class DeviceMonitor @Inject constructor(
             profileLearnedAllowOffEnabled = (profile as? AppleDeviceProfile)?.learnedAllowOffEnabled,
             profileLastRequestedListeningModeCycleMask = (profile as? AppleDeviceProfile)?.lastRequestedListeningModeCycleMask,
             profileLearnedAdaptiveAudioNoiseLevel = (profile as? AppleDeviceProfile)?.learnedAdaptiveAudioNoiseLevel,
-            reactions = profile.toReactionConfig(),
+            reactions = profile.toReactionConfig().inEffect(upgradeRepo.proFeaturesEnabled.first()),
             batteryEstimateEnabled = (profile as? AppleDeviceProfile)?.batteryEstimateEnabled ?: true,
         )
     }

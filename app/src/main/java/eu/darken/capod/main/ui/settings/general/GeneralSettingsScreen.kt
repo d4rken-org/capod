@@ -162,11 +162,7 @@ fun GeneralSettingsScreen(
             item {
                 SettingsBaseItem(
                     title = stringResource(R.string.ui_theme_color_label),
-                    subtitle = if (isMaterialYouActive) {
-                        stringResource(R.string.ui_theme_color_disabled_materialyou)
-                    } else {
-                        null
-                    },
+                    disabledReason = stringResource(R.string.ui_theme_color_disabled_materialyou),
                     value = if (isMaterialYouActive) null else stringResource(state.themeState.color.labelRes),
                     showValueArrow = !state.isUpgradeLocked,
                     icon = Icons.TwoTone.Palette,

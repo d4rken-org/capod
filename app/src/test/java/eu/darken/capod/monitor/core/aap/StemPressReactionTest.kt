@@ -2,8 +2,8 @@ package eu.darken.capod.monitor.core.aap
 
 import android.view.KeyEvent
 import eu.darken.capod.common.MediaControl
-import eu.darken.capod.monitor.core.companion.CompanionLinkReminder
 import eu.darken.capod.common.VoiceAssistantLauncher
+import eu.darken.capod.monitor.core.companion.CompanionLinkReminder
 import eu.darken.capod.pods.core.apple.PodModel
 import eu.darken.capod.pods.core.apple.aap.AapConnectionManager
 import eu.darken.capod.pods.core.apple.aap.AapPodState
@@ -28,12 +28,14 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
+import testhelpers.upgrade.fakeUpgradeRepo
 
 class StemPressReactionTest : BaseTest() {
 
     private val addressA = "AA:AA:AA:AA:AA:AA"
     private val addressB = "BB:BB:BB:BB:BB:BB"
     private val reminder = mockk<CompanionLinkReminder>(relaxed = true)
+    private val isPro = MutableStateFlow(true)
 
     private fun profile(address: String, stemActions: StemActionsConfig) = AppleDeviceProfile(
         label = "Test",
@@ -56,7 +58,7 @@ class StemPressReactionTest : BaseTest() {
             every { this@mockk.profiles } returns flowOf(profiles)
         }
         val mediaControl = mockk<MediaControl>(relaxed = true)
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder)
+        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder, fakeUpgradeRepo(isPro))
 
         val job = launch { reaction.monitor().collect {} }
 
@@ -83,7 +85,7 @@ class StemPressReactionTest : BaseTest() {
             )
         }
         val mediaControl = mockk<MediaControl>(relaxed = true)
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder)
+        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder, fakeUpgradeRepo(isPro))
 
         val job = launch { reaction.monitor().collect {} }
 
@@ -115,7 +117,7 @@ class StemPressReactionTest : BaseTest() {
             )
         }
         val mediaControl = mockk<MediaControl>(relaxed = true)
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder)
+        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder, fakeUpgradeRepo(isPro))
 
         val job = launch { reaction.monitor().collect {} }
 
@@ -151,7 +153,7 @@ class StemPressReactionTest : BaseTest() {
             )
         }
         val mediaControl = mockk<MediaControl>(relaxed = true)
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder)
+        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder, fakeUpgradeRepo(isPro))
         val job = launch { reaction.monitor().collect {} }
 
         events.emit(addressA to StemPressEvent(StemPressEvent.PressType.SINGLE, StemPressEvent.Bud.LEFT))
@@ -194,7 +196,7 @@ class StemPressReactionTest : BaseTest() {
         val mediaControl = mockk<MediaControl>(relaxed = true) {
             every { toggleMuteMusic() } returns false
         }
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder)
+        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder, fakeUpgradeRepo(isPro))
         val job = launch { reaction.monitor().collect {} }
 
         events.emit(addressA to StemPressEvent(StemPressEvent.PressType.LONG, StemPressEvent.Bud.LEFT))
@@ -229,7 +231,7 @@ class StemPressReactionTest : BaseTest() {
         val mediaControl = mockk<MediaControl>(relaxed = true) {
             every { toggleMuteMusic() } returns true
         }
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder)
+        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder, fakeUpgradeRepo(isPro))
         val job = launch { reaction.monitor().collect {} }
 
         events.emit(addressA to StemPressEvent(StemPressEvent.PressType.LONG, StemPressEvent.Bud.LEFT))
@@ -255,7 +257,7 @@ class StemPressReactionTest : BaseTest() {
         }
         val mediaControl = mockk<MediaControl>(relaxed = true)
         val voiceAssistantLauncher = mockk<VoiceAssistantLauncher>(relaxed = true)
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, voiceAssistantLauncher, reminder)
+        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, voiceAssistantLauncher, reminder, fakeUpgradeRepo(isPro))
         val job = launch { reaction.monitor().collect {} }
 
         events.emit(addressA to StemPressEvent(StemPressEvent.PressType.LONG, StemPressEvent.Bud.RIGHT))
@@ -298,7 +300,7 @@ class StemPressReactionTest : BaseTest() {
             )
         }
         val mediaControl = mockk<MediaControl>(relaxed = true)
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder)
+        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder, fakeUpgradeRepo(isPro))
         val job = launch { reaction.monitor().collect {} }
 
         events.emit(addressA to StemPressEvent(StemPressEvent.PressType.SINGLE, StemPressEvent.Bud.LEFT))
@@ -335,7 +337,7 @@ class StemPressReactionTest : BaseTest() {
             )
         }
         val mediaControl = mockk<MediaControl>(relaxed = true)
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder)
+        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder, fakeUpgradeRepo(isPro))
         val job = launch { reaction.monitor().collect {} }
 
         events.emit(addressA to StemPressEvent(StemPressEvent.PressType.SINGLE, StemPressEvent.Bud.LEFT))
@@ -365,13 +367,37 @@ class StemPressReactionTest : BaseTest() {
             every { this@mockk.profiles } returns flowOf(listOf<DeviceProfile>(noCycleProfile))
         }
         val mediaControl = mockk<MediaControl>(relaxed = true)
-        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder)
+        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder, fakeUpgradeRepo(isPro))
         val job = launch { reaction.monitor().collect {} }
 
         events.emit(addressA to StemPressEvent(StemPressEvent.PressType.SINGLE, StemPressEvent.Bud.LEFT))
         advanceUntilIdle()
 
         coVerify(exactly = 0) { aapManager.sendCommand(any(), any<AapCommand.SetAncMode>()) }
+
+        job.cancel()
+    }
+
+    @Test
+    fun `without Pro a stored mapping does nothing`() = runTest(UnconfinedTestDispatcher()) {
+        isPro.value = false
+        val events = MutableSharedFlow<Pair<String, StemPressEvent>>(extraBufferCapacity = 8)
+        val aapManager = mockk<AapConnectionManager>(relaxed = true) {
+            every { stemPressEvents } returns events
+        }
+        val profilesRepo = mockk<DeviceProfilesRepo>(relaxed = true) {
+            every { this@mockk.profiles } returns flowOf(
+                listOf<DeviceProfile>(profile(addressA, StemActionsConfig(leftSingle = StemAction.PlayPause)))
+            )
+        }
+        val mediaControl = mockk<MediaControl>(relaxed = true)
+        val reaction = StemPressReaction(aapManager, profilesRepo, mediaControl, mockk(relaxed = true), reminder, fakeUpgradeRepo(isPro))
+
+        val job = launch { reaction.monitor().collect {} }
+        events.emit(addressA to StemPressEvent(StemPressEvent.PressType.SINGLE, StemPressEvent.Bud.LEFT))
+        advanceUntilIdle()
+
+        coVerify(exactly = 0) { mediaControl.sendPlayPause() }
 
         job.cancel()
     }

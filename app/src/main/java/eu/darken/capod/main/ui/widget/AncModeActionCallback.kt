@@ -14,10 +14,13 @@ import eu.darken.capod.common.debug.logging.Logging.Priority.VERBOSE
 import eu.darken.capod.common.debug.logging.asLog
 import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
+import eu.darken.capod.common.upgrade.UpgradeRepo
+import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import eu.darken.capod.monitor.core.DeviceMonitor
 import eu.darken.capod.pods.core.apple.aap.AapConnectionManager
 import eu.darken.capod.pods.core.apple.aap.protocol.AapCommand
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
+import kotlinx.coroutines.flow.first
 
 @Keep
 class AncModeActionCallback : ActionCallback {
@@ -30,6 +33,7 @@ class AncModeActionCallback : ActionCallback {
         fun widgetSettings(): WidgetSettings
         fun deviceMonitor(): DeviceMonitor
         fun widgetManager(): WidgetManager
+        fun upgradeRepo(): UpgradeRepo
     }
 
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
@@ -52,6 +56,13 @@ class AncModeActionCallback : ActionCallback {
         }
 
         val ep = EntryPointAccessors.fromApplication(context, AncModeCallbackEntryPoint::class.java)
+
+        // A widget drawn while Pro can still be tapped after Pro ended; redraw it instead.
+        if (!ep.upgradeRepo().proFeaturesEnabled.first()) {
+            log(TAG) { "onAction: not pro, refreshing widgets" }
+            ep.widgetManager().refreshWidgets()
+            return
+        }
 
         val profileId = ep.widgetSettings().getWidgetConfig(widgetId).profileId
         if (profileId == null) {

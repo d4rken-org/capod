@@ -8,6 +8,8 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
@@ -16,7 +18,6 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 import java.time.Instant
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.launch
 
 class UpgradeRepoExtensionsTest : BaseTest() {
 
@@ -265,4 +266,34 @@ class UpgradeRepoExtensionsTest : BaseTest() {
         }
         repo.isProForUi() shouldBe true
     }
+
+    // region proFeaturesEnabled (runtime gate)
+
+    @Test
+    fun `proFeaturesEnabled follows settled ownership`() = runTest {
+        FakeRepo(pro = true, settled = true).proFeaturesEnabled.first() shouldBe true
+        FakeRepo(pro = false, settled = true).proFeaturesEnabled.first() shouldBe false
+    }
+
+    @Test
+    fun `proFeaturesEnabled fails open while billing is connecting or reports an error`() = runTest {
+        FakeRepo(pro = false, settled = false).proFeaturesEnabled.first() shouldBe true
+        FakeRepo(pro = false, settled = true, error = IllegalStateException("billing")).proFeaturesEnabled.first() shouldBe true
+    }
+
+    @Test
+    fun `proFeaturesEnabled turns off once billing settles without a purchase`() = runTest {
+        val repo = FakeRepo(pro = false, settled = false)
+        val seen = mutableListOf<Boolean>()
+        val job = launch { repo.proFeaturesEnabled.collect { seen += it } }
+        runCurrent()
+
+        repo.settle(pro = false)
+        runCurrent()
+
+        seen shouldBe listOf(true, false)
+        job.cancel()
+    }
+
+    // endregion
 }

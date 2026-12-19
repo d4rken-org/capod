@@ -14,7 +14,7 @@ import eu.darken.capod.common.uix.ViewModel4
 import eu.darken.capod.common.upgrade.UpgradeRepo
 import eu.darken.capod.common.upgrade.isProForUi
 import eu.darken.capod.main.core.GeneralSettings
-import eu.darken.capod.main.core.themeState
+import eu.darken.capod.main.core.themeStateInEffect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -69,7 +69,7 @@ class GeneralSettingsViewModel @Inject constructor(
             @Suppress("USELESS_CAST")
             arrayOf<Any>(filtering as Any, batching as Any, indirect as Any)
         },
-        generalSettings.themeState,
+        generalSettings.themeStateInEffect(upgradeRepo),
         isUpgradeLocked,
         combine(
             generalSettings.hideUnmatchedDevices.flow,

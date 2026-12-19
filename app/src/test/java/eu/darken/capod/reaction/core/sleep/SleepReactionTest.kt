@@ -22,6 +22,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 import testhelpers.TestTimeSource
+import testhelpers.upgrade.fakeUpgradeRepo
 import java.time.Duration
 
 class SleepReactionTest : BaseTest() {
@@ -65,12 +66,15 @@ class SleepReactionTest : BaseTest() {
         timeSource = TestTimeSource()
     }
 
+    private val isPro = MutableStateFlow(true)
+
     private fun createReaction(): SleepReaction = SleepReaction(
         aapManager = aapManager,
         deviceMonitor = deviceMonitor,
         mediaControl = mediaControl,
         notifications = notifications,
         timeSource = timeSource,
+        upgradeRepo = fakeUpgradeRepo(isPro),
     )
 
     private fun TestScope.launchReaction(): kotlinx.coroutines.Job =
@@ -231,6 +235,19 @@ class SleepReactionTest : BaseTest() {
 
         coVerify(exactly = 1) { mediaControl.sendPause() }
         verify(exactly = 1) { notifications.show("Custom Label") }
+        job.cancel()
+    }
+
+    @Test
+    fun `without Pro a sleep event neither pauses nor notifies`() = runTest(UnconfinedTestDispatcher()) {
+        isPro.value = false
+        val job = launchReaction()
+
+        incomingSleepFlow.emit(primaryAddress)
+        runCurrent()
+
+        coVerify(exactly = 0) { mediaControl.sendPause() }
+        verify(exactly = 0) { notifications.show(any()) }
         job.cancel()
     }
 }

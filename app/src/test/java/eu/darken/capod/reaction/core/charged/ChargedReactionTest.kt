@@ -19,6 +19,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
+import testhelpers.upgrade.fakeUpgradeRepo
 
 class ChargedReactionTest : BaseTest() {
 
@@ -26,6 +27,8 @@ class ChargedReactionTest : BaseTest() {
     private lateinit var devicesFlow: MutableStateFlow<List<PodDevice>>
     private lateinit var deviceMonitor: DeviceMonitor
     private lateinit var profilesRepo: DeviceProfilesRepo
+    private val isPro = MutableStateFlow(true)
+    private val upgradeRepo = fakeUpgradeRepo(isPro)
 
     @BeforeEach
     fun setup() {
@@ -35,7 +38,7 @@ class ChargedReactionTest : BaseTest() {
         profilesRepo = mockk(relaxed = true) { every { profiles } returns profilesFlow }
     }
 
-    private fun reaction() = ChargedReaction(deviceMonitor, profilesRepo)
+    private fun reaction() = ChargedReaction(deviceMonitor, profilesRepo, upgradeRepo)
 
     private fun profile(
         id: String = "p1",
@@ -84,6 +87,22 @@ class ChargedReactionTest : BaseTest() {
         runCurrent()
 
         events.filterIsInstance<ChargedReaction.Event.ShowNotification>().size shouldBe 1
+        job.cancel()
+    }
+
+    @Test
+    fun `without Pro a stored toggle never fires`() = runTest(UnconfinedTestDispatcher()) {
+        isPro.value = false
+        val events = mutableListOf<ChargedReaction.Event>()
+        profilesFlow.value = listOf(profile())
+        devicesFlow.value = listOf(device(aap = bothPodsCharging(0.7f)))
+        val job = reaction().monitor().onEach { events.add(it) }.launchIn(this)
+        runCurrent()
+
+        devicesFlow.value = listOf(device(aap = bothPodsCharging(1.0f)))
+        runCurrent()
+
+        events.filterIsInstance<ChargedReaction.Event.ShowNotification>().size shouldBe 0
         job.cancel()
     }
 
@@ -170,6 +189,24 @@ class ChargedReactionTest : BaseTest() {
         runCurrent()
 
         events.size shouldBe 0
+        job.cancel()
+    }
+
+    @Test
+    fun `losing Pro cancels a shown reminder`() = runTest(UnconfinedTestDispatcher()) {
+        val events = mutableListOf<ChargedReaction.Event>()
+        profilesFlow.value = listOf(profile())
+        devicesFlow.value = listOf(device(aap = bothPodsCharging(0.7f)))
+        val job = reaction().monitor().onEach { events.add(it) }.launchIn(this)
+        runCurrent()
+        devicesFlow.value = listOf(device(aap = bothPodsCharging(1.0f)))
+        runCurrent()
+        events.filterIsInstance<ChargedReaction.Event.ShowNotification>().size shouldBe 1
+
+        isPro.value = false
+        runCurrent()
+
+        events.filterIsInstance<ChargedReaction.Event.CancelNotification>().size shouldBe 1
         job.cancel()
     }
 }

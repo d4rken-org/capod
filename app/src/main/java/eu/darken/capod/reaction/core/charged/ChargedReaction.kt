@@ -5,13 +5,15 @@ import eu.darken.capod.common.debug.logging.Logging.Priority.VERBOSE
 import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.flow.setupCommonEventHandlers
+import eu.darken.capod.common.upgrade.UpgradeRepo
+import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import eu.darken.capod.monitor.core.DeviceMonitor
 import eu.darken.capod.monitor.core.PodDevice
 import eu.darken.capod.monitor.core.devicesWithProfiles
 import eu.darken.capod.pods.core.apple.aap.AapPodState
 import eu.darken.capod.pods.core.apple.ble.DualBlePodSnapshot
-import eu.darken.capod.pods.core.apple.ble.devices.DualApplePods
 import eu.darken.capod.pods.core.apple.ble.SingleBlePodSnapshot
+import eu.darken.capod.pods.core.apple.ble.devices.DualApplePods
 import eu.darken.capod.pods.core.apple.ble.devices.HasCase
 import eu.darken.capod.pods.core.apple.ble.devices.HasChargeDetection
 import eu.darken.capod.pods.core.apple.ble.devices.HasChargeDetectionDual
@@ -32,6 +34,7 @@ import javax.inject.Singleton
 class ChargedReaction @Inject constructor(
     private val deviceMonitor: DeviceMonitor,
     private val profilesRepo: DeviceProfilesRepo,
+    private val upgradeRepo: UpgradeRepo,
 ) {
 
     sealed class Event {
@@ -53,7 +56,11 @@ class ChargedReaction @Inject constructor(
         combine(
             profilesRepo.profiles,
             deviceMonitor.devicesWithProfiles(),
-        ) { profiles, devices -> profiles.filterIsInstance<AppleDeviceProfile>() to devices }
+            upgradeRepo.proFeaturesEnabled,
+        ) { profiles, devices, proFeatures ->
+            // Without Pro the reminder is off, whatever the profile stores.
+            profiles.filterIsInstance<AppleDeviceProfile>().filter { proFeatures } to devices
+        }
             .collect { (profiles, devices) ->
                 val enabled = profiles.filter { it.notifyWhenCharged }.associateBy { it.id }
 

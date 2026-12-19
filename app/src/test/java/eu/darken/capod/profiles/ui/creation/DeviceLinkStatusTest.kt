@@ -40,6 +40,7 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 import testhelpers.coroutine.TestDispatcherProvider
+import testhelpers.upgrade.fakeUpgradeRepo
 
 class DeviceLinkStatusTest : BaseTest() {
 
@@ -90,6 +91,7 @@ class DeviceLinkStatusTest : BaseTest() {
         private lateinit var failuresFlow: MutableSharedFlow<LinkFailure>
         private lateinit var linkManager: CompanionLinkManager
         private var vm: DeviceProfileCreationViewModel? = null
+        private val proState = MutableStateFlow(true)
 
         private fun bonded(address: String): BluetoothDevice2 = mockk {
             every { this@mockk.address } returns address
@@ -130,6 +132,7 @@ class DeviceLinkStatusTest : BaseTest() {
             },
             webpageTool = mockk<WebpageTool>(relaxed = true),
             companionLinkManager = linkManager.also { every { it.isSupported } returns supported },
+            upgradeRepo = fakeUpgradeRepo(proState),
         ).also {
             vm = it
             it.initialize(profile.id)
@@ -216,6 +219,10 @@ class DeviceLinkStatusTest : BaseTest() {
             profilesFlow.value = listOf(profile.copy(conversationAction = ConversationAction.LOWER_VOLUME))
             createViewModel().state.first { it.deviceLink != null }.unlinkStopsAudioControl shouldBe true
 
+            proState.value = false
+            createViewModel().state.first { it.deviceLink != null }.unlinkStopsAudioControl shouldBe false
+
+            proState.value = true
             every { linkManager.linkGrantsAudioControl } returns false
             createViewModel().state.first { it.deviceLink != null }.unlinkStopsAudioControl shouldBe false
         }

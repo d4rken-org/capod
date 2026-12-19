@@ -16,6 +16,8 @@ import eu.darken.capod.common.flow.SingleEventFlow
 import eu.darken.capod.common.fromHex
 import eu.darken.capod.common.toHex
 import eu.darken.capod.common.uix.ViewModel4
+import eu.darken.capod.common.upgrade.UpgradeRepo
+import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import eu.darken.capod.monitor.core.companion.CompanionLinkManager
 import eu.darken.capod.monitor.core.companion.LinkRequest
 import eu.darken.capod.monitor.core.companion.usesAudioControl
@@ -52,6 +54,7 @@ class DeviceProfileCreationViewModel @Inject constructor(
     private val bluetoothManager: BluetoothManager2,
     private val webpageTool: WebpageTool,
     private val companionLinkManager: CompanionLinkManager,
+    private val upgradeRepo: UpgradeRepo,
 ) : ViewModel4(dispatcherProvider) {
 
     private var profileId: ProfileId? = null
@@ -182,10 +185,13 @@ class DeviceProfileCreationViewModel @Inject constructor(
     }.combine(deviceLinkFlow) { state, link ->
         // A saved device that is no longer bonded shows as "None"; don't offer to link what the user can't see.
         state.copy(deviceLink = link.takeIf { state.selectedDevice != null })
-    }.combine(deviceProfilesRepo.profiles) { state, profiles ->
+    }.combine(
+        combine(deviceProfilesRepo.profiles, upgradeRepo.proFeaturesEnabled) { profiles, pro -> profiles to pro }
+    ) { state, (profiles, proFeatures) ->
         val saved = profiles.firstOrNull { it.id == profileId } as? AppleDeviceProfile
         state.copy(
-            unlinkStopsAudioControl = companionLinkManager.linkGrantsAudioControl && saved?.usesAudioControl() == true,
+            unlinkStopsAudioControl = companionLinkManager.linkGrantsAudioControl &&
+                saved?.usesAudioControl(proFeatures) == true,
         )
     }.asLiveState()
 

@@ -10,20 +10,19 @@ import eu.darken.capod.common.debug.logging.asLog
 import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.flow.setupCommonEventHandlers
+import eu.darken.capod.common.upgrade.UpgradeRepo
+import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import eu.darken.capod.profiles.core.AppleDeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfilesRepo
 import eu.darken.capod.profiles.core.ProfilesSnapshot
+import eu.darken.capod.profiles.core.inEffect
 import eu.darken.capod.reaction.core.conversation.ConversationAction
 import eu.darken.capod.reaction.core.conversation.ConversationReaction
 import eu.darken.capod.reaction.core.stem.StemAction
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,7 +33,11 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
@@ -56,6 +59,7 @@ class CompanionLinkManager @Inject constructor(
     private val gateway: CompanionDeviceGateway,
     private val conversationReaction: ConversationReaction,
     private val notifications: CompanionLinkNotifications,
+    private val upgradeRepo: UpgradeRepo,
 ) {
 
     val isSupported: Boolean get() = gateway.isSupported
@@ -88,11 +92,20 @@ class CompanionLinkManager @Inject constructor(
         if (!isSupported) {
             flowOf(emptyList())
         } else {
-            combine(profilesRepo.profiles, associationsState) { profiles, associations ->
+            combine(
+                profilesRepo.profiles,
+                associationsState,
+                upgradeRepo.proFeaturesEnabled,
+            ) { profiles, associations, proFeatures ->
                 if (associations == null) {
                     emptyList()
                 } else {
-                    findMissingLinks(profiles, associations, linkGrantsAudioControl = gateway.linkGrantsAudioControl)
+                    findMissingLinks(
+                        profiles,
+                        associations,
+                        linkGrantsAudioControl = gateway.linkGrantsAudioControl,
+                        proFeatures = proFeatures,
+                    )
                 }
             }.distinctUntilChanged()
         }
@@ -359,18 +372,21 @@ data class CompanionLinkPrompt(
 
 internal fun DeviceProfile.canLink(): Boolean = this is AppleDeviceProfile && !address.isNullOrBlank()
 
-internal fun AppleDeviceProfile.usesAudioControl(): Boolean =
-    stemActions.uses(StemAction.MuteToggle) || conversationAction == ConversationAction.LOWER_VOLUME
+/** Whether mute or "Lower volume" is in effect; without Pro neither runs, whatever the profile stores. */
+internal fun AppleDeviceProfile.usesAudioControl(proFeatures: Boolean): Boolean =
+    stemActions.inEffect(proFeatures).uses(StemAction.MuteToggle) ||
+        reactionConfig.inEffect(proFeatures).conversationAction == ConversationAction.LOWER_VOLUME
 
 internal fun findMissingLinks(
     profiles: List<DeviceProfile>,
     associations: List<CompanionAssociation>,
     linkGrantsAudioControl: Boolean,
+    proFeatures: Boolean,
 ): List<CompanionLinkPrompt> = profiles
     .filter { it.canLink() }
     .filterIsInstance<AppleDeviceProfile>()
     .filter { profile -> associations.none { it.address.equals(profile.address, ignoreCase = true) } }
-    .map { CompanionLinkPrompt(it, requiredForVolume = linkGrantsAudioControl && it.usesAudioControl()) }
+    .map { CompanionLinkPrompt(it, requiredForVolume = linkGrantsAudioControl && it.usesAudioControl(proFeatures)) }
 
 /**
  * Associations matching a profile are kept and observed, the others removed. An empty profile list

@@ -5,6 +5,8 @@ import eu.darken.capod.common.debug.logging.Logging.Priority.VERBOSE
 import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.flow.setupCommonEventHandlers
+import eu.darken.capod.common.upgrade.UpgradeRepo
+import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import eu.darken.capod.monitor.core.DeviceMonitor
 import eu.darken.capod.monitor.core.devicesWithProfiles
 import eu.darken.capod.profiles.core.AppleDeviceProfile
@@ -22,6 +24,7 @@ import javax.inject.Singleton
 class CaseLowReminderReaction @Inject constructor(
     private val deviceMonitor: DeviceMonitor,
     private val profilesRepo: DeviceProfilesRepo,
+    private val upgradeRepo: UpgradeRepo,
 ) {
 
     sealed class Event {
@@ -45,7 +48,11 @@ class CaseLowReminderReaction @Inject constructor(
         combine(
             profilesRepo.profiles,
             deviceMonitor.devicesWithProfiles(),
-        ) { profiles, devices -> profiles.filterIsInstance<AppleDeviceProfile>() to devices }
+            upgradeRepo.proFeaturesEnabled,
+        ) { profiles, devices, proFeatures ->
+            // Without Pro the reminder is off, whatever the profile stores.
+            profiles.filterIsInstance<AppleDeviceProfile>().filter { proFeatures } to devices
+        }
             .collect { (profiles, devices) ->
                 val enabled = profiles
                     .filter { it.notifyWhenCaseLow && it.model.features.hasCase }

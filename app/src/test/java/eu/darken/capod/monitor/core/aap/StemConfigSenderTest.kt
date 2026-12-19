@@ -19,6 +19,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
+import testhelpers.upgrade.fakeUpgradeRepo
 
 class StemConfigSenderTest : BaseTest() {
 
@@ -53,7 +54,7 @@ class StemConfigSenderTest : BaseTest() {
         val profilesRepo = mockk<DeviceProfilesRepo>(relaxed = true) {
             every { profiles } returns profilesFlow
         }
-        val sender = StemConfigSender(aapManager, profilesRepo)
+        val sender = StemConfigSender(aapManager, profilesRepo, fakeUpgradeRepo())
 
         val job = launch { sender.monitor().collect {} }
         advanceUntilIdle()
@@ -84,7 +85,7 @@ class StemConfigSenderTest : BaseTest() {
         val profilesRepo = mockk<DeviceProfilesRepo>(relaxed = true) {
             every { profiles } returns profilesFlow
         }
-        val sender = StemConfigSender(aapManager, profilesRepo)
+        val sender = StemConfigSender(aapManager, profilesRepo, fakeUpgradeRepo())
 
         val job = launch { sender.monitor().collect {} }
         advanceUntilIdle()
@@ -108,7 +109,7 @@ class StemConfigSenderTest : BaseTest() {
                 listOf(profile(addressA, StemActionsConfig()))
             )
         }
-        val sender = StemConfigSender(aapManager, profilesRepo)
+        val sender = StemConfigSender(aapManager, profilesRepo, fakeUpgradeRepo())
 
         val job = launch { sender.monitor().collect {} }
         advanceUntilIdle()
@@ -141,12 +142,35 @@ class StemConfigSenderTest : BaseTest() {
                 )
             )
         }
-        val sender = StemConfigSender(aapManager, profilesRepo)
+        val sender = StemConfigSender(aapManager, profilesRepo, fakeUpgradeRepo())
 
         val job = launch { sender.monitor().collect {} }
         advanceUntilIdle()
 
         coVerify(exactly = 1) { aapManager.sendCommand(addressA, AapCommand.SetStemConfig(0x0F)) }
+
+        job.cancel()
+    }
+
+    @Test
+    fun `without Pro the earbuds keep their own press behavior`() = runTest(UnconfinedTestDispatcher()) {
+        val allStates = MutableStateFlow<Map<String, AapPodState>>(
+            mapOf(addressA to AapPodState(connectionState = AapPodState.ConnectionState.READY))
+        )
+        val aapManager = mockk<AapConnectionManager>(relaxed = true) {
+            every { this@mockk.allStates } returns allStates
+        }
+        val profilesRepo = mockk<DeviceProfilesRepo>(relaxed = true) {
+            every { profiles } returns MutableStateFlow<List<DeviceProfile>>(
+                listOf(profile(addressA, StemActionsConfig(leftSingle = StemAction.PlayPause)))
+            )
+        }
+        val sender = StemConfigSender(aapManager, profilesRepo, fakeUpgradeRepo(MutableStateFlow(false)))
+
+        val job = launch { sender.monitor().collect {} }
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { aapManager.sendCommand(addressA, AapCommand.SetStemConfig(0x00)) }
 
         job.cancel()
     }

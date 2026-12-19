@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 import testhelpers.coroutine.TestDispatcherProvider
 import testhelpers.datastore.FakeDataStoreValue
+import testhelpers.upgrade.fakeUpgradeRepo
 
 class CompanionLinkReminderTest : BaseTest() {
 
@@ -41,8 +42,8 @@ class CompanionLinkReminderTest : BaseTest() {
 
         @Test
         fun `an unlinked profile using mute or lower volume is a candidate, matched case-insensitively`() {
-            linkReminderCandidate(listOf(muting, lowering), emptyList(), ADDRESS.lowercase()) shouldBe muting
-            linkReminderCandidate(listOf(muting, lowering), emptyList(), OTHER_ADDRESS) shouldBe lowering
+            linkReminderCandidate(listOf(muting, lowering), emptyList(), ADDRESS.lowercase(), proFeatures = true) shouldBe muting
+            linkReminderCandidate(listOf(muting, lowering), emptyList(), OTHER_ADDRESS, proFeatures = true) shouldBe lowering
         }
 
         @Test
@@ -51,13 +52,14 @@ class CompanionLinkReminderTest : BaseTest() {
                 profiles = listOf(muting),
                 associations = listOf(CompanionAssociation(id = 1, address = ADDRESS.lowercase())),
                 address = ADDRESS,
+                proFeatures = true,
             ) shouldBe null
         }
 
         @Test
         fun `a profile without audio control or another address is no candidate`() {
-            linkReminderCandidate(listOf(plain), emptyList(), ADDRESS) shouldBe null
-            linkReminderCandidate(listOf(muting), emptyList(), OTHER_ADDRESS) shouldBe null
+            linkReminderCandidate(listOf(plain), emptyList(), ADDRESS, proFeatures = true) shouldBe null
+            linkReminderCandidate(listOf(muting), emptyList(), OTHER_ADDRESS, proFeatures = true) shouldBe null
         }
     }
 
@@ -86,6 +88,7 @@ class CompanionLinkReminderTest : BaseTest() {
             profilesRepo = mockk<DeviceProfilesRepo> { every { profiles } returns this@Reminder.profiles },
             generalSettings = mockk<GeneralSettings> { every { companionLinkRemindedProfiles } returns reminded.mock },
             notifications = notifications,
+            upgradeRepo = fakeUpgradeRepo(),
         )
 
         @Test
