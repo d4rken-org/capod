@@ -25,10 +25,12 @@ import eu.darken.capod.monitor.core.companion.LinkRequest
 import eu.darken.capod.pods.core.apple.PodModel
 import eu.darken.capod.pods.core.apple.aap.AapConnectionManager
 import eu.darken.capod.pods.core.apple.aap.protocol.AapCommand
+import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 import eu.darken.capod.profiles.core.AppleDeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfilesRepo
 import eu.darken.capod.profiles.core.ProfileId
+import eu.darken.capod.reaction.core.conversation.ConversationAction
 import eu.darken.capod.reaction.core.stem.StemAction
 import eu.darken.capod.reaction.core.stem.StemActionsConfig
 import io.kotest.matchers.nulls.shouldBeNull
@@ -393,6 +395,7 @@ class DeviceSettingsViewModelTest : BaseTest() {
 
     @Test
     fun `hasCustomLongPressStemAction is true when either long-press action is assigned`() = runVmTest {
+        every { upgradeInfoFlow.value.isPro } returns true
         profilesFlow.value = listOf(
             AppleDeviceProfile(
                 id = testAddress,
@@ -406,6 +409,23 @@ class DeviceSettingsViewModelTest : BaseTest() {
         vm.initialize(testAddress)
 
         vm.state.first().hasCustomLongPressStemAction shouldBe true
+    }
+
+    @Test
+    fun `hasCustomLongPressStemAction ignores a stored mapping without Pro`() = runVmTest {
+        profilesFlow.value = listOf(
+            AppleDeviceProfile(
+                id = testAddress,
+                label = "Test",
+                address = testAddress,
+                stemActions = StemActionsConfig(leftLong = StemAction.PlayPause),
+            )
+        )
+
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+
+        vm.state.first().hasCustomLongPressStemAction shouldBe false
     }
 
     @Test
@@ -532,6 +552,26 @@ class DeviceSettingsViewModelTest : BaseTest() {
     }
 
     @Test
+    fun `setAllowOffOption(false) never leaves a single-mode listening cycle`() = runVmTest {
+        every { upgradeInfoFlow.value.isPro } returns true
+        coEvery { deviceMonitor.getDeviceForProfile(testAddress) } returns aapReadyEarDetectionDevice().also {
+            every { it.listeningModeCycle } returns AapSetting.ListeningModeCycle(modeMask = 0x03)
+        }
+
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+        vm.state.first()
+
+        vm.setAllowOffOption(false)
+
+        // Off + noise cancellation loses Off and gains transparency.
+        coVerify(ordering = io.mockk.Ordering.ORDERED) {
+            aapManager.sendCommand(testAddress, AapCommand.SetListeningModeCycle(0x06))
+            aapManager.sendCommand(testAddress, AapCommand.SetAllowOffOption(false))
+        }
+    }
+
+    @Test
     fun `launchUpgrade opens the upgrade for a free user only`() = runVmTest {
         every { upgradeInfoFlow.value.isPro } returns true
         val vm = createViewModel()
@@ -582,6 +622,7 @@ class DeviceSettingsViewModelTest : BaseTest() {
 
     @Test
     fun `turning off the last of auto-play and auto-pause disables ear detection`() = runVmTest {
+        every { upgradeInfoFlow.value.isPro } returns true
         coEvery { deviceMonitor.getDeviceForProfile(testAddress) } returns aapReadyEarDetectionDevice()
 
         val vm = createViewModel()
@@ -597,6 +638,7 @@ class DeviceSettingsViewModelTest : BaseTest() {
 
     @Test
     fun `turning off auto-pause keeps ear detection while the saved profile still has auto-play`() = runVmTest {
+        every { upgradeInfoFlow.value.isPro } returns true
         profilesFlow.value = listOf(
             AppleDeviceProfile(id = testAddress, label = "Test", address = testAddress, autoPlay = true),
         )
@@ -858,9 +900,7 @@ class DeviceSettingsViewModelTest : BaseTest() {
     }
 
     @Test
-    fun `setSleepDetection(false) as non-Pro still sends command`() = runVmTest {
-        // Disabling must work regardless of pro status so users who enabled it
-        // before a subscription expired can still turn it off.
+    fun `setSleepDetection(false) as non-Pro opens upgrade and sends no command`() = runVmTest {
         every { upgradeInfoFlow.value.isPro } returns false
 
         val vm = createViewModel()
@@ -869,7 +909,8 @@ class DeviceSettingsViewModelTest : BaseTest() {
 
         vm.setSleepDetection(false)
 
-        coVerify(exactly = 1) { aapManager.sendCommand(testAddress, AapCommand.SetSleepDetection(false)) }
+        vm.navEvents.first().shouldBeInstanceOf<NavEvent.GoTo>().destination shouldBe Nav.Main.Upgrade()
+        coVerify(exactly = 0) { aapManager.sendCommand(any(), any<AapCommand.SetSleepDetection>()) }
     }
 
     private fun capturedProfileUpdates(base: AppleDeviceProfile): List<AppleDeviceProfile> {
@@ -908,7 +949,7 @@ class DeviceSettingsViewModelTest : BaseTest() {
     }
 
     @Test
-    fun `setNotifyWhenCaseLow(false) as non-Pro disables the reminder without upgrade`() = runVmTest {
+    fun `setNotifyWhenCaseLow(false) as non-Pro opens upgrade and keeps the stored reminder`() = runVmTest {
         every { upgradeInfoFlow.value.isPro } returns false
 
         val vm = createViewModel()
@@ -917,9 +958,36 @@ class DeviceSettingsViewModelTest : BaseTest() {
 
         vm.setNotifyWhenCaseLow(false)
 
-        capturedProfileUpdates(baseProfile.copy(notifyWhenCaseLow = true))
-            .single().notifyWhenCaseLow shouldBe false
-        withTimeoutOrNull(1_000) { vm.navEvents.first() }.shouldBeNull()
+        vm.navEvents.first().shouldBeInstanceOf<NavEvent.GoTo>().destination shouldBe Nav.Main.Upgrade()
+        coVerify(exactly = 0) { profilesRepo.updateAppleProfile(any(), any()) }
+    }
+
+    @Test
+    fun `setAutoPlay(false) as non-Pro opens upgrade and keeps the stored value`() = runVmTest {
+        every { upgradeInfoFlow.value.isPro } returns false
+
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+        vm.state.first()
+
+        vm.setAutoPlay(false)
+
+        vm.navEvents.first().shouldBeInstanceOf<NavEvent.GoTo>().destination shouldBe Nav.Main.Upgrade()
+        coVerify(exactly = 0) { profilesRepo.updateAppleProfile(any(), any()) }
+    }
+
+    @Test
+    fun `setConversationAction(NOTHING) as non-Pro keeps the stored action`() = runVmTest {
+        every { upgradeInfoFlow.value.isPro } returns false
+
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+        vm.state.first()
+
+        vm.setConversationAction(ConversationAction.NOTHING)
+
+        vm.navEvents.first().shouldBeInstanceOf<NavEvent.GoTo>().destination shouldBe Nav.Main.Upgrade()
+        coVerify(exactly = 0) { profilesRepo.updateAppleProfile(any(), any()) }
     }
 
     @Test

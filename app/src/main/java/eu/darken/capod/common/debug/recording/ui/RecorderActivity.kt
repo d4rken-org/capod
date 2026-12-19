@@ -29,7 +29,6 @@ import eu.darken.capod.common.uix.Activity2
 import eu.darken.capod.common.upgrade.UpgradeRepo
 import eu.darken.capod.main.core.GeneralSettings
 import eu.darken.capod.main.core.currentThemeState
-import eu.darken.capod.main.core.themeState
 import eu.darken.capod.main.core.themeStateInEffect
 import javax.inject.Inject
 
@@ -56,8 +55,9 @@ class RecorderActivity : Activity2() {
         }
 
         setContent {
-            val themeState by generalSettings.themeStateInEffect(upgradeRepo)
-                .collectAsStateWithLifecycle(initialValue = generalSettings.currentThemeState)
+            val themeFlow = remember { generalSettings.themeStateInEffect(upgradeRepo) }
+            val initialTheme = remember { generalSettings.currentThemeState }
+            val themeState by themeFlow.collectAsStateWithLifecycle(initialValue = initialTheme)
             CapodTheme(state = themeState) {
                 val backgroundColor = MaterialTheme.colorScheme.background
                 val useDarkIcons = backgroundColor.luminance() > 0.5f

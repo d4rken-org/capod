@@ -2,16 +2,18 @@ package eu.darken.capod.monitor.core.companion
 
 import eu.darken.capod.common.coroutine.AppScope
 import eu.darken.capod.common.coroutine.DispatcherProvider
+import eu.darken.capod.common.datastore.value
 import eu.darken.capod.common.debug.logging.Logging.Priority.INFO
 import eu.darken.capod.common.debug.logging.Logging.Priority.WARN
 import eu.darken.capod.common.debug.logging.asLog
 import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
+import eu.darken.capod.common.upgrade.UpgradeRepo
+import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import eu.darken.capod.main.core.GeneralSettings
 import eu.darken.capod.profiles.core.AppleDeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfilesRepo
-import eu.darken.capod.common.datastore.value
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
@@ -28,6 +30,7 @@ class CompanionLinkReminder @Inject constructor(
     private val profilesRepo: DeviceProfilesRepo,
     private val generalSettings: GeneralSettings,
     private val notifications: CompanionLinkNotifications,
+    private val upgradeRepo: UpgradeRepo,
 ) {
 
     /** [stillIgnored] runs once a reminder is due and can withdraw the report, e.g. when a late write landed. */
@@ -48,7 +51,8 @@ class CompanionLinkReminder @Inject constructor(
         val profiles = profilesRepo.profiles.first()
         val reminded = generalSettings.companionLinkRemindedProfiles.value()
         if (profiles.any { it.id in reminded && it.address.equals(address, ignoreCase = true) }) return
-        val profile = linkReminderCandidate(profiles, gateway.associations(), address) ?: return
+        val proFeatures = upgradeRepo.proFeaturesEnabled.first()
+        val profile = linkReminderCandidate(profiles, gateway.associations(), address, proFeatures) ?: return
         if (!stillIgnored()) {
             log(TAG) { "Write for ${profile.id} landed after all, no link reminder" }
             return
@@ -82,8 +86,9 @@ internal fun linkReminderCandidate(
     profiles: List<DeviceProfile>,
     associations: List<CompanionAssociation>,
     address: String,
+    proFeatures: Boolean,
 ): AppleDeviceProfile? = profiles
     .filterIsInstance<AppleDeviceProfile>()
     .firstOrNull { it.canLink() && it.address.equals(address, ignoreCase = true) }
-    ?.takeIf { it.usesAudioControl() }
+    ?.takeIf { it.usesAudioControl(proFeatures) }
     ?.takeIf { profile -> associations.none { it.address.equals(profile.address, ignoreCase = true) } }

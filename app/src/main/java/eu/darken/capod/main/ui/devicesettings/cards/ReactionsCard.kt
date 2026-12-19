@@ -154,7 +154,7 @@ internal fun ReactionsCard(
                         icon = Icons.TwoTone.RecordVoiceOver,
                         title = stringResource(R.string.settings_conversation_action_label),
                         value = stringResource(reactions.conversationAction.labelRes),
-                        onClick = { showConversationActionDialog = true },
+                        onClick = { if (isPro) showConversationActionDialog = true else onUpgrade() },
                         enabled = enabled,
                         requiresUpgrade = !isPro,
                     )

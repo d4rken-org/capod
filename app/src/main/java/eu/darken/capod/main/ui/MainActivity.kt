@@ -9,6 +9,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -35,7 +36,6 @@ import eu.darken.capod.common.uix.Activity2
 import eu.darken.capod.common.upgrade.UpgradeRepo
 import eu.darken.capod.main.core.GeneralSettings
 import eu.darken.capod.main.core.currentThemeState
-import eu.darken.capod.main.core.themeState
 import eu.darken.capod.main.core.themeStateInEffect
 import eu.darken.capod.reaction.ui.popup.PopUpWindow
 import kotlinx.coroutines.flow.filter
@@ -82,8 +82,9 @@ class MainActivity : Activity2() {
         }
 
         setContent {
-            val themeState by generalSettings.themeStateInEffect(upgradeRepo)
-                .collectAsStateWithLifecycle(initialValue = generalSettings.currentThemeState)
+            val themeFlow = remember { generalSettings.themeStateInEffect(upgradeRepo) }
+            val initialTheme = remember { generalSettings.currentThemeState }
+            val themeState by themeFlow.collectAsStateWithLifecycle(initialValue = initialTheme)
             val backStack = rememberNavBackStack(startDestination)
             navCtrl.setup(backStack)
 

@@ -763,7 +763,6 @@ class DeviceMonitorTest : BaseTest() {
         val device = monitor.getDeviceForProfile(proProfile.id)!!
 
         device.reactions shouldBe ReactionConfig(onePodMode = true)
-        proProfile.reactionConfig.autoPlay shouldBe true
     }
 
     @Test

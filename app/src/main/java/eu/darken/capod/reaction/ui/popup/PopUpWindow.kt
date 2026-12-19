@@ -14,6 +14,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -130,8 +131,9 @@ class PopUpWindow @Inject constructor(
                 setContent {
                     val currentDevice = device.value
                     if (currentDevice != null) {
-                        val themeState by generalSettings.themeStateInEffect(upgradeRepo)
-                            .collectAsState(initial = generalSettings.currentThemeState)
+                        val themeFlow = remember { generalSettings.themeStateInEffect(upgradeRepo) }
+                        val initialTheme = remember { generalSettings.currentThemeState }
+                        val themeState by themeFlow.collectAsState(initial = initialTheme)
                         CapodTheme(state = themeState) {
                             PopUpOverlay(
                                 device = currentDevice,

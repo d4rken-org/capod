@@ -191,4 +191,22 @@ class ChargedReactionTest : BaseTest() {
         events.size shouldBe 0
         job.cancel()
     }
+
+    @Test
+    fun `losing Pro cancels a shown reminder`() = runTest(UnconfinedTestDispatcher()) {
+        val events = mutableListOf<ChargedReaction.Event>()
+        profilesFlow.value = listOf(profile())
+        devicesFlow.value = listOf(device(aap = bothPodsCharging(0.7f)))
+        val job = reaction().monitor().onEach { events.add(it) }.launchIn(this)
+        runCurrent()
+        devicesFlow.value = listOf(device(aap = bothPodsCharging(1.0f)))
+        runCurrent()
+        events.filterIsInstance<ChargedReaction.Event.ShowNotification>().size shouldBe 1
+
+        isPro.value = false
+        runCurrent()
+
+        events.filterIsInstance<ChargedReaction.Event.CancelNotification>().size shouldBe 1
+        job.cancel()
+    }
 }
