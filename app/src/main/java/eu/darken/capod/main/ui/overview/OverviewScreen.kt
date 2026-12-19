@@ -3,6 +3,7 @@ package eu.darken.capod.main.ui.overview
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
@@ -51,6 +52,7 @@ import eu.darken.capod.common.debug.logging.Logging.Priority.WARN
 import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.error.ErrorEventHandler
+import eu.darken.capod.common.hasApiLevel
 import eu.darken.capod.common.navigation.NavigationEventHandler
 import eu.darken.capod.common.permissions.Permission
 import eu.darken.capod.common.upgrade.UpgradeRepo
@@ -151,7 +153,13 @@ fun OverviewScreenHost(vm: OverviewViewModel = hiltViewModel()) {
                         Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                         "package:${context.packageName}".toUri(),
                     )
-                    val opened = listOf(batteryList, appDetails).any { intent ->
+                    // From Android 12 the choice ("Unrestricted") sits on the app's own battery page, reached via app info.
+                    val candidates = if (hasApiLevel(Build.VERSION_CODES.S)) {
+                        listOf(appDetails, batteryList)
+                    } else {
+                        listOf(batteryList, appDetails)
+                    }
+                    val opened = candidates.any { intent ->
                         try {
                             context.startActivity(intent)
                             true
