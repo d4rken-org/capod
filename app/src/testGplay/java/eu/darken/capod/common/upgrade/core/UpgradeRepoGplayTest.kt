@@ -86,6 +86,7 @@ class UpgradeRepoGplayTest : BaseTest() {
         // The cache-backed flows are dereferenced during construction, so a test that needs a
         // FAILING one has to install it here — overriding the mock afterwards is too late.
         lastProAtFlow: Flow<Long>? = null,
+        lastSkuFlow: Flow<String>? = null,
         proUnconfirmedFlow: Flow<Long>? = null,
     ): UpgradeRepoGplay {
         every { billingManager.billingData } returns (billingDataFlow ?: flowOf(billingData))
@@ -106,7 +107,7 @@ class UpgradeRepoGplayTest : BaseTest() {
         }
         every { billingCache.lastProStateAt } returns lastProAtMock
         lastProSkuMock = mockk<DataStoreValue<String>>(relaxed = true).apply {
-            every { flow } returns flowOf(lastSku)
+            every { flow } returns (lastSkuFlow ?: flowOf(lastSku))
         }
         every { billingCache.lastProStateSku } returns lastProSkuMock
         proUnconfirmedMock = mockk<DataStoreValue<Long>>(relaxed = true).apply {
@@ -266,6 +267,98 @@ class UpgradeRepoGplayTest : BaseTest() {
         )
 
         coVerify { billingCache.stampLastAbsent(4242L) }
+    }
+
+    @Test fun `a partial snapshot without a purchase does not spend Pro history`() = runTest2 {
+        repo(
+            lastProAt = now - 1_000L,
+            freshBillingData = BillingManager.FreshData(BillingData(emptySet(), isComplete = false), isFullSnapshot = false),
+        )
+
+        coVerify(exactly = 0) { billingCache.stampLastAbsent(any()) }
+    }
+
+    @Test fun `a full snapshot with a purchase records no absence`() = runTest2 {
+        repo(
+            lastProAt = 0L,
+            freshBillingData = BillingManager.FreshData(BillingData(setOf(proPurchase())), isFullSnapshot = true),
+        )
+
+        coVerify(exactly = 0) { billingCache.stampLastAbsent(any()) }
+    }
+
+    @Test fun `an absence at the confirmation's own time spends it`() = runTest2 {
+        val at = now - 1_000L
+        repo(
+            lastProAt = at,
+            lastAbsentAt = at,
+            billingDataFlow = emptyFlow(),
+            failureSettled = flowOf(true),
+        ).upgradeInfo.first().isPro shouldBe false
+    }
+
+    @Test fun `a confirmation after an absence brings grace back`() = runTest2 {
+        repo(
+            lastProAt = now - 1_000L,
+            lastAbsentAt = now - 2_000L,
+            billingDataFlow = emptyFlow(),
+            failureSettled = flowOf(true),
+        ).upgradeInfo.first().isPro shouldBe true
+    }
+
+    @Test fun `an absence stamped after the answer ends grace`() = runTest2 {
+        val repo = repo(
+            lastProAt = now - 1_000L,
+            billingDataFlow = emptyFlow(),
+            failureSettled = flowOf(true),
+        )
+        repo.upgradeInfo.first().isPro shouldBe true
+
+        billingCache.stampLastAbsent(now)
+
+        repo.upgradeInfo.first { !it.isPro } shouldNotBe null
+    }
+
+    @Test fun `a product stamp after the answer re-evaluates the grace window`() = runTest2 {
+        // 10 days ago: past the 7-day subscription window, inside the 30-day one-time purchase one.
+        val lastSku = MutableStateFlow("")
+        val repo = repo(
+            lastProAt = now - 10.days.inWholeMilliseconds,
+            lastSkuFlow = lastSku,
+            billingDataFlow = emptyFlow(),
+            failureSettled = flowOf(true),
+        )
+        repo.upgradeInfo.first().isPro shouldBe false
+
+        lastSku.value = OurSku.Iap.PRO_UPGRADE.id
+
+        repo.upgradeInfo.first { it.isPro } shouldNotBe null
+    }
+
+    @Test fun `a failing cache watch does not stop upgradeInfo`() = runTest2 {
+        // A known purchase decides before any cache read, so only the watch sees the broken store.
+        val repo = repo(
+            lastProAt = 0L,
+            lastSkuFlow = flow { throw IOException("disk full") },
+            billingData = BillingData(setOf(proPurchase())),
+        )
+
+        repo.upgradeInfo.first { it.isSettled }.isPro shouldBe true
+    }
+
+    @Test fun `one-time purchase grace ends on its own after 30 days`() = runTest2 {
+        // Waits in real time, like the subscription case above.
+        val repo = repo(
+            lastProAt = now - 30.days.inWholeMilliseconds + 300L,
+            lastSku = OurSku.Iap.PRO_UPGRADE.id,
+            billingDataFlow = emptyFlow(),
+            failureSettled = flowOf(true),
+        )
+
+        repo.upgradeInfo.first().isPro shouldBe true
+        withContext(Dispatchers.Default) {
+            withTimeout(5_000L) { repo.upgradeInfo.first { !it.isPro } }
+        }
     }
 
     @Test fun `test upgrade info pro status mapping`() {
@@ -564,6 +657,22 @@ class UpgradeRepoGplayTest : BaseTest() {
 
         // Timestamp refreshes, but the stored SKU keeps the permanent IAP's 30-day class.
         coVerify(exactly = 1) { billingCache.stampLastProState(OurSku.Iap.PRO_UPGRADE.id, any()) }
+    }
+
+    @Test fun `a one-time purchase spent by a later empty answer gives a new subscription no 30-day class`() = runTest2 {
+        val subOnly = mockk<Purchase>().apply {
+            every { products } returns listOf(OurSku.Sub.PRO_UPGRADE.id)
+            every { purchaseTime } returns 1_000L
+        }
+        repo(
+            lastProAt = 1_000L,
+            lastSku = OurSku.Iap.PRO_UPGRADE.id,
+            lastAbsentAt = 2_000L,
+            freshBillingData = BillingManager.FreshData(BillingData(setOf(subOnly)), isFullSnapshot = false),
+        )
+
+        coVerify(exactly = 1) { billingCache.stampLastProState(OurSku.Sub.PRO_UPGRADE.id, any()) }
+        coVerify(exactly = 0) { billingCache.stampLastProState(OurSku.Iap.PRO_UPGRADE.id, any()) }
     }
 
     @Test fun `a full snapshot with only a subscription stamps the subscription class`() = runTest2 {
