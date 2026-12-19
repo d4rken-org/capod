@@ -1,6 +1,7 @@
 package eu.darken.capod.main.ui.overview
 
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -140,12 +141,16 @@ fun OverviewScreenHost(vm: OverviewViewModel = hiltViewModel()) {
         vm.requestPermissionEvent.collect { permission ->
             when (permission) {
                 Permission.IGNORE_BATTERY_OPTIMIZATION -> {
-                    context.startActivity(
-                        Intent(
-                            Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                            "package:${context.packageName}".toUri()
+                    try {
+                        context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                    } catch (e: ActivityNotFoundException) {
+                        context.startActivity(
+                            Intent(
+                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                "package:${context.packageName}".toUri()
+                            )
                         )
-                    )
+                    }
                 }
 
                 Permission.SYSTEM_ALERT_WINDOW -> {
