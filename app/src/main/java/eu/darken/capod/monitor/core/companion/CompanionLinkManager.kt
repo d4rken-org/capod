@@ -60,6 +60,8 @@ class CompanionLinkManager @Inject constructor(
     /** Null until the first successful read. */
     private val associationsState = MutableStateFlow<List<CompanionAssociation>?>(null)
 
+    private val readFailed = MutableStateFlow(false)
+
     private val refreshRequests = MutableSharedFlow<Unit>(
         extraBufferCapacity = 1,
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
@@ -84,6 +86,16 @@ class CompanionLinkManager @Inject constructor(
                 } else {
                     findMissingLinks(profiles, associations, linkGrantsAudioControl = gateway.linkGrantsAudioControl)
                 }
+            }.distinctUntilChanged()
+        }
+
+    /** Uppercased; null until the first read attempt, empty where CDM is not supported or unreadable. */
+    val linkedAddresses: Flow<Set<String>?> =
+        if (!isSupported) {
+            flowOf(emptySet())
+        } else {
+            combine(associationsState, readFailed) { associations, failed ->
+                associations?.mapNotNull { it.address?.uppercase() }?.toSet() ?: if (failed) emptySet() else null
             }.distinctUntilChanged()
         }
 
@@ -117,6 +129,7 @@ class CompanionLinkManager @Inject constructor(
             log(TAG, ERROR) { "Reading associations failed: ${e.asLog()}" }
             null
         }
+        readFailed.value = read == null
         if (read != null) {
             associationsState.value = read
             if (gateway.linkGrantsAudioControl) cancelRemindersOfLinked(profiles, read)

@@ -47,6 +47,9 @@ import eu.darken.capod.common.compose.Preview2
 import eu.darken.capod.common.compose.PreviewWrapper
 import eu.darken.capod.common.compose.plus
 import eu.darken.capod.common.compose.preview.MockPodDataProvider
+import eu.darken.capod.common.debug.logging.Logging.Priority.WARN
+import eu.darken.capod.common.debug.logging.log
+import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.error.ErrorEventHandler
 import eu.darken.capod.common.navigation.NavigationEventHandler
 import eu.darken.capod.common.permissions.Permission
@@ -88,6 +91,8 @@ internal fun profiledDeviceKey(
 
 internal fun unmatchedDeviceKey(device: PodDevice, index: Int): String =
     "unmatched:${device.identifier ?: "idx:$index"}"
+
+private val TAG = logTag("Overview", "Screen")
 
 @Composable
 fun OverviewScreenHost(vm: OverviewViewModel = hiltViewModel()) {
@@ -141,16 +146,22 @@ fun OverviewScreenHost(vm: OverviewViewModel = hiltViewModel()) {
         vm.requestPermissionEvent.collect { permission ->
             when (permission) {
                 Permission.IGNORE_BATTERY_OPTIMIZATION -> {
-                    try {
-                        context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-                    } catch (e: ActivityNotFoundException) {
-                        context.startActivity(
-                            Intent(
-                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                "package:${context.packageName}".toUri()
-                            )
-                        )
+                    val batteryList = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                    val appDetails = Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        "package:${context.packageName}".toUri(),
+                    )
+                    val opened = listOf(batteryList, appDetails).any { intent ->
+                        try {
+                            context.startActivity(intent)
+                            true
+                        } catch (e: ActivityNotFoundException) {
+                            false
+                        } catch (e: SecurityException) {
+                            false
+                        }
                     }
+                    if (!opened) log(TAG, WARN) { "No battery optimization settings screen available" }
                 }
 
                 Permission.SYSTEM_ALERT_WINDOW -> {
