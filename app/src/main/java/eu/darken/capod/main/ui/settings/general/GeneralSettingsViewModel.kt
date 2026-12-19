@@ -29,12 +29,7 @@ class GeneralSettingsViewModel @Inject constructor(
 ) : ViewModel4(dispatcherProvider) {
 
     data class State(
-        /**
-         * True only when billing settled without an error and reports no entitlement — the
-         * presentation mirror of what [isProForUi] would deny. While billing is still connecting
-         * (GPlay cold-start seed) a paying user keeps the real controls instead of being shown the
-         * upgrade branch; the setters re-check via [isProForUi] before writing.
-         */
+        /** True only on a confirmed "not Pro"; the setters re-check via [isProForUi] before writing. */
         val isUpgradeLocked: Boolean,
         val showConnectedNotification: Boolean,
         val keepNotificationAfterDisconnect: Boolean,
@@ -47,8 +42,6 @@ class GeneralSettingsViewModel @Inject constructor(
         val hideEqualizerWhileOff: Boolean = false,
     )
 
-    // Hard-locked = settled, error-free and no entitlement. Anything else (unsettled seed, error)
-    // keeps the pro presentation, so the cold-start race can't route a paying user to upgrade.
     private val isUpgradeLocked = upgradeRepo.upgradeInfo
         .map { !it.proFeaturesEnabled }
         .asLiveState()

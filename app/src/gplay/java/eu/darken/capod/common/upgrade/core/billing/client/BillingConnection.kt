@@ -28,6 +28,8 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -157,6 +159,12 @@ class BillingConnection(
     val purchases: Flow<Collection<Purchase>> = state
         .mapNotNull { current -> current.takeIf { it.isSettled }?.merged() }
         .setupCommonEventHandlers(TAG) { "purchases" }
+
+    // Both product types answered on this connection. Until then a missing purchase may only mean the
+    // other type's query failed.
+    val hasCompleteSnapshot: Flow<Boolean> = state
+        .map { it.iapSnapshot != null && it.subSnapshot != null }
+        .distinctUntilChanged()
 
     // Called synchronously from the PurchasesUpdatedListener on Play's callback thread:
     // exactly-once per callback, ordered, and atomic with the fresh emission. Success and failure

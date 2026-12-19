@@ -23,7 +23,7 @@ interface UpgradeRepo {
          * be observed out of step with the ownership data it describes. On GPlay the seed emitted
          * before the first billing result after process start is unsettled (and reports non-Pro
          * even for paying users); FOSS reads a local cache and is settled from the first
-         * emission. See `isProForUi` for the gate that uses this.
+         * emission. See `proFeaturesEnabled` for the gate rule that uses this.
          */
         val isSettled: Boolean
 

@@ -87,7 +87,8 @@ class AncGlanceWidget : GlanceAppWidget() {
                 initialPro = {
                     runCatching { runBlocking { ep.upgradeRepo().proFeaturesEnabled.first() } }
                         .onFailure { e -> log(TAG, ERROR) { "isPro failed: ${e.asLog()}" } }
-                        .getOrDefault(false)
+                        // An unknown Pro status gets the benefit of the doubt.
+                        .getOrDefault(true)
                 },
                 labelFlow = { pid ->
                     ep.deviceProfilesRepo().profiles

@@ -33,10 +33,23 @@ class FossCache internal constructor(
     ) : this(context.fossCacheDataStore, json)
 
     val upgrade = dataStore.createValue<FossUpgrade?>(
-        key = "foss.upgrade",
+        key = UPGRADE_KEY,
         defaultValue = null,
         json = json,
         onErrorFallbackToDefault = true,
     )
+
+    // The same record for the entitlement read: a record that fails to decode throws instead of reading as
+    // absent, so it counts as an unknown Pro status, not a confirmed free one.
+    val upgradeStrict = dataStore.createValue<FossUpgrade?>(
+        key = UPGRADE_KEY,
+        defaultValue = null,
+        json = json,
+        onErrorFallbackToDefault = false,
+    )
+
+    companion object {
+        private const val UPGRADE_KEY = "foss.upgrade"
+    }
 
 }

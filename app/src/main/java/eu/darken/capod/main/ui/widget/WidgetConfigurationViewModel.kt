@@ -170,9 +170,8 @@ class WidgetConfigurationViewModel @Inject constructor(
 
     /**
      * Validity first, entitlement second: an invalid configuration must not send the user shopping.
-     * The gate is [isProForUi] rather than the state's cached isPro, so a paying user tapping
-     * confirm during the GPlay cold-start seed waits for the entitlement instead of being bounced
-     * into the upgrade flow.
+     * The gate is [isProForUi] rather than the state's cached isPro: an unknown Pro status confirms
+     * instead of sending a paying user into the upgrade flow.
      */
     suspend fun decideConfirm(): ConfirmOutcome {
         if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {

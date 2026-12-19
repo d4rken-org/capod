@@ -28,7 +28,7 @@ val UpgradeRepo.proFeaturesEnabled: Flow<Boolean>
 
 /**
  * Pro check for UI gates: tap handlers that route between a gated action and the upgrade screen.
- * Same rule as [proFeaturesEnabled] and never waits, so a tap is never held up by the store.
+ * Same rule as [proFeaturesEnabled]; it never waits for the store, only for the repo's first (local) value.
  */
 suspend fun UpgradeRepo.isProForUi(): Boolean = try {
     upgradeInfo.first().proFeaturesEnabled

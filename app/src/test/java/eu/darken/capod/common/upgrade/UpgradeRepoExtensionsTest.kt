@@ -3,8 +3,6 @@ package eu.darken.capod.common.upgrade
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -72,20 +70,16 @@ class UpgradeRepoExtensionsTest : BaseTest() {
 
     @Test
     fun `cancellation propagates instead of failing open`() = runTest {
-        // A destroyed caller (ViewModel gone mid-read) must not continue down the Pro path.
+        // A cancelled caller must not continue down the Pro path: the gate has to rethrow, not return true.
         val repo = object : UpgradeRepo {
             override val storeSite: String = ""
             override val upgradeSite: String = ""
             override val betaSite: String = ""
-            override val upgradeInfo: Flow<UpgradeRepo.Info> = flow { awaitCancellation() }
+            override val upgradeInfo: Flow<UpgradeRepo.Info> = flow { throw CancellationException("caller gone") }
             override suspend fun refresh() = Unit
         }
 
-        val gate = async { repo.isProForUi() }
-        runCurrent()
-        gate.cancel()
-
-        shouldThrow<CancellationException> { gate.await() }
+        shouldThrow<CancellationException> { repo.isProForUi() }
     }
 
     @Test

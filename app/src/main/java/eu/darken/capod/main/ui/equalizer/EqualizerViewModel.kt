@@ -116,8 +116,6 @@ class EqualizerViewModel @Inject constructor(
         ) { device, currentDraft, upgrade ->
             State(
                 device = device,
-                // Settled, error-free and no entitlement. During the cold-start seed a paying user
-                // reads as non-Pro, which must not lock them out of their own equalizer.
                 isUpgradeLocked = !upgrade.proFeaturesEnabled,
                 isAapReady = device?.isAapReady == true,
                 hasPendingWrite = device?.hasPendingSettings == true,

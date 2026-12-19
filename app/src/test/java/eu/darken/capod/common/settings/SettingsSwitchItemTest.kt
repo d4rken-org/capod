@@ -168,4 +168,11 @@ class SettingsSwitchItemTest : BaseComposeRobolectricTest() {
         composeRule.onNode(buttonRole and hasStateDescription(context.getString(R.string.general_state_off_label)))
             .assertExists()
     }
+
+    @Test
+    fun `an unlocked row leaves the on and off announcement to the switch role`() {
+        setContent(checked = true)
+        composeRule.onNode(isToggleable() and SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
+            .assertExists()
+    }
 }

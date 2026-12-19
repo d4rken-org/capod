@@ -14,9 +14,9 @@ import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -44,10 +44,6 @@ class WidgetConfigurationViewModelTest : BaseTest() {
     private lateinit var upgradeRepo: UpgradeRepo
     private lateinit var upgradeInfoFlow: MutableStateFlow<UpgradeRepo.Info>
 
-    /**
-     * Hot flow, never a finite `flowOf`: `isProForUi` waits for a settled emission, and a finished
-     * flow would push the confirm gate onto its fail-open timeout path instead of the real decision.
-     */
     private fun info(isPro: Boolean, isSettled: Boolean = true, error: Throwable? = null) =
         mockk<UpgradeRepo.Info>(relaxed = true).also {
             every { it.isPro } returns isPro
@@ -127,26 +123,17 @@ class WidgetConfigurationViewModelTest : BaseTest() {
     }
 
     @Test
-    fun `a paying user tapping during the unsettled cold start still confirms`() = runVmTest {
-        // Without the suspending gate the seed would look free and send an owner shopping again.
+    fun `an unknown Pro status presents and confirms as Pro until not-Pro is confirmed`() = runVmTest {
         upgradeInfoFlow.value = info(isPro = false, isSettled = false)
         val vm = createViewModel()
 
-        val outcome = async { vm.decideConfirm() }
-        upgradeInfoFlow.value = info(isPro = true, isSettled = true)
+        vm.state.first().isPro shouldBe true
+        vm.decideConfirm() shouldBe WidgetConfigurationViewModel.ConfirmOutcome.Confirmed
 
-        outcome.await() shouldBe WidgetConfigurationViewModel.ConfirmOutcome.Confirmed
-    }
+        upgradeInfoFlow.value = info(isPro = false, isSettled = true)
 
-    @Test
-    fun `billing that never settles gets the benefit of the doubt`() = runVmTest {
-        upgradeInfoFlow.value = info(isPro = false, isSettled = false)
-        val vm = createViewModel()
-
-        val outcome = async { vm.decideConfirm() }
-        advanceUntilIdle()
-
-        outcome.await() shouldBe WidgetConfigurationViewModel.ConfirmOutcome.Confirmed
+        vm.state.first { !it.isPro }.isPro shouldBe false
+        vm.decideConfirm() shouldBe WidgetConfigurationViewModel.ConfirmOutcome.UpgradeRequired
     }
 
     /**

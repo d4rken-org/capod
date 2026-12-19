@@ -162,9 +162,12 @@ class UpgradeRepoGplay @Inject constructor(
             .map<BillingData, BillingData?> { it }
             .onStart { emit(null) },
         billingManager.isFailureSettled,
-    ) { data, failureSettled -> data to (data != null || failureSettled) }
+        billingManager.isStoreAnswerComplete,
+    ) { data, failureSettled, answerComplete -> Triple(data, data != null || failureSettled, answerComplete) }
         .setupCommonEventHandlers(TAG) { "upgradeInfo1" }
-        .map { (data, settled) -> data.toUpgradeInfo(settled = settled) }
+        .map { (data, settled, answerComplete) ->
+            data.toUpgradeInfo(settled = settled, storeAnswerComplete = answerComplete)
+        }
         .distinctUntilChanged()
         .retryWhen { error, attempt ->
             if (error is CancellationException) return@retryWhen false
@@ -368,7 +371,7 @@ class UpgradeRepoGplay @Inject constructor(
         log(TAG) { "refresh()" }
         try {
             // Bounded: with unbounded connection retry, an unavailable Play would otherwise keep
-            // background callers (MainViewModel, isProSettled gates) suspended indefinitely.
+            // background callers (e.g. MainViewModel) suspended indefinitely.
             // Grace stamping happens via the freshBillingData collector, not here.
             val fresh = withTimeoutOrNull(REFRESH_TIMEOUT_MS) { billingManager.refresh() }
             if (fresh == null) {
@@ -395,8 +398,9 @@ class UpgradeRepoGplay @Inject constructor(
         // round-trip belongs to an explicit restore tap.
         log(TAG, INFO) { "restorePurchaseNow()" }
         return try {
-            // A restore result IS a real Play round-trip outcome -> settled.
-            RestoreOutcome.Checked(billingManager.refresh().toUpgradeInfo(settled = true))
+            // A restore result IS a real Play round-trip outcome -> settled. Its completeness isn't
+            // reported, and only the restore screen reads this Info, never a Pro gate.
+            RestoreOutcome.Checked(billingManager.refresh().toUpgradeInfo(settled = true, storeAnswerComplete = false))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -523,15 +527,15 @@ class UpgradeRepoGplay @Inject constructor(
     // Shared Pro/grace mapping used by both the reactive upgradeInfo flow and restorePurchaseNow().
     // Only relinquishes Pro if we haven't had it for a while (grace period). READ-ONLY: this runs on
     // replayed shared-flow data too, so it must never stamp the grace cache — see recordProState().
-    // settled comes from the caller, never from billingData nullness: a null-data Info can be
-    // perfectly settled (a real empty snapshot), and the grace branch carries data through anyway.
-    private suspend fun BillingData?.toUpgradeInfo(settled: Boolean): Info {
+    // settled comes from the caller, never from billingData nullness: a failure settles the null seed. Whether
+    // the data is a real store answer is Info.isAnsweredByStore.
+    private suspend fun BillingData?.toUpgradeInfo(settled: Boolean, storeAnswerComplete: Boolean): Info {
         // Branch on MAPPED upgrades, not raw purchases: a purchase list containing only products
         // this app doesn't know maps to zero upgrades and must fall through to the grace check —
         // otherwise a recently-Pro user is denied grace they're entitled to. A known purchase is
         // decided before any grace-cache read, so failing local storage can't turn a confirmed
         // purchase into an error episode.
-        val mapped = Info(billingData = this, isSettled = settled)
+        val mapped = Info(billingData = this, isSettled = settled, storeAnswerComplete = storeAnswerComplete)
         if (mapped.upgrades.isNotEmpty()) return mapped
 
         val now = System.currentTimeMillis()
@@ -544,7 +548,7 @@ class UpgradeRepoGplay @Inject constructor(
                 // mapped upgrades are empty, so entitlement stays empty either way — but a pending
                 // payment must stay visible, and a grace user waiting on one is exactly who needs
                 // the explanation.
-                Info(gracePeriod = true, billingData = this, isSettled = settled)
+                Info(gracePeriod = true, billingData = this, isSettled = settled, storeAnswerComplete = storeAnswerComplete)
             }
 
             else -> mapped
@@ -569,6 +573,8 @@ class UpgradeRepoGplay @Inject constructor(
         // settles" (loud), never as a settled pre-reconciliation flash. Mapping-only
         // constructions (trackProState, recordProState) never read this.
         override val isSettled: Boolean = false,
+        // Whether billingData is Play's current answer for both product types; see BillingManager.isStoreAnswerComplete.
+        private val storeAnswerComplete: Boolean = false,
     ) : UpgradeRepo.Info, UpgradeRepo.StoreAnswer {
 
         override val type: UpgradeRepo.Type = UpgradeRepo.Type.GPLAY
@@ -619,9 +625,10 @@ class UpgradeRepoGplay @Inject constructor(
 
         override val isPro: Boolean = upgrades.isNotEmpty() || gracePeriod
 
-        // A null billingData that is settled comes from a connection failure, not from Play.
+        // A settled null billingData comes from a connection failure, a stale or partial one from an outage
+        // or a failed product type: neither is Play saying "not Pro".
         override val isAnsweredByStore: Boolean
-            get() = billingData != null
+            get() = billingData != null && storeAnswerComplete
 
         override val upgradedAt: Instant? = upgrades
             .maxByOrNull { it.purchase.purchaseTime }
