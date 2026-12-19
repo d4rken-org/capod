@@ -460,6 +460,7 @@ fun DeviceSettingsScreen(
                         lastSeen = device.lastSeenFormatted(state.now),
                         firstSeen = firstSeen,
                         detailItems = detailItems,
+                        isLinked = state.isCompanionLinked,
                         canRename = device.isAapReady,
                         onRename = onDeviceNameChange,
                         onShowDetails = { showDeviceDetails = true },

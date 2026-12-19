@@ -205,6 +205,87 @@ class CompanionLinkManagerTest : BaseTest() {
         }
 
         @Test
+        fun `unlinking removes the device's association, matched case-insensitively`() = runTest {
+            gateway.stored += CompanionAssociation(id = 1, address = ADDRESS)
+            gateway.stored += CompanionAssociation(id = 2, address = OTHER_ADDRESS)
+            val access = createAccess()
+
+            access.unlink(ADDRESS.lowercase()) shouldBe true
+
+            gateway.calls shouldContainExactly listOf("unobserve 1", "disassociate 1")
+            gateway.stored shouldContainExactly listOf(CompanionAssociation(id = 2, address = OTHER_ADDRESS))
+        }
+
+        @Test
+        fun `unlinking reports a failed removal and treats a missing association as done`() = runTest {
+            gateway.stored += CompanionAssociation(id = 1, address = ADDRESS)
+            gateway.failDisassociate = true
+            val access = createAccess()
+
+            access.unlink(ADDRESS) shouldBe false
+            access.unlink(OTHER_ADDRESS) shouldBe true
+
+            gateway.failRead = true
+            access.unlink(ADDRESS) shouldBe false
+        }
+
+        @Test
+        fun `unlinking removes every association of the device`() = runTest {
+            gateway.stored += CompanionAssociation(id = 1, address = ADDRESS)
+            gateway.stored += CompanionAssociation(id = 3, address = ADDRESS.lowercase())
+            val access = createAccess()
+
+            access.unlink(ADDRESS) shouldBe true
+
+            gateway.stored shouldBe emptyList()
+        }
+
+        @Test
+        fun `unlinking is refused while a volume restore needs the link`() = runTest {
+            gateway.stored += CompanionAssociation(id = 1, address = ADDRESS)
+            pendingRestore.value = ADDRESS.lowercase()
+            val access = createAccess()
+
+            access.unlink(ADDRESS) shouldBe false
+
+            gateway.calls shouldBe emptyList()
+        }
+
+        @Test
+        fun `a failed unlink observes the kept association again`() = runTest {
+            gateway.stored += CompanionAssociation(id = 1, address = ADDRESS)
+            profiles.value = listOf(profile())
+            val access = createAccess()
+            access.start()
+            runCurrent()
+
+            gateway.failDisassociate = true
+            access.unlink(ADDRESS) shouldBe false
+            runCurrent()
+
+            gateway.calls shouldBe listOf("observe 1", "unobserve 1", "disassociate 1 failed", "observe 1")
+            access.linkedAddresses.first() shouldBe setOf(ADDRESS.uppercase())
+        }
+
+        @Test
+        fun `a successful unlink shows as unlinked even if the next read fails`() = runTest {
+            gateway.stored += CompanionAssociation(id = 1, address = ADDRESS)
+            profiles.value = listOf(profile())
+            val access = createAccess()
+            access.start()
+            runCurrent()
+            access.linkedAddresses.first() shouldBe setOf(ADDRESS.uppercase())
+
+            gateway.failRead = false
+            access.unlink(ADDRESS) shouldBe true
+            gateway.failRead = true
+            runCurrent()
+
+            access.linkedAddresses.first() shouldBe emptySet()
+            access.missingLinks.first().map { it.profile.address } shouldBe listOf(ADDRESS)
+        }
+
+        @Test
         fun `does nothing when unsupported`() = runTest {
             gateway.isSupported = false
             gateway.stored += CompanionAssociation(id = 1, address = OTHER_ADDRESS)
