@@ -701,10 +701,10 @@ class UpgradeRepoGplay @Inject constructor(
         private const val STORE_SITE = "https://play.google.com/store/apps/details?id=eu.darken.capod"
         private const val UPGRADE_SITE = "https://play.google.com/store/apps/details?id=eu.darken.capod"
         private const val BETA_SITE = "https://play.google.com/apps/testing/eu.darken.capod"
-        // Keep paying users Pro through transient empty/failed Play Billing responses. A permanent
-        // one-time purchase should almost never be dropped on a hiccup, so it gets a long window; a
-        // subscription legitimately lapses, so it keeps the short one. GRACE_PERIOD_MS is the
-        // subscription/default window (also used when the last-owned SKU is unknown/legacy).
+        // Keep users with recent Pro history Pro through failed or partial Play Billing answers. A
+        // permanent one-time purchase should almost never be dropped on a hiccup, so it gets a long
+        // window; a subscription legitimately lapses, so it keeps the short one. GRACE_PERIOD_MS is
+        // the subscription/default window (also used when the last-owned SKU is unknown/legacy).
         val GRACE_PERIOD_MS = Duration.ofDays(7).toMillis()
         val GRACE_PERIOD_IAP_MS = Duration.ofDays(30).toMillis()
         private const val RESTORE_ON_OWNED_TIMEOUT_MS = 15_000L
