@@ -525,12 +525,22 @@ class HeadGestureReactionTest : BaseTest() {
 
     @Test
     fun `a ring arms at once while billing is still connecting`() = runTest {
-        // A paying user's Pro state is unknown until Play answers; the gesture can't wait for it.
-        upgradeInfo.value = info(pro = false, settled = false)
+        // Before Play answers, an install with recent Pro history already reads as Pro; the gesture can't wait.
+        upgradeInfo.value = info(pro = true, settled = false)
         val job = launchReaction()
         ring()
 
         starts() shouldBe 1
+        job.cancel()
+    }
+
+    @Test
+    fun `a ring doesn't arm while billing is connecting without Pro history`() = runTest {
+        upgradeInfo.value = info(pro = false, settled = false)
+        val job = launchReaction()
+        ring()
+
+        starts() shouldBe 0
         job.cancel()
     }
 

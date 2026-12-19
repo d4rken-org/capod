@@ -72,11 +72,25 @@ class UpgradeRepoFoss @Inject constructor(
                     // refresh-driven resubscription IS the retry.
                     if (e is CancellationException) throw e
                     log(TAG, WARN) { "upgradeInfo read failed: ${e.asLog()}" }
-                    emit((lastKnownInfo ?: Info()).copy(error = e))
+                    // A stored record is the unlock even when it no longer reads, and it beats an
+                    // earlier free read (the record may have been written since). Kept, so a later
+                    // failure doesn't have to find it again. No record at all is free.
+                    val fallback = lastKnownInfo?.takeIf { it.isPro }
+                        ?: if (hasUpgradeRecord()) Info(isPro = true).also { lastKnownInfo = it } else lastKnownInfo ?: Info()
+                    emit(fallback.copy(error = e))
                 }
         }
         .setupCommonEventHandlers(TAG) { "upgradeInfo" }
         .shareIn(appScope, SharingStarted.WhileSubscribed(3000L, 0L), replay = 1)
+
+    private suspend fun hasUpgradeRecord(): Boolean = try {
+        fossCache.hasUpgradeRecord()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        log(TAG, WARN) { "Unlock record check failed: ${e.asLog()}" }
+        false
+    }
 
     // Synchronous so the caller learns whether the page actually opened: the FOSS unlock heuristic
     // only arms on a successful launch, and a fire-and-forget coroutine can't report that back.
@@ -97,7 +111,7 @@ class UpgradeRepoFoss @Inject constructor(
      * Caveat from [FossCache]'s `onErrorFallbackToDefault = true`: a stored record that fails to
      * decode reads as null and therefore counts as ABSENT to this transaction, i.e. it gets
      * replaced: re-creating it on the next successful sponsor visit is the recovery path. Until then
-     * [upgradeInfo], which reads the strict view, shows it as an error (unknown status, Pro features stay on).
+     * [upgradeInfo], which reads the strict view, shows it as an error and keeps Pro because a record exists.
      *
      * @return true if a new record was created, false if an existing record was kept.
      */

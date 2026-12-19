@@ -22,6 +22,7 @@ import eu.darken.capod.common.upgrade.core.billing.PurchasedSku
 import eu.darken.capod.common.upgrade.core.billing.Sku
 import eu.darken.capod.common.upgrade.core.billing.SkuDetails
 import eu.darken.capod.common.upgrade.core.billing.UserCanceledBillingException
+import eu.darken.capod.common.upgrade.core.billing.isBillingUnavailable
 import eu.darken.capod.common.upgrade.core.billing.client.redacted
 import eu.darken.capod.common.upgrade.core.billing.work.PurchaseAckScheduler
 import kotlinx.coroutines.CancellationException
@@ -39,11 +40,13 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.runningReduce
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
@@ -162,16 +165,26 @@ class UpgradeRepoGplay @Inject constructor(
             .map<BillingData, BillingData?> { it }
             .onStart { emit(null) },
         billingManager.isFailureSettled,
-        billingManager.currentAnswer.onStart { emit(null) },
-    ) { data, failureSettled, answer ->
-        // Matched by content: a complete answer about different data (stale replay, or the new data not
-        // through yet) confirms nothing, so a mismatch always leans towards Pro.
-        val answered = data != null && answer != null && answer.isComplete && answer.data == data
-        Triple(data, data != null || failureSettled, answered)
+        billingManager.isBillingUnavailable,
+        // The grace decision reads the cache, which the fresh-data collector writes on its own
+        // schedule: a stamp that lands later has to re-evaluate too. Values unused, any change counts.
+        merge(
+            billingCache.lastProStateAt.flow,
+            billingCache.lastProStateSku.flow,
+            billingCache.lastAbsentAt.flow,
+        ).map { }.onStart { emit(Unit) }.catch { log(TAG, WARN) { "Grace cache watch failed: ${it.asLog()}" } },
+    ) { data, failureSettled, billingUnavailable, _ ->
+        BillingState(data, settled = data != null || failureSettled, billingUnavailable)
     }
         .setupCommonEventHandlers(TAG) { "upgradeInfo1" }
-        .map { (data, settled, answered) ->
-            data.toUpgradeInfo(settled = settled, answeredByStore = answered)
+        .transformLatest { state ->
+            // A grace result runs out on its own, with nothing else to emit then: re-evaluate at its end.
+            while (true) {
+                val info = state.toUpgradeInfo()
+                emit(info)
+                val endsAt = if (info.isInGrace) graceEndsAt() else break
+                delay((endsAt - System.currentTimeMillis()).coerceAtLeast(0L) + 1L)
+            }
         }
         .distinctUntilChanged()
         .retryWhen { error, attempt ->
@@ -184,7 +197,7 @@ class UpgradeRepoGplay @Inject constructor(
             // Fallbacks are settled: a local storage failure is a definitive best-knowledge
             // outcome — gates must resolve now, not stall out a 30s+ retry backoff.
             val fallback = try {
-                if ((System.currentTimeMillis() - billingCache.lastProStateAt.value()) < graceWindowMs()) {
+                if (graceApplies()) {
                     Info(gracePeriod = true, billingData = null, isSettled = true)
                 } else {
                     Info(billingData = null, error = error, isSettled = true)
@@ -369,15 +382,14 @@ class UpgradeRepoGplay @Inject constructor(
     // the re-purchase).
     suspend fun verifyPurchaseStateNow(): Info {
         log(TAG) { "verifyPurchaseStateNow()" }
-        // refreshStrict only returns a complete reconciliation.
-        return Info(billingData = billingManager.refreshStrict(), isSettled = true, answeredByStore = true)
+        return Info(billingData = billingManager.refreshStrict(), isSettled = true)
     }
 
     override suspend fun refresh() {
         log(TAG) { "refresh()" }
         try {
             // Bounded: with unbounded connection retry, an unavailable Play would otherwise keep
-            // background callers (e.g. MainViewModel) suspended indefinitely.
+            // background callers such as MainViewModel suspended indefinitely.
             // Grace stamping happens via the freshBillingData collector, not here.
             val fresh = withTimeoutOrNull(REFRESH_TIMEOUT_MS) { billingManager.refresh() }
             if (fresh == null) {
@@ -404,17 +416,15 @@ class UpgradeRepoGplay @Inject constructor(
         // round-trip belongs to an explicit restore tap.
         log(TAG, INFO) { "restorePurchaseNow()" }
         return try {
-            // A restore result IS a real Play round-trip outcome -> settled. Its completeness isn't
-            // reported, and only the restore screen reads this Info, never a Pro gate.
-            RestoreOutcome.Checked(billingManager.refresh().toUpgradeInfo(settled = true, answeredByStore = false))
+            // A restore result IS a real Play round-trip outcome -> settled.
+            RestoreOutcome.Checked(billingManager.refresh().toUpgradeInfo(settled = true))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             // Mirror the reactive flow's retryWhen: a transient Play error while we were Pro recently
             // keeps us Pro via the grace period; otherwise surface the error so the caller can show
             // the proper "Play unavailable" message instead of a generic restore failure.
-            val lastProStateAt = billingCache.lastProStateAt.value()
-            if ((System.currentTimeMillis() - lastProStateAt) < graceWindowMs()) {
+            if (!e.isBillingUnavailable() && graceApplies()) {
                 log(TAG, VERBOSE) { "restore hit a Play error but we were Pro recently -> grace" }
                 recordProUnconfirmed()
                 // Grace keeps Pro, but the lookup itself never landed. Reported as Inconclusive so
@@ -455,8 +465,7 @@ class UpgradeRepoGplay @Inject constructor(
         val state = when {
             info.upgrades.isNotEmpty() -> CurriculumVitae.ProState.PURCHASED
             !fresh.isFullSnapshot -> return
-            (System.currentTimeMillis() - billingCache.lastProStateAt.value()) < graceWindowMs() ->
-                CurriculumVitae.ProState.GRACE
+            graceApplies() -> CurriculumVitae.ProState.GRACE
 
             else -> CurriculumVitae.ProState.FREE
         }
@@ -473,11 +482,17 @@ class UpgradeRepoGplay @Inject constructor(
             // A full snapshot proves absence; a partial one (purchase event, single-type query)
             // only proves presence of what it contains and must not start an unconfirmed episode.
             // occurredAt is the snapshot's commit time — when Play confirmed the absence.
-            if (fresh.isFullSnapshot) recordProUnconfirmedLocked(fresh.occurredAt)
+            if (fresh.isFullSnapshot) {
+                // Absence first: it decides entitlement, the episode clock is only for the UI.
+                billingCache.stampLastAbsent(fresh.occurredAt)
+                recordProUnconfirmedLocked(fresh.occurredAt)
+            }
             return@withLock
         }
         val storedSkuId = billingCache.lastProStateSku.value()
-        val storedType = OurSku.PRO_SKUS.singleOrNull { it.id == storedSkuId }?.type
+        // A stored IAP that a later complete "no purchase" spent is no longer a class to keep.
+        val storedStillValid = billingCache.lastAbsentAt.value() < billingCache.lastProStateAt.value()
+        val storedType = OurSku.PRO_SKUS.singleOrNull { it.id == storedSkuId }?.type?.takeIf { storedStillValid }
         // A non-full snapshot (purchase event, partial refresh) proves ownership of what it
         // contains, but not the ABSENCE of anything else: it must not downgrade the grace class of
         // a previously confirmed permanent IAP (30d) to the subscription window (7d). Only a full
@@ -531,34 +546,58 @@ class UpgradeRepoGplay @Inject constructor(
     }
 
     // Shared Pro/grace mapping used by both the reactive upgradeInfo flow and restorePurchaseNow().
-    // Only relinquishes Pro if we haven't had it for a while (grace period). READ-ONLY: this runs on
-    // replayed shared-flow data too, so it must never stamp the grace cache — see recordProState().
-    // settled comes from the caller, never from billingData nullness: a failure settles the null seed. Whether
-    // the data is a real store answer is Info.isAnsweredByStore.
-    private suspend fun BillingData?.toUpgradeInfo(settled: Boolean, answeredByStore: Boolean): Info {
+    // A complete answer decides; a missing or partial one keeps Pro only through graceApplies().
+    // READ-ONLY: this runs on replayed shared-flow data too, so it must never stamp the grace cache
+    // — see recordProState().
+    // settled comes from the caller, never from billingData nullness: a null-data Info can be
+    // perfectly settled (a real empty snapshot), and the grace branch carries data through anyway.
+    private suspend fun BillingData?.toUpgradeInfo(settled: Boolean): Info {
         // Branch on MAPPED upgrades, not raw purchases: a purchase list containing only products
-        // this app doesn't know maps to zero upgrades and must fall through to the grace check —
-        // otherwise a recently-Pro user is denied grace they're entitled to. A known purchase is
-        // decided before any grace-cache read, so failing local storage can't turn a confirmed
-        // purchase into an error episode.
-        val mapped = Info(billingData = this, isSettled = settled, answeredByStore = answeredByStore)
+        // this app doesn't know maps to zero upgrades and is decided like an empty one. A known
+        // purchase is decided before any grace-cache read, so failing local storage can't turn a
+        // confirmed purchase into an error episode.
+        // Purchases that aren't a current answer (kept from an earlier lookup, or from a connection
+        // that is gone) are history: what decides then is grace, through the confirmation they left.
+        val current = this?.let { if (it.isCurrent) it else it.copy(purchases = emptyList()) }
+        val mapped = Info(billingData = current, isSettled = settled)
         if (mapped.upgrades.isNotEmpty()) return mapped
+        // Play answered for both product types and found nothing: that is the answer, not an outage.
+        if (mapped.isLookupComplete) return mapped
 
-        val now = System.currentTimeMillis()
-        val lastProStateAt = billingCache.lastProStateAt.value()
-        log(TAG) { "toUpgradeInfo(): now=$now, lastProStateAt=$lastProStateAt, data=$this" }
+        log(TAG) { "toUpgradeInfo(): no complete answer, data=$this" }
         return when {
-            (now - lastProStateAt) < graceWindowMs() -> {
+            graceApplies() -> {
                 log(TAG, VERBOSE) { "We are not pro, but were recently, did GPlay try annoy us again?" }
                 // billingData is carried through, not dropped: this branch is only reached when the
                 // mapped upgrades are empty, so entitlement stays empty either way — but a pending
                 // payment must stay visible, and a grace user waiting on one is exactly who needs
                 // the explanation.
-                Info(gracePeriod = true, billingData = this, isSettled = settled, answeredByStore = answeredByStore)
+                Info(gracePeriod = true, billingData = current, isSettled = settled)
             }
 
             else -> mapped
         }
+    }
+
+    private data class BillingState(
+        val data: BillingData?,
+        val settled: Boolean,
+        val billingUnavailable: Boolean,
+    )
+
+    // Play said billing can't work here: not an outage to ride out, so no grace, and whatever an
+    // earlier connection reported is history now.
+    private suspend fun BillingState.toUpgradeInfo(): Info =
+        if (billingUnavailable) Info(billingData = null, isSettled = true) else data.toUpgradeInfo(settled = settled)
+
+    private suspend fun graceEndsAt(): Long = billingCache.lastProStateAt.value() + graceWindowMs()
+
+    // Grace is for riding out a failed or missing answer, and only for an install with Pro history:
+    // a confirmation within the window, and no complete "no purchase" answer since.
+    private suspend fun graceApplies(): Boolean {
+        val lastProStateAt = billingCache.lastProStateAt.value()
+        if (lastProStateAt <= 0L || billingCache.lastAbsentAt.value() >= lastProStateAt) return false
+        return (System.currentTimeMillis() - lastProStateAt) < graceWindowMs()
     }
 
     // Grace window depends on what was last owned: a permanent one-time purchase gets a long window,
@@ -579,9 +618,7 @@ class UpgradeRepoGplay @Inject constructor(
         // settles" (loud), never as a settled pre-reconciliation flash. Mapping-only
         // constructions (trackProState, recordProState) never read this.
         override val isSettled: Boolean = false,
-        // Whether billingData is Play's current, complete answer; see BillingManager.currentAnswer.
-        private val answeredByStore: Boolean = false,
-    ) : UpgradeRepo.Info, UpgradeRepo.StoreAnswer {
+    ) : UpgradeRepo.Info {
 
         override val type: UpgradeRepo.Type = UpgradeRepo.Type.GPLAY
 
@@ -631,10 +668,13 @@ class UpgradeRepoGplay @Inject constructor(
 
         override val isPro: Boolean = upgrades.isNotEmpty() || gracePeriod
 
-        // A settled null billingData comes from a connection failure, a stale or partial one from an outage
-        // or a failed product type: neither is Play saying "not Pro".
-        override val isAnsweredByStore: Boolean
-            get() = billingData != null && answeredByStore
+        /** Pro only through grace: no purchase in the current answer. */
+        val isInGrace: Boolean
+            get() = gracePeriod && upgrades.isEmpty()
+
+        /** Play answered for both product types, so a purchase that isn't listed really is missing. */
+        val isLookupComplete: Boolean
+            get() = billingData?.isComplete == true && billingData.isCurrent
 
         override val upgradedAt: Instant? = upgrades
             .maxByOrNull { it.purchase.purchaseTime }

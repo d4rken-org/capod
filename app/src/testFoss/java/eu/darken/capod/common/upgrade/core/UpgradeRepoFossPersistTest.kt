@@ -8,7 +8,6 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import eu.darken.capod.common.WebpageTool
 import eu.darken.capod.common.datastore.value
 import eu.darken.capod.common.serialization.SerializationModule
-import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.mockk.mockk
@@ -145,14 +144,14 @@ class UpgradeRepoFossPersistTest : BaseTest() {
     }
 
     @Test
-    fun `a supporter record that can't be decoded is an unknown status, not a confirmed free one`() = runTest {
+    fun `a supporter record that can't be decoded still unlocks Pro`() = runTest {
         val harness = buildHarness("undecodable_record")
         harness.dataStore.edit { it[stringPreferencesKey("foss.upgrade")] = "{not json" }
 
+        harness.cache.hasUpgradeRecord() shouldBe true
         harness.repo.upgradeInfo.first().apply {
-            isPro shouldBe false
+            isPro shouldBe true
             error shouldNotBe null
-            proFeaturesEnabled shouldBe true
         }
     }
 
@@ -168,9 +167,10 @@ class UpgradeRepoFossPersistTest : BaseTest() {
     }
 
     @Test
-    fun `no supporter record is a confirmed free status`() = runTest {
+    fun `no supporter record is free`() = runTest {
         val harness = buildHarness("no_record")
 
-        harness.repo.upgradeInfo.first().proFeaturesEnabled shouldBe false
+        harness.cache.hasUpgradeRecord() shouldBe false
+        harness.repo.upgradeInfo.first().isPro shouldBe false
     }
 }

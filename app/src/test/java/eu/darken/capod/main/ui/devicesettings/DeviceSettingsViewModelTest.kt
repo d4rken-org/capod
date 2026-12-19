@@ -120,7 +120,6 @@ class DeviceSettingsViewModelTest : BaseTest() {
         devicesFlow = MutableStateFlow(emptyList())
         upgradeInfoFlow = MutableStateFlow(mockk<UpgradeRepo.Info>(relaxed = true).also {
             every { it.isPro } returns false
-            // Settled + no error: a confirmed "not Pro", so the gates route to upgrade.
             every { it.isSettled } returns true
             every { it.error } returns null
         })

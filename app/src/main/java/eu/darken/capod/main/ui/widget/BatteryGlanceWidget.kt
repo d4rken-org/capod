@@ -20,6 +20,7 @@ import eu.darken.capod.common.debug.logging.asLog
 import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.upgrade.UpgradeRepo
+import eu.darken.capod.common.upgrade.hasProAccess
 import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import eu.darken.capod.monitor.core.DeviceMonitor
 import eu.darken.capod.monitor.core.battery.BatteryEstimator
@@ -89,10 +90,9 @@ class BatteryGlanceWidget : GlanceAppWidget() {
                 },
                 proFlow = remember { ep.upgradeRepo().proFeaturesEnabled },
                 initialPro = {
-                    runCatching { runBlocking { ep.upgradeRepo().proFeaturesEnabled.first() } }
+                    runCatching { runBlocking { ep.upgradeRepo().hasProAccess() } }
                         .onFailure { e -> log(TAG, ERROR) { "isPro failed: ${e.asLog()}" } }
-                        // An unknown Pro status gets the benefit of the doubt.
-                        .getOrDefault(true)
+                        .getOrDefault(false)
                 },
                 labelFlow = { pid ->
                     ep.deviceProfilesRepo().profiles

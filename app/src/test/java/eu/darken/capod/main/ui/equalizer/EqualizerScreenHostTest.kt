@@ -135,8 +135,13 @@ class EqualizerScreenHostTest : BaseComposeRobolectricTest() {
     }
 
     @Test
-    fun `billing that hasn't settled yet doesn't lock a paying user out`() {
+    fun `billing that hasn't settled yet doesn't lock a user the repo reports as Pro out`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
+        upgradeInfo.value = mockk(relaxed = true) {
+            every { isPro } returns true
+            every { isSettled } returns false
+            every { error } returns null
+        }
         devicesFlow.value = listOf(
             device(aapConnected = true, customEq = AapSetting.CustomEq(enabled = true, low = 70, mid = 50, high = 50)),
         )

@@ -12,7 +12,7 @@ import eu.darken.capod.common.telephony.CallControl
 import eu.darken.capod.common.telephony.CallStateMonitor
 import eu.darken.capod.common.telephony.CallStateMonitor.CallState
 import eu.darken.capod.common.upgrade.UpgradeRepo
-import eu.darken.capod.common.upgrade.proFeaturesEnabled
+import eu.darken.capod.common.upgrade.hasProAccess
 import eu.darken.capod.main.core.PermissionTool
 import eu.darken.capod.monitor.core.DeviceMonitor
 import eu.darken.capod.monitor.core.PodDevice
@@ -154,7 +154,7 @@ class HeadGestureReaction @Inject constructor(
         }
         if (loneRing != true) return skip("another call is active (${ringCheck()})")
         // Never waits for billing: a slow Play answer must not cost the user the call.
-        if (!upgradeRepo.proFeaturesEnabled.first()) return skip("not pro")
+        if (!upgradeRepo.hasProAccess()) return skip("not pro")
 
         val device = deviceMonitor.primaryDevice().first() ?: return skip("no primary device")
         if (!device.reactions.headGestures) return skip("toggle off")

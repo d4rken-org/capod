@@ -123,20 +123,20 @@ class WidgetConfigurationViewModelTest : BaseTest() {
     }
 
     @Test
-    fun `an unknown Pro status presents and confirms as Pro until not-Pro is confirmed`() = runVmTest {
+    fun `an unknown Pro status presents and confirms as free, at once`() = runVmTest {
         upgradeInfoFlow.value = info(isPro = false, isSettled = false)
         val vm = createViewModel()
 
-        vm.state.first().isPro shouldBe true
+        vm.state.first().isPro shouldBe false
         val before = currentTime
-        vm.decideConfirm() shouldBe WidgetConfigurationViewModel.ConfirmOutcome.Confirmed
+        vm.decideConfirm() shouldBe WidgetConfigurationViewModel.ConfirmOutcome.UpgradeRequired
         // Decided at once, not after some wait for billing.
         currentTime shouldBe before
 
-        upgradeInfoFlow.value = info(isPro = false, isSettled = true)
+        upgradeInfoFlow.value = info(isPro = true, isSettled = true)
 
-        vm.state.first { !it.isPro }.isPro shouldBe false
-        vm.decideConfirm() shouldBe WidgetConfigurationViewModel.ConfirmOutcome.UpgradeRequired
+        vm.state.first { it.isPro }.isPro shouldBe true
+        vm.decideConfirm() shouldBe WidgetConfigurationViewModel.ConfirmOutcome.Confirmed
     }
 
     /**

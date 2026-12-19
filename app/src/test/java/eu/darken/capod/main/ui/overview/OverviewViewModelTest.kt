@@ -390,9 +390,8 @@ class OverviewViewModelTest : BaseTest() {
         }
 
         @Test
-        fun `unsettled cold start does not truncate a paying users device list`() {
-            // GPlay seed before the first billing result: non-Pro AND unsettled. Truncating here
-            // would make a paying user's devices vanish and reappear on every launch.
+        fun `an unsettled state the repo reports as not Pro truncates the device list`() {
+            // The repo already keeps an install with recent Pro history Pro; without it, unknown is free.
             val upgradeInfo = mockk<UpgradeRepo.Info> {
                 every { isPro } returns false
                 every { isSettled } returns false
@@ -414,13 +413,12 @@ class OverviewViewModelTest : BaseTest() {
                 showUnmatchedDevices = false,
             )
 
-            state.visibleProfiledDevices shouldBe listOf(device1, device2, device3)
-            state.hiddenProfiledDeviceCount shouldBe 0
+            state.visibleProfiledDevices shouldBe listOf(device1)
+            state.hiddenProfiledDeviceCount shouldBe 2
         }
 
         @Test
-        fun `a settled error state does not truncate the device list`() {
-            // Billing settled into an error: ownership is unknown, so fail open like the gates do.
+        fun `a settled error state the repo reports as not Pro truncates the device list`() {
             val upgradeInfo = mockk<UpgradeRepo.Info> {
                 every { isPro } returns false
                 every { isSettled } returns true
@@ -441,8 +439,8 @@ class OverviewViewModelTest : BaseTest() {
                 showUnmatchedDevices = false,
             )
 
-            state.visibleProfiledDevices shouldBe listOf(device1, device2)
-            state.hiddenProfiledDeviceCount shouldBe 0
+            state.visibleProfiledDevices shouldBe listOf(device1)
+            state.hiddenProfiledDeviceCount shouldBe 1
         }
 
         private fun limitInfo(pro: Boolean, settled: Boolean, failure: Throwable?) = mockk<UpgradeRepo.Info> {
@@ -526,21 +524,17 @@ class OverviewViewModelTest : BaseTest() {
         }
 
         @Test
-        fun `duplicate-profile devices are all visible when not hard-locked`() {
-            val infos = listOf(
-                limitInfo(pro = true, settled = true, failure = null),
-                limitInfo(pro = false, settled = false, failure = null),
-                limitInfo(pro = false, settled = true, failure = IllegalStateException("billing broke")),
+        fun `duplicate-profile devices are all visible with Pro`() {
+            val a1 = PodDevice(profileId = "profile-a", ble = mockk(relaxed = true), aap = null)
+            val a2 = PodDevice(profileId = "profile-a", ble = mockk(relaxed = true), aap = null)
+            val b1 = PodDevice(profileId = "profile-b", ble = mockk(relaxed = true), aap = null)
+            val state = limitState(
+                devices = listOf(a1, a2, b1),
+                upgradeInfo = limitInfo(pro = true, settled = true, failure = null),
             )
-            infos.forEach { info ->
-                val a1 = PodDevice(profileId = "profile-a", ble = mockk(relaxed = true), aap = null)
-                val a2 = PodDevice(profileId = "profile-a", ble = mockk(relaxed = true), aap = null)
-                val b1 = PodDevice(profileId = "profile-b", ble = mockk(relaxed = true), aap = null)
-                val state = limitState(devices = listOf(a1, a2, b1), upgradeInfo = info)
 
-                state.visibleProfiledDevices shouldBe listOf(a1, a2, b1)
-                state.hiddenProfiledDeviceCount shouldBe 0
-            }
+            state.visibleProfiledDevices shouldBe listOf(a1, a2, b1)
+            state.hiddenProfiledDeviceCount shouldBe 0
         }
 
         @Test

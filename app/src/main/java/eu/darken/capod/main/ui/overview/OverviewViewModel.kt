@@ -19,7 +19,6 @@ import eu.darken.capod.common.permissions.Permission
 import eu.darken.capod.common.review.ReviewTool
 import eu.darken.capod.common.uix.ViewModel4
 import eu.darken.capod.common.upgrade.UpgradeRepo
-import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import eu.darken.capod.main.core.GeneralSettings
 import eu.darken.capod.main.core.MonitorMode
 import eu.darken.capod.main.core.PermissionTool
@@ -342,13 +341,11 @@ class OverviewViewModel @Inject constructor(
         }
 
         /**
-         * Truncate to the free limit of profiles ONLY when "not Pro" is confirmed. Every card of an allowed
-         * profile stays visible. While the status is unknown the full list stays visible — a paying user's
-         * devices must not disappear and reappear on every launch.
+         * Truncate to the free limit of profiles without Pro. Every card of an allowed profile stays visible.
          */
         val visibleProfiledDevices: List<PodDevice>
             get() {
-                if (upgradeInfo.proFeaturesEnabled) return profiledDevices
+                if (upgradeInfo.isPro) return profiledDevices
                 val allowedProfileIds = profiledDevices.map { it.profileId }
                     .distinct()
                     .take(FREE_DEVICE_LIMIT)

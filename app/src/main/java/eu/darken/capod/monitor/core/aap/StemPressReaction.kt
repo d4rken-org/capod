@@ -8,7 +8,7 @@ import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.flow.setupCommonEventHandlers
 import eu.darken.capod.common.upgrade.UpgradeRepo
-import eu.darken.capod.common.upgrade.proFeaturesEnabled
+import eu.darken.capod.common.upgrade.hasProAccess
 import eu.darken.capod.monitor.core.companion.CompanionLinkReminder
 import eu.darken.capod.pods.core.apple.aap.AapConnectionManager
 import eu.darken.capod.pods.core.apple.aap.protocol.AapCommand
@@ -45,7 +45,7 @@ class StemPressReaction @Inject constructor(
 
     private suspend fun resolveAction(address: String, event: StemPressEvent): StemAction {
         val profile = profileFor(address) ?: return StemAction.None
-        return profile.stemActions.inEffect(upgradeRepo.proFeaturesEnabled.first()).actionFor(event.bud, event.pressType)
+        return profile.stemActions.inEffect(upgradeRepo.hasProAccess()).actionFor(event.bud, event.pressType)
     }
 
     private fun StemActionsConfig.actionFor(bud: StemPressEvent.Bud, pressType: StemPressEvent.PressType): StemAction =

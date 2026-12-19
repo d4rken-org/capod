@@ -13,8 +13,7 @@ import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.flow.combine
 import eu.darken.capod.common.uix.ViewModel2
 import eu.darken.capod.common.upgrade.UpgradeRepo
-import eu.darken.capod.common.upgrade.isProForUi
-import eu.darken.capod.common.upgrade.proFeaturesEnabled
+import eu.darken.capod.common.upgrade.hasProAccess
 import eu.darken.capod.profiles.core.DeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfilesRepo
 import eu.darken.capod.profiles.core.ProfileId
@@ -82,7 +81,7 @@ class WidgetConfigurationViewModel @Inject constructor(
         val activePreset = if (forceCustom) null else WidgetTheme.matchPreset(theme)
         State(
             profiles = profiles,
-            isPro = upgradeInfo.proFeaturesEnabled,
+            isPro = upgradeInfo.isPro,
             selectedProfile = selected,
             theme = theme,
             activePreset = activePreset,
@@ -170,8 +169,8 @@ class WidgetConfigurationViewModel @Inject constructor(
 
     /**
      * Validity first, entitlement second: an invalid configuration must not send the user shopping.
-     * The gate is [isProForUi] rather than the state's cached isPro: an unknown Pro status confirms
-     * instead of sending a paying user into the upgrade flow.
+     * The gate is [hasProAccess] rather than the state's cached isPro, so the decision reads the
+     * current answer at the moment of the tap.
      */
     suspend fun decideConfirm(): ConfirmOutcome {
         if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
@@ -182,7 +181,7 @@ class WidgetConfigurationViewModel @Inject constructor(
             log(TAG, INFO) { "decideConfirm(): configuration is not confirmable" }
             return ConfirmOutcome.Invalid
         }
-        return if (upgradeRepo.isProForUi()) {
+        return if (upgradeRepo.hasProAccess()) {
             ConfirmOutcome.Confirmed
         } else {
             log(TAG, INFO) { "decideConfirm(): upgrade required" }

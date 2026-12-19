@@ -48,9 +48,12 @@ the profile keeps the stored value. Code that reads profiles or settings directl
 mappings, ear-detection sync, permissions, theme) applies the same gate itself; the settings screens are
 not the enforcement point. Device-side settings written via `AapCommand` stay as the earbuds report them.
 
-Unknown Pro status gets the benefit of the doubt in every gate: `proFeaturesEnabled` and `isProForUi` treat
-billing that is connecting, erroring, or settled without a store answer (`UpgradeRepo.StoreAnswer`) as Pro. Only
-a confirmed "not Pro" applies the free default, and no gate waits for the store.
+`UpgradeRepo.Info.isPro` carries the whole entitlement rule; gates read it through `hasProAccess()` (one-shot,
+bounded wait for the first answer, failure is free) or `proFeaturesEnabled` (reactive). Benefit of the doubt only
+goes to an install with Pro history: on GPlay a failed or partial Play answer stays Pro for 7 days (subscription)
+or 30 days (one-time purchase) after the last confirmation, unless a later complete "no purchase" answer
+(`BillingCache.lastAbsentAt`) spent that history. `BILLING_UNAVAILABLE` gets no grace. Without history, unknown is
+free. FOSS keeps Pro on a failed read only when an unlock record exists.
 
 ## `AapConnectionManager` owns sessions
 

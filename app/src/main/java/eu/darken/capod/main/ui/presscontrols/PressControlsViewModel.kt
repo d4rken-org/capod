@@ -11,8 +11,7 @@ import eu.darken.capod.common.navigation.Nav
 import eu.darken.capod.common.permissions.Permission
 import eu.darken.capod.common.uix.ViewModel4
 import eu.darken.capod.common.upgrade.UpgradeRepo
-import eu.darken.capod.common.upgrade.isProForUi
-import eu.darken.capod.common.upgrade.proFeaturesEnabled
+import eu.darken.capod.common.upgrade.hasProAccess
 import eu.darken.capod.main.core.PermissionTool
 import eu.darken.capod.monitor.core.DeviceMonitor
 import eu.darken.capod.monitor.core.PodDevice
@@ -68,7 +67,7 @@ class PressControlsViewModel @Inject constructor(
         ) { device, profiles, upgrade, missingPermissions ->
             val profile = profiles.filterIsInstance<AppleDeviceProfile>().firstOrNull { it.id == profileId }
             // The screen shows the mappings in effect.
-            val proFeatures = upgrade.proFeaturesEnabled
+            val proFeatures = upgrade.isPro
             val stemActions = profile?.stemActions?.inEffect(proFeatures) ?: StemActionsConfig()
             val model = device?.model ?: profile?.model
             State(
@@ -149,7 +148,7 @@ class PressControlsViewModel @Inject constructor(
             .filterIsInstance<AppleDeviceProfile>()
             .firstOrNull { it.id == profileId } ?: return@launch
         // 1. Every change needs Pro, clearing included: without it the stored mappings stay for a resubscriber.
-        if (!upgradeRepo.isProForUi()) {
+        if (!upgradeRepo.hasProAccess()) {
             navTo(Nav.Main.Upgrade())
             return@launch
         }
@@ -188,7 +187,7 @@ class PressControlsViewModel @Inject constructor(
     fun resetAll() = launch {
         log(TAG, INFO) { "resetAll()" }
         val profileId = targetProfileId.value ?: return@launch
-        if (!upgradeRepo.isProForUi()) {
+        if (!upgradeRepo.hasProAccess()) {
             navTo(Nav.Main.Upgrade())
             return@launch
         }

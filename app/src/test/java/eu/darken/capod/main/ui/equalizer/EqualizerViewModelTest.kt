@@ -77,7 +77,6 @@ class EqualizerViewModelTest : BaseTest() {
         aapManager = mockk(relaxed = true)
         upgradeInfoFlow = MutableStateFlow(mockk<UpgradeRepo.Info>(relaxed = true).also {
             every { it.isPro } returns true
-            // Hot flow + settled + no error: isProForUi resolves immediately.
             every { it.isSettled } returns true
             every { it.error } returns null
         })

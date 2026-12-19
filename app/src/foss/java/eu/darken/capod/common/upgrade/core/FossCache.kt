@@ -8,6 +8,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import eu.darken.capod.common.datastore.createValue
 import eu.darken.capod.common.serialization.SerializationCapod
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -40,13 +41,16 @@ class FossCache internal constructor(
     )
 
     // The same record for the entitlement read: a record that fails to decode throws instead of reading as
-    // absent, so it counts as an unknown Pro status, not a confirmed free one.
+    // absent, so the read failure can fall back to whether a record exists at all.
     val upgradeStrict = dataStore.createValue<FossUpgrade?>(
         key = UPGRADE_KEY,
         defaultValue = null,
         json = json,
         onErrorFallbackToDefault = false,
     )
+
+    /** Whether an unlock record is stored at all, even one that no longer decodes. */
+    suspend fun hasUpgradeRecord(): Boolean = dataStore.data.first().asMap().keys.any { it.name == UPGRADE_KEY }
 
     companion object {
         private const val UPGRADE_KEY = "foss.upgrade"

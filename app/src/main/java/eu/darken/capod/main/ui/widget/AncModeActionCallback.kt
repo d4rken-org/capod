@@ -15,7 +15,7 @@ import eu.darken.capod.common.debug.logging.asLog
 import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.upgrade.UpgradeRepo
-import eu.darken.capod.common.upgrade.proFeaturesEnabled
+import eu.darken.capod.common.upgrade.hasProAccess
 import eu.darken.capod.monitor.core.DeviceMonitor
 import eu.darken.capod.pods.core.apple.aap.AapConnectionManager
 import eu.darken.capod.pods.core.apple.aap.protocol.AapCommand
@@ -58,7 +58,7 @@ class AncModeActionCallback : ActionCallback {
         val ep = EntryPointAccessors.fromApplication(context, AncModeCallbackEntryPoint::class.java)
 
         // A widget drawn while Pro can still be tapped after Pro ended; redraw it instead.
-        if (!ep.upgradeRepo().proFeaturesEnabled.first()) {
+        if (!ep.upgradeRepo().hasProAccess()) {
             log(TAG) { "onAction: not pro, refreshing widgets" }
             ep.widgetManager().refreshWidgets()
             return
