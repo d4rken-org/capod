@@ -241,7 +241,7 @@
     <string name="permission_background_location_label">Background location access</string>
     <string name="permission_background_location_description">CAPod uses \"background location access\" to enable features like \"Show case popup\" and \"Auto connect\" while the app is closed. Background location access allows the app to receive Bluetooth Low Energy data while it is in the background. This app will NOT use Bluetooth data to determine your location.</string>
     <string name="permission_ignore_battery_optimizations_label">Disable battery optimizations</string>
-    <string name="permission_ignore_battery_optimizations_description">Battery optimizations prevent this app from reliably receiving Bluetooth data while the app is in the background.</string>
+    <string name="permission_ignore_battery_optimizations_description">Battery optimizations prevent this app from reliably receiving Bluetooth data while the app is in the background. Find CAPod in the list that opens and turn its battery optimization off.</string>
     <string name="permission_system_alert_window_label">System Alert Window</string>
     <string name="permission_system_alert_window_description">Allow CAPod to draw over other apps. Needed for the \"Show case popup\" and \"Show connection popup\" features and to open the voice assistant from a press on your AirPods.</string>
 
