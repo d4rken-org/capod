@@ -31,6 +31,7 @@ import eu.darken.capod.monitor.core.battery.estimateFor
 import eu.darken.capod.monitor.core.companion.CompanionLinkManager
 import eu.darken.capod.monitor.core.companion.CompanionLinkPrompt
 import eu.darken.capod.monitor.core.companion.LinkRequest
+import eu.darken.capod.monitor.core.companion.canLink
 import eu.darken.capod.monitor.core.podDeviceTierComparator
 import eu.darken.capod.monitor.core.worker.MonitorControl
 import eu.darken.capod.pods.core.apple.PodModel
@@ -40,6 +41,7 @@ import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 import eu.darken.capod.profiles.core.DeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfilesRepo
 import eu.darken.capod.profiles.core.ProfileId
+import eu.darken.capod.profiles.core.toReactionConfig
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
@@ -240,9 +242,21 @@ class OverviewViewModel @Inject constructor(
         .catch { errorEvents.emitBlocking(it) }
         .throttleLatest(1000)
 
+    private val missingPermissions = combine(
+        permissionTool.missingPermissions,
+        profilesRepo.profiles,
+        companionLinkManager.linkedAddresses,
+    ) { missing, profiles, linked ->
+        if (Permission.IGNORE_BATTERY_OPTIMIZATION in missing && isBatteryCardCoveredByLink(profiles, linked)) {
+            missing - Permission.IGNORE_BATTERY_OPTIMIZATION
+        } else {
+            missing
+        }
+    }
+
     val state = combine(
         updateTicker,
-        permissionTool.missingPermissions,
+        missingPermissions,
         pods,
         Bugs.isDebug,
         bluetoothManager.isBluetoothEnabled,
@@ -565,5 +579,15 @@ class OverviewViewModel @Inject constructor(
         private const val TROUBLESHOOT_SUGGESTION_DELAY_MS = 15_000L
 
         private val TAG = logTag("Overview", "VM")
+
+        /**
+         * The battery card is for auto-connecting profiles without a link (Android 12 and older, a declined
+         * link, no CDM). Unknown links ([linkedAddresses] null) count as covered so the card doesn't flash.
+         */
+        internal fun isBatteryCardCoveredByLink(profiles: List<DeviceProfile>, linkedAddresses: Set<String>?): Boolean {
+            if (linkedAddresses == null) return true
+            val autoConnecting = profiles.filter { it.canLink() && it.toReactionConfig().autoConnect }
+            return autoConnecting.isNotEmpty() && autoConnecting.all { it.address.orEmpty().uppercase() in linkedAddresses }
+        }
     }
 }

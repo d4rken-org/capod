@@ -203,6 +203,37 @@ class CompanionLinkManagerTest : BaseTest() {
 
             gateway.calls shouldBe emptyList()
             access.missingLinks.first() shouldBe emptyList()
+            access.linkedAddresses.first() shouldBe emptySet()
+        }
+
+        @Test
+        fun `linked addresses count as empty after a failed read and recover with the next one`() = runTest {
+            gateway.stored += CompanionAssociation(id = 1, address = ADDRESS)
+            gateway.failRead = true
+            profiles.value = listOf(profile())
+            val access = createAccess()
+            access.start()
+            runCurrent()
+
+            access.linkedAddresses.first() shouldBe emptySet()
+
+            gateway.failRead = false
+            access.refresh()
+            runCurrent()
+            access.linkedAddresses.first() shouldBe setOf(ADDRESS.uppercase())
+        }
+
+        @Test
+        fun `linked addresses are unknown before the first read and uppercased after it`() = runTest {
+            gateway.stored += CompanionAssociation(id = 1, address = ADDRESS.lowercase())
+            profiles.value = listOf(profile())
+            val access = createAccess()
+
+            access.linkedAddresses.first() shouldBe null
+
+            access.start()
+            runCurrent()
+            access.linkedAddresses.first() shouldBe setOf(ADDRESS.uppercase())
         }
 
         @Test

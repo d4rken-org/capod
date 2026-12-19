@@ -84,6 +84,7 @@ class OverviewViewModelTest : BaseTest() {
     private lateinit var effectiveModeFlow: MutableStateFlow<MonitorMode>
     private lateinit var reviewStateFlow: MutableStateFlow<ReviewTool.State>
     private lateinit var missingAssociationFlow: MutableStateFlow<List<CompanionLinkPrompt>>
+    private lateinit var linkedAddressesFlow: MutableStateFlow<Set<String>?>
     private lateinit var linkFailuresFlow: MutableSharedFlow<LinkFailure>
     private lateinit var fakeReactionsHintDismissed: FakeDataStoreValue<Boolean>
     private lateinit var fakeCompanionLinkDismissed: FakeDataStoreValue<Set<String>>
@@ -161,9 +162,11 @@ class OverviewViewModelTest : BaseTest() {
         }
 
         missingAssociationFlow = MutableStateFlow(emptyList())
+        linkedAddressesFlow = MutableStateFlow(emptySet())
         linkFailuresFlow = MutableSharedFlow(extraBufferCapacity = 4)
         companionLinkManager = mockk<CompanionLinkManager>(relaxed = true).also {
             every { it.missingLinks } returns missingAssociationFlow
+            every { it.linkedAddresses } returns linkedAddressesFlow
             every { it.linkFailures } returns linkFailuresFlow
         }
     }
@@ -1116,6 +1119,49 @@ class OverviewViewModelTest : BaseTest() {
 
     @Nested
     inner class CompanionLinkTests {
+
+        @Test
+        fun `the battery card shows only while an auto-connecting profile is unlinked`() = runTest(testDispatcher) {
+            profilesFlow.value = listOf(linkProfile.copy(autoConnect = true))
+            missingPermissionsFlow.value = setOf(Permission.IGNORE_BATTERY_OPTIMIZATION, Permission.BLUETOOTH_SCAN)
+            val vm = createViewModel()
+
+            vm.state.first().permissions shouldBe setOf(Permission.IGNORE_BATTERY_OPTIMIZATION, Permission.BLUETOOTH_SCAN)
+
+            linkedAddressesFlow.value = setOf(LINK_ADDRESS.uppercase())
+            vm.state.first { Permission.IGNORE_BATTERY_OPTIMIZATION !in it.permissions }
+                .permissions shouldBe setOf(Permission.BLUETOOTH_SCAN)
+
+            linkedAddressesFlow.value = emptySet()
+            vm.state.first { Permission.IGNORE_BATTERY_OPTIMIZATION in it.permissions }
+        }
+
+        @Test
+        fun `the battery card covers a profile only when it auto-connects and is linked`() {
+            val autoConnecting = linkProfile.copy(address = LINK_ADDRESS.lowercase(), autoConnect = true)
+            val linked = setOf(LINK_ADDRESS.uppercase())
+
+            OverviewViewModel.isBatteryCardCoveredByLink(listOf(autoConnecting), linked) shouldBe true
+            OverviewViewModel.isBatteryCardCoveredByLink(listOf(autoConnecting), emptySet()) shouldBe false
+            OverviewViewModel.isBatteryCardCoveredByLink(listOf(linkProfile), linked) shouldBe false
+            OverviewViewModel.isBatteryCardCoveredByLink(
+                listOf(autoConnecting, linkProfile.copy(address = "AA:BB:CC:DD:EE:FF", autoConnect = true)),
+                linked,
+            ) shouldBe false
+        }
+
+        @Test
+        fun `the battery card stays hidden while links are unknown and appears once none are found`() = runTest(testDispatcher) {
+            profilesFlow.value = listOf(linkProfile.copy(autoConnect = true))
+            missingPermissionsFlow.value = setOf(Permission.IGNORE_BATTERY_OPTIMIZATION, Permission.BLUETOOTH_SCAN)
+            linkedAddressesFlow.value = null
+            val vm = createViewModel()
+
+            vm.state.first().permissions shouldBe setOf(Permission.BLUETOOTH_SCAN)
+
+            linkedAddressesFlow.value = emptySet()
+            vm.state.first { Permission.IGNORE_BATTERY_OPTIMIZATION in it.permissions }
+        }
 
         @Test
         fun `profiles missing an association reach the state`() = runTest(testDispatcher) {
