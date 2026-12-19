@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.twotone.CheckCircle
 import androidx.compose.material.icons.twotone.Edit
 import androidx.compose.material.icons.twotone.Info
 import androidx.compose.material3.CardDefaults
@@ -50,6 +51,7 @@ internal fun DeviceInfoCard(
     lastSeen: String?,
     firstSeen: String?,
     detailItems: List<DeviceDetailItem> = emptyList(),
+    isLinked: Boolean = false,
     canRename: Boolean = false,
     onRename: (String) -> Unit = {},
     onShowDetails: () -> Unit = {},
@@ -180,6 +182,22 @@ internal fun DeviceInfoCard(
                 InfoRow(
                     label = stringResource(R.string.device_settings_info_last_seen_label),
                     value = lastSeen,
+                )
+            }
+            if (isLinked) {
+                InfoRow(
+                    label = stringResource(R.string.device_settings_info_link_label),
+                    value = stringResource(R.string.device_settings_info_link_linked),
+                    trailingIcon = {
+                        Icon(
+                            imageVector = Icons.TwoTone.CheckCircle,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .padding(start = 4.dp)
+                                .size(16.dp),
+                        )
+                    },
                 )
             }
         }

@@ -1,0 +1,208 @@
+package eu.darken.capod.profiles.ui.creation
+
+import android.content.Context
+import android.content.IntentSender
+import eu.darken.capod.common.WebpageTool
+import eu.darken.capod.common.bluetooth.BluetoothDevice2
+import eu.darken.capod.common.bluetooth.BluetoothManager2
+import eu.darken.capod.monitor.core.companion.CompanionLinkManager
+import eu.darken.capod.monitor.core.companion.CompanionLinkPrompt
+import eu.darken.capod.monitor.core.companion.LinkFailure
+import eu.darken.capod.monitor.core.companion.LinkRequest
+import eu.darken.capod.pods.core.apple.PodModel
+import eu.darken.capod.profiles.core.AppleDeviceProfile
+import eu.darken.capod.profiles.core.DeviceProfile
+import eu.darken.capod.profiles.core.DeviceProfilesRepo
+import eu.darken.capod.profiles.ui.creation.DeviceProfileCreationViewModel.Companion.deviceLinkStatus
+import eu.darken.capod.profiles.ui.creation.DeviceProfileCreationViewModel.DeviceLinkStatus
+import io.kotest.matchers.shouldBe
+import io.mockk.coEvery
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Nested
+import org.junit.jupiter.api.Test
+import testhelpers.BaseTest
+import testhelpers.coroutine.TestDispatcherProvider
+
+class DeviceLinkStatusTest : BaseTest() {
+
+    private val address = "CC:22:FE:25:69:63"
+
+    @Nested
+    inner class Status {
+
+        @Test
+        fun `a saved, unchanged paired device reports its link state, matched case-insensitively`() {
+            deviceLinkStatus(true, address, address.lowercase(), isLinked = true, isMissing = false) shouldBe
+                DeviceLinkStatus.LINKED
+            deviceLinkStatus(true, address, address, isLinked = false, isMissing = true) shouldBe
+                DeviceLinkStatus.NOT_LINKED
+        }
+
+        @Test
+        fun `hidden for new profiles, profiles without a paired device and an unknown link state`() {
+            deviceLinkStatus(false, address, address, isLinked = true, isMissing = false) shouldBe null
+            deviceLinkStatus(true, null, null, isLinked = false, isMissing = true) shouldBe null
+            deviceLinkStatus(true, " ", " ", isLinked = false, isMissing = true) shouldBe null
+            deviceLinkStatus(true, address, address, isLinked = false, isMissing = false) shouldBe null
+        }
+
+        @Test
+        fun `hidden while the paired device selection differs from the saved one`() {
+            deviceLinkStatus(true, address, "AA:BB:CC:DD:EE:FF", isLinked = true, isMissing = false) shouldBe null
+            deviceLinkStatus(true, address, null, isLinked = false, isMissing = true) shouldBe null
+        }
+    }
+
+    @Nested
+    inner class Editor {
+
+        private val testDispatcher = UnconfinedTestDispatcher()
+        private val profile = AppleDeviceProfile(
+            id = "profile-1",
+            label = "My AirPods",
+            model = PodModel.AIRPODS_PRO3,
+            address = address,
+        )
+        private val otherDevice = bonded("AA:BB:CC:DD:EE:FF")
+
+        private lateinit var profilesFlow: MutableStateFlow<List<DeviceProfile>>
+        private lateinit var bondedFlow: MutableStateFlow<Set<BluetoothDevice2>>
+        private lateinit var linkedFlow: MutableStateFlow<Set<String>?>
+        private lateinit var missingFlow: MutableStateFlow<List<CompanionLinkPrompt>>
+        private lateinit var failuresFlow: MutableSharedFlow<LinkFailure>
+        private lateinit var linkManager: CompanionLinkManager
+        private var vm: DeviceProfileCreationViewModel? = null
+
+        private fun bonded(address: String): BluetoothDevice2 = mockk {
+            every { this@mockk.address } returns address
+            every { name } returns "AirPods"
+        }
+
+        @BeforeEach
+        fun setup() {
+            Dispatchers.setMain(testDispatcher)
+            profilesFlow = MutableStateFlow(listOf(profile))
+            bondedFlow = MutableStateFlow(setOf(bonded(address), otherDevice))
+            linkedFlow = MutableStateFlow(null)
+            missingFlow = MutableStateFlow(emptyList())
+            failuresFlow = MutableSharedFlow(extraBufferCapacity = 4)
+            linkManager = mockk(relaxed = true) {
+                every { isSupported } returns true
+                every { linkedAddresses } returns linkedFlow
+                every { missingLinks } returns missingFlow
+                every { linkFailures } returns failuresFlow
+            }
+        }
+
+        @AfterEach
+        fun teardown() {
+            vm?.vmScope?.cancel()
+            vm = null
+            Dispatchers.resetMain()
+        }
+
+        private fun createViewModel(supported: Boolean = true) = DeviceProfileCreationViewModel(
+            context = mockk<Context>(relaxed = true),
+            dispatcherProvider = TestDispatcherProvider(testDispatcher),
+            deviceProfilesRepo = mockk<DeviceProfilesRepo>(relaxed = true) {
+                every { profiles } returns profilesFlow
+            },
+            bluetoothManager = mockk<BluetoothManager2>(relaxed = true) {
+                every { bondedDevices() } returns bondedFlow
+            },
+            webpageTool = mockk<WebpageTool>(relaxed = true),
+            companionLinkManager = linkManager.also { every { it.isSupported } returns supported },
+        ).also {
+            vm = it
+            it.initialize(profile.id)
+        }
+
+        private fun runVmTest(testBody: suspend TestScope.() -> Unit) = runTest(testDispatcher) { testBody() }
+
+        @Test
+        fun `shows linked, not linked, or nothing until the first successful read`() = runVmTest {
+            val vm = createViewModel()
+            vm.state.first().deviceLink shouldBe null
+
+            missingFlow.value = listOf(CompanionLinkPrompt(profile, requiredForVolume = false))
+            linkedFlow.value = emptySet()
+            vm.state.first { it.deviceLink == DeviceLinkStatus.NOT_LINKED }
+
+            missingFlow.value = emptyList()
+            linkedFlow.value = setOf(address)
+            vm.state.first { it.deviceLink == DeviceLinkStatus.LINKED }
+        }
+
+        @Test
+        fun `a failed read that empties the linked set doesn't offer linking`() = runVmTest {
+            val vm = createViewModel()
+            linkedFlow.value = emptySet()
+
+            vm.state.first().deviceLink shouldBe null
+        }
+
+        @Test
+        fun `hidden while another paired device is selected, an unbonded device, or without CDM`() = runVmTest {
+            linkedFlow.value = setOf(address)
+            val vm = createViewModel()
+            vm.state.first { it.deviceLink == DeviceLinkStatus.LINKED }
+
+            vm.updateSelectedDevice(otherDevice)
+            vm.state.first { it.deviceLink == null }
+            vm.updateSelectedDevice(bonded(address))
+            vm.state.first { it.deviceLink == DeviceLinkStatus.LINKED }
+
+            bondedFlow.value = setOf(otherDevice)
+            vm.state.first { it.deviceLink == null }
+
+            createViewModel(supported = false).state.first().deviceLink shouldBe null
+        }
+
+        @Test
+        fun `linking hands out consent, reports its own failures, and drops consent after a selection change`() =
+            runVmTest {
+                val sender = mockk<IntentSender>()
+                val vm = createViewModel()
+                val consents = mutableListOf<LinkRequest.Consent>()
+                var failures = 0
+                backgroundScope.launch { vm.requestCompanionLinkEvent.collect { consents.add(it) } }
+                backgroundScope.launch { vm.companionLinkFailedEvent.collect { failures++ } }
+                every { linkManager.isLinkActive(any()) } returns true
+
+                coEvery { linkManager.link(address) } returns LinkRequest.Consent(7, sender)
+                vm.linkCompanion()
+                advanceUntilIdle()
+                consents shouldBe listOf(LinkRequest.Consent(7, sender))
+                vm.isCompanionLinkCurrent(consents.single()) shouldBe true
+
+                failuresFlow.emit(LinkFailure(requestId = 8, reason = "other request"))
+                failuresFlow.emit(LinkFailure(requestId = 7, reason = "denied"))
+                advanceUntilIdle()
+                failures shouldBe 1
+
+                vm.updateSelectedDevice(otherDevice)
+                vm.isCompanionLinkCurrent(consents.single()) shouldBe false
+                verify { linkManager.finishLink(7) }
+
+                vm.linkCompanion()
+                advanceUntilIdle()
+                consents.size shouldBe 1
+            }
+    }
+}

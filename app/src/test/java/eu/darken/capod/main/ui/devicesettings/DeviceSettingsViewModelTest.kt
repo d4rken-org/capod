@@ -94,6 +94,7 @@ class DeviceSettingsViewModelTest : BaseTest() {
     private lateinit var connectedDevicesFlow: MutableStateFlow<List<BluetoothDevice2>>
     private lateinit var profilesFlow: MutableStateFlow<List<DeviceProfile>>
     private lateinit var missingAssociationFlow: MutableStateFlow<List<CompanionLinkPrompt>>
+    private lateinit var linkedAddressesFlow: MutableStateFlow<Set<String>?>
     private lateinit var companionLinkManager: CompanionLinkManager
     private lateinit var offRejectedFlow: kotlinx.coroutines.flow.MutableSharedFlow<BluetoothAddress>
 
@@ -104,8 +105,10 @@ class DeviceSettingsViewModelTest : BaseTest() {
     @BeforeEach
     fun setupCompanion() {
         missingAssociationFlow = MutableStateFlow(emptyList())
+        linkedAddressesFlow = MutableStateFlow(emptySet())
         companionLinkManager = mockk<CompanionLinkManager>(relaxed = true).also {
             every { it.missingLinks } returns missingAssociationFlow
+            every { it.linkedAddresses } returns linkedAddressesFlow
             every { it.linkFailures } returns kotlinx.coroutines.flow.MutableSharedFlow()
         }
     }
@@ -1032,6 +1035,22 @@ class DeviceSettingsViewModelTest : BaseTest() {
         missingAssociationFlow.value = listOf(CompanionLinkPrompt(profile, requiredForVolume = true))
 
         vm.state.first().companionLinkRequiredForVolume shouldBe true
+    }
+
+    @Test
+    fun `the info card shows the device link once this profile's address is linked`() = runVmTest {
+        val vm = createViewModel()
+        vm.initialize(testAddress)
+        vm.state.first().isCompanionLinked shouldBe false
+
+        linkedAddressesFlow.value = setOf("00:00:00:00:00:01")
+        vm.state.first().isCompanionLinked shouldBe false
+
+        linkedAddressesFlow.value = setOf(testAddress.uppercase())
+        vm.state.first { it.isCompanionLinked }
+
+        linkedAddressesFlow.value = null
+        vm.state.first { !it.isCompanionLinked }
     }
 
     @Test

@@ -16,6 +16,8 @@ import eu.darken.capod.common.flow.SingleEventFlow
 import eu.darken.capod.common.fromHex
 import eu.darken.capod.common.toHex
 import eu.darken.capod.common.uix.ViewModel4
+import eu.darken.capod.monitor.core.companion.CompanionLinkManager
+import eu.darken.capod.monitor.core.companion.LinkRequest
 import eu.darken.capod.pods.core.apple.PodModel
 import eu.darken.capod.pods.core.apple.ble.protocol.IdentityResolvingKey
 import eu.darken.capod.pods.core.apple.ble.protocol.ProximityEncryptionKey
@@ -28,6 +30,7 @@ import eu.darken.capod.profiles.core.currentProfiles
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import java.util.UUID
 import javax.inject.Inject
 
@@ -47,6 +50,7 @@ class DeviceProfileCreationViewModel @Inject constructor(
     private val deviceProfilesRepo: DeviceProfilesRepo,
     private val bluetoothManager: BluetoothManager2,
     private val webpageTool: WebpageTool,
+    private val companionLinkManager: CompanionLinkManager,
 ) : ViewModel4(dispatcherProvider) {
 
     private var profileId: ProfileId? = null
@@ -60,6 +64,17 @@ class DeviceProfileCreationViewModel @Inject constructor(
 
     val showUnsavedChangesEvent = SingleEventFlow<Unit>()
     val showDeleteConfirmationEvent = SingleEventFlow<Unit>()
+    val requestCompanionLinkEvent = SingleEventFlow<LinkRequest.Consent>()
+    val companionLinkFailedEvent = SingleEventFlow<Unit>()
+    @Volatile private var pendingLinkRequestId: Long? = null
+
+    init {
+        launch {
+            companionLinkManager.linkFailures.collect { failure ->
+                if (failure.requestId == pendingLinkRequestId) companionLinkFailedEvent.tryEmit(Unit)
+            }
+        }
+    }
 
     fun initialize(profileId: String?) {
         if (initialized && this.profileId == profileId) return
@@ -119,6 +134,26 @@ class DeviceProfileCreationViewModel @Inject constructor(
             nameErr == null
     }
 
+    private val deviceLinkFlow = if (!companionLinkManager.isSupported) {
+        flowOf(null)
+    } else {
+        combine(
+            _initialState,
+            _currentState,
+            companionLinkManager.linkedAddresses,
+            companionLinkManager.missingLinks,
+        ) { initial, current, linked, missing ->
+            val savedAddress = initial.selectedDeviceAddress
+            deviceLinkStatus(
+                isEditMode = isEditMode,
+                savedAddress = savedAddress,
+                selectedAddress = current.selectedDeviceAddress,
+                isLinked = savedAddress != null && linked?.contains(savedAddress.uppercase()) == true,
+                isMissing = missing.any { it.profile.id == profileId },
+            )
+        }
+    }
+
     val state = combine(
         _currentState,
         _nameError,
@@ -142,7 +177,12 @@ class DeviceProfileCreationViewModel @Inject constructor(
             minimumSignalQuality = editorState.minimumSignalQuality,
             canSave = formValid && hasChanges,
         )
+    }.combine(deviceLinkFlow) { state, link ->
+        // A saved device that is no longer bonded shows as "None"; don't offer to link what the user can't see.
+        state.copy(deviceLink = link.takeIf { state.selectedDevice != null })
     }.asLiveState()
+
+    enum class DeviceLinkStatus { LINKED, NOT_LINKED }
 
     data class State(
         val isEditMode: Boolean,
@@ -156,6 +196,8 @@ class DeviceProfileCreationViewModel @Inject constructor(
         val bondedDeviceItems: List<BondedDeviceItem>,
         val minimumSignalQuality: Float,
         val canSave: Boolean,
+        /** Null hides the section: CDM unsupported, new profile, or an unsaved paired-device change. */
+        val deviceLink: DeviceLinkStatus? = null,
     )
 
     fun updateName(name: String) {
@@ -314,7 +356,62 @@ class DeviceProfileCreationViewModel @Inject constructor(
         }
     }
 
+    private fun linkTargetAddress(): String? {
+        val saved = _initialState.value.selectedDeviceAddress ?: return null
+        return saved.takeIf { it.equals(_currentState.value.selectedDeviceAddress, ignoreCase = true) }
+    }
+
+    fun linkCompanion() = launch {
+        val address = linkTargetAddress() ?: return@launch
+        log(TAG, INFO) { "linkCompanion($profileId)" }
+        when (val request = companionLinkManager.link(address)) {
+            is LinkRequest.Consent -> {
+                pendingLinkRequestId = request.requestId
+                requestCompanionLinkEvent.tryEmit(request)
+            }
+            LinkRequest.Failed -> companionLinkFailedEvent.tryEmit(Unit)
+            LinkRequest.Busy, LinkRequest.Cancelled -> Unit
+        }
+    }
+
+    fun refreshCompanionLinks() {
+        companionLinkManager.refresh()
+    }
+
+    /** False once the request expired, or the paired device changed while CDM prepared the consent screen. */
+    fun isCompanionLinkCurrent(consent: LinkRequest.Consent): Boolean {
+        if (!companionLinkManager.isLinkActive(consent.requestId)) return false
+        if (linkTargetAddress() != null) return true
+        log(TAG, INFO) { "Paired device changed, dropping consent for request ${consent.requestId}" }
+        companionLinkManager.finishLink(consent.requestId)
+        return false
+    }
+
+    fun onCompanionLinkResult(launchFailed: Boolean) {
+        if (launchFailed) companionLinkFailedEvent.tryEmit(Unit)
+        val requestId = pendingLinkRequestId
+        if (requestId != null) companionLinkManager.finishLink(requestId) else companionLinkManager.refresh()
+    }
+
     companion object {
         private val TAG = logTag("DeviceProfileCreation", "ViewModel")
+
+        /**
+         * Links are kept only for addresses a stored profile uses, so linking is offered for the saved,
+         * unchanged paired device only. Null when neither [isLinked] nor [isMissing] is established.
+         */
+        internal fun deviceLinkStatus(
+            isEditMode: Boolean,
+            savedAddress: String?,
+            selectedAddress: String?,
+            isLinked: Boolean,
+            isMissing: Boolean,
+        ): DeviceLinkStatus? = when {
+            !isEditMode || savedAddress.isNullOrBlank() -> null
+            !savedAddress.equals(selectedAddress, ignoreCase = true) -> null
+            isLinked -> DeviceLinkStatus.LINKED
+            isMissing -> DeviceLinkStatus.NOT_LINKED
+            else -> null
+        }
     }
 }

@@ -1,6 +1,10 @@
 package eu.darken.capod.profiles.ui.creation
 
+import android.app.Activity
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -20,6 +24,7 @@ import androidx.compose.material.icons.twotone.Check
 import androidx.compose.material.icons.twotone.Delete
 import androidx.compose.material.icons.twotone.DevicesOther
 import androidx.compose.material.icons.twotone.Key
+import androidx.compose.material.icons.twotone.Link
 import androidx.compose.material.icons.twotone.Save
 import androidx.compose.material.icons.twotone.SettingsInputAntenna
 import androidx.compose.material3.AlertDialog
@@ -28,6 +33,7 @@ import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,6 +42,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Text
@@ -57,6 +65,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.darken.capod.R
 import eu.darken.capod.common.bluetooth.BluetoothDevice2
@@ -93,9 +103,37 @@ fun DeviceProfileCreationScreenHost(
         vm.onBackPressed()
     }
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    val companionLinkFailedMessage = stringResource(R.string.overview_companion_link_failed_message)
+    val companionLinkLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        val launchFailed = result.resultCode == Activity.RESULT_CANCELED &&
+                result.data?.hasExtra(ActivityResultContracts.StartIntentSenderForResult.EXTRA_SEND_INTENT_EXCEPTION) == true
+        vm.onCompanionLinkResult(launchFailed)
+    }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        vm.refreshCompanionLinks()
+    }
+
+    LaunchedEffect(Unit) {
+        vm.requestCompanionLinkEvent.collect { consent ->
+            if (vm.isCompanionLinkCurrent(consent)) {
+                companionLinkLauncher.launch(IntentSenderRequest.Builder(consent.intentSender).build())
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        vm.companionLinkFailedEvent.collect { snackbarHostState.showSnackbar(companionLinkFailedMessage) }
+    }
+
     state?.let {
         DeviceProfileCreationScreen(
             state = it,
+            snackbarHostState = snackbarHostState,
+            onLinkCompanion = { vm.linkCompanion() },
             onBack = { vm.onBackPressed() },
             onSave = { vm.saveProfile() },
             onDelete = { vm.requestDeleteProfile() },
@@ -151,6 +189,8 @@ fun DeviceProfileCreationScreen(
     onEncryptionKeyChange: (ByteArray?) -> Unit,
     onSignalQualityChange: (Float) -> Unit,
     onKeyGuide: () -> Unit,
+    onLinkCompanion: () -> Unit = {},
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val title = if (state.isEditMode) {
         stringResource(R.string.settings_devices_label)
@@ -196,6 +236,7 @@ fun DeviceProfileCreationScreen(
                 },
             )
         },
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState, modifier = Modifier.imePadding()) },
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -216,6 +257,11 @@ fun DeviceProfileCreationScreen(
                 onModelChange = onModelChange,
                 onDeviceChange = onDeviceChange,
             )
+
+            state.deviceLink?.let { link ->
+                Spacer(modifier = Modifier.height(16.dp))
+                DeviceLinkCard(status = link, onLink = onLinkCompanion)
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -256,7 +302,7 @@ private fun ProfileSectionCard(
     description: String,
     modifier: Modifier = Modifier,
     headerEnd: (@Composable () -> Unit)? = null,
-    content: @Composable ColumnScope.() -> Unit,
+    content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     ElevatedCard(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -286,10 +332,58 @@ private fun ProfileSectionCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-            content()
+            if (content != null) {
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+                content()
+            }
         }
     }
+}
+
+@Composable
+private fun DeviceLinkCard(
+    status: DeviceProfileCreationViewModel.DeviceLinkStatus,
+    onLink: () -> Unit,
+) {
+    val isLinked = status == DeviceProfileCreationViewModel.DeviceLinkStatus.LINKED
+    ProfileSectionCard(
+        icon = Icons.TwoTone.Link,
+        title = stringResource(R.string.profiles_device_link_title),
+        description = stringResource(
+            if (isLinked) R.string.profiles_device_link_linked_description
+            else R.string.profiles_device_link_unlinked_description
+        ),
+        headerEnd = {
+            if (isLinked) {
+                SuggestionChip(
+                    onClick = {},
+                    enabled = false,
+                    label = {
+                        Text(
+                            text = stringResource(R.string.profiles_device_link_status_linked),
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                    },
+                    icon = {
+                        Icon(
+                            imageVector = Icons.TwoTone.Check,
+                            contentDescription = null,
+                            modifier = Modifier.size(14.dp),
+                        )
+                    },
+                    colors = SuggestionChipDefaults.suggestionChipColors(
+                        disabledContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        disabledLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        disabledIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ),
+                )
+            } else {
+                FilledTonalButton(onClick = onLink) {
+                    Text(text = stringResource(R.string.profiles_device_link_action))
+                }
+            }
+        },
+    )
 }
 
 @Composable
