@@ -7,6 +7,8 @@ import eu.darken.capod.common.debug.logging.Logging.Priority.INFO
 import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.flow.setupCommonEventHandlers
+import eu.darken.capod.common.upgrade.UpgradeRepo
+import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import eu.darken.capod.monitor.core.DeviceMonitor
 import eu.darken.capod.monitor.core.primaryDevice
 import eu.darken.capod.pods.core.apple.aap.AapConnectionManager
@@ -25,6 +27,7 @@ class SleepReaction @Inject constructor(
     private val mediaControl: MediaControl,
     private val notifications: SleepReactionNotifications,
     private val timeSource: TimeSource,
+    private val upgradeRepo: UpgradeRepo,
 ) {
 
     private val cooldowns = ConcurrentHashMap<BluetoothAddress, Long>()
@@ -39,6 +42,11 @@ class SleepReaction @Inject constructor(
         val last = cooldowns[address]
         if (last != null && now - last < COOLDOWN_MS) {
             log(TAG) { "Sleep event from $address suppressed by cooldown" }
+            return
+        }
+        // The earbuds keep their sleep detection setting; without Pro the phone just doesn't act on it.
+        if (!upgradeRepo.proFeaturesEnabled.first()) {
+            log(TAG) { "Sleep event from $address ignored — not pro" }
             return
         }
         val primary = deviceMonitor.primaryDevice().first()

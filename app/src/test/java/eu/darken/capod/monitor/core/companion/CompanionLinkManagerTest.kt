@@ -30,6 +30,7 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
 import testhelpers.coroutine.TestDispatcherProvider
+import testhelpers.upgrade.fakeUpgradeRepo
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -55,14 +56,14 @@ class CompanionLinkManagerTest : BaseTest() {
         @Test
         fun `mute toggle on any stem slot uses audio control`() {
             profile(stemActions = StemActionsConfig(rightLong = StemAction.MuteToggle))
-                .usesAudioControl() shouldBe true
+                .usesAudioControl(proFeatures = true) shouldBe true
             profile(stemActions = StemActionsConfig(leftDouble = StemAction.MuteToggle))
-                .usesAudioControl() shouldBe true
+                .usesAudioControl(proFeatures = true) shouldBe true
         }
 
         @Test
         fun `lower volume on speech uses audio control`() {
-            needing().usesAudioControl() shouldBe true
+            needing().usesAudioControl(proFeatures = true) shouldBe true
         }
 
         @Test
@@ -70,7 +71,7 @@ class CompanionLinkManagerTest : BaseTest() {
             profile(
                 stemActions = StemActionsConfig(leftSingle = StemAction.VolumeUp, rightSingle = StemAction.VolumeDown),
                 conversationAction = ConversationAction.PAUSE,
-            ).usesAudioControl() shouldBe false
+            ).usesAudioControl(proFeatures = true) shouldBe false
         }
 
         @Test
@@ -89,6 +90,7 @@ class CompanionLinkManagerTest : BaseTest() {
                 profiles = listOf(associated, other, profile(address = null)),
                 associations = listOf(CompanionAssociation(id = 1, address = ADDRESS.lowercase())),
                 linkGrantsAudioControl = false,
+                proFeatures = true,
             ) shouldContainExactly listOf(CompanionLinkPrompt(other, requiredForVolume = false))
         }
 
@@ -97,13 +99,23 @@ class CompanionLinkManagerTest : BaseTest() {
             val plain = profile()
             val volume = needing(address = OTHER_ADDRESS)
 
-            findMissingLinks(listOf(plain, volume), emptyList(), linkGrantsAudioControl = true) shouldContainExactly listOf(
+            findMissingLinks(listOf(plain, volume), emptyList(), linkGrantsAudioControl = true, proFeatures = true) shouldContainExactly listOf(
                 CompanionLinkPrompt(plain, requiredForVolume = false),
                 CompanionLinkPrompt(volume, requiredForVolume = true),
             )
-            findMissingLinks(listOf(volume), emptyList(), linkGrantsAudioControl = false) shouldContainExactly listOf(
+            findMissingLinks(listOf(volume), emptyList(), linkGrantsAudioControl = false, proFeatures = true) shouldContainExactly listOf(
                 CompanionLinkPrompt(volume, requiredForVolume = false),
             )
+        }
+
+        @Test
+        fun `without Pro a stored mute or lower volume doesn't make the link required`() {
+            val volume = needing(address = OTHER_ADDRESS)
+            val muting = profile(stemActions = StemActionsConfig(rightLong = StemAction.MuteToggle))
+
+            muting.usesAudioControl(proFeatures = false) shouldBe false
+            findMissingLinks(listOf(volume), emptyList(), linkGrantsAudioControl = true, proFeatures = false) shouldContainExactly
+                listOf(CompanionLinkPrompt(volume, requiredForVolume = false))
         }
     }
 
@@ -172,6 +184,7 @@ class CompanionLinkManagerTest : BaseTest() {
                 every { it.pendingVolumeRestore } returns pendingRestore
             },
             notifications = notifications,
+            upgradeRepo = fakeUpgradeRepo(),
         )
 
         @Test

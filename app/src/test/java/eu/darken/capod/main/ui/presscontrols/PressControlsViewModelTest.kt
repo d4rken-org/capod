@@ -159,7 +159,7 @@ class PressControlsViewModelTest : BaseTest() {
     }
 
     @Test
-    fun `setLeftSingle to None as free user is allowed and clears existing mapping`() = runVmTest {
+    fun `setLeftSingle to None as free user keeps the stored mapping`() = runVmTest {
         every { upgradeInfoFlow.value.isPro } returns false
         profilesFlow.value = listOf(makeProfile(StemActionsConfig(leftSingle = StemAction.PlayPause)))
 
@@ -169,10 +169,21 @@ class PressControlsViewModelTest : BaseTest() {
 
         vm.setLeftSingle(StemAction.None)
 
-        coVerify { profilesRepo.updateAppleProfile(testProfileId, any()) }
+        coVerify(exactly = 0) { profilesRepo.updateAppleProfile(testProfileId, any()) }
         profilesFlow.value
             .filterIsInstance<AppleDeviceProfile>()
-            .first().stemActions.leftSingle shouldBe StemAction.None
+            .first().stemActions.leftSingle shouldBe StemAction.PlayPause
+    }
+
+    @Test
+    fun `a free user sees the mappings in effect, not the stored ones`() = runVmTest {
+        every { upgradeInfoFlow.value.isPro } returns false
+        profilesFlow.value = listOf(makeProfile(StemActionsConfig(leftSingle = StemAction.PlayPause)))
+
+        val vm = createViewModel()
+        vm.initialize(testProfileId)
+
+        vm.state.first().stemActions shouldBe StemActionsConfig()
     }
 
     @Test
@@ -227,6 +238,7 @@ class PressControlsViewModelTest : BaseTest() {
 
     @Test
     fun `resetAll wipes stemActions on the profile`() = runVmTest {
+        every { upgradeInfoFlow.value.isPro } returns true
         profilesFlow.value = listOf(
             makeProfile(StemActionsConfig(leftSingle = StemAction.PlayPause, rightLong = StemAction.VolumeUp))
         )

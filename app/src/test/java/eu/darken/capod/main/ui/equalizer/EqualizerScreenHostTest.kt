@@ -1,6 +1,8 @@
 package eu.darken.capod.main.ui.equalizer
 
 import android.content.Context
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -178,6 +180,28 @@ class EqualizerScreenHostTest : BaseComposeRobolectricTest() {
         // Touching the faders goes to the upgrade screen instead of moving a knob that never lands.
         composeRule
             .onNodeWithContentDescription(context.getString(R.string.common_feature_requires_pro_msg))
+            .performClick()
+        composeRule.waitForIdle()
+
+        navEvents shouldContain NavEvent.GoTo(Nav.Main.Upgrade())
+    }
+
+    @Test
+    fun `a free user tapping the switched-off equalizer reaches upgrade`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        upgradeInfo.value = mockk(relaxed = true) {
+            every { isPro } returns false
+            every { isSettled } returns true
+            every { error } returns null
+        }
+        devicesFlow.value = listOf(
+            device(aapConnected = true, customEq = AapSetting.CustomEq(enabled = false, low = 50, mid = 50, high = 50)),
+        )
+
+        setContent()
+
+        composeRule
+            .onNode(hasText(context.getString(R.string.device_settings_equalizer_label)) and hasClickAction())
             .performClick()
         composeRule.waitForIdle()
 

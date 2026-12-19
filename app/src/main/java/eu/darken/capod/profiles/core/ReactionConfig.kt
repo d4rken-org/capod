@@ -51,3 +51,23 @@ interface HasReactionConfig {
 
 fun DeviceProfile?.toReactionConfig(): ReactionConfig =
     (this as? HasReactionConfig)?.reactionConfig ?: ReactionConfig()
+
+/**
+ * The reactions in effect: without Pro, every Pro reaction falls back to its free default.
+ * The stored profile keeps its values, so they come back with Pro.
+ */
+fun ReactionConfig.inEffect(isPro: Boolean): ReactionConfig {
+    if (isPro) return this
+    val free = ReactionConfig()
+    return copy(
+        autoPause = free.autoPause,
+        autoPlay = free.autoPlay,
+        startMusicOnWear = free.startMusicOnWear,
+        showPopUpOnCaseOpen = free.showPopUpOnCaseOpen,
+        showPopUpOnConnection = free.showPopUpOnConnection,
+        conversationAction = free.conversationAction,
+        notifyWhenCharged = free.notifyWhenCharged,
+        notifyWhenCaseLow = free.notifyWhenCaseLow,
+        headGestures = free.headGestures,
+    )
+}

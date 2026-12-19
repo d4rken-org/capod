@@ -40,6 +40,14 @@ The invariant is about **state**, not about the whole AAP layer:
 Because the cache is merged in, a `PodDevice` may carry data while the device is out of range —
 presence in the flow does not imply a live connection.
 
+## Pro is enforced where a feature runs
+
+`PodDevice.reactions` is the reactions **in effect**: `DeviceMonitor` applies `ReactionConfig.inEffect`
+with `UpgradeRepo.proFeaturesEnabled`, so without Pro every Pro reaction reads as its free default while
+the profile keeps the stored value. Code that reads profiles or settings directly (reminders, stem
+mappings, ear-detection sync, permissions, theme) applies the same gate itself; the settings screens are
+not the enforcement point. Device-side settings written via `AapCommand` stay as the earbuds report them.
+
 ## `AapConnectionManager` owns sessions
 
 It holds every open AAP session keyed by `BluetoothAddress`. Consumers call `sendCommand(...)` and

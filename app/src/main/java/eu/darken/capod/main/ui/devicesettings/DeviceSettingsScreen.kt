@@ -536,6 +536,7 @@ fun DeviceSettingsScreen(
                         onShowPopUpOnCaseOpenChange = onShowPopUpOnCaseOpenChange,
                         onShowPopUpOnConnectionChange = onShowPopUpOnConnectionChange,
                         onOpenIssueTracker = onOpenIssueTracker,
+                        onUpgrade = onUpgrade,
                     )
                 }
             } else if (state.reactions.headGestures) {
@@ -546,6 +547,7 @@ fun DeviceSettingsScreen(
                             checked = true,
                             isPro = isPro,
                             onCheckedChange = onHeadGesturesChange,
+                            onUpgrade = onUpgrade,
                         )
                     }
                 }
@@ -568,6 +570,7 @@ fun DeviceSettingsScreen(
                         onCaseLowThresholdChange = onCaseLowThresholdChange,
                         onEstimateEnabledChange = onBatteryEstimateEnabledChange,
                         onResetEstimate = onResetBatteryEstimate,
+                        onUpgrade = onUpgrade,
                     )
                 }
             }

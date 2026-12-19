@@ -83,6 +83,8 @@ internal fun SoundCard(
                     icon = Icons.AutoMirrored.TwoTone.VolumeUp,
                     title = stringResource(R.string.device_settings_tone_volume_label),
                     subtitle = stringResource(R.string.device_settings_tone_volume_description),
+                    value = "${toneVol.level}%",
+                    showValueArrow = false,
                     onClick = onUpgrade,
                     requiresUpgrade = true,
                 )
@@ -110,6 +112,14 @@ internal fun SoundCard(
                     icon = Icons.TwoTone.Mic,
                     title = stringResource(R.string.device_settings_microphone_mode_label),
                     subtitle = stringResource(R.string.device_settings_microphone_mode_description),
+                    value = stringResource(
+                        when (device.microphoneMode?.mode ?: AapSetting.MicrophoneMode.Mode.AUTO) {
+                            AapSetting.MicrophoneMode.Mode.AUTO -> R.string.device_settings_microphone_mode_auto
+                            AapSetting.MicrophoneMode.Mode.ALWAYS_LEFT -> R.string.device_settings_microphone_mode_left
+                            AapSetting.MicrophoneMode.Mode.ALWAYS_RIGHT -> R.string.device_settings_microphone_mode_right
+                        },
+                    ),
+                    showValueArrow = false,
                     onClick = onUpgrade,
                     requiresUpgrade = true,
                 )
