@@ -11,8 +11,7 @@ import eu.darken.capod.common.flow.SingleEventFlow
 import eu.darken.capod.common.navigation.Nav
 import eu.darken.capod.common.uix.ViewModel4
 import eu.darken.capod.common.upgrade.UpgradeRepo
-import eu.darken.capod.common.upgrade.isProForUi
-import eu.darken.capod.common.upgrade.proFeaturesEnabled
+import eu.darken.capod.common.upgrade.hasProAccess
 import eu.darken.capod.main.ui.devicesettings.cards.CUSTOM_EQ_NEUTRAL
 import eu.darken.capod.monitor.core.DeviceMonitor
 import eu.darken.capod.monitor.core.PodDevice
@@ -116,7 +115,7 @@ class EqualizerViewModel @Inject constructor(
         ) { device, currentDraft, upgrade ->
             State(
                 device = device,
-                isUpgradeLocked = !upgrade.proFeaturesEnabled,
+                isUpgradeLocked = !upgrade.isPro,
                 isAapReady = device?.isAapReady == true,
                 hasPendingWrite = device?.hasPendingSettings == true,
                 deviceState = device?.customEq,
@@ -176,7 +175,7 @@ class EqualizerViewModel @Inject constructor(
             log(TAG, WARN) { "applyEdit(): no equalizer reported, ignoring edit" }
             return
         }
-        if (!upgradeRepo.isProForUi()) {
+        if (!upgradeRepo.hasProAccess()) {
             navTo(Nav.Main.Upgrade())
             return
         }
@@ -203,7 +202,7 @@ class EqualizerViewModel @Inject constructor(
     fun setHigh(value: Int) = edit { it.copy(high = value.coerceIn(BAND_RANGE)) }
 
     fun upgrade() = launch {
-        if (!upgradeRepo.isProForUi()) navTo(Nav.Main.Upgrade())
+        if (!upgradeRepo.hasProAccess()) navTo(Nav.Main.Upgrade())
     }
 
     /** Writes the preset's bands and switches the equalizer on. */

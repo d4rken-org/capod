@@ -4,6 +4,7 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
@@ -26,118 +27,74 @@ class UpgradeRepoExtensionsTest : BaseTest() {
         override val upgradedAt: Instant? = null
     }
 
-    private class FakeRepo(
-        pro: Boolean,
-        settled: Boolean,
-        error: Throwable? = null,
-    ) : UpgradeRepo {
-        // Settledness rides the Info itself — a single flow, like the production repos.
-        val infoFlow = MutableStateFlow<UpgradeRepo.Info>(FakeInfo(pro, settled, error))
-
+    private class FakeRepo(override val upgradeInfo: Flow<UpgradeRepo.Info>) : UpgradeRepo {
+        var refreshCalls = 0
         override val storeSite: String = ""
         override val upgradeSite: String = ""
         override val betaSite: String = ""
-        override val upgradeInfo: Flow<UpgradeRepo.Info> = infoFlow
-        override suspend fun refresh() = Unit
-
-        fun settle(pro: Boolean, error: Throwable? = null) {
-            infoFlow.value = FakeInfo(pro, isSettled = true, error = error)
+        override suspend fun refresh() {
+            refreshCalls++
         }
     }
 
-    // region isProForUi (UI gate)
+    private fun repo(pro: Boolean, settled: Boolean, error: Throwable? = null) =
+        FakeRepo(MutableStateFlow(FakeInfo(pro, settled, error)))
 
     @Test
-    fun `pro user resolves true without waiting`() = runTest {
-        FakeRepo(pro = true, settled = true).isProForUi() shouldBe true
+    fun `a Pro user has access`() = runTest {
+        repo(pro = true, settled = true).hasProAccess() shouldBe true
+    }
+
+    @Test
+    fun `a free user is denied right away without a refresh`() = runTest {
+        val repo = repo(pro = false, settled = true)
+
+        repo.hasProAccess() shouldBe false
+
+        currentTime shouldBe 0
+        repo.refreshCalls shouldBe 0
+    }
+
+    @Test
+    fun `an unsettled or failed state that the repo reports as not Pro is denied`() = runTest {
+        repo(pro = false, settled = false).hasProAccess() shouldBe false
+        repo(pro = false, settled = true, error = IllegalStateException("billing")).hasProAccess() shouldBe false
         currentTime shouldBe 0
     }
 
     @Test
-    fun `confirmed non-pro resolves false without waiting`() = runTest {
-        FakeRepo(pro = false, settled = true).isProForUi() shouldBe false
-        currentTime shouldBe 0
+    fun `a repo that never answers is denied after a short wait`() = runTest {
+        FakeRepo(MutableSharedFlow()).hasProAccess() shouldBe false
+        currentTime shouldBe FIRST_ANSWER_TIMEOUT.inWholeMilliseconds
     }
 
     @Test
-    fun `unknown status gets the benefit of the doubt without waiting`() = runTest {
-        // GPlay cold start: upgradeInfo reports non-Pro until the first billing result. A paying
-        // user's tap must not be bounced to the upgrade screen or held up by that race.
-        FakeRepo(pro = false, settled = false).isProForUi() shouldBe true
-        FakeRepo(pro = false, settled = true, error = IllegalStateException("billing")).isProForUi() shouldBe true
-        currentTime shouldBe 0
+    fun `a throwing upgrade flow is denied`() = runTest {
+        FakeRepo(flow { throw IllegalStateException("boom") }).hasProAccess() shouldBe false
     }
 
     @Test
-    fun `cancellation propagates instead of failing open`() = runTest {
-        // A cancelled caller must not continue down the Pro path: the gate has to rethrow, not return true.
-        val repo = object : UpgradeRepo {
-            override val storeSite: String = ""
-            override val upgradeSite: String = ""
-            override val betaSite: String = ""
-            override val upgradeInfo: Flow<UpgradeRepo.Info> = flow { throw CancellationException("caller gone") }
-            override suspend fun refresh() = Unit
+    fun `cancellation is not swallowed into access`() = runTest {
+        shouldThrow<CancellationException> {
+            FakeRepo(flow { throw CancellationException("cancelled") }).hasProAccess()
         }
-
-        shouldThrow<CancellationException> { repo.isProForUi() }
     }
 
     @Test
-    fun `errors fail open`() = runTest {
-        val repo = object : UpgradeRepo {
-            override val storeSite: String = ""
-            override val upgradeSite: String = ""
-            override val betaSite: String = ""
-            override val upgradeInfo: Flow<UpgradeRepo.Info> get() = throw IllegalStateException("billing exploded")
-            override suspend fun refresh() = Unit
-        }
-        repo.isProForUi() shouldBe true
-    }
-
-    // endregion
-
-    // region proFeaturesEnabled (runtime gate)
-
-    @Test
-    fun `proFeaturesEnabled follows settled ownership`() = runTest {
-        FakeRepo(pro = true, settled = true).proFeaturesEnabled.first() shouldBe true
-        FakeRepo(pro = false, settled = true).proFeaturesEnabled.first() shouldBe false
-    }
-
-    @Test
-    fun `proFeaturesEnabled fails open while billing is connecting or reports an error`() = runTest {
-        FakeRepo(pro = false, settled = false).proFeaturesEnabled.first() shouldBe true
-        FakeRepo(pro = false, settled = true, error = IllegalStateException("billing")).proFeaturesEnabled.first() shouldBe true
-    }
-
-    @Test
-    fun `a settled non-pro the store never answered gets the benefit of the doubt`() = runTest {
-        // Google Play unreachable: billing settles on the cached seed without a store answer.
-        class StoreInfo(override val isAnsweredByStore: Boolean) : UpgradeRepo.Info, UpgradeRepo.StoreAnswer {
-            override val type = UpgradeRepo.Type.GPLAY
-            override val isPro = false
-            override val isSettled = true
-            override val upgradedAt: Instant? = null
-            override val error: Throwable? = null
-        }
-
-        StoreInfo(isAnsweredByStore = false).proFeaturesEnabled shouldBe true
-        StoreInfo(isAnsweredByStore = true).proFeaturesEnabled shouldBe false
-    }
-
-    @Test
-    fun `proFeaturesEnabled turns off once billing settles without a purchase`() = runTest {
-        val repo = FakeRepo(pro = false, settled = false)
+    fun `proFeaturesEnabled follows isPro as it changes`() = runTest {
+        val info = MutableStateFlow<UpgradeRepo.Info>(FakeInfo(isPro = true, isSettled = true))
+        val repo = FakeRepo(info)
         val seen = mutableListOf<Boolean>()
         val job = launch { repo.proFeaturesEnabled.collect { seen += it } }
         runCurrent()
 
-        repo.settle(pro = false)
+        info.value = FakeInfo(isPro = false, isSettled = false)
+        runCurrent()
+        info.value = FakeInfo(isPro = false, isSettled = true, error = IllegalStateException("billing"))
         runCurrent()
 
         seen shouldBe listOf(true, false)
+        repo.proFeaturesEnabled.first() shouldBe false
         job.cancel()
     }
-
-    // endregion
 }

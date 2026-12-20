@@ -13,8 +13,7 @@ import eu.darken.capod.common.theming.ThemeState
 import eu.darken.capod.common.theming.ThemeStyle
 import eu.darken.capod.common.uix.ViewModel4
 import eu.darken.capod.common.upgrade.UpgradeRepo
-import eu.darken.capod.common.upgrade.isProForUi
-import eu.darken.capod.common.upgrade.proFeaturesEnabled
+import eu.darken.capod.common.upgrade.hasProAccess
 import eu.darken.capod.main.core.GeneralSettings
 import eu.darken.capod.main.core.themeStateInEffect
 import kotlinx.coroutines.flow.combine
@@ -29,7 +28,7 @@ class GeneralSettingsViewModel @Inject constructor(
 ) : ViewModel4(dispatcherProvider) {
 
     data class State(
-        /** True only on a confirmed "not Pro"; the setters re-check via [isProForUi] before writing. */
+        /** Without Pro; the setters re-check via [hasProAccess] before writing. */
         val isUpgradeLocked: Boolean,
         val showConnectedNotification: Boolean,
         val keepNotificationAfterDisconnect: Boolean,
@@ -43,7 +42,7 @@ class GeneralSettingsViewModel @Inject constructor(
     )
 
     private val isUpgradeLocked = upgradeRepo.upgradeInfo
-        .map { !it.proFeaturesEnabled }
+        .map { !it.isPro }
         .asLiveState()
 
     val state = combine(
@@ -126,7 +125,7 @@ class GeneralSettingsViewModel @Inject constructor(
 
     fun setThemeMode(mode: ThemeMode) = launch {
         log(TAG, INFO) { "setThemeMode($mode)" }
-        if (upgradeRepo.isProForUi()) {
+        if (upgradeRepo.hasProAccess()) {
             generalSettings.themeMode.valueBlocking = mode
         } else {
             navTo(Nav.Main.Upgrade())
@@ -135,7 +134,7 @@ class GeneralSettingsViewModel @Inject constructor(
 
     fun setThemeStyle(style: ThemeStyle) = launch {
         log(TAG, INFO) { "setThemeStyle($style)" }
-        if (upgradeRepo.isProForUi()) {
+        if (upgradeRepo.hasProAccess()) {
             generalSettings.themeStyle.valueBlocking = style
         } else {
             navTo(Nav.Main.Upgrade())
@@ -144,7 +143,7 @@ class GeneralSettingsViewModel @Inject constructor(
 
     fun setThemeColor(color: ThemeColor) = launch {
         log(TAG, INFO) { "setThemeColor($color)" }
-        if (upgradeRepo.isProForUi()) {
+        if (upgradeRepo.hasProAccess()) {
             generalSettings.themeColor.valueBlocking = color
         } else {
             navTo(Nav.Main.Upgrade())

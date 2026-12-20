@@ -8,7 +8,7 @@ import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.flow.setupCommonEventHandlers
 import eu.darken.capod.common.upgrade.UpgradeRepo
-import eu.darken.capod.common.upgrade.proFeaturesEnabled
+import eu.darken.capod.common.upgrade.hasProAccess
 import eu.darken.capod.monitor.core.DeviceMonitor
 import eu.darken.capod.monitor.core.primaryDevice
 import eu.darken.capod.pods.core.apple.aap.AapConnectionManager
@@ -45,7 +45,7 @@ class SleepReaction @Inject constructor(
             return
         }
         // The earbuds keep their sleep detection setting; without Pro the phone just doesn't act on it.
-        if (!upgradeRepo.proFeaturesEnabled.first()) {
+        if (!upgradeRepo.hasProAccess()) {
             log(TAG) { "Sleep event from $address ignored — not pro" }
             return
         }

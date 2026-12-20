@@ -9,7 +9,7 @@ import eu.darken.capod.common.debug.logging.asLog
 import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.upgrade.UpgradeRepo
-import eu.darken.capod.common.upgrade.proFeaturesEnabled
+import eu.darken.capod.common.upgrade.hasProAccess
 import eu.darken.capod.main.core.GeneralSettings
 import eu.darken.capod.profiles.core.AppleDeviceProfile
 import eu.darken.capod.profiles.core.DeviceProfile
@@ -51,13 +51,13 @@ class CompanionLinkReminder @Inject constructor(
         val profiles = profilesRepo.profiles.first()
         val reminded = generalSettings.companionLinkRemindedProfiles.value()
         if (profiles.any { it.id in reminded && it.address.equals(address, ignoreCase = true) }) return
-        val proFeatures = upgradeRepo.proFeaturesEnabled.first()
+        val proFeatures = upgradeRepo.hasProAccess()
         val profile = linkReminderCandidate(profiles, gateway.associations(), address, proFeatures) ?: return
         if (!stillIgnored()) {
             log(TAG) { "Write for ${profile.id} landed after all, no link reminder" }
             return
         }
-        if (!upgradeRepo.proFeaturesEnabled.first()) return
+        if (!upgradeRepo.hasProAccess()) return
         if (!notifications.isEnabled) {
             log(TAG) { "Notifications disabled, no link reminder for ${profile.id}" }
             return

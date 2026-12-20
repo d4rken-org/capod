@@ -12,6 +12,7 @@ import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.flow.replayingShare
 import eu.darken.capod.common.upgrade.UpgradeRepo
+import eu.darken.capod.common.upgrade.hasProAccess
 import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import eu.darken.capod.monitor.core.aap.AapLifecycleManager
 import eu.darken.capod.monitor.core.ble.BlePodMonitor
@@ -300,7 +301,7 @@ class DeviceMonitor @Inject constructor(
             profileLearnedAllowOffEnabled = (profile as? AppleDeviceProfile)?.learnedAllowOffEnabled,
             profileLastRequestedListeningModeCycleMask = (profile as? AppleDeviceProfile)?.lastRequestedListeningModeCycleMask,
             profileLearnedAdaptiveAudioNoiseLevel = (profile as? AppleDeviceProfile)?.learnedAdaptiveAudioNoiseLevel,
-            reactions = profile.toReactionConfig().inEffect(upgradeRepo.proFeaturesEnabled.first()),
+            reactions = profile.toReactionConfig().inEffect(upgradeRepo.hasProAccess()),
             batteryEstimateEnabled = (profile as? AppleDeviceProfile)?.batteryEstimateEnabled ?: true,
         )
     }

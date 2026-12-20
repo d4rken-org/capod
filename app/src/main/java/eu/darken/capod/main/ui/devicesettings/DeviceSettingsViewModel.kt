@@ -18,8 +18,7 @@ import eu.darken.capod.common.navigation.Nav
 import eu.darken.capod.common.telephony.CallStateMonitor
 import eu.darken.capod.common.uix.ViewModel4
 import eu.darken.capod.common.upgrade.UpgradeRepo
-import eu.darken.capod.common.upgrade.isProForUi
-import eu.darken.capod.common.upgrade.proFeaturesEnabled
+import eu.darken.capod.common.upgrade.hasProAccess
 import eu.darken.capod.main.core.MonitorMode
 import eu.darken.capod.monitor.core.DeviceMonitor
 import eu.darken.capod.monitor.core.MonitorModeResolver
@@ -168,7 +167,7 @@ class DeviceSettingsViewModel @Inject constructor(
             val appleProfile = profiles.filterIsInstance<AppleDeviceProfile>()
                 .firstOrNull { it.id == profileId }
             // What's locked matches what runs.
-            val proFeatures = upgrade.proFeaturesEnabled
+            val proFeatures = upgrade.isPro
             val stemActions = appleProfile?.stemActions?.inEffect(proFeatures)
             val connectedAddresses = connectedDevices.map { it.address }.toSet()
             val systemBtName = device?.address?.let { addr ->
@@ -407,7 +406,7 @@ class DeviceSettingsViewModel @Inject constructor(
     }
 
     private fun sendProGated(command: AapCommand) = launch {
-        if (upgradeRepo.isProForUi()) {
+        if (upgradeRepo.hasProAccess()) {
             sendInternal(command)
         } else {
             navTo(Nav.Main.Upgrade())
@@ -437,7 +436,7 @@ class DeviceSettingsViewModel @Inject constructor(
     fun setListeningModeCycle(modeMask: Int) = sendProGated(AapCommand.SetListeningModeCycle(modeMask))
 
     fun setAllowOffOption(enabled: Boolean) = launch {
-        if (!upgradeRepo.isProForUi()) {
+        if (!upgradeRepo.hasProAccess()) {
             navTo(Nav.Main.Upgrade())
             return@launch
         }
@@ -462,7 +461,7 @@ class DeviceSettingsViewModel @Inject constructor(
 
     fun setSleepDetection(enabled: Boolean) = launch {
         log(TAG, INFO) { "setSleepDetection($enabled)" }
-        if (!upgradeRepo.isProForUi()) {
+        if (!upgradeRepo.hasProAccess()) {
             navTo(Nav.Main.Upgrade())
             return@launch
         }
@@ -511,14 +510,14 @@ class DeviceSettingsViewModel @Inject constructor(
 
     /** Opens the upgrade and returns false without Pro, so a stale control can't change a stored Pro setting. */
     private suspend fun requirePro(): Boolean {
-        if (upgradeRepo.isProForUi()) return true
+        if (upgradeRepo.hasProAccess()) return true
         navTo(Nav.Main.Upgrade())
         return false
     }
 
     private fun proGatedReaction(transform: (AppleDeviceProfile) -> AppleDeviceProfile) = launch {
         // Pro in both directions: without it the stored value stays as it is.
-        if (!upgradeRepo.isProForUi()) {
+        if (!upgradeRepo.hasProAccess()) {
             navTo(Nav.Main.Upgrade())
             return@launch
         }
@@ -534,7 +533,7 @@ class DeviceSettingsViewModel @Inject constructor(
 
     fun setAutoPlay(enabled: Boolean) = launch {
         log(TAG, INFO) { "setAutoPlay($enabled)" }
-        if (!upgradeRepo.isProForUi()) {
+        if (!upgradeRepo.hasProAccess()) {
             navTo(Nav.Main.Upgrade())
             return@launch
         }
@@ -544,7 +543,7 @@ class DeviceSettingsViewModel @Inject constructor(
 
     fun setAutoPause(enabled: Boolean) = launch {
         log(TAG, INFO) { "setAutoPause($enabled)" }
-        if (!upgradeRepo.isProForUi()) {
+        if (!upgradeRepo.hasProAccess()) {
             navTo(Nav.Main.Upgrade())
             return@launch
         }
@@ -554,7 +553,7 @@ class DeviceSettingsViewModel @Inject constructor(
 
     fun setStartMusicOnWear(enabled: Boolean) = launch {
         log(TAG, INFO) { "setStartMusicOnWear($enabled)" }
-        if (!upgradeRepo.isProForUi()) {
+        if (!upgradeRepo.hasProAccess()) {
             navTo(Nav.Main.Upgrade())
             return@launch
         }
@@ -642,7 +641,7 @@ class DeviceSettingsViewModel @Inject constructor(
         log(TAG, INFO) { "setConversationAction($action)" }
         // The action picker is only shown while Conversation Awareness is already enabled (the pod
         // emits no speaking frames otherwise), so no need to auto-enable it here.
-        if (!upgradeRepo.isProForUi()) {
+        if (!upgradeRepo.hasProAccess()) {
             navTo(Nav.Main.Upgrade())
             return@launch
         }
@@ -699,7 +698,7 @@ class DeviceSettingsViewModel @Inject constructor(
 
     fun launchUpgrade() = launch {
         log(TAG, INFO) { "launchUpgrade()" }
-        if (!upgradeRepo.isProForUi()) navTo(Nav.Main.Upgrade())
+        if (!upgradeRepo.hasProAccess()) navTo(Nav.Main.Upgrade())
     }
 
     fun openIssueTracker() {

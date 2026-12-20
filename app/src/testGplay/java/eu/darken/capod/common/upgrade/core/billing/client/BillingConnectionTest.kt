@@ -89,6 +89,15 @@ class BillingConnectionTest : BaseTest() {
 
     // region combinePurchaseResults (pure)
 
+    @Test fun `BILLING_UNAVAILABLE wins over a sibling's temporary error`() {
+        val network = BillingClientException(result(BillingResponseCode.NETWORK_ERROR))
+        val unavailable = BillingClientException(result(BillingResponseCode.BILLING_UNAVAILABLE))
+
+        shouldThrow<BillingClientException> {
+            BillingConnection.combinePurchaseResults(Result.failure(network), Result.failure(unavailable), typeOf)
+        }.result.responseCode shouldBe BillingResponseCode.BILLING_UNAVAILABLE
+    }
+
     @Test fun `combines both product types, newest first`() {
         val older = purchase(1_000)
         val newer = purchase(2_000)
@@ -196,20 +205,6 @@ class BillingConnectionTest : BaseTest() {
         state.merged().map { it.purchaseToken } shouldContainExactly listOf("sub", "iap")
     }
 
-    @Test fun `completeness follows the latest query round, not the retained snapshots`() {
-        val complete = BillingConnection.ReducerState()
-            .withQueryResults(iap = emptyList(), sub = emptyList(), genAtQueryStart = 0L)
-        complete.lastQueryComplete shouldBe true
-
-        // The failed SUBS query keeps its older snapshot, but this round didn't answer it.
-        val partial = complete.withQueryResults(iap = emptyList(), sub = null, genAtQueryStart = 0L)
-        partial.subSnapshot shouldBe emptyList()
-        partial.lastQueryComplete shouldBe false
-
-        // A purchase event doesn't change what the last query covered.
-        partial.withEvent(emptyList()) { null }.lastQueryComplete shouldBe false
-    }
-
     @Test fun `a per-type query clears its own older overlay entries even on a partial refresh`() {
         val iapEvent = purchase(1_000, token = "iap-event")
 
@@ -305,7 +300,155 @@ class BillingConnectionTest : BaseTest() {
 
         refresh.purchases shouldBe listOf(owned)
         refresh.isComplete shouldBe false
-        connection.purchases.first() shouldBe listOf(owned)
+        connection.purchases.first().purchases shouldBe listOf(owned)
+        // The failed type never answered, so this view can't prove anything is missing.
+        connection.purchases.first().isComplete shouldBe false
+    }
+
+    @Test fun `a refresh that never commits stops the last lookup counting as complete or current`() = runTest2 {
+        // Play answers the first round, then a later round's callbacks never arrive.
+        val owned = purchase(1_000)
+        var answered = 0
+        val client = mockk<BillingClient>().apply {
+            every { queryPurchasesAsync(any<QueryPurchasesParams>(), any()) } answers {
+                if (answered < 2) {
+                    answered++
+                    secondArg<PurchasesResponseListener>().onQueryPurchasesResponse(
+                        result(BillingResponseCode.OK),
+                        mutableListOf(owned),
+                    )
+                }
+            }
+        }
+        val connection = BillingConnection(client = client)
+
+        connection.refreshPurchases()
+        connection.purchases.first().apply {
+            isComplete shouldBe true
+            current.map { it.purchaseToken } shouldBe listOf(owned.purchaseToken)
+        }
+
+        withTimeoutOrNull(1_000) { connection.refreshPurchases() } shouldBe null
+
+        connection.purchases.first().apply {
+            isComplete shouldBe false
+            // Still listed as history, but no longer a current answer.
+            purchases.map { it.purchaseToken } shouldBe listOf(owned.purchaseToken)
+            current shouldBe emptyList()
+        }
+    }
+
+    @Test fun `two partial refreshes that failed different types are not a complete lookup`() = runTest2 {
+        val pending = pendingPurchase(1_000)
+        val connection = BillingConnection(
+            client = clientReturning(
+                // Refresh 1: IAP answers (a pending payment), SUB fails.
+                result(BillingResponseCode.OK) to listOf(pending),
+                result(BillingResponseCode.ERROR) to emptyList(),
+                // Refresh 2: IAP fails, SUB answers empty.
+                result(BillingResponseCode.ERROR) to emptyList(),
+                result(BillingResponseCode.OK) to emptyList(),
+            ),
+        )
+
+        connection.refreshPurchases()
+        runCatching { connection.refreshPurchases() }
+
+        connection.purchases.first().isComplete shouldBe false
+    }
+
+    @Test fun `only a view both product types answered for is complete`() = runTest2 {
+        val pending = pendingPurchase(1_000)
+        val connection = BillingConnection(
+            client = clientReturning(
+                // Refresh 1: a pending payment, the other type fails.
+                result(BillingResponseCode.OK) to listOf(pending),
+                result(BillingResponseCode.ERROR) to emptyList(),
+                // Refresh 2: both answer.
+                result(BillingResponseCode.OK) to listOf(pending),
+                result(BillingResponseCode.OK) to emptyList(),
+            ),
+        )
+
+        connection.refreshPurchases()
+        connection.purchases.first().isComplete shouldBe false
+
+        connection.refreshPurchases()
+        connection.purchases.first().isComplete shouldBe true
+    }
+
+    @Test fun `a purchase event during a partial lookup is current`() = runTest2 {
+        val pendingListeners = mutableListOf<PurchasesResponseListener>()
+        val client = mockk<BillingClient>().apply {
+            every { queryPurchasesAsync(any<QueryPurchasesParams>(), any()) } answers {
+                pendingListeners.add(secondArg())
+            }
+        }
+        val connection = BillingConnection(client = client)
+
+        val refresh = async(start = CoroutineStart.UNDISPATCHED) { runCatching { connection.refreshPurchases() } }
+        runCurrent()
+        pendingListeners.size shouldBe 2
+
+        // The event lands between the lookup's start and its commit.
+        connection.onPurchasesUpdated(result(BillingResponseCode.OK), listOf(purchase(1_000, token = "event")))
+        pendingListeners[0].onQueryPurchasesResponse(result(BillingResponseCode.ERROR), mutableListOf())
+        pendingListeners[1].onQueryPurchasesResponse(result(BillingResponseCode.OK), mutableListOf())
+        runCurrent()
+        refresh.await()
+
+        connection.purchases.first().apply {
+            isComplete shouldBe false
+            current.map { it.purchaseToken } shouldContainExactly listOf("event")
+        }
+    }
+
+    @Test fun `a refresh that never commits ends events from before it, not events during it`() = runTest2 {
+        val pendingListeners = mutableListOf<PurchasesResponseListener>()
+        val client = mockk<BillingClient>().apply {
+            every { queryPurchasesAsync(any<QueryPurchasesParams>(), any()) } answers {
+                pendingListeners.add(secondArg())
+            }
+        }
+        val connection = BillingConnection(client = client)
+
+        val first = async(start = CoroutineStart.UNDISPATCHED) { connection.refreshPurchases() }
+        runCurrent()
+        pendingListeners.forEach { it.onQueryPurchasesResponse(result(BillingResponseCode.OK), mutableListOf()) }
+        pendingListeners.clear()
+        first.await()
+
+        connection.onPurchasesUpdated(result(BillingResponseCode.OK), listOf(purchase(1_000, token = "before")))
+        connection.purchases.first().current.map { it.purchaseToken } shouldContainExactly listOf("before")
+
+        // The next round's callbacks never arrive; an event lands while it waits.
+        val hung = async(start = CoroutineStart.UNDISPATCHED) {
+            withTimeoutOrNull(1_000) { connection.refreshPurchases() }
+        }
+        runCurrent()
+        connection.onPurchasesUpdated(result(BillingResponseCode.OK), listOf(purchase(2_000, token = "during")))
+        hung.await() shouldBe null
+
+        connection.purchases.first().current.map { it.purchaseToken } shouldContainExactly listOf("during")
+    }
+
+    @Test fun `a purchase event before a later failed lookup of its type is not current`() = runTest2 {
+        val owned = purchase(1_000, token = "event")
+        val connection = BillingConnection(
+            client = clientReturning(
+                // IAP fails, SUB answers empty: the earlier IAP event survives, unconfirmed.
+                result(BillingResponseCode.ERROR) to emptyList(),
+                result(BillingResponseCode.OK) to emptyList(),
+            ),
+        )
+
+        connection.onPurchasesUpdated(result(BillingResponseCode.OK), listOf(owned))
+        runCatching { connection.refreshPurchases() }
+
+        connection.purchases.first().apply {
+            purchases.map { it.purchaseToken } shouldContainExactly listOf("event")
+            current shouldBe emptyList()
+        }
     }
 
     @Test fun `a failed sibling query keeps the previous refresh's snapshot for its type`() = runTest2 {
@@ -328,7 +471,11 @@ class BillingConnectionTest : BaseTest() {
         // The IAP purchase from refresh 1 is retained — its query failing is not proof of absence.
         second.isComplete shouldBe false
         second.purchases.map { it.purchaseToken } shouldContainExactly listOf("sub", "iap")
-        connection.purchases.first().map { it.purchaseToken } shouldContainExactly listOf("sub", "iap")
+        connection.purchases.first().purchases.map { it.purchaseToken } shouldContainExactly listOf("sub", "iap")
+        // The latest lookup was partial: a failed lookup, whatever an earlier one said.
+        connection.purchases.first().isComplete shouldBe false
+        // What the successful query confirmed is current; the failed type's older snapshot is not.
+        connection.purchases.first().current.map { it.purchaseToken } shouldContainExactly listOf("sub")
     }
 
     @Test fun `a complete refresh clears event purchases it could have seen`() = runTest2 {
@@ -345,7 +492,7 @@ class BillingConnectionTest : BaseTest() {
         val refresh = connection.refreshPurchases()
 
         refresh.purchases shouldBe emptyList()
-        connection.purchases.first() shouldBe emptyList()
+        connection.purchases.first().purchases shouldBe emptyList()
     }
 
     @Test fun `an event arriving while the query is in flight survives the commit`() = runTest2 {
@@ -370,7 +517,72 @@ class BillingConnectionTest : BaseTest() {
 
         // The queries began before the purchase existed — empty results must not erase it.
         refresh.await().purchases.map { it.purchaseToken } shouldBe listOf("raced")
-        connection.purchases.first().map { it.purchaseToken } shouldBe listOf("raced")
+        connection.purchases.first().purchases.map { it.purchaseToken } shouldBe listOf("raced")
+    }
+
+    @Test fun `a partial refresh reports an event that raced it as current`() = runTest2 {
+        val pendingListeners = mutableListOf<PurchasesResponseListener>()
+        val client = mockk<BillingClient>().apply {
+            every { queryPurchasesAsync(any<QueryPurchasesParams>(), any()) } answers {
+                pendingListeners.add(secondArg())
+            }
+        }
+        val connection = BillingConnection(client = client)
+
+        // A first, complete lookup leaves an IAP snapshot that the partial one below can't confirm.
+        val first = async(start = CoroutineStart.UNDISPATCHED) { connection.refreshPurchases() }
+        runCurrent()
+        pendingListeners[0].onQueryPurchasesResponse(result(BillingResponseCode.OK), mutableListOf(purchase(100, token = "old-iap")))
+        pendingListeners[1].onQueryPurchasesResponse(result(BillingResponseCode.OK), mutableListOf())
+        runCurrent()
+        first.await()
+        pendingListeners.clear()
+
+        val refresh = async(start = CoroutineStart.UNDISPATCHED) { connection.refreshPurchases() }
+        runCurrent()
+
+        val racedPurchase = purchase(1_000, token = "raced")
+        connection.onPurchasesUpdated(result(BillingResponseCode.OK), listOf(racedPurchase))
+
+        val sibling = purchase(500, token = "sub")
+        pendingListeners[0].onQueryPurchasesResponse(result(BillingResponseCode.ERROR), mutableListOf())
+        pendingListeners[1].onQueryPurchasesResponse(result(BillingResponseCode.OK), mutableListOf(sibling))
+        runCurrent()
+
+        refresh.await().apply {
+            isComplete shouldBe false
+            purchases.map { it.purchaseToken } shouldContainExactly listOf("raced", "sub", "old-iap")
+            confirmed.map { it.purchaseToken } shouldContainExactly listOf("sub")
+            current.map { it.purchaseToken } shouldContainExactly listOf("raced", "sub")
+        }
+        connection.purchases.first().current.map { it.purchaseToken } shouldContainExactly listOf("raced", "sub")
+    }
+
+    @Test fun `a payment completing during a partial refresh is current Pro, not confirmed Pro`() = runTest2 {
+        val pendingListeners = mutableListOf<PurchasesResponseListener>()
+        val client = mockk<BillingClient>().apply {
+            every { queryPurchasesAsync(any<QueryPurchasesParams>(), any()) } answers {
+                pendingListeners.add(secondArg())
+            }
+        }
+        val connection = BillingConnection(client = client)
+
+        val refresh = async(start = CoroutineStart.UNDISPATCHED) { connection.refreshPurchases() }
+        runCurrent()
+
+        connection.onPurchasesUpdated(result(BillingResponseCode.OK), listOf(purchase(1_000, token = "pay")))
+        pendingListeners[0].onQueryPurchasesResponse(
+            result(BillingResponseCode.OK),
+            mutableListOf(pendingPurchase(1_000, token = "pay")),
+        )
+        pendingListeners[1].onQueryPurchasesResponse(result(BillingResponseCode.BILLING_UNAVAILABLE), mutableListOf())
+        runCurrent()
+
+        refresh.await().apply {
+            isComplete shouldBe false
+            hasConfirmedProPurchase shouldBe false
+            hasCurrentProPurchase shouldBe true
+        }
     }
 
     @Test fun `verified absence survives a failed sibling query`() = runTest2 {
@@ -392,7 +604,7 @@ class BillingConnectionTest : BaseTest() {
 
         shouldThrow<Exception> { connection.refreshPurchases() }
 
-        connection.purchases.first() shouldBe emptyList()
+        connection.purchases.first().purchases shouldBe emptyList()
     }
 
     @Test fun `a refresh commits exactly one reactive emission`() = runTest2 {
@@ -406,7 +618,7 @@ class BillingConnectionTest : BaseTest() {
         )
         val emissions = mutableListOf<Collection<Purchase>>()
         backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
-            connection.purchases.collect { emissions.add(it) }
+            connection.purchases.collect { emissions.add(it.purchases) }
         }
 
         connection.refreshPurchases()
@@ -475,7 +687,7 @@ class BillingConnectionTest : BaseTest() {
         connection.onPurchasesUpdated(result(BillingResponseCode.OK), listOf(owned))
         connection.onPurchasesUpdated(result(BillingResponseCode.USER_CANCELED), null)
 
-        connection.purchases.first() shouldBe listOf(owned)
+        connection.purchases.first().purchases shouldBe listOf(owned)
         connection.purchaseFailures.first().responseCode shouldBe BillingResponseCode.USER_CANCELED
     }
 
@@ -498,7 +710,7 @@ class BillingConnectionTest : BaseTest() {
         runCurrent()
 
         // Visible as state (the UI must be able to show a payment in progress)...
-        connection.purchases.first().map { it.purchaseToken } shouldBe listOf("pending")
+        connection.purchases.first().purchases.map { it.purchaseToken } shouldBe listOf("pending")
         // ...but the fresh stream feeds the entitlement and grace bookkeeping, so only the
         // refresh's own emission is on it — a pending payment confirms nothing.
         freshUpdates.size shouldBe 1
@@ -519,10 +731,27 @@ class BillingConnectionTest : BaseTest() {
         refresh.purchases.map { it.purchaseToken } shouldBe listOf("pending")
         refresh.confirmed shouldBe emptyList()
         refresh.hasConfirmedProPurchase shouldBe false
-        connection.purchases.first().map { it.purchaseToken } shouldBe listOf("pending")
+        connection.purchases.first().purchases.map { it.purchaseToken } shouldBe listOf("pending")
         val update = connection.freshUpdates.first()
         update.purchases shouldBe emptyList()
         update.isFullSnapshot shouldBe true
+        update.isPartialLookup shouldBe false
+    }
+
+    @Test fun `a refresh with a failed query reports a partial lookup`() = runTest2 {
+        val connection = BillingConnection(
+            client = clientReturning(
+                result(BillingResponseCode.ERROR) to emptyList(),
+                result(BillingResponseCode.OK) to emptyList(),
+            ),
+        )
+
+        runCatching { connection.refreshPurchases() }
+
+        connection.freshUpdates.first().apply {
+            isFullSnapshot shouldBe false
+            isPartialLookup shouldBe true
+        }
     }
 
     @Test fun `a completing payment supersedes its own pending entry`() = runTest2 {
@@ -541,7 +770,7 @@ class BillingConnectionTest : BaseTest() {
         connection.onPurchasesUpdated(result(BillingResponseCode.OK), listOf(pending))
         connection.onPurchasesUpdated(result(BillingResponseCode.OK), listOf(purchased))
 
-        val merged = connection.purchases.first()
+        val merged = connection.purchases.first().purchases
         merged.size shouldBe 1
         merged.single().purchaseState shouldBe PurchaseState.PURCHASED
         // The completion is fresh Play data: it must reach the grace bookkeeping, unlike the
@@ -565,7 +794,7 @@ class BillingConnectionTest : BaseTest() {
 
         // Neither owned nor a payment in progress: it must not reach state, refresh or UI.
         refresh.purchases shouldBe emptyList()
-        connection.purchases.first() shouldBe emptyList()
+        connection.purchases.first().purchases shouldBe emptyList()
     }
 
     @Test fun `a pending-only overlay survivor does not suppress absence bookkeeping`() = runTest2 {
@@ -701,7 +930,7 @@ class BillingConnectionTest : BaseTest() {
         // re-emitting it would keep re-stamping the grace window without a real round-trip.
         updates[1].purchases shouldBe emptyList()
         updates[1].isFullSnapshot shouldBe false
-        connection.purchases.first().map { it.purchaseToken } shouldBe listOf("iap")
+        connection.purchases.first().purchases.map { it.purchaseToken } shouldBe listOf("iap")
     }
 
     @Test fun `an empty complete refresh racing a purchase event is not a full snapshot`() = runTest2 {
@@ -732,30 +961,6 @@ class BillingConnectionTest : BaseTest() {
         updates[0].isFullSnapshot shouldBe false
         updates[1].purchases shouldBe emptyList()
         updates[1].isFullSnapshot shouldBe false
-    }
-
-    @Test fun `a refresh that never commits stops the last answer counting as complete`() = runTest2 {
-        // Play answers the first round, then a later round's callbacks never arrive.
-        var answered = 0
-        val client = mockk<BillingClient>().apply {
-            every { queryPurchasesAsync(any<QueryPurchasesParams>(), any()) } answers {
-                if (answered < 2) {
-                    answered++
-                    secondArg<PurchasesResponseListener>().onQueryPurchasesResponse(
-                        result(BillingResponseCode.OK),
-                        mutableListOf(),
-                    )
-                }
-            }
-        }
-        val connection = BillingConnection(client = client)
-
-        connection.refreshPurchases()
-        connection.answers.first().isComplete shouldBe true
-
-        withTimeoutOrNull(1_000) { connection.refreshPurchases() } shouldBe null
-
-        connection.answers.first().isComplete shouldBe false
     }
 
     @Test fun `a hanging sku query callback cannot defeat the caller's timeout`() = runTest2 {
