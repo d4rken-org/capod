@@ -146,7 +146,7 @@ internal class AapSessionEngine(
                 applyDecisionStateAndPrepareSend(decision)
             } ?: return
             try {
-                sendCommands(ctx.sendFn, ctx.decision.commandsToSend, ctx.previousState)
+                sendCommands(ctx.sendFn, ctx.decision.commandsToSend, ctx.previousState, ctx.ancAttemptToArm)
                 synchronized(lock) {
                     applyTimerActions(ctx.decision.timerActions)
                     handleRejectedCommand(ctx.decision.rejectedCommand)
@@ -358,6 +358,9 @@ internal class AapSessionEngine(
     private fun handleInboundUpdate(update: AapInboundUpdate) {
         when (update) {
             is AapInboundUpdate.StemPress -> {
+                runtimeState = runtimeState.copy(
+                    outbound = outboundController.onExternalAncChange(runtimeState.outbound),
+                )
                 _stemPressEvents.tryEmit(update.event)
                 log(TAG) { "Stem press: ${update.event.pressType} ${update.event.bud}" }
             }
@@ -413,6 +416,13 @@ internal class AapSessionEngine(
 
     private fun handleSettingUpdate(key: KClass<out AapSetting>, value: AapSetting) {
         if (value is AapSetting.AncMode) {
+            runtimeState = runtimeState.copy(
+                outbound = outboundController.onAncReportObserved(
+                    runtimeState = runtimeState.outbound,
+                    mode = value.current,
+                    nowMs = timeSource.elapsedRealtime(),
+                ),
+            )
             val decision = ancController.onAncSetting(
                 podState = _state.value,
                 runtimeState = runtimeState.anc,
@@ -537,7 +547,10 @@ internal class AapSessionEngine(
             return null
         }
 
-        return OutboundSendContext(sendFn, previousState, previousVerification, decision)
+        val ancAttemptToArm = decision.runtimeState.verification
+            ?.takeIf { it.command is AapCommand.SetAncMode && it.sentAtMs == null && it.command in decision.commandsToSend }
+            ?.attemptId
+        return OutboundSendContext(sendFn, previousState, previousVerification, decision, ancAttemptToArm)
     }
 
     private fun restoreVerification(previousVerification: VerificationState?) {
@@ -566,7 +579,7 @@ internal class AapSessionEngine(
         }
         currentScope.launch {
             try {
-                sendCommands(ctx.sendFn, ctx.decision.commandsToSend, ctx.previousState)
+                sendCommands(ctx.sendFn, ctx.decision.commandsToSend, ctx.previousState, ctx.ancAttemptToArm)
                 synchronized(lock) {
                     applyTimerActions(ctx.decision.timerActions)
                     handleRejectedCommand(ctx.decision.rejectedCommand)
@@ -584,10 +597,11 @@ internal class AapSessionEngine(
         sendFn: suspend (AapCommand) -> Unit,
         commands: List<AapCommand>,
         previousState: AapPodState,
+        ancAttemptToArm: Long?,
     ) {
         commands.forEach { command ->
             try {
-                wrappedSend(sendFn, command)
+                wrappedSend(sendFn, command, ancAttemptToArm)
             } catch (e: Exception) {
                 if (command is AapCommand.SetDeviceName && previousState.deviceInfo != null) {
                     synchronized(lock) { _state.value = _state.value.copy(deviceInfo = previousState.deviceInfo) }
@@ -601,11 +615,21 @@ internal class AapSessionEngine(
         }
     }
 
-    private suspend fun wrappedSend(sendFn: suspend (AapCommand) -> Unit, command: AapCommand) {
+    private suspend fun wrappedSend(
+        sendFn: suspend (AapCommand) -> Unit,
+        command: AapCommand,
+        ancAttemptToArm: Long?,
+    ) {
         sendFn(command)
         val now = timeSource.currentTimeMillis()
         synchronized(lock) {
+            val outbound = if (command is AapCommand.SetAncMode && ancAttemptToArm != null) {
+                outboundController.onAncWriteSent(runtimeState.outbound, ancAttemptToArm, timeSource.elapsedRealtime())
+            } else {
+                runtimeState.outbound
+            }
             runtimeState = runtimeState.copy(
+                outbound = outbound,
                 lastSentCommand = command,
                 lastSentAtMs = now,
                 lastAncSentAtMs = if (command is AapCommand.SetAncMode) now else runtimeState.lastAncSentAtMs,
@@ -842,6 +866,7 @@ private data class OutboundSendContext(
     val previousState: AapPodState,
     val previousVerification: VerificationState?,
     val decision: OutboundDecision,
+    val ancAttemptToArm: Long?,
 )
 
 private data class SendDebugInfo(
