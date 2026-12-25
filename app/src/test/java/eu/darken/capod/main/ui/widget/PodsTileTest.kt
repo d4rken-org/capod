@@ -4,6 +4,7 @@ import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting.AncMode.Value.ADA
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting.AncMode.Value.OFF
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting.AncMode.Value.ON
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting.AncMode.Value.TRANSPARENCY
+import eu.darken.capod.pods.core.apple.ble.devices.DualApplePods.LidState
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import testhelpers.BaseTest
@@ -23,6 +24,18 @@ class PodsTileTest : BaseTest() {
     @Test fun `no other mode means nothing to switch to`() {
         PodsTileStateMapper.nextMode(ON, emptyList()) shouldBe null
         PodsTileStateMapper.nextMode(ON, listOf(ON)) shouldBe null
+    }
+
+    @Test fun `case shows when opened, or closed with both pods inside`() {
+        PodsTileCase.from(LidState.OPEN, bothInCase = false, anyInEar = false) shouldBe PodsTileCase.OPEN
+        PodsTileCase.from(LidState.CLOSED, bothInCase = true, anyInEar = false) shouldBe PodsTileCase.CLOSED
+        PodsTileCase.from(LidState.CLOSED, bothInCase = false, anyInEar = false) shouldBe null
+        PodsTileCase.from(LidState.NOT_IN_CASE, bothInCase = false, anyInEar = false) shouldBe null
+        PodsTileCase.from(null, bothInCase = false, anyInEar = false) shouldBe null
+    }
+
+    @Test fun `case stays hidden while a pod is worn`() {
+        PodsTileCase.from(LidState.OPEN, bothInCase = false, anyInEar = true) shouldBe null
     }
 
     @Test fun `battery text`() {

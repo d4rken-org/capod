@@ -34,6 +34,17 @@ internal sealed class PodsTileRenderState {
         val noise: Noise?,
     ) : PodsTileRenderState()
 
+    /** Pods are in the case and it was just opened or closed. */
+    data class Case(
+        override val bgColor: Int,
+        override val fgColor: Int,
+        val label: String,
+        val pose: PodsTileCase,
+        val battery: String,
+        val leftInside: Boolean,
+        val rightInside: Boolean,
+    ) : PodsTileRenderState()
+
     data class Message(
         override val bgColor: Int,
         override val fgColor: Int,
@@ -75,6 +86,16 @@ internal object PodsTileStateMapper {
             fgColor = fgColor(theme),
             podsIcon = device.iconRes,
             label = profileLabel ?: device.getLabel(context),
+        )
+        device.podsTileCase != null -> PodsTileRenderState.Case(
+            bgColor = bgColor(theme),
+            fgColor = fgColor(theme),
+            label = profileLabel ?: device.getLabel(context),
+            pose = device.podsTileCase!!,
+            battery = formatPercent(device.batteryCase),
+            // A pod only charges inside the case.
+            leftInside = device.isLeftPodCharging == true,
+            rightInside = device.isRightPodCharging == true,
         )
         else -> PodsTileRenderState.Live(
             bgColor = bgColor(theme),
