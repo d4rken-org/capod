@@ -110,6 +110,10 @@ class PodsTileGlanceWidget : GlanceAppWidget() {
                     isPro = inputs.isPro,
                     hasConfiguredProfile = config.profileId != null,
                     profileLabel = inputs.profileLabel,
+                    caseAnimation = CASE_TRACKER.update(
+                        appWidgetId = appWidgetId,
+                        case = inputs.device?.takeIf { it.isLive }?.podsTileCase,
+                    ),
                 )
             } else {
                 PodsTileStateMapper.message(context, WidgetTheme.DEFAULT, R.string.widget_error_loading_label)
@@ -126,5 +130,8 @@ class PodsTileGlanceWidget : GlanceAppWidget() {
 
     companion object {
         val TAG = logTag("Widget", "PodsTile", "Glance")
+
+        // Outlives the short Glance sessions, but not the process.
+        private val CASE_TRACKER = PodsTileCaseTracker()
     }
 }

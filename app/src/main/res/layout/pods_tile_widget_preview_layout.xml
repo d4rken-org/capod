@@ -9,7 +9,7 @@
         android:layout_width="96dp"
         android:layout_height="96dp"
         android:layout_gravity="center"
-        android:src="@drawable/device_airpods_gen4anc_both"
+        android:src="@drawable/pods_tile_buds"
         tools:ignore="ContentDescription" />
 
 </FrameLayout>

@@ -39,10 +39,8 @@ internal sealed class PodsTileRenderState {
         override val bgColor: Int,
         override val fgColor: Int,
         val label: String,
-        val pose: PodsTileCase,
+        val animation: PodsTileCaseAnimation,
         val battery: String,
-        val leftInside: Boolean,
-        val rightInside: Boolean,
     ) : PodsTileRenderState()
 
     data class Message(
@@ -77,6 +75,7 @@ internal object PodsTileStateMapper {
         isPro: Boolean,
         hasConfiguredProfile: Boolean,
         profileLabel: String?,
+        caseAnimation: PodsTileCaseAnimation?,
     ): PodsTileRenderState = when {
         !isPro -> message(context, theme, R.string.upgrade_capod_label)
         !hasConfiguredProfile -> message(context, theme, R.string.overview_nomaindevice_label)
@@ -84,23 +83,20 @@ internal object PodsTileStateMapper {
         !device.isLive -> PodsTileRenderState.Away(
             bgColor = bgColor(theme),
             fgColor = fgColor(theme),
-            podsIcon = device.iconRes,
+            podsIcon = podsIcon(device),
             label = profileLabel ?: device.getLabel(context),
         )
-        device.podsTileCase != null -> PodsTileRenderState.Case(
+        caseAnimation != null -> PodsTileRenderState.Case(
             bgColor = bgColor(theme),
             fgColor = fgColor(theme),
             label = profileLabel ?: device.getLabel(context),
-            pose = device.podsTileCase!!,
+            animation = caseAnimation,
             battery = formatPercent(device.batteryCase),
-            // A pod only charges inside the case.
-            leftInside = device.isLeftPodCharging == true,
-            rightInside = device.isRightPodCharging == true,
         )
         else -> PodsTileRenderState.Live(
             bgColor = bgColor(theme),
             fgColor = fgColor(theme),
-            podsIcon = device.iconRes,
+            podsIcon = podsIcon(device),
             label = profileLabel ?: device.getLabel(context),
             batteries = if (device.hasDualPods) {
                 listOf(device.batteryLeft, device.batteryCase, device.batteryRight)
@@ -110,6 +106,10 @@ internal object PodsTileStateMapper {
             noise = if (device.hasAncControl) noise(context, device) else null,
         )
     }
+
+    @DrawableRes
+    private fun podsIcon(device: PodDevice): Int =
+        if (device.hasPodsTileArtwork) R.drawable.pods_tile_buds else device.iconRes
 
     private fun noise(context: Context, device: PodDevice): PodsTileRenderState.Noise {
         val current = device.pendingAncMode ?: device.ancMode?.current

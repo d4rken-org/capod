@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.view.View
 import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -41,7 +40,6 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
-import eu.darken.capod.R
 import eu.darken.capod.main.ui.MainActivity
 
 private const val PAGE_BATTERY = 1L
@@ -118,26 +116,16 @@ private fun CasePage(
     val density = context.resources.displayMetrics.density
     val pitch = 2.dp
     val columns = DotMatrixText.columns(state.battery).coerceAtLeast(1)
-    val layoutRes = when (state.pose) {
-        PodsTileCase.OPEN -> R.layout.pods_tile_case_open
-        PodsTileCase.CLOSED -> R.layout.pods_tile_case_closed
-    }
-    val artwork = RemoteViews(context.packageName, layoutRes).apply {
-        if (state.pose == PodsTileCase.OPEN) {
-            setViewVisibility(R.id.pods_tile_bud_left, if (state.leftInside) View.VISIBLE else View.INVISIBLE)
-            setViewVisibility(R.id.pods_tile_bud_right, if (state.rightInside) View.VISIBLE else View.INVISIBLE)
-        }
-    }
+    val artwork = RemoteViews(context.packageName, state.animation.layoutRes)
 
     Column(
         modifier = openApp.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(modifier = GlanceModifier.size(min(size.width, size.height) * 0.6f)) {
+        Box(modifier = GlanceModifier.size(min(size.width, size.height) * 0.7f)) {
             AndroidRemoteViews(remoteViews = artwork)
         }
-        Spacer(modifier = GlanceModifier.height(4.dp))
         Image(
             provider = ImageProvider(DotMatrixText.render(state.battery, pitch.value * density, state.fgColor)),
             contentDescription = "${state.label}: ${state.battery}",

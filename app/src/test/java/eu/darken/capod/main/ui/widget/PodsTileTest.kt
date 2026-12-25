@@ -26,16 +26,37 @@ class PodsTileTest : BaseTest() {
         PodsTileStateMapper.nextMode(ON, listOf(ON)) shouldBe null
     }
 
-    @Test fun `case shows when opened, or closed with both pods inside`() {
-        PodsTileCase.from(LidState.OPEN, bothInCase = false, anyInEar = false) shouldBe PodsTileCase.OPEN
-        PodsTileCase.from(LidState.CLOSED, bothInCase = true, anyInEar = false) shouldBe PodsTileCase.CLOSED
-        PodsTileCase.from(LidState.CLOSED, bothInCase = false, anyInEar = false) shouldBe null
-        PodsTileCase.from(LidState.NOT_IN_CASE, bothInCase = false, anyInEar = false) shouldBe null
-        PodsTileCase.from(null, bothInCase = false, anyInEar = false) shouldBe null
+    private fun case(
+        lid: LidState?,
+        both: Boolean = false,
+        left: Boolean = false,
+        right: Boolean = false,
+        inEar: Boolean = false,
+    ) = PodsTileCase.from(lid, bothInCase = both, leftCharging = left, rightCharging = right, anyInEar = inEar)
+
+    @Test fun `open case shows the pods that are inside`() {
+        case(LidState.OPEN, left = true) shouldBe PodsTileCase.OPEN_LEFT
+        case(LidState.OPEN, right = true) shouldBe PodsTileCase.OPEN_RIGHT
+        case(LidState.OPEN, both = true, left = true) shouldBe PodsTileCase.OPEN_BOTH
     }
 
-    @Test fun `case stays hidden while a pod is worn`() {
-        PodsTileCase.from(LidState.OPEN, bothInCase = false, anyInEar = true) shouldBe null
+    @Test fun `case is hidden when a pod is worn or it is closed without both pods`() {
+        case(LidState.OPEN, left = true, inEar = true) shouldBe null
+        case(LidState.CLOSED, left = true) shouldBe null
+        case(LidState.CLOSED, both = true) shouldBe PodsTileCase.CLOSED
+        case(LidState.NOT_IN_CASE) shouldBe null
+        case(null) shouldBe null
+    }
+
+    @Test fun `adding a pod drops it in, updates keep the animation`() {
+        val tracker = PodsTileCaseTracker()
+        tracker.update(1, PodsTileCase.OPEN_LEFT) shouldBe PodsTileCaseAnimation.LID_OPENS_LEFT
+        tracker.update(1, PodsTileCase.OPEN_BOTH) shouldBe PodsTileCaseAnimation.RIGHT_DROPS_IN
+        tracker.update(1, PodsTileCase.OPEN_BOTH) shouldBe PodsTileCaseAnimation.RIGHT_DROPS_IN
+        tracker.update(1, PodsTileCase.CLOSED) shouldBe PodsTileCaseAnimation.LID_CLOSES
+        tracker.update(1, PodsTileCase.OPEN_BOTH) shouldBe PodsTileCaseAnimation.LID_OPENS_BOTH
+        tracker.update(1, null) shouldBe null
+        tracker.update(2, PodsTileCase.OPEN_BOTH) shouldBe PodsTileCaseAnimation.LID_OPENS_BOTH
     }
 
     @Test fun `battery text`() {

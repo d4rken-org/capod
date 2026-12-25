@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animation-list xmlns:android="http://schemas.android.com/apk/res/android"
+    android:oneshot="true">
+    <item
+        android:drawable="@drawable/pods_tile_open_left_00"
+        android:duration="40" />
+    <item
+        android:drawable="@drawable/pods_tile_open_left_01"
+        android:duration="40" />
+    <item
+        android:drawable="@drawable/pods_tile_open_left_02"
+        android:duration="40" />
+    <item
+        android:drawable="@drawable/pods_tile_open_left_03"
+        android:duration="40" />
+    <item
+        android:drawable="@drawable/pods_tile_open_left_04"
+        android:duration="40" />
+    <item
+        android:drawable="@drawable/pods_tile_open_left_05"
+        android:duration="40" />
+    <item
+        android:drawable="@drawable/pods_tile_open_left_06"
+        android:duration="40" />
+    <item
+        android:drawable="@drawable/pods_tile_open_left_07"
+        android:duration="40" />
+    <item
+        android:drawable="@drawable/pods_tile_open_left_08"
+        android:duration="40" />
+    <item
+        android:drawable="@drawable/pods_tile_open_left_09"
+        android:duration="40" />
+    <item
+        android:drawable="@drawable/pods_tile_open_left_10"
+        android:duration="40" />
+    <item
+        android:drawable="@drawable/pods_tile_open_left_11"
+        android:duration="40" />
+    <item
+        android:drawable="@drawable/pods_tile_open_left_12"
+        android:duration="40" />
+    <item
+        android:drawable="@drawable/pods_tile_open_left_13"
+        android:duration="40" />
+</animation-list>
