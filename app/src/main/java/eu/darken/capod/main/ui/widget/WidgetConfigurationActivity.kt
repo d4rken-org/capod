@@ -58,7 +58,7 @@ class WidgetConfigurationActivity : Activity2() {
             when (vm.decideConfirm()) {
                 WidgetConfigurationViewModel.ConfirmOutcome.Confirmed -> {
                     log(TAG) { "Upgrade completed, auto-confirming widget selection" }
-                    confirmSelection(vm.state.first().isAncWidget)
+                    confirmSelection(vm.state.first())
                 }
 
                 WidgetConfigurationViewModel.ConfirmOutcome.UpgradeRequired,
@@ -121,7 +121,7 @@ class WidgetConfigurationActivity : Activity2() {
                             lifecycleScope.launch {
                                 when (vm.decideConfirm()) {
                                     WidgetConfigurationViewModel.ConfirmOutcome.Confirmed -> {
-                                        confirmSelection(currentState.isAncWidget)
+                                        confirmSelection(currentState)
                                     }
 
                                     WidgetConfigurationViewModel.ConfirmOutcome.UpgradeRequired -> {
@@ -160,7 +160,7 @@ class WidgetConfigurationActivity : Activity2() {
         }
     }
 
-    private fun confirmSelection(isAncWidget: Boolean) {
+    private fun confirmSelection(state: WidgetConfigurationViewModel.State) {
         vm.confirmSelection()
 
         val resultValue = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
@@ -169,10 +169,10 @@ class WidgetConfigurationActivity : Activity2() {
         lifecycleScope.launch {
             val manager = GlanceAppWidgetManager(appContext)
             val glanceId = manager.getGlanceIdBy(widgetId)
-            if (isAncWidget) {
-                AncGlanceWidget().update(appContext, glanceId)
-            } else {
-                BatteryGlanceWidget().update(appContext, glanceId)
+            when {
+                state.isPodsTile -> PodsTileGlanceWidget().update(appContext, glanceId)
+                state.isAncWidget -> AncGlanceWidget().update(appContext, glanceId)
+                else -> BatteryGlanceWidget().update(appContext, glanceId)
             }
             finish()
         }

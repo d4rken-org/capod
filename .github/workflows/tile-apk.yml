@@ -1,0 +1,41 @@
+name: Build tile APK
+
+on:
+  push:
+    branches: [ pods-tile-widget ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd #v6.0.2
+        with:
+          persist-credentials: false
+
+      - uses: d4rken-org/.github/actions/android-setup@76913f2f622f7c0f2e6fc020ee9aaf455753b29b
+        with:
+          java-version: '17'
+
+      # Same key for every build, so a new APK installs over the old one.
+      - name: Use the fork's debug key
+        run: mkdir -p ~/.android && cp .keystore/debug.keystore ~/.android/debug.keystore
+
+      - name: Test the tile logic
+        run: ./gradlew testFossDebugUnitTest --tests '*PodsTile*'
+
+      - name: Build
+        run: ./gradlew app:assembleFossDebug
+
+      - name: Publish the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cp "$(find app/build/outputs/apk/foss/debug -name '*.apk' | head -1)" capod-tile.apk
+          gh release create "tile-${GITHUB_RUN_NUMBER}" capod-tile.apk \
+            --repo "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" --prerelease \
+            --title "AirPods tile build ${GITHUB_RUN_NUMBER}" --notes "Personal CAPod build with the AirPods tile widget."

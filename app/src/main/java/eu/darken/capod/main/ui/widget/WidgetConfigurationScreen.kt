@@ -204,12 +204,14 @@ fun WidgetConfigurationScreen(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    // Live preview
-                    WidgetConfigPreview(
-                        theme = state.theme,
-                        deviceLabel = state.profiles.firstOrNull { it.id == state.selectedProfile }?.label,
-                        isAncWidget = state.isAncWidget,
-                    )
+                    // Live preview, which only exists for the battery and noise control widgets
+                    if (!state.isPodsTile) {
+                        WidgetConfigPreview(
+                            theme = state.theme,
+                            deviceLabel = state.profiles.firstOrNull { it.id == state.selectedProfile }?.label,
+                            isAncWidget = state.isAncWidget,
+                        )
+                    }
 
                     Text(
                         text = stringResource(R.string.widget_config_preview_resize_hint),

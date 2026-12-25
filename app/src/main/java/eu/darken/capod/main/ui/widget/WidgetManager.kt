@@ -49,6 +49,13 @@ class WidgetManager @Inject constructor(
             receiverClass = AncWidgetProvider::class.java,
             manager = manager,
         )
+        refreshWidget(
+            name = "podstile",
+            widget = PodsTileGlanceWidget(),
+            providerClass = PodsTileGlanceWidget::class.java,
+            receiverClass = PodsTileWidgetProvider::class.java,
+            manager = manager,
+        )
     }
 
     private suspend fun <T : GlanceAppWidget> refreshWidget(

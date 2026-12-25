@@ -44,6 +44,12 @@ class WidgetConfigurationViewModel @Inject constructor(
         info.provider == ancProvider
     }
 
+    private val isPodsTile: Boolean = run {
+        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return@run false
+        val info = appWidgetManager.getAppWidgetInfo(widgetId) ?: return@run false
+        info.provider == ComponentName(context, PodsTileWidgetProvider::class.java)
+    }
+
     init {
         log(TAG) { "ViewModel init(widgetId=$widgetId, isAncWidget=$isAncWidget)" }
 
@@ -87,6 +93,7 @@ class WidgetConfigurationViewModel @Inject constructor(
             activePreset = activePreset,
             isCustomMode = activePreset == null,
             isAncWidget = isAncWidget,
+            isPodsTile = isPodsTile,
         )
     }.asLiveState()
 
@@ -98,6 +105,7 @@ class WidgetConfigurationViewModel @Inject constructor(
         val activePreset: WidgetTheme.Preset? = WidgetTheme.Preset.MATERIAL_YOU,
         val isCustomMode: Boolean = false,
         val isAncWidget: Boolean = false,
+        val isPodsTile: Boolean = false,
     ) {
         val canConfirm: Boolean = selectedProfile != null && profiles.any { it.id == selectedProfile }
     }
