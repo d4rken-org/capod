@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">मीडिया पॉज़ करें</string>
     <string name="settings_conversation_volume_reduction_label">वॉल्यूम कमी</string>
     <string name="signal_badge_ble_cd">BLE स्कैन सक्रिय</string>
-    <string name="signal_badge_key_irk_cd">पहचान सत्यापित</string>
     <string name="signal_badge_key_encrypted_cd">एन्क्रिप्टेड कनेक्शन</string>
     <string name="signal_badge_aap_cd">डायरेक्ट कनेक्शन सक्रिय</string>
     <string name="signal_indicator_bars_cd">सिग्नल शक्ति: 4 में से %1$d बार</string>

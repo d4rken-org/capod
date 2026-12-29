@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">Simamisha midia</string>
     <string name="settings_conversation_volume_reduction_label">Upunguzaji wa sauti</string>
     <string name="signal_badge_ble_cd">Utafutaji wa BLE umewashwa</string>
-    <string name="signal_badge_key_irk_cd">Utambulisho umethibitishwa</string>
     <string name="signal_badge_key_encrypted_cd">Muunganisho uliosimbwa</string>
     <string name="signal_badge_aap_cd">Muunganisho wa moja kwa moja unaofanya kazi</string>
     <string name="signal_indicator_bars_cd">Nguvu ya ishara: %1$d kati ya baa 4</string>

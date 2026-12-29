@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">Mediani toʼxtatish</string>
     <string name="settings_conversation_volume_reduction_label">Ovoz pasaytirish</string>
     <string name="signal_badge_ble_cd">BLE skanerlash faol</string>
-    <string name="signal_badge_key_irk_cd">Shaxs tasdiqlangan</string>
     <string name="signal_badge_key_encrypted_cd">Shifrlangan ulanish</string>
     <string name="signal_badge_aap_cd">To\'g\'ridan-to\'g\'ri ulanish faol</string>
     <string name="signal_indicator_bars_cd">Signal kuchi: 4 ta chiziqdan %1$d tasi</string>

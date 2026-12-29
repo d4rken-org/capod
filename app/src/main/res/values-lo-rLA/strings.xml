@@ -260,7 +260,6 @@
     <string name="settings_conversation_action_pause_label">ຢຸດສື່ກາງ</string>
     <string name="settings_conversation_volume_reduction_label">ການຫຼຸດລະດັບສຽງ</string>
     <string name="signal_badge_ble_cd">ການສະແກນ BLE ໃຊ້ງານຢູ່</string>
-    <string name="signal_badge_key_irk_cd">ຢືນຢັນຕົວຕົນແລ້ວ</string>
     <string name="signal_badge_key_encrypted_cd">ການເຊື່ອມຕໍ່ທີ່ເຂົ້າລະຫັດ</string>
     <string name="signal_badge_aap_cd">ການເຊື່ອມຕໍ່ໂດຍກົງທີ່ເຄື່ອນໄຫວ</string>
     <string name="signal_indicator_bars_cd">ຄວາມແຮງສັນຍານ: %1$d ຈາກ 4 ຂີດ</string>

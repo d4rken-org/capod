@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">Medianı dayandır</string>
     <string name="settings_conversation_volume_reduction_label">Səs azaldılması</string>
     <string name="signal_badge_ble_cd">BLE skanı aktiv</string>
-    <string name="signal_badge_key_irk_cd">Kimlik təsdiqləndi</string>
     <string name="signal_badge_key_encrypted_cd">Şifrəli bağlantı</string>
     <string name="signal_badge_aap_cd">Birbaşa bağlantı aktivdir</string>
     <string name="signal_indicator_bars_cd">Siqnal gücü: 4 çubuqdan %1$d</string>

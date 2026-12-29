@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">Peata meedia</string>
     <string name="settings_conversation_volume_reduction_label">Helitugevuse vähendamine</string>
     <string name="signal_badge_ble_cd">BLE skannimine aktiivne</string>
-    <string name="signal_badge_key_irk_cd">Identiteet kinnitatud</string>
     <string name="signal_badge_key_encrypted_cd">Krüpteeritud ühendus</string>
     <string name="signal_badge_aap_cd">Otseühendus aktiivne</string>
     <string name="signal_indicator_bars_cd">Signaali tugevus: %1$d 4 ribast</string>

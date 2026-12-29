@@ -260,7 +260,6 @@
     <string name="settings_conversation_action_pause_label">Tạm dừng phương tiện</string>
     <string name="settings_conversation_volume_reduction_label">Mức giảm âm lượng</string>
     <string name="signal_badge_ble_cd">Quét BLE đang hoạt động</string>
-    <string name="signal_badge_key_irk_cd">Danh tính đã được xác minh</string>
     <string name="signal_badge_key_encrypted_cd">Kết nối được mã hóa</string>
     <string name="signal_badge_aap_cd">Kết nối trực tiếp đang hoạt động</string>
     <string name="signal_indicator_bars_cd">Cường độ tín hiệu: %1$d / 4 vạch</string>

@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">മീഡിയ പോസ് ചെയ്യുക</string>
     <string name="settings_conversation_volume_reduction_label">വോളിയം കുറയ്ക്കൽ</string>
     <string name="signal_badge_ble_cd">BLE സ്കാൻ സജീവം</string>
-    <string name="signal_badge_key_irk_cd">ഐഡന്റിറ്റി സ്ഥിരീകരിച്ചു</string>
     <string name="signal_badge_key_encrypted_cd">എൻക്രിപ്റ്റഡ് കണക്ഷൻ</string>
     <string name="signal_badge_aap_cd">നേരിട്ടുള്ള കണക്ഷൻ സജീവമാണ്</string>
     <string name="signal_indicator_bars_cd">സിഗ്നൽ ശക്തി: 4-ൽ %1$d ബാർ</string>

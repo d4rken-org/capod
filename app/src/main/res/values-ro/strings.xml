@@ -268,7 +268,6 @@
     <string name="settings_conversation_action_pause_label">Puneți pe pauză media</string>
     <string name="settings_conversation_volume_reduction_label">Reducere volum</string>
     <string name="signal_badge_ble_cd">Scanare BLE activă</string>
-    <string name="signal_badge_key_irk_cd">Identitate verificată</string>
     <string name="signal_badge_key_encrypted_cd">Conexiune criptată</string>
     <string name="signal_badge_aap_cd">Conexiune directă activă</string>
     <string name="signal_indicator_bars_cd">Putere semnal: %1$d din 4 bare</string>

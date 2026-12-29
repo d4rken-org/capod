@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">মিডিয়া পজ করুন</string>
     <string name="settings_conversation_volume_reduction_label">ভলিউম হ্রাস</string>
     <string name="signal_badge_ble_cd">BLE স্ক্যান সক্রিয়</string>
-    <string name="signal_badge_key_irk_cd">পরিচয় যাচাই করা হয়েছে</string>
     <string name="signal_badge_key_encrypted_cd">এনক্রিপ্টেড সংযোগ</string>
     <string name="signal_badge_aap_cd">সরাসরি সংযোগ সক্রিয়</string>
     <string name="signal_indicator_bars_cd">সিগন্যাল শক্তি: ৪ বারের মধ্যে %1$d</string>

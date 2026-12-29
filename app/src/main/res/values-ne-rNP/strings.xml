@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">मिडिया रोक्नुहोस्</string>
     <string name="settings_conversation_volume_reduction_label">भोल्युम कटौती</string>
     <string name="signal_badge_ble_cd">BLE स्क्यान सक्रिय</string>
-    <string name="signal_badge_key_irk_cd">पहिचान प्रमाणित</string>
     <string name="signal_badge_key_encrypted_cd">एन्क्रिप्टेड जडान</string>
     <string name="signal_badge_aap_cd">प्रत्यक्ष जडान सक्रिय</string>
     <string name="signal_indicator_bars_cd">सिग्नल शक्ति: ४ मध्ये %1$d बार</string>

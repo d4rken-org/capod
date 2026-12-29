@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">Keskeytä media</string>
     <string name="settings_conversation_volume_reduction_label">Äänenvoimakkuuden vähennys</string>
     <string name="signal_badge_ble_cd">BLE-skannaus aktiivinen</string>
-    <string name="signal_badge_key_irk_cd">Henkilöllisyys vahvistettu</string>
     <string name="signal_badge_key_encrypted_cd">Salattu yhteys</string>
     <string name="signal_badge_aap_cd">Suora yhteys aktiivinen</string>
     <string name="signal_indicator_bars_cd">Signaalin voimakkuus: %1$d / 4 palkkia</string>

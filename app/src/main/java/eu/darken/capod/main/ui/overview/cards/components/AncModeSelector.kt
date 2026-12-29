@@ -126,8 +126,6 @@ fun AncModeSelector(
             .fillMaxWidth()
             .then(if (enabled) Modifier else Modifier.alpha(0.5f)),
         shape = TrackShape,
-        // Same tonal step as the battery panel above it, so the two read as siblings and the thumb
-        // is the only thing in the card competing with the gauges for attention.
         tonalElevation = 4.dp,
     ) {
         BoxWithConstraints(

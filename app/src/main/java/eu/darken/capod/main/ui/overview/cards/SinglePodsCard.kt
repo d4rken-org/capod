@@ -27,10 +27,10 @@ import androidx.compose.material.icons.twotone.Tune
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedIconButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,13 +44,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.darken.capod.R
-import eu.darken.capod.monitor.core.visibleAncModes
-import eu.darken.capod.main.ui.overview.cards.components.AncModeSelector
 import eu.darken.capod.main.ui.overview.cards.components.CompanionLinkBanner
 import eu.darken.capod.main.ui.overview.cards.components.CompactBatterySummary
 import eu.darken.capod.main.ui.overview.cards.components.DebugSection
-import eu.darken.capod.main.ui.overview.cards.components.DeviceConnectionBadge
-import eu.darken.capod.main.ui.overview.cards.components.EqualizerRow
+import eu.darken.capod.main.ui.overview.cards.components.DeviceControlsSection
+import eu.darken.capod.main.ui.overview.cards.components.DeviceStatusFooter
 import eu.darken.capod.main.ui.overview.cards.components.MissingPairedDeviceBanner
 import eu.darken.capod.main.ui.overview.cards.components.SignalIndicator
 import eu.darken.capod.main.ui.overview.cards.components.StatusChip
@@ -65,7 +63,6 @@ import eu.darken.capod.monitor.core.PodDevice
 import eu.darken.capod.monitor.core.battery.BatteryEstimate
 import eu.darken.capod.monitor.core.battery.BatteryTier
 import eu.darken.capod.monitor.core.battery.batteryTier
-import eu.darken.capod.monitor.core.cachedBatteryFormatted
 import eu.darken.capod.pods.core.apple.aap.AapPodState
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
 import eu.darken.capod.pods.core.apple.ble.batteryProgress
@@ -146,27 +143,17 @@ fun SinglePodsCard(
                             modifier = Modifier.padding(start = 6.dp),
                         )
                     }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = device.getLabel(context),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false),
-                        )
-                        DeviceConnectionBadge(
-                            state = device.connectionState,
-                            modifier = Modifier.padding(start = 6.dp),
-                        )
-                    }
+                    Text(
+                        text = device.getLabel(context),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
 
                 if (device.profileId != null && onDeviceSettings != null) {
-                    OutlinedIconButton(onClick = onDeviceSettings) {
+                    IconButton(onClick = onDeviceSettings) {
                         Icon(
                             imageVector = Icons.TwoTone.Tune,
                             contentDescription = stringResource(R.string.device_settings_open_cd),
@@ -237,142 +224,115 @@ private fun ColumnScope.SinglePodsCardExpanded(
     Spacer(modifier = Modifier.height(12.dp))
 
     // Central gauge
-    Surface(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (!device.isLive) Modifier.alpha(0.7f) else Modifier),
-        shape = RoundedCornerShape(12.dp),
-        tonalElevation = 4.dp,
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Column(
+        Box(
+            contentAlignment = Alignment.Center,
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+                .size(88.dp)
+                .batteryTierState(tier),
         ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(88.dp)
-                    .batteryTierState(tier),
-            ) {
-                // Track ring
+            // Track ring
+            CircularProgressIndicator(
+                progress = { 1f },
+                modifier = Modifier.size(88.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                strokeWidth = 8.dp,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                strokeCap = StrokeCap.Round,
+            )
+
+            // Progress ring
+            if (isKnown) {
                 CircularProgressIndicator(
-                    progress = { 1f },
+                    progress = { animatedProgress },
                     modifier = Modifier.size(88.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    color = ringColor,
                     strokeWidth = 8.dp,
                     trackColor = MaterialTheme.colorScheme.surfaceVariant,
                     strokeCap = StrokeCap.Round,
                 )
-
-                // Progress ring
-                if (isKnown) {
-                    CircularProgressIndicator(
-                        progress = { animatedProgress },
-                        modifier = Modifier.size(88.dp),
-                        color = ringColor,
-                        strokeWidth = 8.dp,
-                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                        strokeCap = StrokeCap.Round,
-                    )
-                }
-
-                // Battery percentage + time remaining, stacked inside the ring
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = formatBatteryPercent(context, percent),
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = tier.textColorOrNull() ?: if (isKnown) {
-                            MaterialTheme.colorScheme.onSurface
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                    )
-                    val headsetEstimate = batteryEstimate?.headset
-                    if (headsetEstimate != null) {
-                        Text(
-                            text = formatBatteryDurationShort(context, headsetEstimate.minutesRemaining),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            softWrap = false,
-                        )
-                    }
-                }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Status chips
-            FlowRow(
-                modifier = Modifier.animateContentSize(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                when (val headsetState = device.headsetChargingState
-                    ?: device.isHeadsetBeingCharged?.let { if (it) AapPodState.ChargingState.CHARGING else null }) {
-                    AapPodState.ChargingState.CHARGING_OPTIMIZED -> StatusChip(
-                        icon = Icons.TwoTone.BatteryChargingFull,
-                        label = stringResource(R.string.pods_charging_optimized_label),
-                    )
-                    AapPodState.ChargingState.CHARGING -> {
-                        // Time-until-charged lives in the charging chip; the in-ring estimate
-                        // always means runtime, so the two can't be confused.
-                        val untilCharged = batteryEstimate?.headset?.minutesUntilCharged
-                            ?.let { formatBatteryDurationShort(context, it) }
-                        StatusChip(
-                            icon = Icons.TwoTone.BatteryChargingFull,
-                            label = untilCharged
-                                ?.let { "${stringResource(R.string.pods_charging_label)} · $it" }
-                                ?: stringResource(R.string.pods_charging_label),
-                        )
-                    }
-                    else -> Unit
-                }
-                if (device.isBeingWorn == true) {
-                    StatusChip(
-                        icon = Icons.TwoTone.Hearing,
-                        label = stringResource(R.string.pods_inear_label),
+            // Battery percentage + time remaining, stacked inside the ring
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = formatBatteryPercent(context, percent),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = tier.textColorOrNull() ?: if (isKnown) {
+                        MaterialTheme.colorScheme.onSurface
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
+                val headsetEstimate = batteryEstimate?.headset
+                if (headsetEstimate != null) {
+                    Text(
+                        text = formatBatteryDurationShort(context, headsetEstimate.minutesRemaining),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false,
                     )
                 }
             }
         }
-    }
 
-    // Cached battery indicator
-    if (device.isBatteryCached && !device.isLive) {
         Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.battery_cached_label, device.cachedBatteryFormatted(now)),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.align(Alignment.End),
-        )
+
+        // Status chips
+        FlowRow(
+            modifier = Modifier.animateContentSize(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            when (val headsetState = device.headsetChargingState
+                ?: device.isHeadsetBeingCharged?.let { if (it) AapPodState.ChargingState.CHARGING else null }) {
+                AapPodState.ChargingState.CHARGING_OPTIMIZED -> StatusChip(
+                    icon = Icons.TwoTone.BatteryChargingFull,
+                    label = stringResource(R.string.pods_charging_optimized_label),
+                )
+                AapPodState.ChargingState.CHARGING -> {
+                    // Time-until-charged lives in the charging chip; the in-ring estimate
+                    // always means runtime, so the two can't be confused.
+                    val untilCharged = batteryEstimate?.headset?.minutesUntilCharged
+                        ?.let { formatBatteryDurationShort(context, it) }
+                    StatusChip(
+                        icon = Icons.TwoTone.BatteryChargingFull,
+                        label = untilCharged
+                            ?.let { "${stringResource(R.string.pods_charging_label)} · $it" }
+                            ?: stringResource(R.string.pods_charging_label),
+                    )
+                }
+                else -> Unit
+            }
+            if (device.isBeingWorn == true) {
+                StatusChip(
+                    icon = Icons.TwoTone.Hearing,
+                    label = stringResource(R.string.pods_inear_label),
+                )
+            }
+        }
     }
 
-    // ANC mode selector
-    val ancMode = device.ancMode
-    if (device.isAapConnected && device.hasAncControl && ancMode != null) {
-        Spacer(modifier = Modifier.height(12.dp))
-        AncModeSelector(
-            currentMode = ancMode.current,
-            supportedModes = device.visibleAncModes,
-            onModeSelected = { onAncModeChange?.invoke(it) },
-            pendingMode = device.pendingAncMode,
-        )
-    }
-
-    val customEq = device.customEq
-    if (device.isAapConnected && customEq != null && (customEq.enabled || showEqualizerWhileOff)) {
-        Spacer(modifier = Modifier.height(8.dp))
-        EqualizerRow(eq = customEq, onClick = onEqualizer)
-    }
+    DeviceControlsSection(
+        device = device,
+        onAncModeChange = onAncModeChange,
+        onEqualizer = onEqualizer,
+        showEqualizerWhileOff = showEqualizerWhileOff,
+    )
 
     // Debug info
     if (showDebug) {
         DebugSection(rawDataHex = device.rawDataHex)
     }
+
+    HorizontalDivider(modifier = Modifier.padding(top = 16.dp, bottom = 12.dp))
+    DeviceStatusFooter(device = device, now = now)
 }
 
 @Preview2

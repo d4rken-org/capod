@@ -272,7 +272,6 @@
     <string name="settings_conversation_action_pause_label">Pristabdyti mediją</string>
     <string name="settings_conversation_volume_reduction_label">Garsumo mažinimas</string>
     <string name="signal_badge_ble_cd">BLE nuskaitymas aktyvus</string>
-    <string name="signal_badge_key_irk_cd">Tapatybė patvirtinta</string>
     <string name="signal_badge_key_encrypted_cd">Šifruotas ryšys</string>
     <string name="signal_badge_aap_cd">Tiesioginis ryšys aktyvus</string>
     <string name="signal_indicator_bars_cd">Signalo stiprumas: %1$d iš 4 juostų</string>

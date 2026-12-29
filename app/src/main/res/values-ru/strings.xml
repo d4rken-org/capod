@@ -273,7 +273,6 @@ AL_Cool_T</string>
     <string name="settings_conversation_action_pause_label">Приостановить медиа</string>
     <string name="settings_conversation_volume_reduction_label">Снижение громкости</string>
     <string name="signal_badge_ble_cd">BLE сканирование активно</string>
-    <string name="signal_badge_key_irk_cd">Личность подтверждена</string>
     <string name="signal_badge_key_encrypted_cd">Зашифрованное соединение</string>
     <string name="signal_badge_aap_cd">Прямое соединение активно</string>
     <string name="signal_indicator_bars_cd">Уровень сигнала: %1$d из 4 делений</string>

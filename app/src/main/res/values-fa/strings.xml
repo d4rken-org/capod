@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">توقف رسانه</string>
     <string name="settings_conversation_volume_reduction_label">میزان کاهش صدا</string>
     <string name="signal_badge_ble_cd">اسکن BLE فعال است</string>
-    <string name="signal_badge_key_irk_cd">هویت تأیید شد</string>
     <string name="signal_badge_key_encrypted_cd">اتصال رمزگذاری‌شده</string>
     <string name="signal_badge_aap_cd">اتصال مستقیم فعال است</string>
     <string name="signal_indicator_bars_cd">قدرت سیگنال: %1$d از ۴ میله</string>

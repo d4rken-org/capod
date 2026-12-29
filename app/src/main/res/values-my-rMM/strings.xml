@@ -260,7 +260,6 @@
     <string name="settings_conversation_action_pause_label">မီဒီယာ ရပ်ထားမည်</string>
     <string name="settings_conversation_volume_reduction_label">အသံလျှော့ချမှု</string>
     <string name="signal_badge_ble_cd">BLE စကင်လုပ်နေသည်</string>
-    <string name="signal_badge_key_irk_cd">အထောက်အထား အတည်ပြုပြီး</string>
     <string name="signal_badge_key_encrypted_cd">ကုဒ်ဝှက်ချိတ်ဆက်မှု</string>
     <string name="signal_badge_aap_cd">တိုက်ရိုက်ချိတ်ဆက်မှု တက်ကြွနေသည်</string>
     <string name="signal_indicator_bars_cd">လိုင်းကြောင်းအားသန်မာမှု: %1$d / ၄ ဘား</string>

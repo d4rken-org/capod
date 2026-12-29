@@ -13,13 +13,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.BatteryUnknown
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,25 +49,17 @@ fun CompactBatterySummary(
             || isKnownBattery(device.batteryHeadset)
             || isKnownBattery(device.batteryCase)
 
-    Surface(
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = 8.dp)
+            .padding(top = 12.dp)
             .then(if (!device.isLive) Modifier.alpha(0.7f) else Modifier),
-        shape = RoundedCornerShape(12.dp),
-        tonalElevation = 4.dp,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            when {
-                !hasAnyBattery -> EmptyBatteryRow()
-                device.hasDualPods -> DualPodsRow(device)
-                else -> SinglePodRow(device)
-            }
+        when {
+            !hasAnyBattery -> EmptyBatteryRow()
+            device.hasDualPods -> DualPodsRow(device)
+            else -> SinglePodRow(device)
         }
     }
 }

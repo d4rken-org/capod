@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">მედიის პაუზა</string>
     <string name="settings_conversation_volume_reduction_label">ხმის შემცირება</string>
     <string name="signal_badge_ble_cd">BLE სკანირება აქტიურია</string>
-    <string name="signal_badge_key_irk_cd">პირაობა დადასტურებულია</string>
     <string name="signal_badge_key_encrypted_cd">დაშიფრული კავშირი</string>
     <string name="signal_badge_aap_cd">პირდაპირი კავშირი აქტიურია</string>
     <string name="signal_indicator_bars_cd">სიგნალის სიძლიერე: %1$d / 4 ზოლი</string>

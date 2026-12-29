@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">మీడియా పాజ్ చేయి</string>
     <string name="settings_conversation_volume_reduction_label">వాల్యూమ్ తగ్గింపు</string>
     <string name="signal_badge_ble_cd">BLE స్కాన్ చురుకుగా ఉంది</string>
-    <string name="signal_badge_key_irk_cd">గుర్తింపు ధృవీకరించబడింది</string>
     <string name="signal_badge_key_encrypted_cd">గుప్తీకరించిన కనెక్షన్</string>
     <string name="signal_badge_aap_cd">నేరుగా కనెక్షన్ సక్రియంగా ఉంది</string>
     <string name="signal_indicator_bars_cd">సిగ్నల్ బలం: 4 బార్‌లలో %1$d</string>

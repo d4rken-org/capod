@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">Παύση μέσων</string>
     <string name="settings_conversation_volume_reduction_label">Μείωση έντασης</string>
     <string name="signal_badge_ble_cd">Σάρωση BLE ενεργή</string>
-    <string name="signal_badge_key_irk_cd">Η ταυτότητα επαληθεύτηκε</string>
     <string name="signal_badge_key_encrypted_cd">Κρυπτογραφημένη σύνδεση</string>
     <string name="signal_badge_aap_cd">Άμεση σύνδεση ενεργή</string>
     <string name="signal_indicator_bars_cd">Ισχύς σήματος: %1$d από 4 μπάρες</string>

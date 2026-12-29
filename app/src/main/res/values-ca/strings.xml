@@ -265,7 +265,6 @@
     <string name="settings_conversation_action_pause_label">Posa en pausa el reproductor</string>
     <string name="settings_conversation_volume_reduction_label">Reducció del volum</string>
     <string name="signal_badge_ble_cd">Escaneig BLE actiu</string>
-    <string name="signal_badge_key_irk_cd">Identitat verificada</string>
     <string name="signal_badge_key_encrypted_cd">Connexió xifrada</string>
     <string name="signal_badge_aap_cd">Connexió directa activa</string>
     <string name="signal_indicator_bars_cd">Intensitat del senyal: %1$d de 4 barres</string>

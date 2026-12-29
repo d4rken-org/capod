@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">Pauzo median</string>
     <string name="settings_conversation_volume_reduction_label">Ulja e volumit</string>
     <string name="signal_badge_ble_cd">Skanimi BLE aktiv</string>
-    <string name="signal_badge_key_irk_cd">Identiteti i verifikuar</string>
     <string name="signal_badge_key_encrypted_cd">Lidhje e enkriptuar</string>
     <string name="signal_badge_aap_cd">Lidhje direkte aktive</string>
     <string name="signal_indicator_bars_cd">Fuqia e sinjalit: %1$d nga 4 shtylla</string>

@@ -29,10 +29,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedIconButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -50,15 +49,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.darken.capod.R
-import eu.darken.capod.monitor.core.visibleAncModes
-import eu.darken.capod.main.ui.overview.cards.components.AncModeSelector
 import eu.darken.capod.main.ui.overview.cards.components.BatteryCapsule
 import eu.darken.capod.main.ui.overview.cards.components.CompanionLinkBanner
 import eu.darken.capod.main.ui.overview.cards.components.CompactBatterySummary
 import eu.darken.capod.main.ui.overview.cards.components.batteryTierState
 import eu.darken.capod.main.ui.overview.cards.components.DebugSection
-import eu.darken.capod.main.ui.overview.cards.components.DeviceConnectionBadge
-import eu.darken.capod.main.ui.overview.cards.components.EqualizerRow
+import eu.darken.capod.main.ui.overview.cards.components.DeviceControlsSection
+import eu.darken.capod.main.ui.overview.cards.components.DeviceStatusFooter
 import eu.darken.capod.main.ui.overview.cards.components.MissingPairedDeviceBanner
 import eu.darken.capod.main.ui.overview.cards.components.SignalIndicator
 import eu.darken.capod.main.ui.overview.cards.components.StatusChip
@@ -77,7 +74,6 @@ import eu.darken.capod.monitor.core.battery.CaseCharges
 import eu.darken.capod.monitor.core.battery.batteryTier
 import eu.darken.capod.monitor.core.battery.caseCharges
 import eu.darken.capod.monitor.core.batteryCaseReading
-import eu.darken.capod.monitor.core.cachedBatteryFormatted
 import eu.darken.capod.pods.core.apple.PodModel
 import eu.darken.capod.pods.core.apple.aap.AapPodState
 import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting
@@ -172,27 +168,17 @@ fun DualPodsCard(
                             append(" [${dualApple.primaryPod.name}]")
                         }
                     }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = deviceLabel,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false),
-                        )
-                        DeviceConnectionBadge(
-                            state = device.connectionState,
-                            modifier = Modifier.padding(start = 6.dp),
-                        )
-                    }
+                    Text(
+                        text = deviceLabel,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
 
                 if (device.profileId != null && onDeviceSettings != null) {
-                    OutlinedIconButton(onClick = onDeviceSettings) {
+                    IconButton(onClick = onDeviceSettings) {
                         Icon(
                             imageVector = Icons.TwoTone.Tune,
                             contentDescription = stringResource(R.string.device_settings_open_cd),
@@ -251,94 +237,69 @@ private fun ColumnScope.DualPodsCardExpanded(
     Spacer(modifier = Modifier.height(16.dp))
 
     // Circular battery gauges side by side
-    Surface(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (!device.isLive) Modifier.alpha(0.7f) else Modifier),
-        shape = RoundedCornerShape(12.dp),
-        tonalElevation = 4.dp,
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-            ) {
-                PodGauge(
-                    iconRes = device.leftPodIcon,
-                    batteryPercent = device.batteryLeft,
-                    chargingState = device.leftPodChargingState
-                        ?: device.isLeftPodCharging?.let { if (it) AapPodState.ChargingState.CHARGING else null },
-                    isInEar = device.isLeftInEar ?: false,
-                    showEarDetection = device.hasEarDetection && device.hasDualPods,
-                    isMicrophone = device.isLeftPodMicrophone ?: false,
-                    showMicrophone = device.hasDualMicrophone,
-                    modifier = Modifier.weight(1f),
-                    timeRemaining = batteryEstimate?.left?.let { formatBatteryDurationShort(context, it.minutesRemaining) },
-                    untilCharged = batteryEstimate?.left?.minutesUntilCharged?.let { formatBatteryDurationShort(context, it) },
-                )
+            PodGauge(
+                iconRes = device.leftPodIcon,
+                batteryPercent = device.batteryLeft,
+                chargingState = device.leftPodChargingState
+                    ?: device.isLeftPodCharging?.let { if (it) AapPodState.ChargingState.CHARGING else null },
+                isInEar = device.isLeftInEar ?: false,
+                showEarDetection = device.hasEarDetection && device.hasDualPods,
+                isMicrophone = device.isLeftPodMicrophone ?: false,
+                showMicrophone = device.hasDualMicrophone,
+                modifier = Modifier.weight(1f),
+                timeRemaining = batteryEstimate?.left?.let { formatBatteryDurationShort(context, it.minutesRemaining) },
+                untilCharged = batteryEstimate?.left?.minutesUntilCharged?.let { formatBatteryDurationShort(context, it) },
+            )
 
-                PodGauge(
-                    iconRes = device.rightPodIcon,
-                    batteryPercent = device.batteryRight,
-                    chargingState = device.rightPodChargingState
-                        ?: device.isRightPodCharging?.let { if (it) AapPodState.ChargingState.CHARGING else null },
-                    isInEar = device.isRightInEar ?: false,
-                    showEarDetection = device.hasEarDetection && device.hasDualPods,
-                    isMicrophone = device.isRightPodMicrophone ?: false,
-                    showMicrophone = device.hasDualMicrophone,
-                    modifier = Modifier.weight(1f),
-                    timeRemaining = batteryEstimate?.right?.let { formatBatteryDurationShort(context, it.minutesRemaining) },
-                    untilCharged = batteryEstimate?.right?.minutesUntilCharged?.let { formatBatteryDurationShort(context, it) },
-                )
-            }
+            PodGauge(
+                iconRes = device.rightPodIcon,
+                batteryPercent = device.batteryRight,
+                chargingState = device.rightPodChargingState
+                    ?: device.isRightPodCharging?.let { if (it) AapPodState.ChargingState.CHARGING else null },
+                isInEar = device.isRightInEar ?: false,
+                showEarDetection = device.hasEarDetection && device.hasDualPods,
+                isMicrophone = device.isRightPodMicrophone ?: false,
+                showMicrophone = device.hasDualMicrophone,
+                modifier = Modifier.weight(1f),
+                timeRemaining = batteryEstimate?.right?.let { formatBatteryDurationShort(context, it.minutesRemaining) },
+                untilCharged = batteryEstimate?.right?.minutesUntilCharged?.let { formatBatteryDurationShort(context, it) },
+            )
+        }
 
-            // Case row
-            if (device.hasCase) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(vertical = 8.dp),
-                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
-                )
+        // Case row
+        if (device.hasCase) {
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 8.dp),
+                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
+            )
 
-                CaseRow(device = device)
-            }
+            CaseRow(device = device)
         }
     }
 
-    // Cached battery indicator
-    if (device.isBatteryCached && !device.isLive) {
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.battery_cached_label, device.cachedBatteryFormatted(now)),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.align(Alignment.End),
-        )
-    }
-
-    // ANC mode selector
-    val ancMode = device.ancMode
-    if (device.isAapConnected && device.hasAncControl && ancMode != null) {
-        Spacer(modifier = Modifier.height(12.dp))
-        AncModeSelector(
-            currentMode = ancMode.current,
-            supportedModes = device.visibleAncModes,
-            onModeSelected = { onAncModeChange?.invoke(it) },
-            pendingMode = device.pendingAncMode,
-        )
-    }
-
-    val customEq = device.customEq
-    if (device.isAapConnected && customEq != null && (customEq.enabled || showEqualizerWhileOff)) {
-        Spacer(modifier = Modifier.height(8.dp))
-        EqualizerRow(eq = customEq, onClick = onEqualizer)
-    }
+    DeviceControlsSection(
+        device = device,
+        onAncModeChange = onAncModeChange,
+        onEqualizer = onEqualizer,
+        showEqualizerWhileOff = showEqualizerWhileOff,
+    )
 
     // Debug info
     if (showDebug) {
         DebugSection(rawDataHex = device.rawDataHex)
     }
+
+    HorizontalDivider(modifier = Modifier.padding(top = 16.dp, bottom = 12.dp))
+    DeviceStatusFooter(device = device, now = now)
 }
 
 @Composable

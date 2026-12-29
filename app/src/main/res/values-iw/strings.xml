@@ -268,7 +268,6 @@
     <string name="settings_conversation_action_pause_label">השהה מדיה</string>
     <string name="settings_conversation_volume_reduction_label">הפחתת עוצמת שמע</string>
     <string name="signal_badge_ble_cd">סריקת BLE פעילה</string>
-    <string name="signal_badge_key_irk_cd">זהות אומתה</string>
     <string name="signal_badge_key_encrypted_cd">חיבור מוצפן</string>
     <string name="signal_badge_aap_cd">חיבור ישיר פעיל</string>
     <string name="signal_indicator_bars_cd">עוצמת אות: %1$d מתוך 4 פסים</string>

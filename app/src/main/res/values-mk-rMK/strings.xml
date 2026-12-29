@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">Паузирај медиуми</string>
     <string name="settings_conversation_volume_reduction_label">Намалување на јачината</string>
     <string name="signal_badge_ble_cd">BLE скенирање активно</string>
-    <string name="signal_badge_key_irk_cd">Идентитетот е потврден</string>
     <string name="signal_badge_key_encrypted_cd">Шифрирана врска</string>
     <string name="signal_badge_aap_cd">Директна врска е активна</string>
     <string name="signal_indicator_bars_cd">Јачина на сигнал: %1$d од 4 ленти</string>
