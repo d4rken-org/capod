@@ -1,12 +1,15 @@
 package eu.darken.capod.main.ui.tile
 
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Intent
 import android.graphics.drawable.Icon
 import android.os.SystemClock
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import android.util.Log
 import dagger.hilt.android.AndroidEntryPoint
+import dagger.hilt.internal.GeneratedComponentManager
 import eu.darken.capod.R
 import eu.darken.capod.common.bluetooth.BluetoothAddress
 import eu.darken.capod.common.coroutine.DispatcherProvider
@@ -41,9 +44,22 @@ class AncTileService : TileService() {
 
     private var listenScope: CoroutineScope? = null
     private val instanceId = Integer.toHexString(System.identityHashCode(this))
+    private var injectionComplete = false
 
+    @SuppressLint("MissingSuperCall")
     override fun onCreate() {
+        // Outside our own Application (e.g. restricted backup mode) Hilt's super.onCreate() would throw.
+        // CAPod's loggers are installed in App.onCreate(), so only the platform logger works here.
+        if (application !is GeneratedComponentManager<*>) {
+            Log.w(
+                TAG,
+                "onCreate(): Hilt unavailable, not running under CAPod's Application " +
+                    "(e.g. a backup process), tile stays inert",
+            )
+            return
+        }
         super.onCreate()
+        injectionComplete = true
         log(TAG, VERBOSE) { "onCreate(instance=$instanceId, sinceDestroy=${elapsedSinceLastDestroy()})" }
     }
 
@@ -56,6 +72,10 @@ class AncTileService : TileService() {
 
     override fun onStartListening() {
         log(TAG, VERBOSE) { "onStartListening(instance=$instanceId, sinceDestroy=${elapsedSinceLastDestroy()})" }
+        if (!injectionComplete) {
+            renderTile(AncTileState.Connecting)
+            return
+        }
         listenScope?.cancel()
         val scope = CoroutineScope(SupervisorJob() + dispatcherProvider.Default)
         listenScope = scope
@@ -83,6 +103,7 @@ class AncTileService : TileService() {
 
     override fun onClick() {
         log(TAG, VERBOSE) { "onClick(instance=$instanceId, sinceDestroy=${elapsedSinceLastDestroy()}) received tap" }
+        if (!injectionComplete) return
         val state = stateStore.currentState()
         log(TAG, VERBOSE) {
             "onClick: resolved from state store=$state"
