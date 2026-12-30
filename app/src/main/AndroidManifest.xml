@@ -78,6 +78,15 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".common.VoiceAssistantActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/AppThemeInvisible" />
+
         <receiver
             android:name=".common.bluetooth.BleScanResultReceiver"
             android:exported="false">

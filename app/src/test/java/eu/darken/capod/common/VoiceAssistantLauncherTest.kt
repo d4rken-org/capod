@@ -32,25 +32,27 @@ class VoiceAssistantLauncherTest {
     }
 
     @Test
-    fun `launches the voice command activity in a new task`() {
+    fun `starts the voice assistant activity in a new task`() {
         val context = RecordingContext(application)
 
         VoiceAssistantLauncher(context).launch()
 
         val intent = context.started.single()
-        intent.action shouldBe Intent.ACTION_VOICE_COMMAND
+        intent.component?.className shouldBe VoiceAssistantActivity::class.java.name
+        intent.action shouldBe null
         (intent.flags and Intent.FLAG_ACTIVITY_NEW_TASK) shouldBe Intent.FLAG_ACTIVITY_NEW_TASK
+        (intent.flags and Intent.FLAG_ACTIVITY_NO_ANIMATION) shouldBe Intent.FLAG_ACTIVITY_NO_ANIMATION
     }
 
     @Test
-    fun `a missing voice assistant is caught and reported with a toast`() {
+    fun `a missing voice assistant activity is caught without a toast`() {
         val context = RecordingContext(application).apply { failure = ActivityNotFoundException("none") }
 
         VoiceAssistantLauncher(context).launch()
         shadowOf(Looper.getMainLooper()).idle()
 
         context.started.size shouldBe 1
-        ShadowToast.getTextOfLatestToast() shouldBe application.getString(R.string.press_action_voice_assistant_unavailable)
+        ShadowToast.shownToastCount() shouldBe 0
     }
 
     @Test
@@ -74,6 +76,39 @@ class VoiceAssistantLauncherTest {
         launcher.launch()
 
         context.started.size shouldBe 2
-        context.started.last().action shouldBe Intent.ACTION_VOICE_COMMAND
+        context.started.last().component?.className shouldBe VoiceAssistantActivity::class.java.name
+    }
+
+    @Test
+    fun `the voice command fallback sends the old intent in a new task`() {
+        val context = RecordingContext(application)
+
+        VoiceAssistantLauncher.sendVoiceCommand(context)
+
+        val intent = context.started.single()
+        intent.action shouldBe Intent.ACTION_VOICE_COMMAND
+        (intent.flags and Intent.FLAG_ACTIVITY_NEW_TASK) shouldBe Intent.FLAG_ACTIVITY_NEW_TASK
+    }
+
+    @Test
+    fun `a missing voice assistant on the fallback is reported with a toast`() {
+        val context = RecordingContext(application).apply { failure = ActivityNotFoundException("none") }
+
+        VoiceAssistantLauncher.sendVoiceCommand(context)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        context.started.size shouldBe 1
+        ShadowToast.getTextOfLatestToast() shouldBe application.getString(R.string.press_action_voice_assistant_unavailable)
+    }
+
+    @Test
+    fun `a denied fallback is caught without a toast`() {
+        val context = RecordingContext(application).apply { failure = SecurityException("denied") }
+
+        VoiceAssistantLauncher.sendVoiceCommand(context)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        context.started.size shouldBe 1
+        ShadowToast.shownToastCount() shouldBe 0
     }
 }
