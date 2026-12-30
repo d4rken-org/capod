@@ -413,6 +413,8 @@ class ModelFeaturesTest : BaseTest() {
 
     private val stemConfigModels = setOf(
         PodModel.AIRPODS_GEN4_ANC,
+        PodModel.AIRPODS_GEN5,
+        PodModel.AIRPODS_GEN5_WIRELESS,
         PodModel.AIRPODS_PRO2,
         PodModel.AIRPODS_PRO2_USBC,
         PodModel.AIRPODS_PRO3,
