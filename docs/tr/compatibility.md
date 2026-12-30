@@ -51,7 +51,7 @@ Modeli profilinizdeki **Cihaz modeli** altından seçin.
 
 **AirPods Max:** AirPods Max, AirPods Max USB-C, AirPods Max 2
 
-**Beats:** Beats 360, Beats Fit Pro, Beats Flex, Beats Solo 3, Beats Solo 4, Beats Solo Buds, Beats Solo Pro, Beats Studio 3, Beats Studio Buds, Beats Studio Buds+, Beats Studio Pro, Beats X, Power Beats 3, Power Beats 4, Power Beats Pro, Power Beats Pro 2
+**Beats:** Beats 360, Beats Fit Pro, Beats Flex, Beats Solo 3, Beats Solo 4, Beats Solo Buds, Beats Solo Pro, Beats Studio 3, Beats Studio Buds, Beats Studio Buds+, Beats Studio Pro, Beats X, Power Beats 3, Power Beats 4, Power Beats Fit, Power Beats Pro, Power Beats Pro 2
 
 Modeliniz eksik mi veya CAPod onu bilinmeyen olarak mı gösteriyor? Model adıyla birlikte [geliştiriciyle iletişime geçin](/tr/bugs#contact). Yeni modeller, onlardan bir miktar veri elde edildiğinde genellikle eklenebilir.
 

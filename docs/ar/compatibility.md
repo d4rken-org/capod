@@ -51,7 +51,7 @@ source_hash: 8f1088d5db3b2ec8
 
 **AirPods Max:** AirPods Max, AirPods Max USB-C, AirPods Max 2
 
-**Beats:** Beats 360, Beats Fit Pro, Beats Flex, Beats Solo 3, Beats Solo 4, Beats Solo Buds, Beats Solo Pro, Beats Studio 3, Beats Studio Buds, Beats Studio Buds+, Beats Studio Pro, Beats X, Power Beats 3, Power Beats 4, Power Beats Pro, Power Beats Pro 2
+**Beats:** Beats 360, Beats Fit Pro, Beats Flex, Beats Solo 3, Beats Solo 4, Beats Solo Buds, Beats Solo Pro, Beats Studio 3, Beats Studio Buds, Beats Studio Buds+, Beats Studio Pro, Beats X, Power Beats 3, Power Beats 4, Power Beats Fit, Power Beats Pro, Power Beats Pro 2
 
 هل طرازك غير موجود، أو يعرضه CAPod على أنه غير معروف؟ [تواصل مع المطوّر](/ar/bugs#contact) مع ذكر اسم الطراز. يمكن عادةً إضافة الطرازات الجديدة بمجرد توفّر بعض البيانات منها.
 

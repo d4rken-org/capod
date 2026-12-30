@@ -51,7 +51,7 @@ CAPod은 모델이 지원하는 설정만 표시합니다. AirPods Pro 2와 3이
 
 **AirPods Max:** AirPods Max, AirPods Max USB-C, AirPods Max 2
 
-**Beats:** Beats 360, Beats Fit Pro, Beats Flex, Beats Solo 3, Beats Solo 4, Beats Solo Buds, Beats Solo Pro, Beats Studio 3, Beats Studio Buds, Beats Studio Buds+, Beats Studio Pro, Beats X, Power Beats 3, Power Beats 4, Power Beats Pro, Power Beats Pro 2
+**Beats:** Beats 360, Beats Fit Pro, Beats Flex, Beats Solo 3, Beats Solo 4, Beats Solo Buds, Beats Solo Pro, Beats Studio 3, Beats Studio Buds, Beats Studio Buds+, Beats Studio Pro, Beats X, Power Beats 3, Power Beats 4, Power Beats Fit, Power Beats Pro, Power Beats Pro 2
 
 모델이 목록에 없거나 CAPod이 알 수 없는 기기로 표시하나요? 모델 이름과 함께 [개발자에게 연락](/ko/bugs#contact)하세요. 새 모델은 보통 해당 모델의 데이터가 조금 확보되면 추가할 수 있습니다.
 
