@@ -51,7 +51,7 @@ Wybierz model w polu **Model urządzenia** w swoim profilu.
 
 **AirPods Max:** AirPods Max, AirPods Max USB-C, AirPods Max 2
 
-**Beats:** Beats 360, Beats Fit Pro, Beats Flex, Beats Solo 3, Beats Solo 4, Beats Solo Buds, Beats Solo Pro, Beats Studio 3, Beats Studio Buds, Beats Studio Buds+, Beats Studio Pro, Beats X, Power Beats 3, Power Beats 4, Power Beats Pro, Power Beats Pro 2
+**Beats:** Beats 360, Beats Fit Pro, Beats Flex, Beats Solo 3, Beats Solo 4, Beats Solo Buds, Beats Solo Pro, Beats Studio 3, Beats Studio Buds, Beats Studio Buds+, Beats Studio Pro, Beats X, Power Beats 3, Power Beats 4, Power Beats Fit, Power Beats Pro, Power Beats Pro 2
 
 Brakuje twojego modelu albo CAPod pokazuje go jako nieznany? [Skontaktuj się z programistą](/pl/bugs#contact) i podaj nazwę modelu. Nowe modele zwykle można dodać, gdy są z nich jakieś dane.
 

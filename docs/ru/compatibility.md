@@ -51,7 +51,7 @@ CAPod показывает только настройки, которые по�
 
 **AirPods Max:** AirPods Max, AirPods Max USB-C, AirPods Max 2
 
-**Beats:** Beats 360, Beats Fit Pro, Beats Flex, Beats Solo 3, Beats Solo 4, Beats Solo Buds, Beats Solo Pro, Beats Studio 3, Beats Studio Buds, Beats Studio Buds+, Beats Studio Pro, Beats X, Power Beats 3, Power Beats 4, Power Beats Pro, Power Beats Pro 2
+**Beats:** Beats 360, Beats Fit Pro, Beats Flex, Beats Solo 3, Beats Solo 4, Beats Solo Buds, Beats Solo Pro, Beats Studio 3, Beats Studio Buds, Beats Studio Buds+, Beats Studio Pro, Beats X, Power Beats 3, Power Beats 4, Power Beats Fit, Power Beats Pro, Power Beats Pro 2
 
 Вашей модели нет в списке или CAPod показывает её как неизвестную? [Свяжитесь с разработчиком](/ru/bugs#contact) и укажите название модели. Новые модели обычно можно добавить, когда есть немного данных от них.
 

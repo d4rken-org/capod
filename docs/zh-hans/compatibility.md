@@ -51,7 +51,7 @@ CAPod 只显示您的型号所支持的设置。AirPods Pro 2 和 3 的设置最
 
 **AirPods Max：** AirPods Max, AirPods Max USB-C, AirPods Max 2
 
-**Beats：** Beats 360, Beats Fit Pro, Beats Flex, Beats Solo 3, Beats Solo 4, Beats Solo Buds, Beats Solo Pro, Beats Studio 3, Beats Studio Buds, Beats Studio Buds+, Beats Studio Pro, Beats X, Power Beats 3, Power Beats 4, Power Beats Pro, Power Beats Pro 2
+**Beats：** Beats 360, Beats Fit Pro, Beats Flex, Beats Solo 3, Beats Solo 4, Beats Solo Buds, Beats Solo Pro, Beats Studio 3, Beats Studio Buds, Beats Studio Buds+, Beats Studio Pro, Beats X, Power Beats 3, Power Beats 4, Power Beats Fit, Power Beats Pro, Power Beats Pro 2
 
 您的型号不在列表中，或者 CAPod 将其显示为未知？请附上型号名称 [联系开发者](/zh-hans/bugs#contact)。通常只要有了该型号的一些数据，就可以添加新型号。
 

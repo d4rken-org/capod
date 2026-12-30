@@ -572,6 +572,23 @@ enum class PodModel(
         caseIconRes = R.drawable.device_beats_fitpro_case,
     ),
 
+    @SerialName("beats.powerbeats.fit")
+    POWERBEATS_FIT(
+        "Power Beats Fit",
+        R.drawable.device_beats_fitpro_both,
+        Features(
+            hasDualPods = true,
+            hasCase = true,
+            hasEarDetection = true,
+            hasAncControl = true,
+            hasMicrophoneMode = true,
+            hasEarDetectionToggle = true,
+        ),
+        leftPodIconRes = R.drawable.device_beats_fitpro_left,
+        rightPodIconRes = R.drawable.device_beats_fitpro_right,
+        caseIconRes = R.drawable.device_beats_fitpro_case,
+    ),
+
     @SerialName("fakes.tws.i99999")
     FAKE_AIRPODS_GEN1(
         "AirPods (Gen 1)? \uD83C\uDFAD",

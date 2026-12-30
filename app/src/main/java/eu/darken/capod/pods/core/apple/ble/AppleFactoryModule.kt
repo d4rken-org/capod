@@ -34,6 +34,7 @@ import eu.darken.capod.pods.core.apple.ble.devices.beats.BeatsStudioPro
 import eu.darken.capod.pods.core.apple.ble.devices.beats.BeatsX
 import eu.darken.capod.pods.core.apple.ble.devices.beats.PowerBeats3
 import eu.darken.capod.pods.core.apple.ble.devices.beats.PowerBeats4
+import eu.darken.capod.pods.core.apple.ble.devices.beats.PowerBeatsFit
 import eu.darken.capod.pods.core.apple.ble.devices.beats.PowerBeatsPro
 import eu.darken.capod.pods.core.apple.ble.devices.beats.PowerBeatsPro2
 import eu.darken.capod.pods.core.apple.ble.devices.misc.FakeAirPodsGen1
@@ -71,6 +72,7 @@ abstract class AppleFactoryModule {
     @Binds @IntoSet abstract fun powerBeatsPro(factory: PowerBeatsPro.Factory): ApplePodsFactory
     @Binds @IntoSet abstract fun powerBeatsPro2(factory: PowerBeatsPro2.Factory): ApplePodsFactory
     @Binds @IntoSet abstract fun beatsFitPro(factory: BeatsFitPro.Factory): ApplePodsFactory
+    @Binds @IntoSet abstract fun powerBeatsFit(factory: PowerBeatsFit.Factory): ApplePodsFactory
     @Binds @IntoSet abstract fun beatsSoloPro(factory: BeatsSoloPro.Factory): ApplePodsFactory
     @Binds @IntoSet abstract fun beatsSolo4(factory: BeatsSolo4.Factory): ApplePodsFactory
     @Binds @IntoSet abstract fun beatsSoloBuds(factory: BeatsSoloBuds.Factory): ApplePodsFactory
