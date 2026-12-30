@@ -260,7 +260,6 @@
     <string name="settings_conversation_action_pause_label">미디어 일시 정지</string>
     <string name="settings_conversation_volume_reduction_label">볼륨 감소</string>
     <string name="signal_badge_ble_cd">BLE 스캔 활성</string>
-    <string name="signal_badge_key_irk_cd">신원 확인됨</string>
     <string name="signal_badge_key_encrypted_cd">암호화된 연결</string>
     <string name="signal_badge_aap_cd">직접 연결 활성화</string>
     <string name="signal_indicator_bars_cd">신호 강도: 4칸 중 %1$d칸</string>

@@ -272,7 +272,6 @@
     <string name="settings_conversation_action_pause_label">Пауза медіа</string>
     <string name="settings_conversation_volume_reduction_label">Зниження гучності</string>
     <string name="signal_badge_ble_cd">BLE сканування активне</string>
-    <string name="signal_badge_key_irk_cd">Особу підтверджено</string>
     <string name="signal_badge_key_encrypted_cd">Зашифроване з\'єднання</string>
     <string name="signal_badge_aap_cd">Пряме з\'єднання активне</string>
     <string name="signal_indicator_bars_cd">Рівень сигналу: %1$d з 4 поділок</string>

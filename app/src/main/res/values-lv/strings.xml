@@ -268,7 +268,6 @@
     <string name="settings_conversation_action_pause_label">Pauzēt multividi</string>
     <string name="settings_conversation_volume_reduction_label">Skaļuma samazinājums</string>
     <string name="signal_badge_ble_cd">BLE skenēšana aktīva</string>
-    <string name="signal_badge_key_irk_cd">Identitāte pārbaudīta</string>
     <string name="signal_badge_key_encrypted_cd">Šifrēts savienojums</string>
     <string name="signal_badge_aap_cd">Tiešais savienojums aktīvs</string>
     <string name="signal_indicator_bars_cd">Signāla stiprums: %1$d no 4 joslu</string>

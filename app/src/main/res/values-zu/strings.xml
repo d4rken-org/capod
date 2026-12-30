@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">Misa imidiya</string>
     <string name="settings_conversation_volume_reduction_label">Ukwehliswa kwefoliyumu</string>
     <string name="signal_badge_ble_cd">Ukuskena kwe-BLE kuyasebenza</string>
-    <string name="signal_badge_key_irk_cd">Isazisi siqinisekisiwe</string>
     <string name="signal_badge_key_encrypted_cd">Ukuxhumana okubekiwe</string>
     <string name="signal_badge_aap_cd">Ukuxhumana okuqondile kusebenza</string>
     <string name="signal_indicator_bars_cd">Amandla enguqulo: %1$d kwama-4 amabha</string>

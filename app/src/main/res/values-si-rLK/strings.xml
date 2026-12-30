@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">මාධ්‍ය විරාම කරන්න</string>
     <string name="settings_conversation_volume_reduction_label">හඟ අඩු කිරීම</string>
     <string name="signal_badge_ble_cd">BLE ස්කෑන් සක්‍රීයයි</string>
-    <string name="signal_badge_key_irk_cd">අනන්‍යතාව තහවුරු කරන ලදී</string>
     <string name="signal_badge_key_encrypted_cd">සංකේතාංකිත සම්බන්ධතාව</string>
     <string name="signal_badge_aap_cd">සෘජු සම්බන්ධතාව ක්‍රියාත්මකයි</string>
     <string name="signal_indicator_bars_cd">සංඥා ශක්තිය: තීරු 4 න් %1$d</string>

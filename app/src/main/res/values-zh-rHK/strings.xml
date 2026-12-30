@@ -260,7 +260,6 @@
     <string name="settings_conversation_action_pause_label">暫停媒體</string>
     <string name="settings_conversation_volume_reduction_label">音量降低幅度</string>
     <string name="signal_badge_ble_cd">BLE 掃描進行中</string>
-    <string name="signal_badge_key_irk_cd">身份已驗證</string>
     <string name="signal_badge_key_encrypted_cd">已加密連線</string>
     <string name="signal_badge_aap_cd">直接連線已啟動</string>
     <string name="signal_indicator_bars_cd">訊號強度：4格中第 %1$d 格</string>

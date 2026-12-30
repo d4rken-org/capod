@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">Medien pausieren</string>
     <string name="settings_conversation_volume_reduction_label">Lautstärkereduzierung</string>
     <string name="signal_badge_ble_cd">BLE-Scan aktiv</string>
-    <string name="signal_badge_key_irk_cd">Identität verifiziert</string>
     <string name="signal_badge_key_encrypted_cd">Verschlüsselte Verbindung</string>
     <string name="signal_badge_aap_cd">Direkte Verbindung aktiv</string>
     <string name="signal_indicator_bars_cd">Signalstärke: %1$d von 4 Balken</string>

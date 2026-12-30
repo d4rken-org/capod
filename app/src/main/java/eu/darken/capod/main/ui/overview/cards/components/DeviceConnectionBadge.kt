@@ -51,7 +51,7 @@ fun DeviceConnectionBadge(
             if (state.bleKeyState != BleKeyState.NONE) {
                 Icon(
                     imageVector = Icons.Outlined.Key,
-                    contentDescription = stringResource(R.string.signal_badge_key_irk_cd),
+                    contentDescription = stringResource(R.string.signal_badge_key_set_cd),
                     modifier = Modifier.size(12.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

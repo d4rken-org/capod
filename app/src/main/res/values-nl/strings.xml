@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">Media pauzeren</string>
     <string name="settings_conversation_volume_reduction_label">Volumereductie</string>
     <string name="signal_badge_ble_cd">BLE-scan actief</string>
-    <string name="signal_badge_key_irk_cd">Identiteit geverifieerd</string>
     <string name="signal_badge_key_encrypted_cd">Versleutelde verbinding</string>
     <string name="signal_badge_aap_cd">Directe verbinding actief</string>
     <string name="signal_indicator_bars_cd">Signaalsterkte: %1$d van 4 balken</string>

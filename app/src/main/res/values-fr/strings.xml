@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">Mettre la lecture en pause</string>
     <string name="settings_conversation_volume_reduction_label">Réduction du volume</string>
     <string name="signal_badge_ble_cd">Réception de données Bluetooth à basse consommation</string>
-    <string name="signal_badge_key_irk_cd">Identité vérifiée</string>
     <string name="signal_badge_key_encrypted_cd">Données Bluetooth chiffrées</string>
     <string name="signal_badge_aap_cd">Connexion directe active</string>
     <string name="signal_indicator_bars_cd">Intensité du signal : %1$d sur 4 barres</string>

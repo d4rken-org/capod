@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">Pausatu multimedia</string>
     <string name="settings_conversation_volume_reduction_label">Bolumen murrizketa</string>
     <string name="signal_badge_ble_cd">BLE eskaneatzea aktibo</string>
-    <string name="signal_badge_key_irk_cd">Identitatea egiaztatuta</string>
     <string name="signal_badge_key_encrypted_cd">Enkriptatutako konexioa</string>
     <string name="signal_badge_aap_cd">Zuzeneko konexioa aktibo</string>
     <string name="signal_indicator_bars_cd">Seinalearen intentsitatea: %1$d 4 barretatik</string>

@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">Медианы кідірту</string>
     <string name="settings_conversation_volume_reduction_label">Дыбыс деңгейін төмендету</string>
     <string name="signal_badge_ble_cd">BLE сканерлеу белсенді</string>
-    <string name="signal_badge_key_irk_cd">Сәйкестігі расталды</string>
     <string name="signal_badge_key_encrypted_cd">Шифрланған байланыс</string>
     <string name="signal_badge_aap_cd">Тікелей байланыс белсенді</string>
     <string name="signal_indicator_bars_cd">Сигнал күші: 4 жолақтың ішінен %1$d</string>

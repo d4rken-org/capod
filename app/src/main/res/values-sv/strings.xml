@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">Pausa media</string>
     <string name="settings_conversation_volume_reduction_label">Volymreducering</string>
     <string name="signal_badge_ble_cd">BLE-skanning aktiv</string>
-    <string name="signal_badge_key_irk_cd">Identitet verifierad</string>
     <string name="signal_badge_key_encrypted_cd">Krypterad anslutning</string>
     <string name="signal_badge_aap_cd">Direktanslutning aktiv</string>
     <string name="signal_indicator_bars_cd">Signalstyrka: %1$d av 4 staplar</string>

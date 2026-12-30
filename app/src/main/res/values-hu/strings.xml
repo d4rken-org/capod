@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">Média szüneteltetése</string>
     <string name="settings_conversation_volume_reduction_label">Hangerő-csökkentés</string>
     <string name="signal_badge_ble_cd">BLE szkennelés aktív</string>
-    <string name="signal_badge_key_irk_cd">Azonosság ellenőrizve</string>
     <string name="signal_badge_key_encrypted_cd">Titkosított kapcsolat</string>
     <string name="signal_badge_aap_cd">Közvetlen kapcsolat aktív</string>
     <string name="signal_indicator_bars_cd">Jelszint: %1$d / 4 sáv</string>

@@ -280,7 +280,6 @@
     <string name="settings_conversation_action_pause_label">إيقاف الوسائط</string>
     <string name="settings_conversation_volume_reduction_label">تخفيض مستوى الصوت</string>
     <string name="signal_badge_ble_cd">مسح BLE نشط</string>
-    <string name="signal_badge_key_irk_cd">تم التحقق من الهوية</string>
     <string name="signal_badge_key_encrypted_cd">اتصال مشفر</string>
     <string name="signal_badge_aap_cd">الاتصال المباشر نشط</string>
     <string name="signal_indicator_bars_cd">قوة الإشارة: %1$d من 4 أشرطة</string>

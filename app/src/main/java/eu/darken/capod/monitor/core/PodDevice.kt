@@ -182,24 +182,20 @@ data class PodDevice(
 
     /** True when at least one displayed battery value was filled from cache (not live). */
     val isBatteryCached: Boolean
-        get() {
-            if (cached == null) return false
-            val usedLeft = aap?.batteryLeft == null && (ble as? DualBlePodSnapshot)?.batteryLeftPodPercent == null && cached.left != null
-            val usedRight = aap?.batteryRight == null && (ble as? DualBlePodSnapshot)?.batteryRightPodPercent == null && cached.right != null
-            val usedCase = aap?.batteryCase == null && (ble as? HasCase)?.batteryCasePercent == null && cached.case != null
-            val usedHeadset = aap?.batteryHeadset == null && (ble as? SingleBlePodSnapshot)?.batteryHeadsetPercent == null && cached.headset != null
-            return usedLeft || usedRight || usedCase || usedHeadset
-        }
+        get() = cachedBatteryAt != null
 
-    /** Oldest per-slot timestamp among battery values that fell through to cache. Null if all live. */
+    /**
+     * Oldest per-slot timestamp among displayed battery values that fell through to cache. Null if all live.
+     * Only slots the model has count: a profile switched to another model can keep the old model's slots.
+     */
     val cachedBatteryAt: Instant?
         get() {
             if (cached == null) return null
             return listOfNotNull(
-                cached.left?.updatedAt.takeIf { aap?.batteryLeft == null && (ble as? DualBlePodSnapshot)?.batteryLeftPodPercent == null },
-                cached.right?.updatedAt.takeIf { aap?.batteryRight == null && (ble as? DualBlePodSnapshot)?.batteryRightPodPercent == null },
-                cached.case?.updatedAt.takeIf { aap?.batteryCase == null && (ble as? HasCase)?.batteryCasePercent == null },
-                cached.headset?.updatedAt.takeIf { aap?.batteryHeadset == null && (ble as? SingleBlePodSnapshot)?.batteryHeadsetPercent == null },
+                cached.left?.updatedAt.takeIf { hasDualPods && aap?.batteryLeft == null && (ble as? DualBlePodSnapshot)?.batteryLeftPodPercent == null },
+                cached.right?.updatedAt.takeIf { hasDualPods && aap?.batteryRight == null && (ble as? DualBlePodSnapshot)?.batteryRightPodPercent == null },
+                cached.case?.updatedAt.takeIf { hasCase && aap?.batteryCase == null && (ble as? HasCase)?.batteryCasePercent == null },
+                cached.headset?.updatedAt.takeIf { !hasDualPods && aap?.batteryHeadset == null && (ble as? SingleBlePodSnapshot)?.batteryHeadsetPercent == null },
             ).minOrNull()
         }
 

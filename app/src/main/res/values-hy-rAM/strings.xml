@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">Դադարեցնել մեդիան</string>
     <string name="settings_conversation_volume_reduction_label">Ձայնի կրճատում</string>
     <string name="signal_badge_ble_cd">BLE սկանն ակտիվ է</string>
-    <string name="signal_badge_key_irk_cd">Ինքնությունը հաստատված է</string>
     <string name="signal_badge_key_encrypted_cd">Կոդավորված կապ</string>
     <string name="signal_badge_aap_cd">Ուղղակի կապն ակտիվ է</string>
     <string name="signal_indicator_bars_cd">Ազդանշանի ուժ՝ %1$d 4-ից</string>

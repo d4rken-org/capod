@@ -260,7 +260,6 @@
     <string name="settings_conversation_action_pause_label">หยุดสื่อ</string>
     <string name="settings_conversation_volume_reduction_label">การลดระดับเสียง</string>
     <string name="signal_badge_ble_cd">BLE สแกนทำงานอยู่</string>
-    <string name="signal_badge_key_irk_cd">ยืนยันตัวตนแล้ว</string>
     <string name="signal_badge_key_encrypted_cd">การเชื่อมต่อที่เข้ารหัส</string>
     <string name="signal_badge_aap_cd">การเชื่อมต่อตรงใช้งานอยู่</string>
     <string name="signal_indicator_bars_cd">ความแรงสัญญาณ: %1$d จาก 4 แท่ง</string>

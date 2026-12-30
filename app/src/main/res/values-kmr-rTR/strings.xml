@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">Medyayê raweste</string>
     <string name="settings_conversation_volume_reduction_label">Kêmkirina dengî</string>
     <string name="signal_badge_ble_cd">Lêgerîna BLE çalak e</string>
-    <string name="signal_badge_key_irk_cd">Nasnameya piştrast kir</string>
     <string name="signal_badge_key_encrypted_cd">Girêdana şîfrekirî</string>
     <string name="signal_badge_aap_cd">Girêdana rasterast çalak e</string>
     <string name="signal_indicator_bars_cd">Hêza nîşanê: %1$d ji 4 baran</string>

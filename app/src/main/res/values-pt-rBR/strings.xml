@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">Pausar mídia</string>
     <string name="settings_conversation_volume_reduction_label">Redução de volume</string>
     <string name="signal_badge_ble_cd">Varredura BLE ativa</string>
-    <string name="signal_badge_key_irk_cd">Identidade verificada</string>
     <string name="signal_badge_key_encrypted_cd">Conexão criptografada</string>
     <string name="signal_badge_aap_cd">Conexão direta ativa</string>
     <string name="signal_indicator_bars_cd">Intensidade do sinal: %1$d de 4 barras</string>

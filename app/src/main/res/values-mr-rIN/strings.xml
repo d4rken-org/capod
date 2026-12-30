@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">मीडिया थांबवा</string>
     <string name="settings_conversation_volume_reduction_label">आवाज कपात</string>
     <string name="signal_badge_ble_cd">BLE स्कॅन सक्रिय</string>
-    <string name="signal_badge_key_irk_cd">ओळख सत्यापित</string>
     <string name="signal_badge_key_encrypted_cd">एनक्रिप्टेड कनेक्शन</string>
     <string name="signal_badge_aap_cd">थेट कनेक्शन सक्रिय</string>
     <string name="signal_indicator_bars_cd">सिग्नल शक्ती: %1$d पैकी 4 बार</string>

@@ -260,7 +260,6 @@
     <string name="settings_conversation_action_pause_label">Jeda media</string>
     <string name="settings_conversation_volume_reduction_label">Pengurangan kelantangan</string>
     <string name="signal_badge_ble_cd">Imbasan BLE aktif</string>
-    <string name="signal_badge_key_irk_cd">Identiti disahkan</string>
     <string name="signal_badge_key_encrypted_cd">Sambungan disulitkan</string>
     <string name="signal_badge_aap_cd">Sambungan terus aktif</string>
     <string name="signal_indicator_bars_cd">Kekuatan isyarat: %1$d daripada 4 bar</string>

@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">Medyayı duraklat</string>
     <string name="settings_conversation_volume_reduction_label">Ses azaltma</string>
     <string name="signal_badge_ble_cd">BLE taraması aktif</string>
-    <string name="signal_badge_key_irk_cd">Kimlik doğrulandı</string>
     <string name="signal_badge_key_encrypted_cd">Şifreli bağlantı</string>
     <string name="signal_badge_aap_cd">Doğrudan bağlantı etkin</string>
     <string name="signal_indicator_bars_cd">Sinyal gücü: 4 çubuktan %1$d</string>

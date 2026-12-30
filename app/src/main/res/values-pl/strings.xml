@@ -274,7 +274,6 @@ K4r0lSz;</string>
     <string name="settings_conversation_action_pause_label">Wstrzymaj multimedia</string>
     <string name="settings_conversation_volume_reduction_label">Redukcja głośności</string>
     <string name="signal_badge_ble_cd">Skanowanie BLE aktywne</string>
-    <string name="signal_badge_key_irk_cd">Tożsamość zweryfikowana</string>
     <string name="signal_badge_key_encrypted_cd">Połączenie szyfrowane</string>
     <string name="signal_badge_aap_cd">Połączenie bezpośrednie aktywne</string>
     <string name="signal_indicator_bars_cd">Siła sygnału: %1$d z 4 kresek</string>

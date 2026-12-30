@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">ಮೀಡಿಯಾ ವಿರಾಮ ಮಾಡಿ</string>
     <string name="settings_conversation_volume_reduction_label">ವಾಲ್ಯೂಮ್ ಕಡಿತ</string>
     <string name="signal_badge_ble_cd">BLE ಸ್ಕ್ಯಾನ್ ಸಕ್ರಿಯವಾಗಿದೆ</string>
-    <string name="signal_badge_key_irk_cd">ಗುರುತು ಪರಿಶೀಲಿಸಲಾಗಿದೆ</string>
     <string name="signal_badge_key_encrypted_cd">ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ ಸಂಪರ್ಕ</string>
     <string name="signal_badge_aap_cd">ನೇರ ಸಂಪರ್ಕ ಸಕ್ರಿಯವಾಗಿದೆ</string>
     <string name="signal_indicator_bars_cd">ಸಿಗ್ನಲ್ ಶಕ್ತಿ: 4 ಬಾರ್‌ಗಳಲ್ಲಿ %1$d</string>

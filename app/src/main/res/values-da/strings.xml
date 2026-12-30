@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">Sæt medie på pause</string>
     <string name="settings_conversation_volume_reduction_label">Lydstyrkeregulering</string>
     <string name="signal_badge_ble_cd">BLE-scanning aktiv</string>
-    <string name="signal_badge_key_irk_cd">Identitet bekræftet</string>
     <string name="signal_badge_key_encrypted_cd">Krypteret forbindelse</string>
     <string name="signal_badge_aap_cd">Direkte forbindelse aktiv</string>
     <string name="signal_indicator_bars_cd">Signalstyrke: %1$d af 4 bjælker</string>

@@ -260,7 +260,6 @@
     <string name="settings_conversation_action_pause_label">メディアを一時停止</string>
     <string name="settings_conversation_volume_reduction_label">音量低下</string>
     <string name="signal_badge_ble_cd">BLEスキャン中</string>
-    <string name="signal_badge_key_irk_cd">本人確認済み</string>
     <string name="signal_badge_key_encrypted_cd">暗号化接続</string>
     <string name="signal_badge_aap_cd">直接接続中</string>
     <string name="signal_indicator_bars_cd">電波強度: 4バー中%1$d</string>

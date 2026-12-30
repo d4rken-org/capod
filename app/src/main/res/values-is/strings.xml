@@ -264,7 +264,6 @@
     <string name="settings_conversation_action_pause_label">Gera hlé á efni</string>
     <string name="settings_conversation_volume_reduction_label">Hljóðstyrksmækkun</string>
     <string name="signal_badge_ble_cd">BLE skönnun virk</string>
-    <string name="signal_badge_key_irk_cd">Auðkenni staðfest</string>
     <string name="signal_badge_key_encrypted_cd">Dulkóðuð tenging</string>
     <string name="signal_badge_aap_cd">Bein tenging virk</string>
     <string name="signal_indicator_bars_cd">Merkjastyrkur: %1$d af 4 strikum</string>
