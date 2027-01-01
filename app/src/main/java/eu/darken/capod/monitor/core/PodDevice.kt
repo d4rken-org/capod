@@ -95,6 +95,13 @@ data class PodDevice(
      */
     val hasSelectedPairedDevice: Boolean
         get() = (ble?.meta?.profile?.address ?: profileAddress) != null
+
+    /**
+     * The profile has a paired device now and had one when the BLE advertisement was matched to it.
+     * Only such devices may feed persisted state.
+     */
+    internal val isPairedMatch: Boolean
+        get() = profileAddress != null && (ble == null || ble.meta.profile?.address != null)
     /** BLE scan address (RPA, rotates). */
     val bleAddress: BluetoothAddress? get() = ble?.address
     val identifier: BlePodSnapshot.Id? get() = ble?.identifier

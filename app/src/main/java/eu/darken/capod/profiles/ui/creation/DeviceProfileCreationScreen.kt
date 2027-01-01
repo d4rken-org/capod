@@ -64,6 +64,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -514,6 +515,12 @@ private fun PairedDeviceCard(
         description = stringResource(R.string.profiles_your_airpods_description),
     ) {
         var expanded by rememberSaveable { mutableStateOf(openPicker) }
+        val focusManager = LocalFocusManager.current
+        fun closePicker() {
+            expanded = false
+            // The read-only field keeps its focused outline after the menu closes otherwise.
+            focusManager.clearFocus()
+        }
         val unknownLabel = stringResource(R.string.pods_unknown_label)
         val selectedItem = bondedDeviceItems.firstOrNull { it.device.address == selectedDevice?.address }
         val displayText = when {
@@ -524,7 +531,7 @@ private fun PairedDeviceCard(
 
         ExposedDropdownMenuBox(
             expanded = expanded && enabled,
-            onExpandedChange = { expanded = it && enabled },
+            onExpandedChange = { if (it && enabled) expanded = true else closePicker() },
         ) {
             OutlinedTextField(
                 value = displayText,
@@ -551,7 +558,7 @@ private fun PairedDeviceCard(
             )
             ExposedDropdownMenu(
                 expanded = expanded && enabled,
-                onDismissRequest = { expanded = false },
+                onDismissRequest = { closePicker() },
             ) {
                 val apple = bondedDeviceItems.filter { it.isApple }
                 val other = bondedDeviceItems.filter { !it.isApple }
@@ -560,7 +567,7 @@ private fun PairedDeviceCard(
                     apple.forEach { item ->
                         BondedDeviceMenuItem(item = item) {
                             onDeviceChange(item.device)
-                            expanded = false
+                            closePicker()
                         }
                     }
                 }
@@ -570,7 +577,7 @@ private fun PairedDeviceCard(
                     other.forEach { item ->
                         BondedDeviceMenuItem(item = item) {
                             onDeviceChange(item.device)
-                            expanded = false
+                            closePicker()
                         }
                     }
                 }
@@ -589,7 +596,7 @@ private fun PairedDeviceCard(
                     leadingIcon = { Spacer(modifier = Modifier.size(24.dp)) },
                     onClick = {
                         onDeviceChange(null)
-                        expanded = false
+                        closePicker()
                     },
                 )
                 DropdownMenuItem(
@@ -611,7 +618,7 @@ private fun PairedDeviceCard(
                         )
                     },
                     onClick = {
-                        expanded = false
+                        closePicker()
                         onOpenBluetoothSettings()
                     },
                 )

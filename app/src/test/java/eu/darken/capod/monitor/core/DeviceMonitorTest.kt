@@ -290,7 +290,7 @@ class DeviceMonitorTest : BaseTest() {
         }
 
     @Test
-    fun `profile without address never binds to AAP entries`() = runTest(testDispatcher) {
+    fun `profile without address shows no cached state and never binds to AAP entries`() = runTest(testDispatcher) {
         val cachedForNoAddress = CachedDeviceState(
             profileId = noAddressProfile.id,
             model = PodModel.AIRPODS_PRO2_USBC,
@@ -306,12 +306,108 @@ class DeviceMonitorTest : BaseTest() {
             scope = backgroundScope,
         )
 
-        val devices = monitor.devices.first()
+        monitor.devices.first() shouldBe emptyList()
 
-        devices.size shouldBe 1
-        val device = devices.single()
-        device.profileId shouldBe noAddressProfile.id
+        val device = monitor.getDeviceForProfile(noAddressProfile.id)!!
+        device.cached shouldBe null
         device.isAapConnected shouldBe false
+    }
+
+    @Test
+    fun `widgets still get the last-known state of a profile with address`() = runTest(testDispatcher) {
+        val monitor = createMonitor(
+            cache = mapOf(testProfile.id to testCachedState),
+            profiles = listOf(testProfile),
+            scope = backgroundScope,
+        )
+
+        monitor.getDeviceForProfile(testProfile.id)!!.cached shouldBe testCachedState
+    }
+
+    @Test
+    fun `a nearby match of a profile without address is neither cached nor given old cached state`() =
+        runTest(testDispatcher) {
+            val cachedForNoAddress = CachedDeviceState(
+                profileId = noAddressProfile.id,
+                model = PodModel.AIRPODS_PRO2_USBC,
+                address = null,
+                lastSeenAt = Instant.parse("2026-04-05T17:52:09.182Z"),
+            )
+            val cacheFlow = MutableStateFlow(mapOf(noAddressProfile.id to cachedForNoAddress))
+            val deviceStateCache: DeviceStateCache = mockk(relaxed = true) {
+                every { cachedStates } returns cacheFlow
+            }
+            val monitor = DeviceMonitor(
+                appScope = backgroundScope,
+                blePodMonitor = mockk { every { devices } returns MutableStateFlow(listOf(mockLiveDualBlePodWithProfile(noAddressProfile))) },
+                aapManager = mockk { every { allStates } returns MutableStateFlow(emptyMap()) },
+                bluetoothManager = mockk { every { connectedDevices } returns MutableStateFlow(emptyList()) },
+                deviceStateCache = deviceStateCache,
+                profilesRepo = mockk { every { profiles } returns MutableStateFlow(listOf(noAddressProfile)) },
+                aapLifecycleManager = mockk(relaxed = true),
+                timeSource = timeSource,
+                upgradeRepo = fakeUpgradeRepo(),
+            )
+
+            var latest: List<PodDevice> = emptyList()
+            val collector = backgroundScope.launch { monitor.devices.collect { latest = it } }
+            advanceUntilIdle()
+
+            val device = latest.single()
+            device.profileId shouldBe noAddressProfile.id
+            device.cached shouldBe null
+            coVerify(exactly = 0) { deviceStateCache.save(any(), any()) }
+            collector.cancel()
+        }
+
+    @Test
+    fun `a match made before the profile got its paired device is not cached`() = runTest(testDispatcher) {
+        val paired = noAddressProfile.copy(address = testAddress)
+        val deviceStateCache: DeviceStateCache = mockk(relaxed = true) {
+            every { cachedStates } returns MutableStateFlow(emptyMap())
+        }
+        val monitor = DeviceMonitor(
+            appScope = backgroundScope,
+            // The snapshot still carries the profile as it was when the advertisement was matched.
+            blePodMonitor = mockk { every { devices } returns MutableStateFlow(listOf(mockLiveDualBlePodWithProfile(noAddressProfile))) },
+            aapManager = mockk { every { allStates } returns MutableStateFlow(emptyMap()) },
+            bluetoothManager = mockk { every { connectedDevices } returns MutableStateFlow(emptyList()) },
+            deviceStateCache = deviceStateCache,
+            profilesRepo = mockk { every { profiles } returns MutableStateFlow(listOf(paired)) },
+            aapLifecycleManager = mockk(relaxed = true),
+            timeSource = timeSource,
+            upgradeRepo = fakeUpgradeRepo(),
+        )
+
+        val collector = backgroundScope.launch { monitor.devices.collect { } }
+        advanceUntilIdle()
+
+        coVerify(exactly = 0) { deviceStateCache.save(any(), any()) }
+        collector.cancel()
+    }
+
+    @Test
+    fun `a nearby match of a profile with address is cached`() = runTest(testDispatcher) {
+        val deviceStateCache: DeviceStateCache = mockk(relaxed = true) {
+            every { cachedStates } returns MutableStateFlow(emptyMap())
+        }
+        val monitor = DeviceMonitor(
+            appScope = backgroundScope,
+            blePodMonitor = mockk { every { devices } returns MutableStateFlow(listOf(mockLiveDualBlePodWithProfile(testProfile))) },
+            aapManager = mockk { every { allStates } returns MutableStateFlow(emptyMap()) },
+            bluetoothManager = mockk { every { connectedDevices } returns MutableStateFlow(emptyList()) },
+            deviceStateCache = deviceStateCache,
+            profilesRepo = mockk { every { profiles } returns MutableStateFlow(listOf(testProfile)) },
+            aapLifecycleManager = mockk(relaxed = true),
+            timeSource = timeSource,
+            upgradeRepo = fakeUpgradeRepo(),
+        )
+
+        val collector = backgroundScope.launch { monitor.devices.collect { } }
+        advanceUntilIdle()
+
+        coVerify(atLeast = 1) { deviceStateCache.save(testProfile.id, any()) }
+        collector.cancel()
     }
 
     /**

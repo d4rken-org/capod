@@ -258,7 +258,11 @@ private fun ProfileRow(
                 style = MaterialTheme.typography.bodyLarge,
             )
             Text(
-                text = profile.model.label,
+                text = if (profile.model == PodModel.UNKNOWN) {
+                    stringResource(R.string.profiles_model_auto_label)
+                } else {
+                    profile.model.label
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
