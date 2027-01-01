@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Прылада побач, адкрыць налады Bluetooth</string>
     <string name="overview_bluetooth_connected_icon_cd">Прылада падключана, адкрыць налады Bluetooth</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth адключаны</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth адключаны, уключыце яго ;)</string>
     <string name="overview_monitoring_active_label">Маніторынг прылад</string>
     <string name="overview_monitoring_active_description">Пераканайцеся, што ваша прылада побач і актыўная.</string>
     <string name="overview_monitoring_off_label">Фонавы маніторынг адключаны</string>

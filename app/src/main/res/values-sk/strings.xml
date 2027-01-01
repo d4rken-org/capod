@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Zariadenie v blízkosti, otvoriť nastavenia Bluetooth</string>
     <string name="overview_bluetooth_connected_icon_cd">Zariadenie pripojené, otvoriť nastavenia Bluetooth</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth je vypnutý</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth je vypnutý, zapnite ho ;)</string>
     <string name="overview_monitoring_active_label">Monitorovanie zariadení</string>
     <string name="overview_monitoring_active_description">Uistite sa, že vaše zariadenie je v blízkosti a je aktívne.</string>
     <string name="overview_monitoring_off_label">Monitorovanie na pozadí je vypnuté</string>

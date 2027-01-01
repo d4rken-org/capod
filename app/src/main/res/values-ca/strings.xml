@@ -181,7 +181,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Dispositiu proper, obre la configuració de Bluetooth</string>
     <string name="overview_bluetooth_connected_icon_cd">Dispositiu connectat, obre la configuració de Bluetooth</string>
     <string name="overview_bluetooth_disabled_label">El Bluetooth està desactivat</string>
-    <string name="overview_bluetooth_disabled_description">El Bluetooth està desactivat, activeu-lo ;)</string>
     <string name="overview_monitoring_active_label">Monitorització de dispositius</string>
     <string name="overview_monitoring_active_description">Assegureu-vos que el dispositiu estigui a prop i actiu.</string>
     <string name="overview_monitoring_off_label">Monitoratge de fons desactivat</string>

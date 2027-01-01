@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">设备在附近，打开蓝牙设置</string>
     <string name="overview_bluetooth_connected_icon_cd">设备已连接，打开蓝牙设置</string>
     <string name="overview_bluetooth_disabled_label">蓝牙已禁用</string>
-    <string name="overview_bluetooth_disabled_description">蓝牙已关闭，请开启 ;)</string>
     <string name="overview_monitoring_active_label">设备监测</string>
     <string name="overview_monitoring_active_description">请确保您的设备附近并处于活动状态。</string>
     <string name="overview_monitoring_off_label">后台监控已关闭</string>

@@ -182,7 +182,6 @@ K4r0lSz;</string>
     <string name="overview_bluetooth_nearby_icon_cd">Urządzenie w pobliżu, otwórz ustawienia Bluetooth</string>
     <string name="overview_bluetooth_connected_icon_cd">Urządzenie podłączone, otwórz ustawienia Bluetooth</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth jest wyłączony</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth jest wyłączony, włącz go ;)</string>
     <string name="overview_monitoring_active_label">Monitorowanie urządzeń</string>
     <string name="overview_monitoring_active_description">Upewnij się, że urządzenie znajduje się w pobliżu i jest aktywne.</string>
     <string name="overview_monitoring_off_label">Monitorowanie w tle jest wyłączone</string>

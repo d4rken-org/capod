@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">デバイスが近くにあります、Bluetooth設定を開く</string>
     <string name="overview_bluetooth_connected_icon_cd">デバイスが接続されています、Bluetooth設定を開く</string>
     <string name="overview_bluetooth_disabled_label">Bluetoothが無効です</string>
-    <string name="overview_bluetooth_disabled_description">Bluetoothが無効です。有効にしてください ;)</string>
     <string name="overview_monitoring_active_label">デバイスを監視中</string>
     <string name="overview_monitoring_active_description">デバイスが近くにあり、アクティブであることを確認してください。</string>
     <string name="overview_monitoring_off_label">バックグラウンド監視がオフです</string>

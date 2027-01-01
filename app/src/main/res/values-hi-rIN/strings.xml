@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">डिवाइस पास में है, Bluetooth सेटिंग खोलें</string>
     <string name="overview_bluetooth_connected_icon_cd">डिवाइस कनेक्ट है, Bluetooth सेटिंग खोलें</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth अक्षम है</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth अक्षम है, इसे सक्षम करें ;)</string>
     <string name="overview_monitoring_active_label">डिवाइसों की निगरानी हो रही है</string>
     <string name="overview_monitoring_active_description">सुनिश्चित करें कि आपका डिवाइस पास में और सक्रिय है।</string>
     <string name="overview_monitoring_off_label">पृष्ठभूमि निगरानी बंद है</string>

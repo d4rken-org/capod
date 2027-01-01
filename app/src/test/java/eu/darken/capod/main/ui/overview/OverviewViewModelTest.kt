@@ -883,9 +883,50 @@ class OverviewViewModelTest : BaseTest() {
         fun `onPermissionResult calls permissionTool recheck`() = runTest(testDispatcher) {
             val vm = createViewModel()
 
-            vm.onPermissionResult()
+            vm.onPermissionResult(mapOf(Permission.POST_NOTIFICATIONS to true), shouldShowRationale = { true })
 
             verify(exactly = 1) { permissionTool.recheck() }
+        }
+
+        @Test
+        fun `denial without rationale marks the card permanently denied`() = runTest(testDispatcher) {
+            missingPermissionsFlow.value = setOf(Permission.BLUETOOTH_SCAN, Permission.BLUETOOTH_CONNECT)
+            val vm = createViewModel()
+
+            vm.onPermissionResult(
+                mapOf(Permission.BLUETOOTH_SCAN to false, Permission.BLUETOOTH_CONNECT to false),
+                shouldShowRationale = { false },
+            )
+
+            val card = vm.state.first().permissionCards.single()
+            card.group shouldBe PermissionGroup.NEARBY_DEVICES
+            card.isPermanentlyDenied shouldBe true
+        }
+
+        @Test
+        fun `first denial keeps the card requestable`() = runTest(testDispatcher) {
+            missingPermissionsFlow.value = setOf(Permission.POST_NOTIFICATIONS)
+            val vm = createViewModel()
+
+            vm.onPermissionResult(mapOf(Permission.POST_NOTIFICATIONS to false), shouldShowRationale = { true })
+
+            vm.state.first().permissionCards.single().isPermanentlyDenied shouldBe false
+        }
+
+        @Test
+        fun `a permission that is no longer missing drops its denied state`() = runTest(testDispatcher) {
+            missingPermissionsFlow.value = setOf(Permission.POST_NOTIFICATIONS)
+            val vm = createViewModel()
+            vm.onPermissionResult(mapOf(Permission.POST_NOTIFICATIONS to false), shouldShowRationale = { false })
+            vm.state.first().permanentlyDenied shouldBe setOf(Permission.POST_NOTIFICATIONS)
+
+            missingPermissionsFlow.value = emptySet()
+            vm.state.first { it.permissions.isEmpty() }.permanentlyDenied shouldBe emptySet()
+
+            // Revoked again later: Android asks again, so the card starts as a plain request.
+            missingPermissionsFlow.value = setOf(Permission.POST_NOTIFICATIONS)
+            vm.state.first { Permission.POST_NOTIFICATIONS in it.permissions }
+                .permissionCards.single().isPermanentlyDenied shouldBe false
         }
 
         @Test
@@ -901,10 +942,11 @@ class OverviewViewModelTest : BaseTest() {
         @Test
         fun `requestPermission emits event`() = runTest(testDispatcher) {
             val vm = createViewModel()
-            vm.requestPermission(Permission.BLUETOOTH)
+            val card = setOf(Permission.POST_NOTIFICATIONS).toPermissionCards(emptySet()).single()
+            vm.requestPermission(card)
 
             val event = vm.requestPermissionEvent.first()
-            event shouldBe Permission.BLUETOOTH
+            event shouldBe card
         }
     }
 

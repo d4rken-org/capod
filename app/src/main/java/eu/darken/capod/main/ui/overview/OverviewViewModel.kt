@@ -55,6 +55,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import java.time.Instant
 import javax.inject.Inject
@@ -77,7 +78,7 @@ class OverviewViewModel @Inject constructor(
     private val companionLinkManager: CompanionLinkManager,
 ) : ViewModel4(dispatcherProvider) {
 
-    val requestPermissionEvent = SingleEventFlow<Permission>()
+    val requestPermissionEvent = SingleEventFlow<PermissionCardItem>()
     val requestCompanionLinkEvent = SingleEventFlow<LinkRequest.Consent>()
     @Volatile private var pendingLinkRequestId: Long? = null
 
@@ -110,6 +111,8 @@ class OverviewViewModel @Inject constructor(
         }
     }
 
+    private val permanentlyDenied = MutableStateFlow<Set<Permission>>(emptySet())
+    @Volatile private var lastMissingPermissions: Set<Permission> = emptySet()
     private val showUnmatchedDevices = MutableStateFlow(false)
     private val userExpansionOverrides = MutableStateFlow<Set<String>>(emptySet())
 
@@ -243,15 +246,21 @@ class OverviewViewModel @Inject constructor(
         .throttleLatest(1000)
 
     private val missingPermissions = combine(
-        permissionTool.missingPermissions,
+        permissionTool.missingPermissions.onEach { missing ->
+            lastMissingPermissions = missing
+            // A permission granted elsewhere (app settings) loses its refusal, so a later revoke starts fresh.
+            permanentlyDenied.update { it intersect missing }
+        },
         profilesRepo.profiles,
         companionLinkManager.linkedAddresses,
-    ) { missing, profiles, linked ->
-        if (Permission.IGNORE_BATTERY_OPTIMIZATION in missing && isBatteryCardCoveredByLink(profiles, linked)) {
+        permanentlyDenied,
+    ) { missing, profiles, linked, denied ->
+        val shown = if (Permission.IGNORE_BATTERY_OPTIMIZATION in missing && isBatteryCardCoveredByLink(profiles, linked)) {
             missing - Permission.IGNORE_BATTERY_OPTIMIZATION
         } else {
             missing
         }
+        shown to (denied intersect shown)
     }
 
     val state = combine(
@@ -266,7 +275,7 @@ class OverviewViewModel @Inject constructor(
         userExpansionOverrides,
         overviewUiSettings,
         profilesRepo.hadLegacyReactionData,
-    ) { _, permissions, devices, isDebug, isBluetoothEnabled, profiles, upgradeInfo, showUnmatched, expandedIds, uiSettings, hadLegacyReactionData ->
+    ) { _, (permissions, deniedPermissions), devices, isDebug, isBluetoothEnabled, profiles, upgradeInfo, showUnmatched, expandedIds, uiSettings, hadLegacyReactionData ->
         // Prune stale overrides (profiles that no longer exist)
         val currentProfileIds = profiles.map { it.id }.toSet()
         val prunedExpandedIds = expandedIds.filter { it in currentProfileIds }.toSet()
@@ -274,6 +283,7 @@ class OverviewViewModel @Inject constructor(
         val state = State(
             now = timeSource.now(),
             permissions = permissions,
+            permanentlyDenied = deniedPermissions,
             devices = devices,
             isDebug = isDebug,
             isBluetoothEnabled = isBluetoothEnabled,
@@ -322,8 +332,11 @@ class OverviewViewModel @Inject constructor(
         val batteryEstimates: Map<String, BatteryEstimate> = emptyMap(),
         val showReviewCard: Boolean = false,
         val companionLinkPrompts: List<CompanionLinkPrompt> = emptyList(),
+        val permanentlyDenied: Set<Permission> = emptySet(),
     ) {
         val isScanBlocked: Boolean get() = permissions.any { it.isScanBlocking }
+
+        val permissionCards: List<PermissionCardItem> get() = permissions.toPermissionCards(permanentlyDenied)
 
         /**
          * Time-remaining estimate to show for [device], or null when the device has the estimate
@@ -425,7 +438,11 @@ class OverviewViewModel @Inject constructor(
             !isPinned(device, index)
     }
 
-    fun onPermissionResult() {
+    /** [results] of a runtime permission request; [shouldShowRationale] is asked only for denied ones. */
+    fun onPermissionResult(results: Map<Permission, Boolean>, shouldShowRationale: (Permission) -> Boolean) {
+        log(TAG, INFO) { "onPermissionResult($results)" }
+        val missing = lastMissingPermissions
+        permanentlyDenied.update { it.afterPermissionResults(results, shouldShowRationale, missing) }
         permissionTool.recheck()
     }
 
@@ -509,9 +526,9 @@ class OverviewViewModel @Inject constructor(
         launch { reviewTool.dismiss() }
     }
 
-    fun requestPermission(permission: Permission) {
-        log(TAG, INFO) { "requestPermission($permission)" }
-        requestPermissionEvent.tryEmit(permission)
+    fun requestPermission(card: PermissionCardItem) {
+        log(TAG, INFO) { "requestPermission(${card.permissions})" }
+        requestPermissionEvent.tryEmit(card)
     }
 
     fun linkCompanion(profile: DeviceProfile) {

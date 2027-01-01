@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Cihaz yaxında, Bluetooth parametrlərini aç</string>
     <string name="overview_bluetooth_connected_icon_cd">Cihaz qoşluludur, Bluetooth parametrlərini aç</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth deaktivdir</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth deaktivdir, onu aktivləşdirin ;)</string>
     <string name="overview_monitoring_active_label">Cihazlar axtarılır</string>
     <string name="overview_monitoring_active_description">Cihazınızın yaxında və aktiv olduğundan əmin olun.</string>
     <string name="overview_monitoring_off_label">Fon monitorinqi söndürülüb</string>

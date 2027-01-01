@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">መሳሪያ በአቅራቢያ አለ፣ የብሉቱዝ ቅንብሮችን ክፈት</string>
     <string name="overview_bluetooth_connected_icon_cd">መሳሪያ ተገናኝቷል፣ የብሉቱዝ ቅንብሮችን ክፈት</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth ተሰናክሏል</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth ተሰናክሏል፣ ያንቁት ;)</string>
     <string name="overview_monitoring_active_label">መሣሪያዎችን በመከታተል ላይ</string>
     <string name="overview_monitoring_active_description">መሣሪያዎ ቅርብ እና ንቁ መሆኑን ያረጋግጡ።</string>
     <string name="overview_monitoring_off_label">ዳራ ሞኒተር ዝግ ነው</string>

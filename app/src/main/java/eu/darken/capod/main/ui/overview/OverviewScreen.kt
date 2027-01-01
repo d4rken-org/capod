@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
 import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -53,6 +54,7 @@ import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
 import eu.darken.capod.common.error.ErrorEventHandler
 import eu.darken.capod.common.hasApiLevel
+import eu.darken.capod.common.tryStartActivity
 import eu.darken.capod.common.navigation.NavigationEventHandler
 import eu.darken.capod.common.permissions.Permission
 import eu.darken.capod.common.upgrade.UpgradeRepo
@@ -131,9 +133,28 @@ fun OverviewScreenHost(vm: OverviewViewModel = hiltViewModel()) {
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) {
-        vm.onPermissionResult()
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { results ->
+        val host = context as? Activity
+        vm.onPermissionResult(
+            results = results.mapNotNull { (id, granted) ->
+                Permission.entries.firstOrNull { it.permissionId == id }?.let { it to granted }
+            }.toMap(),
+            // Without an Activity to ask, treat the denial as one Android would still ask about again.
+            shouldShowRationale = { permission ->
+                host?.let { ActivityCompat.shouldShowRequestPermissionRationale(it, permission.permissionId) } ?: true
+            },
+        )
+    }
+
+    val onOpenAppSettings: () -> Unit = {
+        context.tryStartActivity(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri())
+        )
+    }
+
+    val onBluetoothSettings: () -> Unit = {
+        context.tryStartActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
     }
 
     // Settings-based permissions return here, and a linked device's presence changes the battery
@@ -145,8 +166,8 @@ fun OverviewScreenHost(vm: OverviewViewModel = hiltViewModel()) {
 
     // Handle permission request events
     LaunchedEffect(Unit) {
-        vm.requestPermissionEvent.collect { permission ->
-            when (permission) {
+        vm.requestPermissionEvent.collect { card ->
+            when (card.permissions.singleOrNull()) {
                 Permission.IGNORE_BATTERY_OPTIMIZATION -> {
                     val batteryList = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
                     val appDetails = Intent(
@@ -182,7 +203,7 @@ fun OverviewScreenHost(vm: OverviewViewModel = hiltViewModel()) {
                 }
 
                 else -> {
-                    permissionLauncher.launch(permission.permissionId)
+                    permissionLauncher.launch(card.permissions.map { it.permissionId }.toTypedArray())
                 }
             }
         }
@@ -215,15 +236,10 @@ fun OverviewScreenHost(vm: OverviewViewModel = hiltViewModel()) {
         state = currentState,
         snackbarHostState = snackbarHostState,
         onRequestPermission = { vm.requestPermission(it) },
+        onOpenAppSettings = onOpenAppSettings,
         onLinkCompanion = { vm.linkCompanion(it) },
         onDismissCompanionLink = { vm.dismissCompanionLink(it) },
-        onBluetoothSettings = {
-            try {
-                context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
-            } catch (_: SecurityException) {
-                // Some devices require BT permission to open BT settings
-            }
-        },
+        onBluetoothSettings = onBluetoothSettings,
         onManageDevices = { vm.goToDeviceManager() },
         onSettings = { vm.goToSettings() },
         onTroubleShooter = { vm.goToTroubleShooter() },
@@ -251,7 +267,8 @@ fun OverviewScreenHost(vm: OverviewViewModel = hiltViewModel()) {
 fun OverviewScreen(
     state: OverviewViewModel.State,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
-    onRequestPermission: (Permission) -> Unit,
+    onRequestPermission: (PermissionCardItem) -> Unit,
+    onOpenAppSettings: () -> Unit = {},
     onLinkCompanion: (DeviceProfile) -> Unit = {},
     onDismissCompanionLink: (DeviceProfile) -> Unit = {},
     onBluetoothSettings: () -> Unit,
@@ -347,19 +364,20 @@ fun OverviewScreen(
         ) {
             // 1. Permission cards
             items(
-                items = state.permissions.sortedByDescending { it.isScanBlocking },
-                key = { it.permissionId },
-            ) { permission ->
+                items = state.permissionCards,
+                key = { it.key },
+            ) { card ->
                 PermissionCard(
-                    permission = permission,
+                    item = card,
                     onRequest = onRequestPermission,
+                    onOpenAppSettings = onOpenAppSettings,
                 )
             }
 
             // 2. Bluetooth disabled card
             if (!state.isBluetoothEnabled && !state.isScanBlocked) {
                 item(key = "bluetooth_disabled") {
-                    BluetoothDisabledCard()
+                    BluetoothDisabledCard(onBluetoothSettings = onBluetoothSettings)
                 }
             }
 

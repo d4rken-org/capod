@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Սարքը մոտ է, բացել Bluetooth կարգավորումները</string>
     <string name="overview_bluetooth_connected_icon_cd">Սարքը կապակցված է, բացել Bluetooth կարգավորումները</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth-ը անջատված է</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth-ը անջատված է, միացրեք այն ;)</string>
     <string name="overview_monitoring_active_label">Սարքերի մոնիթորինգ</string>
     <string name="overview_monitoring_active_description">Համոզվեք, որ ձեր սարքը մոտակայքում է և ակտիվ է։</string>
     <string name="overview_monitoring_off_label">Ֆոնային մոնիտորինգն անջատված է</string>

@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">ကိရိယာ နီးစပ်မှုရှိသည်၊ Bluetooth ဆက်တင်ကို ဖွင့်ပါ</string>
     <string name="overview_bluetooth_connected_icon_cd">ကိရိယာ ချိတ်ဆက်ထားသည်၊ Bluetooth ဆက်တင်ကို ဖွင့်ပါ</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth ပိတ်ထားသည်</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth ပိတ်ထားသည်၊ ဖွင့်ပါ ;)</string>
     <string name="overview_monitoring_active_label">စက်ပစ္စည်းများကို စောင့်ကြည့်နေသည်</string>
     <string name="overview_monitoring_active_description">သင့်စက်ပစ္စည်းသည် အနီးအနားတွင်ရှိပြီး အသုံးပြုနေကြောင်း သေချာပါစေ။</string>
     <string name="overview_monitoring_off_label">နောက်ခံ စောင့်ကြည့်မှု ပိတ်ထားသည်</string>

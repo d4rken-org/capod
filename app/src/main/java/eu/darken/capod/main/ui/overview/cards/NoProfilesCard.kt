@@ -29,7 +29,9 @@ fun NoProfilesCard(onManageDevices: () -> Unit) {
             .padding(8.dp),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
         ) {
             Text(
                 text = stringResource(R.string.overview_nomaindevice_label),

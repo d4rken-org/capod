@@ -1,5 +1,6 @@
 package eu.darken.capod.e2e
 
+import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Before
 import org.junit.Rule
@@ -20,8 +21,12 @@ class GoldenPathTest {
     @Test
     fun newUserGetsFromOnboardingToAWorkingDashboard() {
         app.launch()
+        app.await(app.text("onboarding_welcome_title"))
+        app.click(app.text("general_continue_action"))
+        app.await(app.text("onboarding_privacy_title"))
         app.completeOnboarding()
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) app.await(app.text("permission_nearby_devices_label"))
         app.grantDashboardPermissions()
         // A fresh install gets a profile without a paired device, which never starts background
         // monitoring. The card saying so only shows once nothing blocks scanning.

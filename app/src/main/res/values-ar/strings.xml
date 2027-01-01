@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">الجهاز قريب، افتح إعدادات البلوتوث</string>
     <string name="overview_bluetooth_connected_icon_cd">الجهاز متّصل، افتح إعدادات البلوتوث</string>
     <string name="overview_bluetooth_disabled_label">البلوتوث مُعطَّل</string>
-    <string name="overview_bluetooth_disabled_description">البلوتوث مُعطَّل، مكّنه ;)</string>
     <string name="overview_monitoring_active_label">تجري مراقبة الأجهزة</string>
     <string name="overview_monitoring_active_description">تأكّد أنّ جهازك قريبٌ ونشيط.</string>
     <string name="overview_monitoring_off_label">المراقبة الخلفية موقَفة</string>

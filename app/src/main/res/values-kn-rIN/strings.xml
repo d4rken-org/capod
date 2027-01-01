@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">ಸಾಧನ ಹತ್ತಿರದಲ್ಲಿದೆ, ಬ್ಲೂಟೂತ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ</string>
     <string name="overview_bluetooth_connected_icon_cd">ಸಾಧನ ಸಂಪರ್ಕಿತವಾಗಿದೆ, ಬ್ಲೂಟೂತ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ, ಅದನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ ;)</string>
     <string name="overview_monitoring_active_label">ಸಾಧನಗಳಿಗಾಗಿ ಮೇಲ್ವಿಚಾರಣೆ ಮಾಡಲಾಗುತ್ತಿದೆ</string>
     <string name="overview_monitoring_active_description">ನಿಮ್ಮ ಸಾಧನವು ಹತ್ತಿರದಲ್ಲಿದೆ ಮತ್ತು ಸಕ್ರಿಯವಾಗಿದೆ ಎಂದು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.</string>
     <string name="overview_monitoring_off_label">ಹಿನ್ನೆಲೆ ಮೇಲ್ವಿಚಾರಣೆ ಆಫ್ ಆಗಿದೆ</string>

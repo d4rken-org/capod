@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Apparat nas, avrir las preferenzas da Bluetooth</string>
     <string name="overview_bluetooth_connected_icon_cd">Apparat connectà, avrir las preferenzas da Bluetooth</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth è deactivà</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth è deactivà, activai el ;)</string>
     <string name="overview_monitoring_active_label">Surveglianza dad apparats</string>
     <string name="overview_monitoring_active_description">Assicurai che Voss apparat è datiers ed activ.</string>
     <string name="overview_monitoring_off_label">Il monitoring da fons è deactivà</string>

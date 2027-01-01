@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Төхөөрөмж ойролцоо байна, Bluetooth тохиргоо нээх</string>
     <string name="overview_bluetooth_connected_icon_cd">Төхөөрөмж холбогдсон, Bluetooth тохиргоо нээх</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth идэвхгүй байна</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth идэвхгүй байна, идэвхжүүлнэ үү ;)</string>
     <string name="overview_monitoring_active_label">Төхөөрөмжүүдийг хайж байна</string>
     <string name="overview_monitoring_active_description">Таны төхөөрөмж ойролцоо, идэвхтэй байгаа эсэхийг шалгана уу.</string>
     <string name="overview_monitoring_off_label">Дэвсгэр мониторинг унтраалттай</string>

@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Thiết bị gần đây, mở cài đặt Bluetooth</string>
     <string name="overview_bluetooth_connected_icon_cd">Thiết bị đã kết nối, mở cài đặt Bluetooth</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth đã tắt</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth đang tắt, hãy bật lên ;)</string>
     <string name="overview_monitoring_active_label">Đang giám sát thiết bị</string>
     <string name="overview_monitoring_active_description">Đảm bảo thiết bị của bạn ở gần và đang hoạt động.</string>
     <string name="overview_monitoring_off_label">Theo dõi nền bị tắt</string>

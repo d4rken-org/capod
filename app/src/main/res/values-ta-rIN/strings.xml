@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">சாதனம் அருகில் உள்ளது, Bluetooth அமைப்புகளைத் திறக்கவும்</string>
     <string name="overview_bluetooth_connected_icon_cd">சாதனம் இணைக்கப்பட்டது, Bluetooth அமைப்புகளைத் திறக்கவும்</string>
     <string name="overview_bluetooth_disabled_label">புளூடூத் முடக்கப்பட்டுள்ளது</string>
-    <string name="overview_bluetooth_disabled_description">புளூடூத் முடக்கப்பட்டுள்ளது, இயக்கவும் ;)</string>
     <string name="overview_monitoring_active_label">சாதனங்களைக் கண்காணிக்கிறது</string>
     <string name="overview_monitoring_active_description">உங்கள் சாதனம் அருகில் மற்றும் செயலில் இருப்பதை உறுதிசெய்யவும்.</string>
     <string name="overview_monitoring_off_label">பின்னணி கண்காணிப்பு அணைக்கப்பட்டுள்ளது</string>

@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">ഡിവൈസ് സമീപത്തുണ്ട്, ബ്ലൂടൂത്ത് ക്രമീകരണങ്ങൾ തുറക്കുക</string>
     <string name="overview_bluetooth_connected_icon_cd">ഡിവൈസ് കണക്ട് ചെയ്തിരിക്കുന്നു, ബ്ലൂടൂത്ത് ക്രമീകരണങ്ങൾ തുറക്കുക</string>
     <string name="overview_bluetooth_disabled_label">ബ്ലൂടൂത്ത് പ്രവർത്തനരഹിതമാണ്</string>
-    <string name="overview_bluetooth_disabled_description">ബ്ലൂടൂത്ത് പ്രവർത്തനരഹിതമാണ്, അത് പ്രവർത്തനക്ഷമമാക്കുക ;)</string>
     <string name="overview_monitoring_active_label">ഉപകരണങ്ങൾ നിരീക്ഷിക്കുന്നു</string>
     <string name="overview_monitoring_active_description">നിങ്ങളുടെ ഉപകരണം സമീപത്തും സജീവവുമാണെന്ന് ഉറപ്പാക്കുക.</string>
     <string name="overview_monitoring_off_label">പശ്ചാത്തലത്തിലെ നിരീക്ഷണ ഓഫ് ആണ്</string>

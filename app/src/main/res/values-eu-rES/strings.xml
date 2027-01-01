@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Gailua gertuan, ireki Bluetooth ezarpenak</string>
     <string name="overview_bluetooth_connected_icon_cd">Gailua konektatuta, ireki Bluetooth ezarpenak</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth-a desgaituta dago</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth-a desgaituta dago, gaitu ezazu ;)</string>
     <string name="overview_monitoring_active_label">Gailuen jarraipena</string>
     <string name="overview_monitoring_active_description">Ziurtatu zure gailua gertuan eta aktibo dagoela.</string>
     <string name="overview_monitoring_off_label">Atzealdeko seguimendua itzalita dago</string>

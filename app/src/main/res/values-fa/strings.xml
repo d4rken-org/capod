@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">دستگاه در نزدیکی است، باز کردن تنظیمات بلوتوث</string>
     <string name="overview_bluetooth_connected_icon_cd">دستگاه متصل است، باز کردن تنظیمات بلوتوث</string>
     <string name="overview_bluetooth_disabled_label">بلوتوث غیرفعال است</string>
-    <string name="overview_bluetooth_disabled_description">بلوتوث غیرفعال است، آن را فعال کنید ;)</string>
     <string name="overview_monitoring_active_label">نظارت بر دستگاه‌ها</string>
     <string name="overview_monitoring_active_description">مطمئن شوید دستگاه شما نزدیک و فعال است.</string>
     <string name="overview_monitoring_off_label">نظارت پس‌زمینه خاموش است</string>

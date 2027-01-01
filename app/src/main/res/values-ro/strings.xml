@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Dispozitiv în apropiere, deschide setările Bluetooth</string>
     <string name="overview_bluetooth_connected_icon_cd">Dispozitiv conectat, deschide setările Bluetooth</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth este dezactivat</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth este dezactivat, activați-l ;)</string>
     <string name="overview_monitoring_active_label">Monitorizare dispozitive</string>
     <string name="overview_monitoring_active_description">Asigurați-vă că dispozitivul este în apropiere și activ.</string>
     <string name="overview_monitoring_off_label">Monitorizarea de fundal este oprită</string>

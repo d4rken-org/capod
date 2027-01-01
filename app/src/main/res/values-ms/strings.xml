@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Peranti berdekatan, buka tetapan Bluetooth</string>
     <string name="overview_bluetooth_connected_icon_cd">Peranti disambungkan, buka tetapan Bluetooth</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth dilumpuhkan</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth dilumpuhkan, dayakannya ;)</string>
     <string name="overview_monitoring_active_label">Memantau peranti</string>
     <string name="overview_monitoring_active_description">Pastikan peranti anda berdekatan dan aktif.</string>
     <string name="overview_monitoring_off_label">Pemantauan latar belakang dimatikan</string>

@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Kifaa kiko karibu, fungua mipangilio ya Bluetooth</string>
     <string name="overview_bluetooth_connected_icon_cd">Kifaa kimeunganishwa, fungua mipangilio ya Bluetooth</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth imezimwa</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth imezimwa, iwashe ;)</string>
     <string name="overview_monitoring_active_label">Inafuatilia vifaa</string>
     <string name="overview_monitoring_active_description">Hakikisha kifaa chako kiko karibu na kinatumika.</string>
     <string name="overview_monitoring_off_label">Ufuatiliaji wa nyuma umezimwa</string>

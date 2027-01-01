@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">裝置在附近，開啟藍牙設定</string>
     <string name="overview_bluetooth_connected_icon_cd">裝置已連接，開啟藍牙設定</string>
     <string name="overview_bluetooth_disabled_label">藍牙已停用</string>
-    <string name="overview_bluetooth_disabled_description">藍牙已停用，請啟用 ;)</string>
     <string name="overview_monitoring_active_label">正在監測裝置</string>
     <string name="overview_monitoring_active_description">請確保您的裝置在附近並處於啟用狀態。</string>
     <string name="overview_monitoring_off_label">背景監控已關閉</string>

@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">उपकरण नजिक छ, ब्लुटुथ सेटिङहरू खोल्नुहोस्</string>
     <string name="overview_bluetooth_connected_icon_cd">उपकरण जडान भयो, ब्लुटुथ सेटिङहरू खोल्नुहोस्</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth असक्षम छ</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth असक्षम छ, यसलाई सक्षम गर्नुहोस् ;)</string>
     <string name="overview_monitoring_active_label">उपकरणहरू खोज्दै</string>
     <string name="overview_monitoring_active_description">तपाईंको उपकरण नजिकै र सक्रिय छ भनी सुनिश्चित गर्नुहोस्।</string>
     <string name="overview_monitoring_off_label">पृष्ठभूमि निगरानी बन्द छ</string>

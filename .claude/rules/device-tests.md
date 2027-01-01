@@ -19,6 +19,7 @@ are code constants, not resources.
 | Test | Flavor | Covers |
 |---|---|---|
 | `GoldenPathTest` | both | Onboarding, granting the dashboard's permissions through its cards and the system dialog, relaunch skips onboarding |
+| `PermissionDeniedTest` | both | A permission Android won't ask for again turns its card into Try again + Open app settings, and the button opens system settings. The state comes from `pm set-permission-flags ... user-set user-fixed` where `pm` supports it, and from denying the dialog twice on API 30, whose `pm` lacks that command |
 | `SponsorPitchTest` | foss | The sponsor pitch is reachable from the dashboard, a locked setting and the upgrade status |
 | `UpgradeScreenTest` | gplay | Without a Play Store the upgrade screen reports Play as unavailable and settles on "prices unavailable" |
 | `UpgradeTest` | foss | State set up in an older release survives an in-place upgrade |

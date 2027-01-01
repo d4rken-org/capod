@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Cihaz yakında, Bluetooth ayarlarını aç</string>
     <string name="overview_bluetooth_connected_icon_cd">Cihaz bağlı, Bluetooth ayarlarını aç</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth devre dışı</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth devre dışı, etkinleştirin ;)</string>
     <string name="overview_monitoring_active_label">Cihazlar izleniyor</string>
     <string name="overview_monitoring_active_description">Cihazınızın yakınında ve etkin olduğundan emin olun.</string>
     <string name="overview_monitoring_off_label">Arka Plan İzlemesi Kapalı</string>
