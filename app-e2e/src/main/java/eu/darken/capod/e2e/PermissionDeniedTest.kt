@@ -42,6 +42,10 @@ class PermissionDeniedTest {
 
         app.click(app.text("general_open_app_settings_action"))
         app.await(By.pkg(SETTINGS_PKG))
+
+        // App info opens inside CAPod's task; leaving it there breaks the next test's relaunch.
+        app.device.pressBack()
+        app.await(By.pkg(CapodApp.PKG))
     }
 
     companion object {
