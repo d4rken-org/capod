@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Supervisando dispositivos</string>
     <string name="overview_monitoring_active_description">Asegúrate de que o teu dispositivo estea preto e activo.</string>
     <string name="overview_monitoring_off_label">A monitorización en segundo plano está desactivada</string>
-    <string name="overview_monitoring_off_description">Ningún perfil ten un dispositivo Bluetooth emparellado, polo que CAPod só se actualiza mentres a aplicación está aberta. Selecciona un para activar a monitorización en segundo plano, a notificación contínua e as reaccións.</string>
-    <string name="overview_monitoring_off_action">Selecciona un dispositivo emparellado</string>
     <string name="overview_troubleshoot_suggestion_label">Conectado, pero sen datos</string>
     <string name="overview_troubleshoot_suggestion_description">O teu dispositivo está conectado, pero CAPod non está a recibir datos en tempo real del. O teu teléfono pode necesitar unha opción de compatibilidade — o solucionador de problemas pode tentar atopala automaticamente.</string>
     <string name="overview_troubleshoot_suggestion_action">Executar o solucionador de problemas</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">Eliminar perfil</string>
     <string name="profiles_delete_message">Seguro que queres eliminar este perfil? Esta acción non se pode desfacer.</string>
     <string name="profiles_delete_action">Eliminar</string>
-    <string name="profiles_basic_info_title">Información do dispositivo</string>
-    <string name="profiles_basic_info_description">Configura o nome do teu dispositivo, o modelo e o emparellamento Bluetooth opcional.</string>
-    <string name="profiles_signal_quality_title">Calidade mínima do sinal</string>
     <string name="profiles_signal_quality_description">Detecta só dispositivos cunha intensidade de sinal por riba deste limiar. Valores máis baixos aumentan o alcance de detección, pero poden causar falsos positivos. Non poñas este valor demasiado alto: a recepción Bluetooth adoita ser pobre e varía coa distancia e os obstáculos.</string>
-    <string name="profiles_identitykey_label">Chave de identidade</string>
-    <string name="profiles_maindevice_identitykey_explanation">Os AirPods cambian con frecuencia o seu enderezo Bluetooth por privacidade. A IRK axuda a CAPod a recoñecer o teu dispositivo. Necesitas acceso único a un MacBook.</string>
-    <string name="profiles_maindevice_encryptionkey_label">Chave de cifrado</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">Os AirPods envían unha mensaxe de estado, parte da cal está cifrada. A chave de cifrado permite a CAPod descifrar a mensaxe completa. Necesitas acceso único a un MacBook.</string>
     <string name="profiles_key_invalid_format">Formato de chave non válido</string>
     <string name="profiles_key_expected_format">Formato esperado: %1$s</string>
-    <string name="profiles_key_status_configured">Configurado</string>
-    <string name="profiles_key_status_not_set">Non establecido</string>
     <string name="profiles_signal_quality_min_label">Desactivado</string>
     <string name="profiles_signal_quality_max_label">Estrito</string>
     <string name="profiles_priority_hint">A orde dos perfís determina a prioridade. Arrastra os perfís para reordenalos: os perfís máis altos da lista teñen prioridade cando coinciden varios dispositivos.</string>

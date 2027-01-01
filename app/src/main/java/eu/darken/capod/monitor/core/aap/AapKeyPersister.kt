@@ -44,12 +44,29 @@ class AapKeyPersister @Inject constructor(
                 return@onEach
             }
 
-            val updated = profile.copy(
-                identityKey = if (irkChanged) keys.irk else profile.identityKey,
-                encryptionKey = if (encChanged) keys.encKey else profile.encryptionKey,
-            )
-            profilesRepo.updateProfile(updated)
-            log(TAG) { "Persisted keys for $address (IRK changed=$irkChanged, ENC changed=$encChanged)" }
+            // Writes only the keys onto the stored profile; counterpart: AapAutoConnect's model correction.
+            var written = false
+            var irkWritten = false
+            var encWritten = false
+            profilesRepo.updateAppleProfile(profile.id) { current ->
+                if (current.address != address) return@updateAppleProfile current
+                // A key unchanged at the read stays untouched, even if the stored one changed since.
+                val irkNew = irkChanged && !keys.irk.contentEquals(current.identityKey)
+                val encNew = encChanged && !keys.encKey.contentEquals(current.encryptionKey)
+                if (!irkNew && !encNew) return@updateAppleProfile current
+                written = true
+                irkWritten = irkNew
+                encWritten = encNew
+                current.copy(
+                    identityKey = if (irkNew) keys.irk else current.identityKey,
+                    encryptionKey = if (encNew) keys.encKey else current.encryptionKey,
+                )
+            }
+            if (written) {
+                log(TAG) { "Persisted keys for $address (IRK changed=$irkWritten, ENC changed=$encWritten)" }
+            } else {
+                log(TAG) { "Keys for $address not persisted, the stored profile changed meanwhile" }
+            }
         }
         .map { }
         .setupCommonEventHandlers(TAG) { "keyPersister" }

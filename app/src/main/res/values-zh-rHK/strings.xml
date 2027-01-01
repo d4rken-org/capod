@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">正在監測裝置</string>
     <string name="overview_monitoring_active_description">請確保您的裝置在附近並處於啟用狀態。</string>
     <string name="overview_monitoring_off_label">背景監控已關閉</string>
-    <string name="overview_monitoring_off_description">沒有任何設定檔配對藍牙裝置，因此 CAPod 只在應用程式開啟時更新。選擇其中一個以啟用背景監控、持續通知和反應。</string>
-    <string name="overview_monitoring_off_action">選擇配對裝置</string>
     <string name="overview_troubleshoot_suggestion_label">已連接，但無資料</string>
     <string name="overview_troubleshoot_suggestion_description">您的裝置已連接，但 CAPod 未從中接收任何即時資料。您的手機可能需要相容性選項——疑難排解員可嘗試自動找到一個。</string>
     <string name="overview_troubleshoot_suggestion_action">執行疑難排解員</string>
@@ -293,18 +291,9 @@
     <string name="profiles_delete_title">刪除設定檔</string>
     <string name="profiles_delete_message">您確定要刪除此設定檔嗎？此操作無法還原。</string>
     <string name="profiles_delete_action">刪除</string>
-    <string name="profiles_basic_info_title">裝置資訊</string>
-    <string name="profiles_basic_info_description">設定您的裝置名稱、型號，以及可選的藍牙配對。</string>
-    <string name="profiles_signal_quality_title">最低訊號品質</string>
     <string name="profiles_signal_quality_description">只會偵測訊號強度高於此閾值的裝置。較低數值可增加偵測範圍，但可能導致誤判。請勿設得太高，藍牙接收通常較差，並會受距離和障礙物影響。</string>
-    <string name="profiles_identitykey_label">身份金鑰</string>
-    <string name="profiles_maindevice_identitykey_explanation">為保護私隱，AirPods 會經常更改藍牙位址。IRK 可協助 CAPod 識別您的裝置。您需要一次性使用 MacBook。</string>
-    <string name="profiles_maindevice_encryptionkey_label">加密金鑰</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods 會傳送狀態訊息，其中一部分已加密。加密金鑰可讓 CAPod 解密完整訊息。您需要一次性使用 MacBook。</string>
     <string name="profiles_key_invalid_format">金鑰格式無效</string>
     <string name="profiles_key_expected_format">預期格式：%1$s</string>
-    <string name="profiles_key_status_configured">已設定</string>
-    <string name="profiles_key_status_not_set">未設定</string>
     <string name="profiles_signal_quality_min_label">關閉</string>
     <string name="profiles_signal_quality_max_label">嚴格</string>
     <string name="profiles_priority_hint">設定檔順序會決定優先次序。拖曳設定檔以重新排序，當多個裝置符合時，清單中較上方的設定檔會優先使用。</string>

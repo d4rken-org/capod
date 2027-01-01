@@ -32,14 +32,14 @@ Su Android 12 e successive, CAPod comunica ad Android che non ricava mai la tua 
 ## Configura il profilo del dispositivo
 {: #profile }
 
-Un profilo dice a CAPod quali sono le tue cuffie. Al primo avvio CAPod ne crea uno vuoto chiamato **Le mie cuffie**. Apri **Impostazioni**, poi **Dispositivi**, oppure tocca **Gestisci dispositivi** nella dashboard, e modificalo:
+Un profilo dice a CAPod quali sono le tue cuffie. Al primo avvio CAPod ne crea uno vuoto chiamato **Le mie cuffie**. Tocca **Sono questi i tuoi AirPods?** nella dashboard, oppure apri **Impostazioni**, poi **Dispositivi**, oppure tocca **Gestisci dispositivi** nella dashboard, e modificalo:
 
-1. **Nome profilo**: un nome a tua scelta.
-2. **Modello dispositivo**: il tuo modello esatto. CAPod riconosce solo le trasmissioni che corrispondono a esso. Vedi [Compatibilità](/it/compatibility#models).
-3. **Dispositivo associato**: scegli i tuoi AirPods dall'elenco dei dispositivi associati a questo telefono. Senza, CAPod può mostrare la batteria solo mentre l'app è aperta. Vedi [Monitoraggio in background](#background).
-4. **Chiave di identità** e **Chiave di crittografia**: facoltative. Danno le percentuali esatte della batteria e garantiscono che CAPod non mostri mai gli AirPods di qualcun altro. Su molti telefoni CAPod le compila da solo. Vedi [Chiavi degli AirPods](/it/airpod-keys).
-5. **Qualità minima del segnale**: ignora i dispositivi con un segnale più debole di questo. Aumentala se CAPod rileva gli AirPods di altre persone. Abbassala se i tuoi vengono visti solo quando sono proprio accanto al telefono.
-6. Tocca **Salva profilo**. Le tue cuffie compaiono poi nella dashboard quando sono nelle vicinanze.
+1. **Dispositivo associato**: scegli i tuoi AirPods dall'elenco dei dispositivi associati a questo telefono. AirPods e Beats sono elencati per primi. Se i tuoi mancano, associali prima nelle impostazioni Bluetooth di Android; l'elenco ha una scorciatoia. Senza un dispositivo associato, CAPod può mostrare la batteria solo mentre l'app è aperta. Vedi [Monitoraggio in background](#background).
+2. **Nome profilo**: un nome a tua scelta. Finché resta **Le mie cuffie**, CAPod usa il nome del dispositivo associato.
+3. **Modello dispositivo**: con **Rileva automaticamente** CAPod lo compila appena si connette ai tuoi AirPods. Se sul tuo telefono non succede, scegli il tuo modello esatto. Vedi [Compatibilità](/it/compatibility#models).
+4. **Qualità minima del segnale**: toccala per modificarla. CAPod ignora i dispositivi con un segnale più debole di questo. Aumentala se CAPod rileva gli AirPods di altre persone. Abbassala se i tuoi vengono visti solo quando sono proprio accanto al telefono.
+5. **Avanzate**: la **Chiave di identità** e la **Chiave di crittografia**, facoltative. Danno le percentuali esatte della batteria e garantiscono che CAPod non mostri mai gli AirPods di qualcun altro. Su molti telefoni CAPod le compila da solo. Vedi [Chiavi degli AirPods](/it/airpod-keys).
+6. Tocca **Salva profilo**. Su Android 13 e successive, Android chiede poi se CAPod può collegarsi ai tuoi AirPods, cosa che gli permette di avviarsi in background. Le tue cuffie compaiono nella dashboard quando sono nelle vicinanze.
 
 Puoi aggiungere un profilo per ogni paio di cuffie. Trascina i profili nell'elenco per cambiarne l'ordine; i profili più in alto hanno la precedenza. La versione gratuita mostra un profilo nella dashboard, per averne di più serve Pro.
 
@@ -48,7 +48,7 @@ Puoi aggiungere un profilo per ogni paio di cuffie. Trascina i profili nell'elen
 
 CAPod non ha un interruttore per il monitoraggio. Decide quanto funzionare in base al tuo primo profilo con un dispositivo associato:
 
-- **Nessun dispositivo associato**: CAPod si aggiorna solo mentre l'app è aperta. La dashboard indica **Il monitoraggio in background è disattivato**. Pop-up, riproduzione e pausa automatiche e notifiche non funzionano.
+- **Nessun dispositivo associato**: CAPod si aggiorna solo mentre l'app è aperta. La dashboard ti chiede di selezionare i tuoi AirPods, oppure indica **Il monitoraggio in background è disattivato** quando non ce ne sono nelle vicinanze. Pop-up, riproduzione e pausa automatiche e notifiche non funzionano.
 - **Dispositivo associato impostato**: CAPod funziona in background mentre quegli AirPods sono connessi e si ferma poco dopo che si disconnettono.
 - **Connessione automatica attiva** nelle impostazioni dispositivo di quel profilo: CAPod funziona sempre, così può chiedere ad Android di connettere gli AirPods quando sono nelle vicinanze.
 

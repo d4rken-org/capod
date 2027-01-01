@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">กำลังติดตามอุปกรณ์</string>
     <string name="overview_monitoring_active_description">ตรวจสอบให้แน่ใจว่าอุปกรณ์ของคุณอยู่ใกล้และเปิดใช้งานอยู่</string>
     <string name="overview_monitoring_off_label">ปิดการตรวจสอบพื้นหลัง</string>
-    <string name="overview_monitoring_off_description">ไม่มีโปรไฟล์ใดมีอุปกรณ์ Bluetooth ที่จับคู่ ดังนั้น CAPod จึงอัปเดตเฉพาะเมื่อแอปเปิดอยู่ เลือกอันใดอันหนึ่งเพื่อเปิดใช้งานการตรวจสอบพื้นหลัง การแจ้งเตือนต่อเนื่อง และการตอบสนอง</string>
-    <string name="overview_monitoring_off_action">เลือกอุปกรณ์ที่จับคู่</string>
     <string name="overview_troubleshoot_suggestion_label">เชื่อมต่อแล้ว แต่ไม่มีข้อมูล</string>
     <string name="overview_troubleshoot_suggestion_description">อุปกรณ์ของคุณเชื่อมต่อแล้ว แต่ CAPod ไม่ได้รับข้อมูลสดจากอุปกรณ์นั้น โทรศัพท์ของคุณอาจต้องการตัวเลือกความเข้ากันได้ — เครื่องมือแก้ปัญหาสามารถลองค้นหาตัวเลือกนั้นโดยอัตโนมัติ</string>
     <string name="overview_troubleshoot_suggestion_action">เรียกใช้เครื่องมือแก้ปัญหา</string>
@@ -293,18 +291,9 @@
     <string name="profiles_delete_title">ลบโปรไฟล์</string>
     <string name="profiles_delete_message">คุณแน่ใจหรือไม่ว่าต้องการลบโปรไฟล์นี้? การดำเนินการนี้ไม่สามารถยกเลิกได้</string>
     <string name="profiles_delete_action">ลบ</string>
-    <string name="profiles_basic_info_title">ข้อมูลอุปกรณ์</string>
-    <string name="profiles_basic_info_description">กำหนดค่าชื่ออุปกรณ์ รุ่น และการจับคู่ Bluetooth ที่เป็นทางเลือก</string>
-    <string name="profiles_signal_quality_title">คุณภาพสัญญาณขั้นต่ำ</string>
     <string name="profiles_signal_quality_description">ตรวจจับเฉพาะอุปกรณ์ที่มีความแรงของสัญญาณสูงกว่าเกณฑ์นี้ ค่าที่ต่ำกว่าจะเพิ่มระยะการตรวจจับแต่อาจทำให้เกิดการตรวจจับผิดพลาด อย่าตั้งค่านี้สูงเกินไป - การรับสัญญาณ Bluetooth โดยทั่วไปไม่ดีและแตกต่างกันตามระยะทางและสิ่งกีดขวาง</string>
-    <string name="profiles_identitykey_label">คีย์ระบุตัวตน</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods เปลี่ยนที่อยู่ Bluetooth บ่อยครั้งเพื่อความเป็นส่วนตัว IRK ช่วยให้ CAPod จดจำอุปกรณ์ของคุณได้ คุณต้องเข้าถึง MacBook ครั้งเดียว</string>
-    <string name="profiles_maindevice_encryptionkey_label">คีย์เข้ารหัส</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods ส่งข้อความสถานะ ซึ่งบางส่วนถูกเข้ารหัส คีย์เข้ารหัสอนุญาตให้ CAPod ถอดรหัสข้อความทั้งหมด คุณต้องเข้าถึง MacBook ครั้งเดียว</string>
     <string name="profiles_key_invalid_format">รูปแบบคีย์ไม่ถูกต้อง</string>
     <string name="profiles_key_expected_format">รูปแบบที่คาดหวัง: %1$s</string>
-    <string name="profiles_key_status_configured">ตั้งค่าแล้ว</string>
-    <string name="profiles_key_status_not_set">ไม่ได้ตั้งค่า</string>
     <string name="profiles_signal_quality_min_label">ปิด</string>
     <string name="profiles_signal_quality_max_label">เข้มงวด</string>
     <string name="profiles_priority_hint">ลำดับโปรไฟล์กำหนดลำดับความสำคัญ ลากโปรไฟล์เพื่อจัดเรียงใหม่ - โปรไฟล์ที่อยู่สูงกว่าในรายการจะมีความสำคัญมากกว่าเมื่ออุปกรณ์หลายเครื่องตรงกัน</string>

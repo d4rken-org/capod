@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">기기 모니터링 중</string>
     <string name="overview_monitoring_active_description">기기가 켜진 상태에서 가까이 위치해 있는지 확인해 주세요.</string>
     <string name="overview_monitoring_off_label">백그라운드 모니터링이 꺼짐</string>
-    <string name="overview_monitoring_off_description">설정된 프로필에 페어링된 Bluetooth 기기가 없어 CAPod는 앱이 열려 있을 때만 업데이트됩니다. 하나를 선택하여 백그라운드 모니터링, 지속적인 알림 및 반응을 활성화하세요.</string>
-    <string name="overview_monitoring_off_action">페어링된 기기 선택</string>
     <string name="overview_troubleshoot_suggestion_label">연결됨, 데이터 없음</string>
     <string name="overview_troubleshoot_suggestion_description">기기가 연결되어 있지만 CAPod가 실시간 데이터를 수신하지 못하고 있습니다. 호환성 옵션이 필요할 수 있으며, 문제 해결사가 자동으로 찾아드릴 수 있습니다.</string>
     <string name="overview_troubleshoot_suggestion_action">문제 해결사 실행</string>
@@ -294,18 +292,9 @@
     <string name="profiles_delete_message">프로필을 삭제하시겠습니까? 
 이 작업은 취소할 수 없습니다.</string>
     <string name="profiles_delete_action">삭제</string>
-    <string name="profiles_basic_info_title">기기 정보</string>
-    <string name="profiles_basic_info_description">기기의 이름, 모델 및 선택적 블루투스 페어링을 설정하세요.</string>
-    <string name="profiles_signal_quality_title">최소 신호 품질</string>
     <string name="profiles_signal_quality_description">이 수치 이상의 신호 세기를 가진 기기만이 감지 됩니다. 낮은 값은 감지 범위를 넓히지만, 오탐을 일으킬 수 있습니다. 너무 높은 값은 블루투스 수신이 거리와 장애물에 민감하기에 권장하지 않습니다.</string>
-    <string name="profiles_identitykey_label">ID 키</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods은 개인정보 보호를 위해 자주 Bluetooth 주소를 변경합니다. IRK는 앱이 당신의 기기를 인식하는데 도움이 됩니다. MacBook을 잠깐 사용해야 합니다.</string>
-    <string name="profiles_maindevice_encryptionkey_label">암호화 키</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods은 일부가 암호화된 상태 메시지를 보냅니다. 암호화 키는 앱이 완전한 메시지를 해독하도록 합니다. MacBook이 잠깐 필요합니다.</string>
     <string name="profiles_key_invalid_format">올바르지 않은 키 형식</string>
     <string name="profiles_key_expected_format">올바른 형식: %1$s</string>
-    <string name="profiles_key_status_configured">구성됨</string>
-    <string name="profiles_key_status_not_set">설정되지 않음</string>
     <string name="profiles_signal_quality_min_label">끄기</string>
     <string name="profiles_signal_quality_max_label">엄격</string>
     <string name="profiles_priority_hint">프로필 순서는 우선순위를 결정합니다. 프로필을 드래그하여 순서를 변경하세요.

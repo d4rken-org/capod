@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Overvåker etter enheter</string>
     <string name="overview_monitoring_active_description">Sørg for at enheten din er i nærheten og aktiv.</string>
     <string name="overview_monitoring_off_label">Bakgrunnsovervåking er av</string>
-    <string name="overview_monitoring_off_description">Ingen profil har en paret Bluetooth-enhet, så CAPod oppdateres bare mens appen er åpen. Velg en for å aktivere bakgrunnsovervåking, den pågående varslingen og reaksjoner.</string>
-    <string name="overview_monitoring_off_action">Velg paret enhet</string>
     <string name="overview_troubleshoot_suggestion_label">Tilkoblet, men ingen data</string>
     <string name="overview_troubleshoot_suggestion_description">Enheten din er tilkoblet, men CAPod mottar ikke live-data fra den. Telefonen din kan trenge et kompatibilitetsalternativ — feilsøkeren kan prøve å finne ett automatisk.</string>
     <string name="overview_troubleshoot_suggestion_action">Kjør feilsøker</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">Slett profil</string>
     <string name="profiles_delete_message">Er du sikker på at du vil slette denne profilen? Denne handlingen kan ikke angres.</string>
     <string name="profiles_delete_action">Slett</string>
-    <string name="profiles_basic_info_title">Enhetsinformasjon</string>
-    <string name="profiles_basic_info_description">Konfigurer enhetsnavnet, modellen og valgfri Bluetooth-sammenkobling.</string>
-    <string name="profiles_signal_quality_title">Minimum signalkvalitet</string>
     <string name="profiles_signal_quality_description">Oppdage bare enheter med signalstyrke over denne terskelen. Lavere verdier øker deteksjonsrekkevidden, men kan forårsake falske positive. Ikke sett denne for høyt - Bluetooth-mottak er generelt dårlig og varierer med avstand og hindringer.</string>
-    <string name="profiles_identitykey_label">Identitetsnøkkel</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods endrer ofte Bluetooth-adressen sin for personvern. IRK hjelper CAPod med å gjenkjenne enheten din. Du trenger engangs tilgang til en MacBook.</string>
-    <string name="profiles_maindevice_encryptionkey_label">Krypteringsnøkkel</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods sender en statusmelding der en del er kryptert. Krypteringsnøkkelen lar CAPod dekryptere hele meldingen. Du trenger engangs tilgang til en MacBook.</string>
     <string name="profiles_key_invalid_format">Ugyldig nøkkelformat</string>
     <string name="profiles_key_expected_format">Forventet format: %1$s</string>
-    <string name="profiles_key_status_configured">Konfigurert</string>
-    <string name="profiles_key_status_not_set">Ikke angitt</string>
     <string name="profiles_signal_quality_min_label">Av</string>
     <string name="profiles_signal_quality_max_label">Streng</string>
     <string name="profiles_priority_hint">Profilrekkefølgen bestemmer prioritet. Dra profiler for å omorganisere dem - profiler høyere i listen har forrang når flere enheter matcher.</string>

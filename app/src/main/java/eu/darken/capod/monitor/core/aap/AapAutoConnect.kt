@@ -266,8 +266,32 @@ class AapAutoConnect @Inject constructor(
                     // Allow key exchange (AapKeyPersister) to complete before disconnecting
                     delay(2.seconds)
 
+                    // Skipped, with no disconnect, if the profile was re-pointed, removed or its model
+                    // changed during the wait.
+                    fun stillApplies(current: AppleDeviceProfile?) =
+                        current != null && current.address == address && current.model == profile.model
+                    val beforeDisconnect = profilesRepo.profiles.first()
+                        .filterIsInstance<AppleDeviceProfile>()
+                        .firstOrNull { it.id == profile.id }
+                    if (!stillApplies(beforeDisconnect)) {
+                        log(TAG, WARN) { "AAP model correction for $address skipped, profile changed meanwhile" }
+                        continue
+                    }
+
+                    // Disconnect first: the profile change then reaches initialConnect with the device
+                    // disconnected, which retries if the explicit reconnect below fails.
                     aapManager.disconnect(address)
-                    profilesRepo.updateProfile(profile.copy(model = detectedModel))
+                    // Writes only the model onto the stored profile; counterpart: AapKeyPersister.
+                    var corrected = false
+                    profilesRepo.updateAppleProfile(profile.id) { current ->
+                        if (!stillApplies(current)) return@updateAppleProfile current
+                        corrected = true
+                        current.copy(model = detectedModel)
+                    }
+                    if (!corrected) {
+                        log(TAG, WARN) { "AAP model correction for $address skipped, profile changed meanwhile" }
+                        continue
+                    }
                     log(TAG) { "AAP model corrected for $address: ${profile.model} -> $detectedModel" }
 
                     // Reconnect explicitly

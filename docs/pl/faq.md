@@ -12,7 +12,7 @@ source_hash: 8148c24196277402
 ## CAPod nie wykrywa moich AirPods
 {: #not-detected }
 
-1. Sprawdź, czy **Model urządzenia** w profilu to dokładnie twój model. CAPod ignoruje transmisje innych modeli.
+1. Sprawdź, czy **Model urządzenia** w profilu to **Wykryj automatycznie** albo dokładnie twój model. Przy konkretnym modelu CAPod ignoruje transmisje innych modeli.
 2. Poszukaj na panelu karty **Niedopasowane urządzenia** i dotknij **Pokaż**. Jeśli twoje AirPods się tam pojawią, profil do nich nie pasuje. Jeśli nie widzisz tej karty, wyłącz **Ukryj niedopasowane urządzenia** w ustawieniach ogólnych.
 3. Otwórz etui z AirPods w środku w pobliżu telefonu.
 4. Uruchom **Rozwiązywanie problemów** w **Ustawienia**, **Wsparcie**. Narzędzie sprawdza po kolei opcje kompatybilności, zachowuje działającą kombinację i może utworzyć profil dla znalezionego urządzenia.

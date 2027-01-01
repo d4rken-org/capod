@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Eszközök figyelése</string>
     <string name="overview_monitoring_active_description">Győződjön meg róla, hogy az eszköze a közelben van és aktív.</string>
     <string name="overview_monitoring_off_label">Háttér-monitorozás letiltva</string>
-    <string name="overview_monitoring_off_description">Nincs párosított Bluetooth-eszköz, így a CAPod csak az alkalmazás megnyitásakor frissül. Válassz ki egy eszközt a háttérben történő monitorozás, az értesítések és a reakciók engedélyezéséhez.</string>
-    <string name="overview_monitoring_off_action">Válassz párosított eszközt</string>
     <string name="overview_troubleshoot_suggestion_label">Csatlakoztatva, de nincs adat</string>
     <string name="overview_troubleshoot_suggestion_description">Az eszköz csatlakoztatva van, de a CAPod nem kap élő adatot tőle. Előfordulhat, hogy a telefonodnak kompatibilitási beállításra van szüksége – a hibaelőárító automatikusan megpróbálhat egyet találni.</string>
     <string name="overview_troubleshoot_suggestion_action">Hibaelőárító futtatása</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">Profil törlése</string>
     <string name="profiles_delete_message">Biztosan törölni szeretné ezt a profilt? Ez a művelet nem vonható vissza.</string>
     <string name="profiles_delete_action">Törlés</string>
-    <string name="profiles_basic_info_title">Eszközinformáció</string>
-    <string name="profiles_basic_info_description">Állítsa be az eszköz nevét, modelljét és az opcionális Bluetooth-párosítást.</string>
-    <string name="profiles_signal_quality_title">Minimális jelerősség</string>
     <string name="profiles_signal_quality_description">Csak az e küszöbérték feletti jelerősségű eszközöket észleli. Az alacsonyabb értékek növelik az észlelési hatótávolságot, de hamis pozitívumokat okozhatnak. Ne állítsa túl magasra - a Bluetooth vétel általában gyenge, és a távolsággal és az akadályokkal változik.</string>
-    <string name="profiles_identitykey_label">Azonosítókulcs</string>
-    <string name="profiles_maindevice_identitykey_explanation">Az AirPods gyakran változtatja a Bluetooth-címét az adatvédelem érdekében. Az IRK segít a CAPod-nak felismerni az eszközét. Egyszeri hozzáférés szükséges egy MacBookhoz.</string>
-    <string name="profiles_maindevice_encryptionkey_label">Titkosítási kulcs</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">Az AirPods egy állapotüzenetet küld, amelynek egy része titkosított. A titkosítási kulcs lehetővé teszi a CAPod számára a teljes üzenet visszafejtését. Egyszeri hozzáférés szükséges egy MacBookhoz.</string>
     <string name="profiles_key_invalid_format">Érvénytelen kulcsformátum</string>
     <string name="profiles_key_expected_format">Várt formátum: %1$s</string>
-    <string name="profiles_key_status_configured">Konfigurálva</string>
-    <string name="profiles_key_status_not_set">Nincs beállítva</string>
     <string name="profiles_signal_quality_min_label">Ki</string>
     <string name="profiles_signal_quality_max_label">Szigorú</string>
     <string name="profiles_priority_hint">A profilsorrend határozza meg a prioritást. Húzza a profilokat az átrendezéshez - a listában feljebb lévő profilok elsőbbséget élveznek, amikor több eszköz egyezik.</string>

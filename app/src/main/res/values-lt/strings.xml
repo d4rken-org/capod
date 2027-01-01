@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Stebimi įrenginiai</string>
     <string name="overview_monitoring_active_description">Įsitikinkite, kad jūsų įrenginys yra netoliese ir aktyvus.</string>
     <string name="overview_monitoring_off_label">Foninė stebėsena išjungta</string>
-    <string name="overview_monitoring_off_description">Joks profilis neturi suporuoto Bluetooth įrenginio, todėl CAPod atnaujinamas tik kai programa atidaryta. Pasirinkite vieną, norėdami įjungti foninę stebėseną, nuolatinį pranešimą ir reakcijas.</string>
-    <string name="overview_monitoring_off_action">Pasirinkti suporuotą įrenginį</string>
     <string name="overview_troubleshoot_suggestion_label">Prisijungta, bet nėra duomenų</string>
     <string name="overview_troubleshoot_suggestion_description">Jūsų įrenginys yra prisijungęs, tačiau CAPod negauna jokių tiesioginių duomenų iš jo. Jūsų telefonui gali reikėti suderinamumo parinkties — problemų sprendiklis gali bandyti ją rasti automatiškai.</string>
     <string name="overview_troubleshoot_suggestion_action">Paleisti problemų sprendiklį</string>
@@ -305,18 +303,9 @@
     <string name="profiles_delete_title">Ištrinti profilį</string>
     <string name="profiles_delete_message">Ar tikrai norite ištrinti šį profilį? Šis veiksmas negali būti atšauktas.</string>
     <string name="profiles_delete_action">Ištrinti</string>
-    <string name="profiles_basic_info_title">Įrenginio informacija</string>
-    <string name="profiles_basic_info_description">Sukonfigūruokite savo įrenginio pavadinimą, modelį ir pasirenkamą „Bluetooth\" susiejimą.</string>
-    <string name="profiles_signal_quality_title">Minimali signalo kokybė</string>
     <string name="profiles_signal_quality_description">Aptikti tik įrenginius, kurių signalo stiprumas viršija šią ribą. Mažesnės vertės padidina aptikimo diapazoną, bet gali sukelti klaidingą aptikimą. Nenustatykite per aukštai – „Bluetooth\" signalas paprastai yra silpnas ir kinta priklausomai nuo atstumo ir kliūčių.</string>
-    <string name="profiles_identitykey_label">Tapatybės raktas</string>
-    <string name="profiles_maindevice_identitykey_explanation">„AirPods\" dažnai keičia savo „Bluetooth\" adresą dėl privatumo. IRK padeda CAPod atpažinti jūsų įrenginį. Jums reikia vienkartin prieigos prie „MacBook\".</string>
-    <string name="profiles_maindevice_encryptionkey_label">Šifravimo raktas</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">„AirPods\" siunčia būsenos pranešimą, kurio dalis yra užšifruota. Šifravimo raktas leidžia CAPod iššifruoti visą pranešimą. Jums reikia vienkartinės prieigos prie „MacBook\".</string>
     <string name="profiles_key_invalid_format">Netinkamas rakto formatas</string>
     <string name="profiles_key_expected_format">Tikėtinas formatas: %1$s</string>
-    <string name="profiles_key_status_configured">Sukonfigūruota</string>
-    <string name="profiles_key_status_not_set">Nenustatyta</string>
     <string name="profiles_signal_quality_min_label">Išjungta</string>
     <string name="profiles_signal_quality_max_label">Griežtas</string>
     <string name="profiles_priority_hint">Profilių tvarka nustato prioritetą. Vilkite profilius, kad juos pertvarktumėte – aukščiau sąraše esantys profiliai turi pirmenybę, kai sutampa keli įrenginiai.</string>

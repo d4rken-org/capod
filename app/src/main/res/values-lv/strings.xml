@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Ierīču uzraudzība</string>
     <string name="overview_monitoring_active_description">Pārliecinieties, ka jūsu ierīce ir tuvumā un aktīva.</string>
     <string name="overview_monitoring_off_label">Fona monitorēšana ir izslēgta</string>
-    <string name="overview_monitoring_off_description">Nevienam profilam nav pārī savienotās Bluetooth ierīces, tāpēc CAPod atjauninās tikai kamēr lietotne ir atvērta. Atlasiet vienu, lai iespējotu fona monitorēšanu, nepārtraukto paziņojumu un reakcijas.</string>
-    <string name="overview_monitoring_off_action">Atlasiet pārī savienoto ierīci</string>
     <string name="overview_troubleshoot_suggestion_label">Savienots, bet nav datu</string>
     <string name="overview_troubleshoot_suggestion_description">Jūsu ierīce ir savienota, taču CAPod nesaņem no tās nekādus tiešraides datus. Jūsu tālrunim, iespējams, nepieciešama saderības opcija — problēmu risinātājs var mēģināt to atrast automātiski.</string>
     <string name="overview_troubleshoot_suggestion_action">Palaist problēmu risinātāju</string>
@@ -301,18 +299,9 @@
     <string name="profiles_delete_title">Dzēst profilu</string>
     <string name="profiles_delete_message">Vai tiešām vēlaties dzēst šo profilu? Šo darbību nevar atsaukt.</string>
     <string name="profiles_delete_action">Dzēst</string>
-    <string name="profiles_basic_info_title">Ierīces informācija</string>
-    <string name="profiles_basic_info_description">Konfigurējiet ierīces nosaukumu, modeli un neobligāto Bluetooth sapārošanu.</string>
-    <string name="profiles_signal_quality_title">Minimālā signāla kvalitāte</string>
     <string name="profiles_signal_quality_description">Noteikt tikai ierīces ar signāla stiprumu virs šī sliekšņa. Zemākas vērtības palielina noteikšanas diapazonu, bet var izraisīt viltus pozitīvus rezultātus. Neiestatiet pārāk augstu - Bluetooth uztveršana parasti ir vāja un mainās atkarībā no attāluma un šķēršļiem.</string>
-    <string name="profiles_identitykey_label">Identitātes atslēga</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods bieži maina savu Bluetooth adresi konfidencialitātes nolūkos. IRK palīdz CAPod atpazīt jūsu ierīci. Jums ir nepieciešama vienreizēja piekļuve MacBook.</string>
-    <string name="profiles_maindevice_encryptionkey_label">Šifrēšanas atslēga</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods sūta statusa ziņojumu, kura daļa ir šifrēta. Šifrēšanas atslēga ļauj CAPod atšifrēt pilnu ziņojumu. Jums ir nepieciešama vienreizēja piekļuve MacBook.</string>
     <string name="profiles_key_invalid_format">Nederīgs atslēgas formāts</string>
     <string name="profiles_key_expected_format">Gaidāmais formāts: %1$s</string>
-    <string name="profiles_key_status_configured">Konfigurēts</string>
-    <string name="profiles_key_status_not_set">Nav iestatīts</string>
     <string name="profiles_signal_quality_min_label">Izslēgts</string>
     <string name="profiles_signal_quality_max_label">Stingrs</string>
     <string name="profiles_priority_hint">Profilu secība nosaka prioritāti. Velciet profilus, lai tos pārkārtotu - profili augstāk sarakstā ir prioritāri, kad atbilst vairākas ierīces.</string>

@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">نظارت بر دستگاه‌ها</string>
     <string name="overview_monitoring_active_description">مطمئن شوید دستگاه شما نزدیک و فعال است.</string>
     <string name="overview_monitoring_off_label">نظارت پس‌زمینه خاموش است</string>
-    <string name="overview_monitoring_off_description">هیچ پروفایلی دستگاه Bluetooth جفت‌شده‌ای ندارد، بنابراین CAPod فقط وقتی برنامه باز است بروزرسانی می‌شود. یکی را برای فعال‌کردن نظارت پس‌زمینه، اطلاع مستمر و واکنش‌ها انتخاب کنید.</string>
-    <string name="overview_monitoring_off_action">انتخاب دستگاه جفت‌شده</string>
     <string name="overview_troubleshoot_suggestion_label">متصل است، اما داده‌ای وجود ندارد</string>
     <string name="overview_troubleshoot_suggestion_description">دستگاه شما متصل است، اما CAPod هیچ داده زنده‌ای از آن دریافت نمی‌کند. ممکن است تلفن شما به یک گزینه سازگاری نیاز داشته باشد — عیب‌یاب می‌تواند به‌طور خودکار تلاش کند آن را پیدا کند.</string>
     <string name="overview_troubleshoot_suggestion_action">اجرای عیب‌یاب</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">حذف پروفایل</string>
     <string name="profiles_delete_message">آیا مطمئن هستید که می‌خواهید این پروفایل را حذف کنید؟ این عمل قابل بازگشت نیست.</string>
     <string name="profiles_delete_action">حذف</string>
-    <string name="profiles_basic_info_title">اطلاعات دستگاه</string>
-    <string name="profiles_basic_info_description">نام دستگاه، مدل و جفت‌سازی اختیاری بلوتوث خود را پیکربندی کنید.</string>
-    <string name="profiles_signal_quality_title">حداقل کیفیت سیگنال</string>
     <string name="profiles_signal_quality_description">فقط دستگاه‌هایی با قدرت سیگنال بالاتر از این آستانه شناسایی شوند. مقادیر پایین‌تر محدوده شناسایی را افزایش می‌دهند اما ممکن است مثبت‌های کاذب ایجاد کنند. این مقدار را خیلی بالا تنظیم نکنید - دریافت بلوتوث عموماً ضعیف است و با فاصله و موانع متفاوت است.</string>
-    <string name="profiles_identitykey_label">کلید هویت</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods مکرراً آدرس بلوتوث خود را برای حفظ حریم خصوصی تغییر می‌دهند. IRK به CAPod کمک می‌کند دستگاه شما را بشناسد. شما به دسترسی یک‌باره به MacBook نیاز دارید.</string>
-    <string name="profiles_maindevice_encryptionkey_label">کلید رمزنگاری</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods یک پیام وضعیت ارسال می‌کنند که بخشی از آن رمزنگاری شده است. کلید رمزنگاری به CAPod اجازه می‌دهد پیام کامل را رمزگشایی کند. شما به دسترسی یک‌باره به MacBook نیاز دارید.</string>
     <string name="profiles_key_invalid_format">فرمت کلید نامعتبر</string>
     <string name="profiles_key_expected_format">فرمت مورد انتظار: %1$s</string>
-    <string name="profiles_key_status_configured">پیکربندی شده</string>
-    <string name="profiles_key_status_not_set">تنظیم نشده</string>
     <string name="profiles_signal_quality_min_label">خاموش</string>
     <string name="profiles_signal_quality_max_label">سختگیرانه</string>
     <string name="profiles_priority_hint">ترتیب پروفایل‌ها اولویت را تعیین می‌کند. پروفایل‌ها را بکشید تا مرتب‌سازی مجدد شوند - پروفایل‌های بالاتر در لیست وقتی چندین دستگاه مطابقت دارند اولویت دارند.</string>

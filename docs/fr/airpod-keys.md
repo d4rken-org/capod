@@ -21,9 +21,9 @@ Les clés restent les mêmes quel que soit le téléphone ou l’ordinateur avec
 ## Récupération automatique
 {: #automatic }
 
-Sur les téléphones qui prennent en charge la [connexion directe](/fr/compatibility#airpods-settings), CAPod demande les deux clés aux AirPods lors de la connexion et les enregistre dans le profil dont l’**Appareil jumelé** correspond à ces AirPods. Vous n’avez rien à faire : ouvrez le profil, les deux clés affichent **Configurée**.
+Sur les téléphones qui prennent en charge la [connexion directe](/fr/compatibility#airpods-settings), CAPod demande les deux clés aux AirPods lors de la connexion et les enregistre dans le profil dont l’**Appareil jumelé** correspond à ces AirPods. Vous n’avez rien à faire : ouvrez le profil, **Avancé** affiche **Clés définies**.
 
-Extrayez les clés manuellement si votre téléphone ne prend pas en charge la connexion directe, ou si les clés restent sur **Non définie**.
+Extrayez les clés manuellement si votre téléphone ne prend pas en charge la connexion directe, ou si **Avancé** affiche toujours **Clés non définies**.
 
 ## Extraction manuelle
 {: #manual }
@@ -341,8 +341,9 @@ Signalé dans [#757](https://github.com/d4rken-org/capod/discussions/757).
 {: #enter-keys }
 
 1. Ouvrez **Paramètres**, **Appareils** et touchez votre profil.
-2. Touchez **Clé d’identité** et collez la clé d’identité (`MagicAccIRK`, ou `IRK` avec le script Linux).
-3. Touchez **Clé de chiffrement** et collez la clé de chiffrement (`MagicAccEncKey`, ou `ENC_KEY`).
-4. Enregistrez le profil.
+2. Touchez **Avancé** pour le déplier.
+3. Touchez **Clé d’identité** et collez la clé d’identité (`MagicAccIRK`, ou `IRK` avec le script Linux).
+4. Touchez **Clé de chiffrement** et collez la clé de chiffrement (`MagicAccEncKey`, ou `ENC_KEY`).
+5. Enregistrez le profil.
 
 CAPod accepte les clés avec des tirets, des espaces ou sans séparateur, par exemple `71-44-65-1E-…`. Une fois que les deux clés fonctionnent, le tableau de bord affiche le pourcentage exact de batterie de vos AirPods.

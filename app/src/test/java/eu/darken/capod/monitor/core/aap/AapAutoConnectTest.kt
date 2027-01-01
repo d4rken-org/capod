@@ -17,9 +17,11 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.slot
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -70,6 +72,12 @@ class AapAutoConnectTest : BaseTest() {
 
         profilesRepo = mockk(relaxUnitFun = true) {
             every { profiles } returns profilesFlow
+            // Applies the transform like the real repository, so the correction sees its outcome.
+            coEvery { updateAppleProfile(any(), any()) } coAnswers {
+                val id = firstArg<String>()
+                val transform = secondArg<(AppleDeviceProfile) -> AppleDeviceProfile>()
+                profilesFlow.value = profilesFlow.value.map { if (it.id == id && it is AppleDeviceProfile) transform(it) else it }
+            }
         }
 
         bluetoothManager = mockk {
@@ -494,11 +502,6 @@ class AapAutoConnectTest : BaseTest() {
             profilesFlow.value = listOf(wrongModelProfile)
             connectedDevicesFlow.value = listOf(testBondedDevice)
 
-            var capturedProfile: AppleDeviceProfile? = null
-            coEvery { profilesRepo.updateProfile(ofType<AppleDeviceProfile>()) } coAnswers {
-                capturedProfile = firstArg()
-            }
-
             val autoConnect = createAutoConnect()
             val job = launch { autoConnect.monitor().toList() }
             advanceUntilIdle()
@@ -512,7 +515,7 @@ class AapAutoConnectTest : BaseTest() {
             )
             advanceUntilIdle()
 
-            capturedProfile!!.model shouldBe PodModel.AIRPODS_PRO3
+            (profilesFlow.value.single() as AppleDeviceProfile).model shouldBe PodModel.AIRPODS_PRO3
             coVerify(exactly = 1) { aapManager.disconnect(testAddress) }
             coVerify { aapManager.connect(testAddress, any(), PodModel.AIRPODS_PRO3) }
 
@@ -537,7 +540,7 @@ class AapAutoConnectTest : BaseTest() {
             )
             advanceUntilIdle()
 
-            coVerify(exactly = 0) { profilesRepo.updateProfile(ofType<AppleDeviceProfile>()) }
+            coVerify(exactly = 0) { profilesRepo.updateAppleProfile(any(), any()) }
             coVerify(exactly = 0) { aapManager.disconnect(testAddress) }
 
             job.cancel()
@@ -560,7 +563,7 @@ class AapAutoConnectTest : BaseTest() {
             )
             advanceUntilIdle()
 
-            coVerify(exactly = 0) { profilesRepo.updateProfile(ofType<AppleDeviceProfile>()) }
+            coVerify(exactly = 0) { profilesRepo.updateAppleProfile(any(), any()) }
 
             job.cancel()
         }
@@ -594,7 +597,7 @@ class AapAutoConnectTest : BaseTest() {
             allStatesFlow.value = mapOf(testAddress to readyState.copy(lastMessageAt = java.time.Instant.now()))
             advanceUntilIdle()
 
-            coVerify(exactly = 1) { profilesRepo.updateProfile(ofType<AppleDeviceProfile>()) }
+            coVerify(exactly = 1) { profilesRepo.updateAppleProfile(any(), any()) }
 
             job.cancel()
         }
@@ -622,13 +625,13 @@ class AapAutoConnectTest : BaseTest() {
             )
             advanceUntilIdle()
 
-            coVerify(exactly = 1) { profilesRepo.updateProfile(ofType<AppleDeviceProfile>()) }
+            coVerify(exactly = 1) { profilesRepo.updateAppleProfile(any(), any()) }
 
             // Simulate disconnect (address disappears)
             allStatesFlow.value = emptyMap()
             advanceUntilIdle()
 
-            // Second connection — profile is now corrected, so no second updateProfile
+            // Second connection — profile is now corrected, so no second update
             profilesFlow.value = listOf(wrongModelProfile.copy(model = PodModel.AIRPODS_PRO3))
             allStatesFlow.value = mapOf(
                 testAddress to AapPodState(
@@ -638,8 +641,69 @@ class AapAutoConnectTest : BaseTest() {
             )
             advanceUntilIdle()
 
-            // Still only 1 updateProfile — model now matches
-            coVerify(exactly = 1) { profilesRepo.updateProfile(ofType<AppleDeviceProfile>()) }
+            // Still only 1 update — model now matches
+            coVerify(exactly = 1) { profilesRepo.updateAppleProfile(any(), any()) }
+
+            job.cancel()
+        }
+
+        @Test
+        fun `a profile re-pointed during the wait is neither changed nor reconnected`() = runTest(testDispatcher) {
+            val unknownModel = AppleDeviceProfile(label = "Test AirPods", model = PodModel.UNKNOWN, address = testAddress)
+            profilesFlow.value = listOf(unknownModel)
+            connectedDevicesFlow.value = listOf(testBondedDevice)
+
+            val autoConnect = createAutoConnect()
+            val job = launch { autoConnect.monitor().toList() }
+            advanceUntilIdle()
+
+            allStatesFlow.value = mapOf(
+                testAddress to AapPodState(
+                    connectionState = AapPodState.ConnectionState.READY,
+                    deviceInfo = testDeviceInfo,
+                )
+            )
+            // The user points the profile at other AirPods while the correction waits.
+            profilesFlow.value = listOf(unknownModel.copy(address = "11:22:33:44:55:66"))
+            advanceUntilIdle()
+
+            (profilesFlow.value.single() as AppleDeviceProfile).model shouldBe PodModel.UNKNOWN
+            coVerify(exactly = 0) { aapManager.disconnect(testAddress) }
+            coVerify(exactly = 0) { aapManager.connect(testAddress, any(), PodModel.AIRPODS_PRO3) }
+
+            job.cancel()
+        }
+
+        @Test
+        fun `keys stored while the correction waits survive it`() = runTest(testDispatcher) {
+            val unknownModel = AppleDeviceProfile(label = "Test AirPods", model = PodModel.UNKNOWN, address = testAddress)
+            var stored = unknownModel
+            profilesFlow.value = listOf(unknownModel)
+            connectedDevicesFlow.value = listOf(testBondedDevice)
+            val transform = slot<(AppleDeviceProfile) -> AppleDeviceProfile>()
+            coEvery { profilesRepo.updateAppleProfile(unknownModel.id, capture(transform)) } coAnswers {
+                stored = transform.captured(stored)
+            }
+
+            val autoConnect = createAutoConnect()
+            val job = launch { autoConnect.monitor().toList() }
+            advanceUntilIdle()
+
+            allStatesFlow.value = mapOf(
+                testAddress to AapPodState(
+                    connectionState = AapPodState.ConnectionState.READY,
+                    deviceInfo = testDeviceInfo,
+                )
+            )
+            // The correction now sits in its 2 s wait; AapKeyPersister stores the keys meanwhile.
+            val irk = ByteArray(16) { 1 }
+            val enc = ByteArray(16) { 2 }
+            stored = stored.copy(identityKey = irk, encryptionKey = enc)
+            advanceUntilIdle()
+
+            stored.model shouldBe PodModel.AIRPODS_PRO3
+            stored.identityKey.contentEquals(irk) shouldBe true
+            stored.encryptionKey.contentEquals(enc) shouldBe true
 
             job.cancel()
         }

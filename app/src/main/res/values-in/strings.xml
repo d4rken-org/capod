@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Memantau perangkat</string>
     <string name="overview_monitoring_active_description">Pastikan perangkat Anda berada di dekat dan aktif.</string>
     <string name="overview_monitoring_off_label">Pemantauan latar belakang dimatikan</string>
-    <string name="overview_monitoring_off_description">Tidak ada profil yang memiliki Perangkat Bluetooth berpasangan, jadi CAPod hanya diperbarui saat aplikasi terbuka. Pilih satu untuk mengaktifkan pemantauan latar belakang, pemberitahuan berkelanjutan, dan reaksi.</string>
-    <string name="overview_monitoring_off_action">Pilih perangkat berpasangan</string>
     <string name="overview_troubleshoot_suggestion_label">Terhubung, tetapi tidak ada data</string>
     <string name="overview_troubleshoot_suggestion_description">Perangkat terhubung, tetapi CAPod tidak menerima data langsung darinya. Ponsel mungkin memerlukan opsi kompatibilitas — pemecah masalah dapat mencoba menemukannya secara otomatis.</string>
     <string name="overview_troubleshoot_suggestion_action">Jalankan pemecah masalah</string>
@@ -293,18 +291,9 @@
     <string name="profiles_delete_title">Hapus Profil</string>
     <string name="profiles_delete_message">Apakah Anda yakin ingin menghapus profil ini? Tindakan ini tidak dapat dibatalkan.</string>
     <string name="profiles_delete_action">Hapus</string>
-    <string name="profiles_basic_info_title">Informasi Perangkat</string>
-    <string name="profiles_basic_info_description">Konfigurasikan nama perangkat, model, dan pemasangan Bluetooth opsional.</string>
-    <string name="profiles_signal_quality_title">Kualitas Sinyal Minimum</string>
     <string name="profiles_signal_quality_description">Hanya deteksi perangkat dengan kekuatan sinyal di atas ambang batas ini. Nilai lebih rendah meningkatkan jangkauan deteksi tetapi dapat menyebabkan positif palsu. Jangan atur terlalu tinggi - penerimaan Bluetooth umumnya buruk dan bervariasi dengan jarak dan penghalang.</string>
-    <string name="profiles_identitykey_label">Kunci Identitas</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods sering mengubah alamat Bluetooth mereka demi privasi. IRK membantu CAPod mengenali perangkat Anda. Anda memerlukan akses satu kali ke MacBook.</string>
-    <string name="profiles_maindevice_encryptionkey_label">Kunci Enkripsi</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods mengirim pesan status, yang sebagian dienkripsi. Kunci enkripsi memungkinkan CAPod mendekripsi pesan lengkap. Anda memerlukan akses satu kali ke MacBook.</string>
     <string name="profiles_key_invalid_format">Format kunci tidak valid</string>
     <string name="profiles_key_expected_format">Format yang diharapkan: %1$s</string>
-    <string name="profiles_key_status_configured">Dikonfigurasi</string>
-    <string name="profiles_key_status_not_set">Tidak diatur</string>
     <string name="profiles_signal_quality_min_label">Nonaktif</string>
     <string name="profiles_signal_quality_max_label">Ketat</string>
     <string name="profiles_priority_hint">Urutan profil menentukan prioritas. Seret profil untuk mengurutkan ulang - profil yang lebih tinggi dalam daftar diutamakan ketika beberapa perangkat cocok.</string>

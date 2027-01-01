@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">ಸಾಧನಗಳಿಗಾಗಿ ಮೇಲ್ವಿಚಾರಣೆ ಮಾಡಲಾಗುತ್ತಿದೆ</string>
     <string name="overview_monitoring_active_description">ನಿಮ್ಮ ಸಾಧನವು ಹತ್ತಿರದಲ್ಲಿದೆ ಮತ್ತು ಸಕ್ರಿಯವಾಗಿದೆ ಎಂದು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.</string>
     <string name="overview_monitoring_off_label">ಹಿನ್ನೆಲೆ ಮೇಲ್ವಿಚಾರಣೆ ಆಫ್ ಆಗಿದೆ</string>
-    <string name="overview_monitoring_off_description">ಯಾವುದೇ ಪ್ರೋಫೈಲ್ ಜೋಡಿಸಲಾದ ಬ್ಲೂಟೂತ್ ಸಾಧನವನ್ನು ಹೊಂದಿಲ್ಲ, ಆದ್ದರಿಂದ ಸಿಎಪಿಪಾಡ್ ಅಪ್ಲಿಕೇಶನ್ ತೆರೆದಿರುವಾಗ ಮಾತ್ರ ನವೀಕರಣ ಮಾಡುತ್ತದೆ. ಹಿನ್ನೆಲೆ ಮೇಲ್ವಿಚಾರಣೆ, ನಿರಂತರ ಅಧಿಸೂಚನೆ ಮತ್ತು ಪ್ರತಿಕ್ರಿಯೆಗಳನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಲು ಒಂದನ್ನು ಆಯ್ಕೆ ಮಾಡಿ.</string>
-    <string name="overview_monitoring_off_action">ಜೋಡಿಸಲಾದ ಸಾಧನವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ</string>
     <string name="overview_troubleshoot_suggestion_label">ಸಂಪರ್ಕಿಸಲಾಗಿದೆ, ಆದರೆ ಡೇಟಾ ಇಲ್ಲ</string>
     <string name="overview_troubleshoot_suggestion_description">ನಿಮ್ಮ ಸಾಧನ ಸಂಪರ್ಕಿಸಲಾಗಿದೆ, ಆದರೆ CAPod ಅದರಿಂದ ಯಾವುದೇ ಲೈವ್ ಡೇಟಾ ಸ್ವೀಕರಿಸುತ್ತಿಲ್ಲ. ನಿಮ್ಮ ಫೋನ್‌ಗೆ ಹೊಂದಾಣಿಕೆ ಆಯ್ಕೆಯ ಅಗತ್ಯವಿರಬಹುದು — ಸಮಸ್ಯೆ ನಿವಾರಕ ಒಂದನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಹುಡುಕಲು ಪ್ರಯತ್ನಿಸಬಹುದು.</string>
     <string name="overview_troubleshoot_suggestion_action">ಸಮಸ್ಯೆ ನಿವಾರಕ ರನ್ ಮಾಡಿ</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">ಪ್ರೊಫೈಲ್ ಅಳಿಸಿ</string>
     <string name="profiles_delete_message">ಈ ಪ್ರೊಫೈಲ್ ಅನ್ನು ಅಳಿಸಲು ನೀವು ಖಚಿತವಾಗಿ ಬಯಸುವಿರಾ? ಈ ಕ್ರಿಯೆಯನ್ನು ರದ್ದುಗೊಳಿಸಲಾಗುವುದಿಲ್ಲ.</string>
     <string name="profiles_delete_action">ಅಳಿಸಿ</string>
-    <string name="profiles_basic_info_title">ಸಾಧನ ಮಾಹಿತಿ</string>
-    <string name="profiles_basic_info_description">ನಿಮ್ಮ ಸಾಧನದ ಹೆಸರು, ಮಾದರಿ ಮತ್ತು ಐಚ್ಛಿಕ Bluetooth ಜೋಡಣೆಯನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಿ.</string>
-    <string name="profiles_signal_quality_title">ಕನಿಷ್ಠ ಸಿಗ್ನಲ್ ಗುಣಮಟ್ಟ</string>
     <string name="profiles_signal_quality_description">ಈ ಮಿತಿಗಿಂತ ಹೆಚ್ಚಿನ ಸಿಗ್ನಲ್ ಸಾಮರ್ಥ್ಯವಿರುವ ಸಾಧನಗಳನ್ನು ಮಾತ್ರ ಗುರುತಿಸಿ. ಕಡಿಮೆ ಮೌಲ್ಯಗಳು ಗುರುತಿಸುವಿಕೆ ವ್ಯಾಪ್ತಿಯನ್ನು ಹೆಚ್ಚಿಸುತ್ತವೆ ಆದರೆ ತಪ್ಪು ಗುರುತಿಸುವಿಕೆಗಳನ್ನು ಉಂಟುಮಾಡಬಹುದು. ಇದನ್ನು ತುಂಬಾ ಹೆಚ್ಚಿಗೆ ಹೊಂದಿಸಬೇಡಿ - Bluetooth ಸ್ವೀಕರಣವು ಸಾಮಾನ್ಯವಾಗಿ ಕಳಪೆಯಾಗಿರುತ್ತದೆ ಮತ್ತು ದೂರ ಹಾಗೂ ಅಡೆತಡೆಗಳೊಂದಿಗೆ ಬದಲಾಗುತ್ತದೆ.</string>
-    <string name="profiles_identitykey_label">ಗುರುತಿನ ಕೀ</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods ಗೌಪ್ಯತೆಗಾಗಿ ತಮ್ಮ Bluetooth ವಿಳಾಸವನ್ನು ಆಗಾಗ ಬದಲಾಯಿಸುತ್ತವೆ. IRK ನಿಮ್ಮ ಸಾಧನವನ್ನು CAPod ಗುರುತಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ. ನಿಮಗೆ ಒಮ್ಮೆ MacBook ಪ್ರವೇಶ ಬೇಕು.</string>
-    <string name="profiles_maindevice_encryptionkey_label">ಎನ್‌ಕ್ರಿಪ್ಶನ್ ಕೀ</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods ಸ್ಥಿತಿ ಸಂದೇಶವನ್ನು ಕಳುಹಿಸುತ್ತವೆ, ಅದರ ಭಾಗವು ಎನ್‌ಕ್ರಿಪ್ಟ್ ಆಗಿರುತ್ತದೆ. ಎನ್‌ಕ್ರಿಪ್ಶನ್ ಕೀ ಪೂರ್ಣ ಸಂದೇಶವನ್ನು CAPod ಡೀಕ್ರಿಪ್ಟ್ ಮಾಡಲು ಅನುಮತಿಸುತ್ತದೆ. ನಿಮಗೆ ಒಮ್ಮೆ MacBook ಪ್ರವೇಶ ಬೇಕು.</string>
     <string name="profiles_key_invalid_format">ಅಮಾನ್ಯ ಕೀ ಸ್ವರೂಪ</string>
     <string name="profiles_key_expected_format">ನಿರೀಕ್ಷಿತ ಸ್ವರೂಪ: %1$s</string>
-    <string name="profiles_key_status_configured">ಕಾನ್ಫಿಗರ್ ಆಗಿದೆ</string>
-    <string name="profiles_key_status_not_set">ಹೊಂದಿಸಲಾಗಿಲ್ಲ</string>
     <string name="profiles_signal_quality_min_label">ಆಫ್</string>
     <string name="profiles_signal_quality_max_label">ಕಟ್ಟುನಿಟ್ಟಾದ</string>
     <string name="profiles_priority_hint">ಪ್ರೊಫೈಲ್ ಕ್ರಮವು ಆದ್ಯತೆಯನ್ನು ನಿರ್ಧರಿಸುತ್ತದೆ. ಮರುಕ್ರಮಗೊಳಿಸಲು ಪ್ರೊಫೈಲ್‌ಗಳನ್ನು ಎಳೆಯಿರಿ - ಪಟ್ಟಿಯಲ್ಲಿ ಮೇಲಿರುವ ಪ್ರೊಫೈಲ್‌ಗಳು ಬಹು ಸಾಧನಗಳು ಹೊಂದಿಕೆಯಾದಾಗ ಆದ್ಯತೆ ಪಡೆಯುತ್ತವೆ.</string>

@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">آلات کی نگرانی ہو رہی ہے</string>
     <string name="overview_monitoring_active_description">یقینی بنائیں کہ آپ کا آلہ قریب اور فعال ہے۔</string>
     <string name="overview_monitoring_off_label">پس منظر کی نگرانی بند ہے</string>
-    <string name="overview_monitoring_off_description">کوئی بھی پروفائل جوڑے ہوئے Bluetooth ڈیوائس کے ساتھ نہیں ہے، اس لیے CAPod صرف اس وقت اپ ڈیٹ ہوتا ہے جب ایپ کھلی ہو۔ پس منظر کی نگرانی، مسلسل اطلاع اور رد عمل کو فعال کرنے کے لیے ایک کو منتخب کریں۔</string>
-    <string name="overview_monitoring_off_action">جوڑا ہوا ڈیوائس منتخب کریں</string>
     <string name="overview_troubleshoot_suggestion_label">متصل، لیکن کوئی ڈیٹا نہیں</string>
     <string name="overview_troubleshoot_suggestion_description">آپ کا آلہ متصل ہے، لیکن CAPod اس سے کوئی براہ راست ڈیٹا وصول نہیں کر رہا۔ آپ کے فون کو ایک مطابقت کے آپشن کی ضرورت ہو سکتی ہے — مسئلہ حل کرنے والا خود بخود ایک تلاش کرنے کی کوشش کر سکتا ہے۔</string>
     <string name="overview_troubleshoot_suggestion_action">مسئلہ حل کرنے والا چلائیں</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">پروفائل حذف کریں</string>
     <string name="profiles_delete_message">کیا آپ واقعی یہ پروفائل حذف کرنا چاہتے ہیں؟ یہ عمل واپس نہیں ہو سکتا۔</string>
     <string name="profiles_delete_action">حذف کریں</string>
-    <string name="profiles_basic_info_title">آلہ کی معلومات</string>
-    <string name="profiles_basic_info_description">اپنے آلہ کا نام، ماڈل، اور اختیاری بلوٹوتھ جوڑا ترتیب دیں۔</string>
-    <string name="profiles_signal_quality_title">کم از کم سگنل کا معیار</string>
     <string name="profiles_signal_quality_description">صرف اس حد سے اوپر سگنل کی طاقت والے آلات کا پتہ لگائیں۔ کم قدریں شناخت کی حد بڑھاتی ہیں لیکن غلط نتائج دے سکتی ہیں۔ اسے بہت زیادہ مقرر نہ کریں - بلوٹوتھ ریسیپشن عموماً کمزور ہے اور فاصلے اور رکاوٹوں کے ساتھ بدلتا ہے۔</string>
-    <string name="profiles_identitykey_label">شناختی کلید</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods رازداری کے لئے اپنا بلوٹوتھ پتہ بار بار تبدیل کرتے ہیں۔ IRK CAPod کو آپ کے آلہ کو پہچاننے میں مدد کرتا ہے۔ آپ کو MacBook تک ایک بار رسائی کی ضرورت ہے۔</string>
-    <string name="profiles_maindevice_encryptionkey_label">خفیہ کاری کی کلید</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods ایک حیثیت کا پیغام بھیجتے ہیں، جس کا ایک حصہ خفیہ ہوتا ہے۔ خفیہ کاری کی کلید CAPod کو مکمل پیغام کی خفیہ کشائی کرنے کی اجازت دیتی ہے۔ آپ کو MacBook تک ایک بار رسائی کی ضرورت ہے۔</string>
     <string name="profiles_key_invalid_format">غلط کلید کی شکل</string>
     <string name="profiles_key_expected_format">متوقع شکل: %1$s</string>
-    <string name="profiles_key_status_configured">ترتیب شدہ</string>
-    <string name="profiles_key_status_not_set">سیٹ نہیں</string>
     <string name="profiles_signal_quality_min_label">بند</string>
     <string name="profiles_signal_quality_max_label">سخت</string>
     <string name="profiles_priority_hint">پروفائل کی ترتیب ترجیح کا تعین کرتی ہے۔ پروفائلز کو دوبارہ ترتیب دینے کے لئے گھسیٹیں - فہرست میں اوپر والے پروفائلز کو ترجیح ملتی ہے جب متعدد آلات مماثل ہوں۔</string>

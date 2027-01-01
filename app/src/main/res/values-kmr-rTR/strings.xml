@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Amûr tên şopandin</string>
     <string name="overview_monitoring_active_description">Bawer bin ku amûra we nêzîk û çalak e.</string>
     <string name="overview_monitoring_off_label">Nîgartin di paşplanê de neçalak e</string>
-    <string name="overview_monitoring_off_description">Profîl neke xwe girêdanî amûra Bluetooth heye, ji ber vê yekê CAPod tenê gava sepana vebûk e nûkari dike. Ya yekê hilbijêrin da ku cûvandina paşplan, nîşayana berdewam û bersivên xwendinê çalak bikin.</string>
-    <string name="overview_monitoring_off_action">Amûra Girêdanî Hilbijêrin</string>
     <string name="overview_troubleshoot_suggestion_label">Girêdayî, lê daneya tune</string>
     <string name="overview_troubleshoot_suggestion_description">Amûra te girêdayî ye, lê CAPod daneya zindî ji wê nagire. Dibe ku telefona te vebijarkek lihevhatinê hewce bike — çareserkerê pirsgirîkan dikare bixweber yek bibîne.</string>
     <string name="overview_troubleshoot_suggestion_action">Çareserkerê pirsgirîkan bixebitîne</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">Profîlê Jê Bibe</string>
     <string name="profiles_delete_message">Ma hûn bawer in ku hûn dixwazin vê profîlê jê bibin? Ev çalakî nayê paşvekişandin.</string>
     <string name="profiles_delete_action">Jê bibe</string>
-    <string name="profiles_basic_info_title">Agahdariya Amûrê</string>
-    <string name="profiles_basic_info_description">Nav, model û cotkirina Bluetooth ya bijare ya amûra xwe saz bikin.</string>
-    <string name="profiles_signal_quality_title">Qalîteya Sînyala Herî Kêm</string>
     <string name="profiles_signal_quality_description">Tenê amûrên bi hêza sînyalê li jor vê bendê tespît bikin. Nirxên kêmtir rêza tespîtkirinê zêde dikin lê dibe ku encamên erênî yên derew bibin. Wê pir bilind mekin - wergirtina Bluetooth bi giştî xirab e û bi dûrahî û astengan re diguhere.</string>
-    <string name="profiles_identitykey_label">Mifteya Nasnameyê</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods ji bo nepenîtiyê pir caran navnîşana xwe ya Bluetooth diguherînin. IRK alîkariya CAPod dike ku amûra we nas bike. Ji we re carekê gihîştina MacBook-ê hewce ye.</string>
-    <string name="profiles_maindevice_encryptionkey_label">Mifteya Şîfrelêdanê</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods peyamek rewşê dişîne ku beşek wê şîfrekirî ye. Kilîta şîfrekirinê dihêle CAPod peyama tevahî veşîfre bike. Ji we re carekê gihîştina MacBook-ê hewce ye.</string>
     <string name="profiles_key_invalid_format">Formata kilîtê nederbasdar e</string>
     <string name="profiles_key_expected_format">Formata çaverêkirî: %1$s</string>
-    <string name="profiles_key_status_configured">Mîhengkirî</string>
-    <string name="profiles_key_status_not_set">Nehatiye danîn</string>
     <string name="profiles_signal_quality_min_label">Neçalak</string>
     <string name="profiles_signal_quality_max_label">Hişk</string>
     <string name="profiles_priority_hint">Rêza profîlan pêşaniyê diyar dike. Profîlan bikişînin da ku wan ji nû ve rêz bikin - profîlên li jor ên lîsteyê pêşanî hene dema ku gelek amûr li hev tên.</string>

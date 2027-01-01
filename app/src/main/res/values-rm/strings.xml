@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Surveglianza dad apparats</string>
     <string name="overview_monitoring_active_description">Assicurai che Voss apparat è datiers ed activ.</string>
     <string name="overview_monitoring_off_label">Il monitoring da fons è deactivà</string>
-    <string name="overview_monitoring_off_description">Nagin profil n\'ha in apparat Bluetooth associà, perquai che CAPod actualizescha mo cura che l\'app è averta. Tscherna ina per activar il monitoring da fons, la notificaziun continua e las reacziuns.</string>
-    <string name="overview_monitoring_off_action">Tscherna l\'apparat</string>
     <string name="overview_troubleshoot_suggestion_label">Connectà, ma nagins datas</string>
     <string name="overview_troubleshoot_suggestion_description">Tieu apparat è connectà, ma CAPod na retschaiva naginas datas en diretta. Tiu telefon sto eventualmain ina opziun da cumpatibilitad — il schliader da problems po emprovar da chattar ina automaticamain.</string>
     <string name="overview_troubleshoot_suggestion_action">Aviar il schliader da problems</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">Stizzar Profil</string>
     <string name="profiles_delete_message">Essan Vus segirs che Vus vulais stizzar quest profil? Questa acziun na po betg vegnir revocada.</string>
     <string name="profiles_delete_action">Stizzar</string>
-    <string name="profiles_basic_info_title">Infurmaziuns da l\'apparat</string>
-    <string name="profiles_basic_info_description">Configurar il num da l\'apparat, il model e l\'associaziun Bluetooth opziunala.</string>
-    <string name="profiles_signal_quality_title">Qualitad minimala dal signal</string>
     <string name="profiles_signal_quality_description">Be chattar apparats cun intensitad da signal sur quest limitscha. Valurs pli bass augmentan il radius da detecziun ma pon chaschunair fos positivas. Betg metter quai memia aut - la recepziun Bluetooth è generalmain debla e variescha cun la distanza e cun obstacles.</string>
-    <string name="profiles_identitykey_label">Clav d\'identitad</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods midan savens lur adressa Bluetooth per la protecziun da datas. L\'IRK gida CAPod a recugnuoscher Voss apparat. Vus basegnais in access unic ad in MacBook.</string>
-    <string name="profiles_maindevice_encryptionkey_label">Clav da criptaziun</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods tramettian in messadi da stadi, in\'part dal qual è criptà. La clav da criptaziun permetta a CAPod da decriptar il messadi cumplet. Vus basegnais in access unic ad in MacBook.</string>
     <string name="profiles_key_invalid_format">Format da clav nunvalid</string>
     <string name="profiles_key_expected_format">Format spetgà: %1$s</string>
-    <string name="profiles_key_status_configured">Configurà</string>
-    <string name="profiles_key_status_not_set">Betg fixà</string>
     <string name="profiles_signal_quality_min_label">Davent</string>
     <string name="profiles_signal_quality_max_label">Strict</string>
     <string name="profiles_priority_hint">L\'urden dals profils determinà la prioritad. Tirai ils profils per ils reordinar - profils pli aut en la glista han la precendenza cura che plirs apparats correspundan.</string>

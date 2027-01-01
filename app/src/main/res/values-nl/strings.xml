@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Monitoring voor apparaten</string>
     <string name="overview_monitoring_active_description">Zorg ervoor dat je apparaat in de buurt is en actief is.</string>
     <string name="overview_monitoring_off_label">Achtergrondmonitoring is uitgeschakeld</string>
-    <string name="overview_monitoring_off_description">Geen enkel profiel heeft een gekoppeld Bluetooth-apparaat, dus CAPod wordt alleen bijgewerkt wanneer de app open is. Selecteer er een om achtergrondmonitoring, doorlopende meldingen en reacties in te schakelen.</string>
-    <string name="overview_monitoring_off_action">Selecteer het gekoppelde apparaat</string>
     <string name="overview_troubleshoot_suggestion_label">Verbonden, maar geen gegevens</string>
     <string name="overview_troubleshoot_suggestion_description">Je apparaat is verbonden, maar CAPod ontvangt geen live gegevens. Je telefoon heeft mogelijk een compatibiliteitsoptie nodig — de probleemoplosser kan er automatisch een zoeken.</string>
     <string name="overview_troubleshoot_suggestion_action">Probleemoplosser starten</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">Verwijder Profiel</string>
     <string name="profiles_delete_message">Weet je zeker dat je dit profiel wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.</string>
     <string name="profiles_delete_action">Verwijderen</string>
-    <string name="profiles_basic_info_title">Apparaatinformatie</string>
-    <string name="profiles_basic_info_description">Configureer de naam, het model en de optionele Bluetooth-koppeling van je apparaat.</string>
-    <string name="profiles_signal_quality_title">Minimale Signaalkwaliteit</string>
     <string name="profiles_signal_quality_description">Detecteer alleen apparaten met een signaalsterkte boven deze drempelwaarde. Lagere waarden vergroten het detectiebereik, maar kunnen valse positieven veroorzaken. Stel deze waarde niet te hoog in - Bluetooth-ontvangst is over het algemeen slecht en varieert met de afstand en obstakels.</string>
-    <string name="profiles_identitykey_label">Identiteitssleutel</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods veranderen regelmatig hun Bluetooth-adres om privacyredenen. De IRK helpt CAPod je apparaat te herkennen. Je hebt eenmalig toegang tot een MacBook nodig.</string>
-    <string name="profiles_maindevice_encryptionkey_label">Encryptiesleutel</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods sturen een statusbericht, waarvan een deel versleuteld is. De encryptiesleutel stelt CAPod in staat het volledige bericht te ontsleutelen. Je hebt hiervoor eenmalige toegang tot een MacBook nodig.</string>
     <string name="profiles_key_invalid_format">Ongeldig sleutelformaat</string>
     <string name="profiles_key_expected_format">Verwacht formaat: %1$s</string>
-    <string name="profiles_key_status_configured">Geconfigureerd</string>
-    <string name="profiles_key_status_not_set">Niet ingesteld</string>
     <string name="profiles_signal_quality_min_label">Uit</string>
     <string name="profiles_signal_quality_max_label">Strikt</string>
     <string name="profiles_priority_hint">De volgorde van de profielen bepaalt de prioriteit. Versleep profielen om de volgorde te wijzigen. Profielen hoger in de lijst krijgen voorrang wanneer meerdere apparaten overeenkomen.</string>

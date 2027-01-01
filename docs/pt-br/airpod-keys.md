@@ -21,9 +21,9 @@ As chaves continuam as mesmas, não importa com qual telefone ou computador os A
 ## Obtenção automática
 {: #automatic }
 
-Em telefones com suporte à [conexão direta](/pt-br/compatibility#airpods-settings), o CAPod pede as duas chaves aos AirPods ao se conectar e as salva no perfil cujo **Dispositivo pareado** são esses AirPods. Você não precisa fazer nada: abra o perfil e as duas chaves mostram **Configurado**.
+Em telefones com suporte à [conexão direta](/pt-br/compatibility#airpods-settings), o CAPod pede as duas chaves aos AirPods ao se conectar e as salva no perfil cujo **Dispositivo pareado** são esses AirPods. Você não precisa fazer nada: abra o perfil e **Avançado** mostra **Chaves definidas**.
 
-Extraia as chaves manualmente se o seu telefone não oferecer suporte à conexão direta ou se as chaves continuarem como **Não definido**.
+Extraia as chaves manualmente se o seu telefone não oferecer suporte à conexão direta ou se **Avançado** continuar mostrando **Chaves não definidas**.
 
 ## Extração manual
 {: #manual }
@@ -341,8 +341,9 @@ O [guia de @2Elvin](https://github.com/2Elvin/Capod-Related-Information) roda o 
 {: #enter-keys }
 
 1. Abra **Configurações**, **Dispositivos** e toque no seu perfil.
-2. Toque em **Chave de Identidade** e cole a chave de identidade (`MagicAccIRK`, ou `IRK` do script para Linux).
-3. Toque em **Chave de Criptografia** e cole a chave de criptografia (`MagicAccEncKey`, ou `ENC_KEY`).
-4. Salve o perfil.
+2. Toque em **Avançado** para expandir.
+3. Toque em **Chave de identidade** e cole a chave de identidade (`MagicAccIRK`, ou `IRK` do script para Linux).
+4. Toque em **Chave de criptografia** e cole a chave de criptografia (`MagicAccEncKey`, ou `ENC_KEY`).
+5. Salve o perfil.
 
 O CAPod aceita as chaves com hifens, com espaços ou sem nenhum dos dois, por exemplo `71-44-65-1E-…`. Quando as duas chaves funcionam, o painel mostra porcentagens exatas de bateria para os seus AirPods.

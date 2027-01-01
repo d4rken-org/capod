@@ -41,7 +41,7 @@ fun BackgroundMonitoringOffCard(onSetupPairedDevice: () -> Unit) {
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = stringResource(R.string.overview_monitoring_off_description),
+                text = stringResource(R.string.overview_monitoring_off_body),
                 style = MaterialTheme.typography.bodyMedium,
             )
 
@@ -56,7 +56,7 @@ fun BackgroundMonitoringOffCard(onSetupPairedDevice: () -> Unit) {
                     contentDescription = null,
                     modifier = Modifier.padding(end = 8.dp),
                 )
-                Text(text = stringResource(R.string.overview_monitoring_off_action))
+                Text(text = stringResource(R.string.overview_monitoring_off_select_action))
             }
         }
     }

@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">சாதனங்களைக் கண்காணிக்கிறது</string>
     <string name="overview_monitoring_active_description">உங்கள் சாதனம் அருகில் மற்றும் செயலில் இருப்பதை உறுதிசெய்யவும்.</string>
     <string name="overview_monitoring_off_label">பின்னணி கண்காணிப்பு அணைக்கப்பட்டுள்ளது</string>
-    <string name="overview_monitoring_off_description">எந்தவொரு சுயவிவரமும் இணைக்கப்பட்ட ப்லூடூத் சாதனத்தைக் கொண்டிருக்கவில்லை, எனவே CAPod ஆப்பு திறந்திருக்கும் போது மட்டுமே புதுப்பிக்கிறது. பின்னணி கண்காணிப்பு, நடந்துகொண்டிருக்கும் அறிவிப்பு மற்றும் எதிர்வினைகளை இயக்க ஒன்றைத் தேர்ந்தெடுக்கவும்.</string>
-    <string name="overview_monitoring_off_action">இணைக்கப்பட்ட சாதனத்தைத் தேர்ந்தெடுக்கவும்</string>
     <string name="overview_troubleshoot_suggestion_label">இணைக்கப்பட்டது, ஆனால் தரவு இல்லை</string>
     <string name="overview_troubleshoot_suggestion_description">உங்கள் சாதனம் இணைக்கப்பட்டுள்ளது, ஆனால் CAPod அதிலிருந்து நேரடி தரவு எதுவும் பெறவில்லை. உங்கள் தொலைபேசிக்கு இணக்கத்தன்மை விருப்பம் தேவைப்படலாம் — சிக்கல் தீர்ப்பான் தானாக ஒன்றை கண்டுபிடிக்க முயற்சிக்கும்.</string>
     <string name="overview_troubleshoot_suggestion_action">சிக்கல் தீர்ப்பானை இயக்கு</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">சுயவிவரத்தை நீக்கு</string>
     <string name="profiles_delete_message">இந்தச் சுயவிவரத்தை நீக்க விரும்புகிறீர்களா? இந்தச் செயலைச் செயல்தவிர்க்க முடியாது.</string>
     <string name="profiles_delete_action">நீக்கு</string>
-    <string name="profiles_basic_info_title">சாதனத் தகவல்</string>
-    <string name="profiles_basic_info_description">உங்கள் சாதனப் பெயர், மாதிரி மற்றும் விருப்பமான புளூடூத் இணைப்பை அமைக்கவும்.</string>
-    <string name="profiles_signal_quality_title">குறைந்தபட்ச சிக்னல் தரம்</string>
     <string name="profiles_signal_quality_description">இந்த வரம்பிற்கு மேல் சிக்னல் வலிமை கொண்ட சாதனங்களை மட்டுமே கண்டறியவும். குறைந்த மதிப்புகள் கண்டறிதல் வரம்பை அதிகரிக்கும் ஆனால் தவறான கண்டறிதல்களை ஏற்படுத்தலாம். இதை மிகவும் அதிகமாக அமைக்காதீர்கள் — புளூடூத் வரவேற்பு பொதுவாக மோசமானது மற்றும் தூரம் மற்றும் தடைகளுடன் மாறுபடும்.</string>
-    <string name="profiles_identitykey_label">அடையாள விசை</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods தனியுரிமைக்காக தங்கள் புளூடூத் முகவரியை அடிக்கடி மாற்றுகின்றன. IRK உங்கள் சாதனத்தை CAPod அங்கீகரிக்க உதவுகிறது. உங்களுக்கு MacBook-க்கு ஒரு முறை அணுகல் தேவை.</string>
-    <string name="profiles_maindevice_encryptionkey_label">குறியாக்க விசை</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods ஒரு நிலைச் செய்தியை அனுப்புகின்றன, அதன் ஒரு பகுதி குறியாக்கம் செய்யப்பட்டுள்ளது. குறியாக்க விசை CAPod-ஐ முழு செய்தியையும் மறைகுறியாக்க அனுமதிக்கிறது. உங்களுக்கு MacBook-க்கு ஒரு முறை அணுகல் தேவை.</string>
     <string name="profiles_key_invalid_format">தவறான விசை வடிவம்</string>
     <string name="profiles_key_expected_format">எதிர்பார்க்கப்படும் வடிவம்: %1$s</string>
-    <string name="profiles_key_status_configured">அமைக்கப்பட்டது</string>
-    <string name="profiles_key_status_not_set">அமைக்கப்படவில்லை</string>
     <string name="profiles_signal_quality_min_label">ஆத்</string>
     <string name="profiles_signal_quality_max_label">கடுமையான</string>
     <string name="profiles_priority_hint">சுயவிவர வரிசை முன்னுரிமையை தீர்மானிக்கிறது. சுயவிவரங்களை மறுவரிசைப்படுத்த இழுக்கவும் — பட்டியலில் உயர்ந்த சுயவிவரங்கள் பல சாதனங்கள் பொருந்தும்போது முன்னுரிமை பெறும்.</string>

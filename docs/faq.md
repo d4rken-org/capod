@@ -11,7 +11,7 @@ lang: en
 ## CAPod doesn't detect my AirPods
 {: #not-detected }
 
-1. Check that the **Device model** in your profile is exactly your model. CAPod ignores broadcasts from other models.
+1. Check that the **Device model** in your profile is either **Detect automatically** or exactly your model. With a specific model, CAPod ignores broadcasts from other models.
 2. Look for **Unmatched devices** on the dashboard and tap **Show**. If your AirPods appear there, the profile doesn't match them. If you don't see the card, turn off **Hide unmatched devices** in the general settings.
 3. Open the case near the phone with the AirPods inside.
 4. Run the **Troubleshooter** from **Settings**, **Support**. It tries the compatibility options one by one, keeps the combination that works, and can create a profile for a device it finds.
@@ -39,7 +39,7 @@ The case reports its battery through the AirPods inside it. Put at least one Air
 ## CAPod shows someone else's AirPods
 {: #wrong-device }
 
-Without keys, CAPod matches devices by model and signal strength, so another pair of the same model nearby can be mistaken for yours. Add the [keys](/airpod-keys) to the profile so CAPod identifies your AirPods exactly, or raise **Minimum Signal Quality** in the profile.
+Without keys, CAPod matches devices by model and signal strength, so another pair of the same model nearby can be mistaken for yours. Add the [keys](/airpod-keys) to the profile so CAPod identifies your AirPods exactly, or raise **Minimum signal quality** in the profile.
 
 ## Why does CAPod need location access?
 {: #location }

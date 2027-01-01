@@ -14,7 +14,10 @@ import javax.inject.Inject
 class DeviceProfileCreationNavigation @Inject constructor() : NavigationEntry {
     override fun EntryProviderScope<NavKey>.setup() {
         entry<Nav.Main.DeviceProfileCreation> { key ->
-            DeviceProfileCreationScreenHost(profileId = key.profileId)
+            DeviceProfileCreationScreenHost(
+                profileId = key.profileId,
+                openPairedDevicePicker = key.openPairedDevicePicker,
+            )
         }
     }
 

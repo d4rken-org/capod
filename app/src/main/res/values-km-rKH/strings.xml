@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">កំពុងតាមដានឧបករណ៍</string>
     <string name="overview_monitoring_active_description">សូមប្រាកដថាឧបករណ៍របស់អ្នកនៅជិត និងសកម្ម។</string>
     <string name="overview_monitoring_off_label">ការត្រួតពិនិត្យក្រោយផ្ទៃបានបិទ</string>
-    <string name="overview_monitoring_off_description">គ្មានប្រវត្តិកម្មណាមួយមានឧបករណ៍ Bluetooth ដែលផ្គូផ្គងទេ ដូច្នេះ CAPod ធ្វើបច្ចុប្បន្នភាពតែនៅពេលដែលកម្មវិធីបើក។ ជ្រើសរើសមួយដើម្បីបើក ការត្រួតពិនិត្យក្រោយផ្ទៃ ការជូនដំណឹងរយៈពេលវែង និងប្រតិកម្ម។</string>
-    <string name="overview_monitoring_off_action">ជ្រើសរើសឧបករណ៍ផ្គូផ្គង</string>
     <string name="overview_troubleshoot_suggestion_label">ភ្ជាប់ហើយ តែគ្មានទិន្នន័យ</string>
     <string name="overview_troubleshoot_suggestion_description">ឧបករណ៍របស់អ្នកបានភ្ជាប់ ប៉ុន្តែ CAPod មិនទទួលបានទិន្នន័យផ្ទាល់ណាមួយពីវាទេ។ ទូរស័ព្ទរបស់អ្នកប្រហែលជាត្រូវការជម្រើសសម្រាប់ភាពឆបគ្នា — កម្មវិធីដោះស្រាយបញ្ហាអាចព្យាយាមស្វែងរកមួយដោយស្វ័យប្រវត្តិ។</string>
     <string name="overview_troubleshoot_suggestion_action">ដំណើរការកម្មវិធីដោះស្រាយបញ្ហា</string>
@@ -293,18 +291,9 @@
     <string name="profiles_delete_title">លុបទម្រង់</string>
     <string name="profiles_delete_message">តើអ្នកប្រាកដថាចង់លុបទម្រង់នេះទេ? សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។</string>
     <string name="profiles_delete_action">លុប</string>
-    <string name="profiles_basic_info_title">ព័ត៌មានឧបករណ៍</string>
-    <string name="profiles_basic_info_description">កំណត់រចនាសម្ព័ន្ធឈ្មោះ ម៉ូដែល និងការផ្គូផ្គង Bluetooth ស្រេចចិត្តរបស់ឧបករណ៍អ្នក។</string>
-    <string name="profiles_signal_quality_title">គុណភាពសញ្ញាអប្បបរមា</string>
     <string name="profiles_signal_quality_description">រកឃើញតែឧបករណ៍ដែលមានកម្លាំងសញ្ញាលើសពីចំណុចកំណត់នេះ។ តម្លៃទាបបង្កើនចម្ងាយរកឃើញប៉ុន្តែអាចបណ្តាលឱ្យមានការវិជ្ជមានមិនពិត។ កុំកំណត់វាខ្ពស់ពេក — ការទទួល Bluetooth ជាទូទៅខ្សោយ ហើយប្រែប្រួលតាមចម្ងាយ និងឧបសគ្គ។</string>
-    <string name="profiles_identitykey_label">សោអត្តសញ្ញាណ</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods ផ្លាស់ប្តូរអាសយដ្ឋាន Bluetooth របស់ពួកគេជាញឹកញាប់សម្រាប់ភាពឯកជន។ IRK ជួយ CAPod ស្គាល់ឧបករណ៍របស់អ្នក។ អ្នកត្រូវការការចូលប្រើ MacBook តែម្តង។</string>
-    <string name="profiles_maindevice_encryptionkey_label">សោអ៊ិនគ្រីប</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods ផ្ញើសារស្ថានភាព ដែលផ្នែកមួយត្រូវបានអ៊ិនគ្រីប។ សោអ៊ិនគ្រីបអនុញ្ញាតឱ្យ CAPod ឌិគ្រីបសារពេញលេញ។ អ្នកត្រូវការការចូលប្រើ MacBook តែម្តង។</string>
     <string name="profiles_key_invalid_format">ទម្រង់សោមិនត្រឹមត្រូវ</string>
     <string name="profiles_key_expected_format">ទម្រង់រំពឹង: %1$s</string>
-    <string name="profiles_key_status_configured">បានកំណត់រួច</string>
-    <string name="profiles_key_status_not_set">មិនបានកំណត់</string>
     <string name="profiles_signal_quality_min_label">បិទ</string>
     <string name="profiles_signal_quality_max_label">តឹងរ៉ឹង</string>
     <string name="profiles_priority_hint">លំដាប់ទម្រង់កំណត់អាទិភាព។ អូសទម្រង់ដើម្បីរៀបចំឡើងវិញ — ទម្រង់ដែលខ្ពស់ជាងក្នុងបញ្ជីមានអាទិភាពនៅពេលឧបករណ៍ច្រើនត្រូវគ្នា។</string>

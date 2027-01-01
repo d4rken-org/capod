@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Құрылғыларды бақылау</string>
     <string name="overview_monitoring_active_description">Құрылғының жақын жерде және белсенді екенін тексеріңіз.</string>
     <string name="overview_monitoring_off_label">Фондық бақылау өшірулі</string>
-    <string name="overview_monitoring_off_description">Ешбір профильде жұпталған Bluetooth құрылғысы жоқ, сондықтан CAPod тек қолданба ашық тұрғанда ғана жаңартылады. Фондық бақылауды, тұрақты хабарландыруды және әрекеттерді қосу үшін бірін таңдаңыз.</string>
-    <string name="overview_monitoring_off_action">Жұпталған құрылғыны таңдау</string>
     <string name="overview_troubleshoot_suggestion_label">Қосылған, бірақ деректер жоқ</string>
     <string name="overview_troubleshoot_suggestion_description">Құрылғыңыз қосылған, бірақ CAPod одан нақты уақыттағы деректерді алмай жатыр. Телефоныңызға үйлесімділік опциясы қажет болуы мүмкін. Ақаулықтарды жою құралы оны автоматты түрде табуға тырыса алады.</string>
     <string name="overview_troubleshoot_suggestion_action">Ақаулықтарды жою құралын іске қосу</string>
@@ -297,17 +295,9 @@
     <string name="profiles_delete_title">Профильді жою</string>
     <string name="profiles_delete_message">Осы профильді жойғыңыз келетініне сенімдісіз бе? Бұл әрекетті қайтару мүмкін емес.</string>
     <string name="profiles_delete_action">Жою</string>
-    <string name="profiles_basic_info_title">Құрылғы туралы ақпарат</string>
-    <string name="profiles_basic_info_description">Құрылғының атауын, моделін және қосымша Bluetooth жұптауын баптау.</string>
-    <string name="profiles_signal_quality_title">Сигнал сапасының ең төменгі деңгейі</string>
     <string name="profiles_signal_quality_description">Тек осы шектен жоғары сигнал күші бар құрылғыларды анықтау. Төмен мәндер анықтау ауқымын кеңейтеді, бірақ жалған оң нәтижелерге әкелуі мүмкін. Оны тым жоғары орнату ұсынылмайды. Bluetooth қабылдауы әдетте нашар және қашықтыққа мен кедергілерге байланысты өзгереді.</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods құрылғылары құпиялылық үшін Bluetooth мекенжайын жиі өзгертеді. IRK CAPod-қа құрылғыңызды тануға көмектеседі. Бір рет MacBook-ке қол жеткізу қажет.</string>
-    <string name="profiles_maindevice_encryptionkey_label">Шифрлау кілті</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods күй хабарын жібереді, оның бір бөлігі шифрланған. Шифрлау кілті CAPod-қа толық хабарды шешуге мүмкіндік береді. Бір рет MacBook-ке қол жеткізу қажет.</string>
     <string name="profiles_key_invalid_format">Кілттің пішімі жарамсыз</string>
     <string name="profiles_key_expected_format">Күтілетін пішім: %1$s</string>
-    <string name="profiles_key_status_configured">Бапталған</string>
-    <string name="profiles_key_status_not_set">Орнатылмаған</string>
     <string name="profiles_signal_quality_min_label">Өшірулі</string>
     <string name="profiles_signal_quality_max_label">Қатаң</string>
     <string name="profiles_priority_hint">Профильдердің реті басымдықты анықтайды. Ретін өзгерту үшін профильдерді сүйреңіз: тізімде жоғарырақ тұрған профильдер бірнеше құрылғы сәйкес келгенде басым түседі.</string>

@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">උපාංග සඳහා නිරීක්ෂණය කරමින්</string>
     <string name="overview_monitoring_active_description">ඔබගේ උපාංගය ළඟ සහ ක්‍රියාකාරී බව සහතික කරන්න.</string>
     <string name="overview_monitoring_off_label">පසුබිම් නිරීක්ෂණය වසා ඇත</string>
-    <string name="overview_monitoring_off_description">කිසිසේත් ප්‍රොෆයිල් සම්බන්ධිත බ්ලූටූත් උපාංගයක් නොමැත, එබැවින් CAPod යෙදුම විවෘතව පවතින විට පමණක් යාවත්කාලීන කරයි. පසුබිම් නිරීක්ෂණ, ක්‍රියාත්මක දැනුම්දීම් සහ ප්‍රතිකර්ම සක්‍රිය කිරීමට එකක් තෝරන්න.</string>
-    <string name="overview_monitoring_off_action">සම්බන්ධිත උපාංගය තෝරන්න</string>
     <string name="overview_troubleshoot_suggestion_label">සම්බන්ද වී ඇත, නමුත් දත් නොමැත</string>
     <string name="overview_troubleshoot_suggestion_description">ඔබේ උපාංගය සම්බන්ද වී ඇත, නමුත් CAPod එයින් ජීවිත දත් ලබා ගනිමින් නොමැත. ඔබේ දුරකතනයට අනුකූලතා ළිකල්පයක් අවශ්‍ය ළිය හැක — දෝෂ නිරාකරණකය ස්වයංක්‍රීයව එකක් සොයා ගැනීමට උත්සාහ කළ හැක.</string>
     <string name="overview_troubleshoot_suggestion_action">දෝෂ නිරාකරණකය ධාවනය කරන්න</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">පැතිකඩ මකන්න</string>
     <string name="profiles_delete_message">ඔබට මෙම පැතිකඩ මැකීමට අවශ්‍ය බව විශ්වාසද? මෙම ක්‍රියාව අහෝසි කළ නොහැක.</string>
     <string name="profiles_delete_action">මකන්න</string>
-    <string name="profiles_basic_info_title">උපාංග තොරතුරු</string>
-    <string name="profiles_basic_info_description">ඔබගේ උපාංග නම, ආකෘතිය සහ විකල්ප Bluetooth යුගල කිරීම වින්‍යාසගත කරන්න.</string>
-    <string name="profiles_signal_quality_title">අවම සංඥා ගුණත්වය</string>
     <string name="profiles_signal_quality_description">මෙම සීමාවට ඉහළ සංඥා ශක්තිය ඇති උපාංග පමණක් හඳුනාගන්න. අඩු අගයන් හඳුනාගැනීමේ පරාසය වැඩි කරන නමුත් ව්‍යාජ ධනාත්මක ප්‍රතිඵල ඇති විය හැක. මෙය ඉතා ඉහළට සකසන්න එපා - Bluetooth ප්‍රතිග්‍රහණය සාමාන්‍යයෙන් දුර්වල වන අතර දුර සහ බාධක සමඟ වෙනස් වේ.</string>
-    <string name="profiles_identitykey_label">අනන්‍යතා යතුර</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods රහස්‍යතාව සඳහා නිතර ඔවුන්ගේ Bluetooth ලිපිනය වෙනස් කරයි. IRK CAPod හට ඔබගේ උපාංගය හඳුනා ගැනීමට උදව් වේ. ඔබට එක් වරක් MacBook එකකට ප්‍රවේශය අවශ්‍ය වේ.</string>
-    <string name="profiles_maindevice_encryptionkey_label">සංකේතන යතුර</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods තත්ත්ව පණිවිඩයක් යවයි, එහි කොටසක් සංකේතනය කර ඇත. සංකේතන යතුර CAPod හට සම්පූර්ණ පණිවිඩය විකේතනය කිරීමට ඉඩ දෙයි. ඔබට එක් වරක් MacBook එකකට ප්‍රවේශය අවශ්‍ය වේ.</string>
     <string name="profiles_key_invalid_format">වලංගු නොවන යතුරු ආකෘතිය</string>
     <string name="profiles_key_expected_format">අපේක්ෂිත ආකෘතිය: %1$s</string>
-    <string name="profiles_key_status_configured">සකස් කරන ලදි</string>
-    <string name="profiles_key_status_not_set">සැකසී නෛ</string>
     <string name="profiles_signal_quality_min_label">කැපී</string>
     <string name="profiles_signal_quality_max_label">තරළ</string>
     <string name="profiles_priority_hint">පැතිකඩ අනුපිළිවෙල ප්‍රමුඛතාව තීරණය කරයි. පැතිකඩ නැවත පිළිවෙළට සැකසීමට ඒවා අදින්න - ලැයිස්තුවේ ඉහළ ඇති පැතිකඩවලට බහු උපාංග ගැලපෙන විට ප්‍රමුඛතාව ලැබේ.</string>

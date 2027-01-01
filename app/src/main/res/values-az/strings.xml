@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Cihazlar axtarılır</string>
     <string name="overview_monitoring_active_description">Cihazınızın yaxında və aktiv olduğundan əmin olun.</string>
     <string name="overview_monitoring_off_label">Fon monitorinqi söndürülüb</string>
-    <string name="overview_monitoring_off_description">Heç bir profil cütləşdirilmiş Bluetooth cihazına malik olmadığından, CAPod yalnız tətbiq açıq olanda yeniləyir. Fon monitorinqi, davam edən bildiriş və reaksiyaları aktivləşdirmək üçün birini seçin.</string>
-    <string name="overview_monitoring_off_action">Cütləşdirilmiş cihazı seçin</string>
     <string name="overview_troubleshoot_suggestion_label">Qoşuldu, lakin məlumat yoxdur</string>
     <string name="overview_troubleshoot_suggestion_description">Cihazınız qoşulub, lakin CAPod ondan canlı məlumat almır. Telefonunuz uyğunluq seçiminə ehtiyac duya bilər — problem aradan qaldırıcı birini avtomatik tapmağa çalışa bilər.</string>
     <string name="overview_troubleshoot_suggestion_action">Problem aradan qaldırıcını işə sal</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">Profili sil</string>
     <string name="profiles_delete_message">Bu profili silmək istədiyinizə əminsiniz? Bu əməliyyat geri alına bilməz.</string>
     <string name="profiles_delete_action">Sil</string>
-    <string name="profiles_basic_info_title">Cihaz məlumatı</string>
-    <string name="profiles_basic_info_description">Cihazınızın adını, modelini və isteğe bağlı Bluetooth cütləşdirməsini konfiqurasiya edin.</string>
-    <string name="profiles_signal_quality_title">Minimum siqnal keyfiyyəti</string>
     <string name="profiles_signal_quality_description">Yalnız bu həddən yuxarı siqnal gücünə malik cihazları aşkarlayın. Aşağı dəyərlər aşkarlama məsafəsini artırır, lakin yanlış müsbət nəticələrə səbəb ola bilər. Bunu çox yüksək təyin etməyin — Bluetooth qəbulu ümumiyyətlə zəifdir və məsafə və maneələrə görə dəyişir.</string>
-    <string name="profiles_identitykey_label">Kimlik açarı</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods məxfilik üçün Bluetooth ünvanını tez-tez dəyişdirir. IRK CAPod-a cihazınızı tanımağa kömək edir. Bir dəfə MacBook-a girişiniz olmalıdır.</string>
-    <string name="profiles_maindevice_encryptionkey_label">Şifrələmə açarı</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods status mesajı göndərir, bunun bir hissəsi şifrələnmişdir. Şifrələmə açarı CAPod-a tam mesajı deşifrə etməyə imkan verir. Bir dəfə MacBook-a girişiniz olmalıdır.</string>
     <string name="profiles_key_invalid_format">Yanlış açar formatı</string>
     <string name="profiles_key_expected_format">Gözlənilən format: %1$s</string>
-    <string name="profiles_key_status_configured">Konfiqurasıya edilib</string>
-    <string name="profiles_key_status_not_set">Təyin edilməyib</string>
     <string name="profiles_signal_quality_min_label">Söndürülüb</string>
     <string name="profiles_signal_quality_max_label">Sərt</string>
     <string name="profiles_priority_hint">Profil sırası prioriteti müəyyən edir. Profilləri yenidən sıralamaq üçün sürüşdürün — siyahıda daha yuxarıda olan profillər bir neçə cihaz uyğun gəldikdə üstünlük təşkil edir.</string>

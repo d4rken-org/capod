@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Qurilmalar kuzatilmoqda</string>
     <string name="overview_monitoring_active_description">Qurilmangiz yaqinda va faol ekanligiga ishonch hosil qiling.</string>
     <string name="overview_monitoring_off_label">Fonda monitoring o\'chirilgan</string>
-    <string name="overview_monitoring_off_description">Hech qanday profil juft Bluetooth qurilmasiga ega emas, shuning uchun CAPod faqat ilova ochiq bo\'lganda yangilanadi. Fonda monitoringni, davomli bildirishnomani va reaktsiyalarni yoqish uchun birini tanlang.</string>
-    <string name="overview_monitoring_off_action">Juft qurilmani tanlang</string>
     <string name="overview_troubleshoot_suggestion_label">Ulangan, lekin ma\'lumot yo\'q</string>
     <string name="overview_troubleshoot_suggestion_description">Qurilmangiz ulangan, ammo CAPod undan jonli ma\'lumot olmayapti. Telefoningizga moslik opsiyasi kerak bo\'lishi mumkin — nosozliklarni bartaraf etish vositasi uni avtomatik topishga urinib ko\'radi.</string>
     <string name="overview_troubleshoot_suggestion_action">Nosozliklarni bartaraf etish vositasini ishga tushirish</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">Profilni o\'chirish</string>
     <string name="profiles_delete_message">Ushbu profilni o\'chirishni xohlaysizmi? Bu amalni ortga qaytarib bo\'lmaydi.</string>
     <string name="profiles_delete_action">O\'chirish</string>
-    <string name="profiles_basic_info_title">Qurilma ma\'lumotlari</string>
-    <string name="profiles_basic_info_description">Qurilma nomi, modeli va ixtiyoriy Bluetooth juftlashni sozlang.</string>
-    <string name="profiles_signal_quality_title">Minimal signal sifati</string>
     <string name="profiles_signal_quality_description">Faqat signal kuchi ushbu chegaradan yuqori bo\'lgan qurilmalarni aniqlang. Pastroq qiymatlar aniqlash masofasini oshiradi, lekin noto\'g\'ri natijalarga olib kelishi mumkin. Buni juda yuqori qo\'ymang - Bluetooth qabul qilish odatda zaif va masofa hamda to\'siqlar bilan o\'zgaradi.</string>
-    <string name="profiles_identitykey_label">Identifikatsiya kaliti</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods maxfiylik uchun Bluetooth manzilini tez-tez o\'zgartiradi. IRK CAPod\'ga qurilmangizni tanishga yordam beradi. MacBook\'ga bir martalik kirish kerak.</string>
-    <string name="profiles_maindevice_encryptionkey_label">Shifrlash kaliti</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods holat xabarini yuboradi, uning bir qismi shifrlangan. Shifrlash kaliti CAPod\'ga to\'liq xabarni shifrini yechish imkonini beradi. MacBook\'ga bir martalik kirish kerak.</string>
     <string name="profiles_key_invalid_format">Noto\'g\'ri kalit formati</string>
     <string name="profiles_key_expected_format">Kutilgan format: %1$s</string>
-    <string name="profiles_key_status_configured">Sozlangan</string>
-    <string name="profiles_key_status_not_set">O\'rnatilmagan</string>
     <string name="profiles_signal_quality_min_label">O\'chiq</string>
     <string name="profiles_signal_quality_max_label">Qat\'iy</string>
     <string name="profiles_priority_hint">Profillar tartibi ustuvorlikni belgilaydi. Profillarni qayta tartiblash uchun torting - ro\'yxatda yuqoriroq joylashgan profillar bir nechta qurilma mos kelganda ustunlik qiladi.</string>

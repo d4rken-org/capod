@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Chirchende dispositivos</string>
     <string name="overview_monitoring_active_description">Assigura·ti chi su dispositivu tuo siat acanta e ativu.</string>
     <string name="overview_monitoring_off_label">Sa monitoritzatzione de fundo est ischizzada</string>
-    <string name="overview_monitoring_off_description">Nischun perfilu at unu dispositivu Bluetooth aparelladu, ita ca CAPod agiorna cando l\'aplicatzione est aberta. Sele unu pro abilitare sa monitoritzatzione de fundo, s\'avisu pro seghere e sas reatziones.</string>
-    <string name="overview_monitoring_off_action">Sele unu dispositivu aparelladu</string>
     <string name="overview_troubleshoot_suggestion_label">Connètidu, ma non b\'at datos</string>
     <string name="overview_troubleshoot_suggestion_description">Su tuo dispositivu est connètidu, ma CAPod non est retzende datos in diretta dae isse. Su tuo telèfonu podet avere bisòngiu de una opzione de compatibilidade — su risolvidore de problemas podet probare a nd\'agatare una autòmaticamente.</string>
     <string name="overview_troubleshoot_suggestion_action">Esèghit su risolvidore de problemas</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">Cantzella profilu</string>
     <string name="profiles_delete_message">Ses seguru chi boles cantzellare custu profilu? Custa atzione no si podet annullare.</string>
     <string name="profiles_delete_action">Cantzella</string>
-    <string name="profiles_basic_info_title">Informatziones de su dispositivu</string>
-    <string name="profiles_basic_info_description">Cunfigura su nòmine, su modellu e s\'assotziatzione Bluetooth optzionale de su dispositivu tuo.</string>
-    <string name="profiles_signal_quality_title">Calidade mìnima de su signale</string>
     <string name="profiles_signal_quality_description">Rileva isceti dispositivos cun fortza de signale subra de custu lìmite. Valores prus bàscios augmentant su rayu de rilevamentu ma podent causare falsos positivos. Non pongas custu tropu artu - sa retzetzione Bluetooth est generalmente dèbile e bàriat cun sa distàntzia e is ostàculos.</string>
-    <string name="profiles_identitykey_label">Crae de identidade</string>
-    <string name="profiles_maindevice_identitykey_explanation">Is AirPods càmbiant a s\'ispissu s\'indiritzu Bluetooth issoro pro sa riservadesa. S\'IRK agiudat a CAPod a riconnòschere su dispositivu tuo. Bisòngiat de atzessu una borta isceti a unu MacBook.</string>
-    <string name="profiles_maindevice_encryptionkey_label">Crae de tzifradra</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">Is AirPods imbiant unu messàgiu de istadu, una parte de su cale est tzifradu. Sa crae de tzifradra permitit a CAPod de detzifrare su messàgiu cumpletu. Bisòngiat de atzessu una borta isceti a unu MacBook.</string>
     <string name="profiles_key_invalid_format">Formadu de crae non vàlidu</string>
     <string name="profiles_key_expected_format">Formadu previstu: %1$s</string>
-    <string name="profiles_key_status_configured">Cunfiguradu</string>
-    <string name="profiles_key_status_not_set">No impostadu</string>
     <string name="profiles_signal_quality_min_label">Ispentiu</string>
     <string name="profiles_signal_quality_max_label">Rigorosa</string>
     <string name="profiles_priority_hint">S\'òrdine de is profilos determinat sa prioridade. Troga is profilos pro ddos ordinare - is profilos prus artos in sa lista tenent sa prioridade cando dispositivos mùltiplos currispondent.</string>

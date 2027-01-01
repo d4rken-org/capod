@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Monitorovanie zariadení</string>
     <string name="overview_monitoring_active_description">Uistite sa, že vaše zariadenie je v blízkosti a je aktívne.</string>
     <string name="overview_monitoring_off_label">Monitorovanie na pozadí je vypnuté</string>
-    <string name="overview_monitoring_off_description">Žiadny profíl nemá spárované zariadenie Bluetooth, takže CAPod sa aktualizuje iba keď je aplikácia otvorená. Vyberte jeden na povolenie monitorovania na pozadí, trvalého oznámenia a reakcií.</string>
-    <string name="overview_monitoring_off_action">Vyberte spárované zariadenie</string>
     <string name="overview_troubleshoot_suggestion_label">Pripojené, ale žiadne dáta</string>
     <string name="overview_troubleshoot_suggestion_description">Tvoje zariadenie je pripojené, ale CAPod z neho neprijíma žiadne živé dáta. Tvoj telefón môže potrebovať možnosť kompatibility — nástroj na riešenie problémov sa ju môže pokúsiť nájsť automaticky.</string>
     <string name="overview_troubleshoot_suggestion_action">Spustiť riešenie problémov</string>
@@ -305,18 +303,9 @@
     <string name="profiles_delete_title">Odstrániť profil</string>
     <string name="profiles_delete_message">Naozaj chcete odstrániť tento profil? Túto akciu nemožno vrátiť späť.</string>
     <string name="profiles_delete_action">Odstrániť</string>
-    <string name="profiles_basic_info_title">Informácie o zariadení</string>
-    <string name="profiles_basic_info_description">Nakonfigurujte názov zariadenia, model a voliteľné párovanie Bluetooth.</string>
-    <string name="profiles_signal_quality_title">Minimálna kvalita signálu</string>
     <string name="profiles_signal_quality_description">Detegujte iba zariadenia so silou signálu nad touto hranicou. Nižšie hodnoty zvyšujú dosah detekcie, ale môžu spôsobiť falošné pozitíva. Nenastavujte príliš vysoko - príjem Bluetooth je všeobecne slabý a líši sa podľa vzdialenosti a prekážok.</string>
-    <string name="profiles_identitykey_label">Kľúč identity</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods často menia svoju adresu Bluetooth kvôli ochrane súkromia. IRK pomáha CAPodu rozpoznať vaše zariadenie. Potrebujete jednorazový prístup k MacBooku.</string>
-    <string name="profiles_maindevice_encryptionkey_label">Šifrovací kľúč</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods odosielajú stavovú správu, z ktorej je časť zašifrovaná. Šifrovací kľúč umožňuje CAPodu dešifrovať celú správu. Potrebujete jednorazový prístup k MacBooku.</string>
     <string name="profiles_key_invalid_format">Neplatný formát kľúča</string>
     <string name="profiles_key_expected_format">Očakávaný formát: %1$s</string>
-    <string name="profiles_key_status_configured">Nakonfigurovaný</string>
-    <string name="profiles_key_status_not_set">Nenastaveno</string>
     <string name="profiles_signal_quality_min_label">Vypnuté</string>
     <string name="profiles_signal_quality_max_label">Prísny</string>
     <string name="profiles_priority_hint">Poradie profilov určuje prioritu. Potiahnutím profilov zmeníte ich poradie - profily vyššie v zozname majú prednosť, keď sa zhoduje viacero zariadení.</string>

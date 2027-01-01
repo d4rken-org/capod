@@ -14,7 +14,10 @@ object Nav {
         data object DeviceManager : Main
 
         @Serializable
-        data class DeviceProfileCreation(val profileId: String? = null) : Main
+        data class DeviceProfileCreation(
+            val profileId: String? = null,
+            val openPairedDevicePicker: Boolean = false,
+        ) : Main
 
         @Serializable
         data object TroubleShooter : Main

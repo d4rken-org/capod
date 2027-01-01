@@ -80,7 +80,7 @@ class OverviewScreenMonitoringTest : BaseComposeRobolectricTest() {
             }
         }
 
-        composeRule.onNodeWithText(context.getString(R.string.overview_monitoring_off_action))
+        composeRule.onNodeWithText(context.getString(R.string.overview_monitoring_off_select_action))
             .performSemanticsAction(SemanticsActions.OnClick)
 
         composeRule.runOnIdle {

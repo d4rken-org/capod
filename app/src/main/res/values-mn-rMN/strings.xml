@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Төхөөрөмжүүдийг хайж байна</string>
     <string name="overview_monitoring_active_description">Таны төхөөрөмж ойролцоо, идэвхтэй байгаа эсэхийг шалгана уу.</string>
     <string name="overview_monitoring_off_label">Дэвсгэр мониторинг унтраалттай</string>
-    <string name="overview_monitoring_off_description">Ямар ч профайлд холбогдсон Bluetooth төхөөрөмж байхгүй тул CAPod зөвхөн апп нээлттэй байхад шинэчлэгдэг. Дэвсгэр мониторинг, үргэлжилсэн мэдэгдэл, урвалыг идэвхжүүлэхийн тулд нэгийг сонгоно уу.</string>
-    <string name="overview_monitoring_off_action">Холбогдсон төхөөрөмжийг сонгох</string>
     <string name="overview_troubleshoot_suggestion_label">Холбогдсон, гэхдээ өгөгдөл алга</string>
     <string name="overview_troubleshoot_suggestion_description">Таны төхөөрөмж холбогдсон боловч CAPod түүнээс шууд өгөгдөл хүлээж авахгүй байна. Утас таны нийцтэй байдлын тохиргоо шаардаж болзошгүй — асуудал шийдвэрлэгч автоматаар нэгийг хайж олохыг оролдож чадна.</string>
     <string name="overview_troubleshoot_suggestion_action">Асуудал шийдвэрлэгчийг ажиллуулах</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">Профайл устгах</string>
     <string name="profiles_delete_message">Та энэ профайлыг устгахдаа итгэлтэй байна уу? Энэ үйлдлийг буцаах боломжгүй.</string>
     <string name="profiles_delete_action">Устгах</string>
-    <string name="profiles_basic_info_title">Төхөөрөмжийн мэдээлэл</string>
-    <string name="profiles_basic_info_description">Төхөөрөмжийн нэр, загвар, нэмэлт Bluetooth хослуулалтыг тохируулна уу.</string>
-    <string name="profiles_signal_quality_title">Дохионы хамгийн бага чанар</string>
     <string name="profiles_signal_quality_description">Зөвхөн энэ босгоос дээш дохионы хүчтэй төхөөрөмжүүдийг илрүүлнэ. Бага утга нь илрүүлэлтийн хүрээг нэмэгдүүлэх боловч буруу илрүүлэлтэд хүргэж болно. Үүнийг хэт өндөр болгож бүү тохируулаарай - Bluetooth хүлээн авалт ерөнхийдөө сул бөгөөд зай, саадаас хамааран өөрчлөгддөг.</string>
-    <string name="profiles_identitykey_label">Таних түлхүүр</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods нь нууцлалын үүднээс Bluetooth хаягаа байнга өөрчилдөг. IRK нь CAPod-д таны төхөөрөмжийг таниулахад тусалдаг. MacBook-д нэг удаа хандах шаардлагатай.</string>
-    <string name="profiles_maindevice_encryptionkey_label">Шифрлэлтийн түлхүүр</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods нь төлөвийн мессеж илгээдэг бөгөөд түүний нэг хэсэг нь шифрлэгдсэн байдаг. Шифрлэлтийн түлхүүр нь CAPod-д бүтэн мессежийг тайлах боломжийг олгодог. MacBook-д нэг удаа хандах шаардлагатай.</string>
     <string name="profiles_key_invalid_format">Түлхүүрийн формат буруу</string>
     <string name="profiles_key_expected_format">Хүлээгдэж буй формат: %1$s</string>
-    <string name="profiles_key_status_configured">Тохируулсан</string>
-    <string name="profiles_key_status_not_set">Тохируулаагүй</string>
     <string name="profiles_signal_quality_min_label">Унтраалттай</string>
     <string name="profiles_signal_quality_max_label">Хатуу</string>
     <string name="profiles_priority_hint">Профайлын дараалал нь ач холбогдлыг тодорхойлно. Профайлуудыг дахин эрэмбэлэхийн тулд чирнэ үү - жагсаалтад дээр байгаа профайлууд олон төхөөрөмж тохирох үед давуу эрхтэй.</string>

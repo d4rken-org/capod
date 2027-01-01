@@ -21,9 +21,9 @@ Die Schlüssel bleiben gleich, egal mit welchem Smartphone oder Computer die Air
 ## Automatischer Abruf
 {: #automatic }
 
-Auf Smartphones, die die [direkte Verbindung](/de/compatibility#airpods-settings) unterstützen, fragt CAPod beim Verbinden beide Schlüssel bei den AirPods ab und speichert sie in dem Profil, dessen **Gekoppeltes Gerät** diese AirPods sind. Du musst nichts tun: Öffne das Profil, und bei beiden Schlüsseln steht **Konfiguriert**.
+Auf Smartphones, die die [direkte Verbindung](/de/compatibility#airpods-settings) unterstützen, fragt CAPod beim Verbinden beide Schlüssel bei den AirPods ab und speichert sie in dem Profil, dessen **Gekoppeltes Gerät** diese AirPods sind. Du musst nichts tun: Öffne das Profil, und bei **Erweitert** steht **Schlüssel gesetzt**.
 
-Extrahiere die Schlüssel manuell, wenn dein Smartphone die direkte Verbindung nicht unterstützt oder die Schlüssel auf **Nicht festgelegt** bleiben.
+Extrahiere die Schlüssel manuell, wenn dein Smartphone die direkte Verbindung nicht unterstützt oder bei **Erweitert** weiterhin **Schlüssel nicht gesetzt** steht.
 
 ## Manuelle Extraktion
 {: #manual }
@@ -341,8 +341,9 @@ Gemeldet in [#757](https://github.com/d4rken-org/capod/discussions/757).
 {: #enter-keys }
 
 1. Öffne **Einstellungen**, **Geräte** und tippe auf dein Profil.
-2. Tippe auf **Identitätsschlüssel** und füge den Identitätsschlüssel ein (`MagicAccIRK` oder `IRK` aus dem Linux-Skript).
-3. Tippe auf **Verschlüsselungsschlüssel** und füge den Verschlüsselungsschlüssel ein (`MagicAccEncKey` oder `ENC_KEY`).
-4. Speichere das Profil.
+2. Tippe auf **Erweitert**, um den Bereich aufzuklappen.
+3. Tippe auf **Identitätsschlüssel** und füge den Identitätsschlüssel ein (`MagicAccIRK` oder `IRK` aus dem Linux-Skript).
+4. Tippe auf **Verschlüsselungsschlüssel** und füge den Verschlüsselungsschlüssel ein (`MagicAccEncKey` oder `ENC_KEY`).
+5. Speichere das Profil.
 
 CAPod akzeptiert die Schlüssel mit Bindestrichen, Leerzeichen oder ohne beides, zum Beispiel `71-44-65-1E-…`. Sobald beide Schlüssel funktionieren, zeigt das Dashboard genaue Akkuprozentwerte für deine AirPods.
