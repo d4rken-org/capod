@@ -30,7 +30,9 @@ fun TroubleshootSuggestionCard(onTroubleShooter: () -> Unit) {
             .padding(8.dp),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(

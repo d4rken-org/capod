@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Устройството е наблизо, отвори настройките на Bluetooth</string>
     <string name="overview_bluetooth_connected_icon_cd">Устройството е свързано, отвори настройките на Bluetooth</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth е деактивиран</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth е деактивиран, активирайте го ;)</string>
     <string name="overview_monitoring_active_label">Наблюдение на устройства</string>
     <string name="overview_monitoring_active_description">Уверете се, че устройството ви е наблизо и активно.</string>
     <string name="overview_monitoring_off_label">Фоновото наблюдение е изключено</string>

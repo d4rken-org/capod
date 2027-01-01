@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Idivayisi iseduze, vula izilungiselelo ze-Bluetooth</string>
     <string name="overview_bluetooth_connected_icon_cd">Idivayisi ixhunyiwe, vula izilungiselelo ze-Bluetooth</string>
     <string name="overview_bluetooth_disabled_label">I-Bluetooth ikhutshaziwe</string>
-    <string name="overview_bluetooth_disabled_description">I-Bluetooth ikhutshaziwe, yenze isebenze ;)</string>
     <string name="overview_monitoring_active_label">Kuqashwe amadivayisi</string>
     <string name="overview_monitoring_active_description">Qinisekisa ukuthi idivayisi yakho iseduze futhi iyasebenza.</string>
     <string name="overview_monitoring_off_label">Ukuqapha kwangemuva kuvaliwe.</string>

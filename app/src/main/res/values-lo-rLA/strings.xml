@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">ອຸປະກອນຢູ່ໃກ້, ເປີດການຕັ້ງຄ່າ Bluetooth</string>
     <string name="overview_bluetooth_connected_icon_cd">ອຸປະກອນເຊື່ອມຕໍ່ແລ້ວ, ເປີດການຕັ້ງຄ່າ Bluetooth</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth ຖືກປິດ</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth ຖືກປິດ, ເປີດມັນ ;)</string>
     <string name="overview_monitoring_active_label">ກຳລັງຕິດຕາມອຸປະກອນ</string>
     <string name="overview_monitoring_active_description">ໃຫ້ແນ່ໃຈວ່າອຸປະກອນຂອງທ່ານຢູ່ໃກ້ ແລະ ເຮັດວຽກຢູ່.</string>
     <string name="overview_monitoring_off_label">ການຕິດຕາມພື້ນຫຼັງປິດ</string>

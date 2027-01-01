@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Ierīce tuvā, atvērt Bluetooth iestatījumus</string>
     <string name="overview_bluetooth_connected_icon_cd">Ierīce pievienota, atvērt Bluetooth iestatījumus</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth ir atspējots</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth ir atspējots, iespējojiet to ;)</string>
     <string name="overview_monitoring_active_label">Ierīču uzraudzība</string>
     <string name="overview_monitoring_active_description">Pārliecinieties, ka jūsu ierīce ir tuvumā un aktīva.</string>
     <string name="overview_monitoring_off_label">Fona monitorēšana ir izslēgta</string>

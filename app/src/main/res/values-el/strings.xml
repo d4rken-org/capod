@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Συσκευή κοντά, άνοιγμα ρυθμίσεων Bluetooth</string>
     <string name="overview_bluetooth_connected_icon_cd">Συσκευή συνδεδεμένη, άνοιγμα ρυθμίσεων Bluetooth</string>
     <string name="overview_bluetooth_disabled_label">Το Bluetooth είναι απενεργοποιημένο</string>
-    <string name="overview_bluetooth_disabled_description">Το Bluetooth είναι απενεργοποιημένο, ενεργοποιήστε το ;)</string>
     <string name="overview_monitoring_active_label">Παρακολούθηση συσκευών</string>
     <string name="overview_monitoring_active_description">Βεβαιωθείτε ότι η συσκευή σας είναι κοντά και ενεργή.</string>
     <string name="overview_monitoring_off_label">Η παρακολούθηση υποβάθρου είναι απενεργοποιημένη</string>

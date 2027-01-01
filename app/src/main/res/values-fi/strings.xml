@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Laite lähellä, avaa Bluetooth-asetukset</string>
     <string name="overview_bluetooth_connected_icon_cd">Laite yhdistetty, avaa Bluetooth-asetukset</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth on pois käytöstä</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth on pois käytöstä, ota se käyttöön ;)</string>
     <string name="overview_monitoring_active_label">Etsitään laitteita</string>
     <string name="overview_monitoring_active_description">Varmista, että laitteesi on lähellä ja aktiivinen.</string>
     <string name="overview_monitoring_off_label">Taustaseuranta on pois päältä</string>

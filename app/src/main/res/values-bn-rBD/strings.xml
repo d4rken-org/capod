@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">ডিভাইস কাছাকাছি, ব্লুটুথ সেটিংস খুলুন</string>
     <string name="overview_bluetooth_connected_icon_cd">ডিভাইস সংযুক্ত, ব্লুটুথ সেটিংস খুলুন</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth নিষ্ক্রিয়</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth নিষ্ক্রিয়, এটি সক্রিয় করুন ;)</string>
     <string name="overview_monitoring_active_label">ডিভাইসের জন্য পর্যবেক্ষণ চলছে</string>
     <string name="overview_monitoring_active_description">নিশ্চিত করুন যে আপনার ডিভাইস কাছে আছে এবং সক্রিয়।</string>
     <string name="overview_monitoring_off_label">পটভূমি পর্যবেক্ষণ বন্ধ</string>

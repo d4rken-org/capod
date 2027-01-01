@@ -26,15 +26,45 @@ class CapodApp {
         it.getApplicationLabel(it.getApplicationInfo(PKG, 0)).toString()
     }
 
+    /** The permissions the dashboard's scan-blocking card asks for on this API level. */
+    val scanPermissions: List<String> = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        listOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
+    } else {
+        listOf(Manifest.permission.ACCESS_FINE_LOCATION)
+    }
+
     // The runtime permissions the dashboard asks a fresh install for. Counterpart: PermissionTool.
     private val dashboardPermissions = buildList {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            add(Manifest.permission.BLUETOOTH_SCAN)
-            add(Manifest.permission.BLUETOOTH_CONNECT)
-        } else {
-            add(Manifest.permission.ACCESS_FINE_LOCATION)
-        }
+        addAll(scanPermissions)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
+    /**
+     * Puts [permissions] into the state Android reaches after repeated denials: requests fail without a
+     * dialog. Returns false where `pm` has no `set-permission-flags` (API 30).
+     */
+    fun denyPermanently(permissions: List<String>): Boolean = permissions.all { permission ->
+        setPermissionFlags("set-permission-flags", permission)
+    }
+
+    fun clearDenials(permissions: List<String>) = permissions.forEach { permission ->
+        setPermissionFlags("clear-permission-flags", permission)
+    }
+
+    private fun setPermissionFlags(command: String, permission: String): Boolean {
+        val output = device.executeShellCommand("pm $command $PKG $permission user-set user-fixed").trim()
+        if (output.startsWith("Unknown command")) return false
+        if (output.isNotEmpty()) throw AssertionError("pm $command $permission failed: $output")
+        return true
+    }
+
+    /** Taps Deny, or "Deny & don't ask again" where Android offers it, on the open permission dialog. */
+    fun denyPermissionDialog() {
+        val deny = await(PERMISSION_DENY, PERMISSION_SETTLE_MS)
+        click(deny)
+        if (!device.wait(Until.gone(PERMISSION_DENY), PERMISSION_SETTLE_MS)) {
+            throw AssertionError("The permission dialog stayed open after tapping Deny")
+        }
     }
 
     private fun missingDashboardPermissions() = dashboardPermissions.filter {
@@ -64,9 +94,29 @@ class CapodApp {
         awaitGone(By.pkg(PKG))
     }
 
+    /** Taps Continue until the dashboard shows, however many onboarding pages the installed build has. */
     fun completeOnboarding() {
-        click(text("general_continue_action"))
-        awaitOverview()
+        val overview = desc("settings_devices_label")
+        val deadline = SystemClock.uptimeMillis() + TIMEOUT_MS
+        var taps = 0
+        while (taps == 0 || !device.hasObject(overview)) {
+            if (taps == 0 && device.hasObject(overview)) throw AssertionError("The dashboard showed without onboarding")
+            if (SystemClock.uptimeMillis() > deadline) {
+                throw AssertionError("Timed out after ${TIMEOUT_MS}ms stepping through onboarding")
+            }
+            dismissOtherAppNotResponding()
+            val next = device.findObject(text("general_continue_action"))
+            if (next != null) {
+                // The pager slides the next page in, so the tapped button can be gone before the tap.
+                try {
+                    click(next)
+                    taps++
+                } catch (e: StaleObjectException) {
+                    continue
+                }
+            }
+            SystemClock.sleep(SETTLE_POLL_MS)
+        }
     }
 
     fun awaitOverview(): UiObject2 = await(desc("settings_devices_label"))
@@ -233,6 +283,10 @@ class CapodApp {
         private const val MAX_PERMISSION_REQUESTS = 5
         private const val MAX_ALLOW_TAPS = 3
         private val FORMAT_ARG = Regex("%(\\d+\\$)?[sd]")
+
+        private val PERMISSION_DENY = By.res(
+            Pattern.compile("com.android.permissioncontroller:id/permission_deny(_and_dont_ask_again)?_button")
+        )
 
         // Location asks "While using the app" (API 30), everything else plainly "Allow".
         private val PERMISSION_ALLOW = By.res(

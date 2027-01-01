@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">기기 근처에 있음, 블루투스 설정 열기</string>
     <string name="overview_bluetooth_connected_icon_cd">기기 연결됨, 블루투스 설정 열기</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth가 꺼져 있습니다</string>
-    <string name="overview_bluetooth_disabled_description">블루투스를 켜야 연결할 수 있어요 ;)</string>
     <string name="overview_monitoring_active_label">기기 모니터링 중</string>
     <string name="overview_monitoring_active_description">기기가 켜진 상태에서 가까이 위치해 있는지 확인해 주세요.</string>
     <string name="overview_monitoring_off_label">백그라운드 모니터링이 꺼짐</string>

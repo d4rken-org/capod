@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Qurilma yaqinida, Bluetooth sozlamalarini ochish</string>
     <string name="overview_bluetooth_connected_icon_cd">Qurilma ulangan, Bluetooth sozlamalarini ochish</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth o\'chirilgan</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth o\'chirilgan, uni yoqing ;)</string>
     <string name="overview_monitoring_active_label">Qurilmalar kuzatilmoqda</string>
     <string name="overview_monitoring_active_description">Qurilmangiz yaqinda va faol ekanligiga ishonch hosil qiling.</string>
     <string name="overview_monitoring_off_label">Fonda monitoring o\'chirilgan</string>

@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">උපකරණය ල්ග ඇත, Bluetooth සැකසුම් විවෘත කරන්න</string>
     <string name="overview_bluetooth_connected_icon_cd">උපකරණය සම්බන්ධ කර ඇත, Bluetooth සැකසුම් විවෘත කරන්න</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth අක්‍රීයයි</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth අක්‍රීයයි, එය සක්‍රීය කරන්න ;)</string>
     <string name="overview_monitoring_active_label">උපාංග සඳහා නිරීක්ෂණය කරමින්</string>
     <string name="overview_monitoring_active_description">ඔබගේ උපාංගය ළඟ සහ ක්‍රියාකාරී බව සහතික කරන්න.</string>
     <string name="overview_monitoring_off_label">පසුබිම් නිරීක්ෂණය වසා ඇත</string>

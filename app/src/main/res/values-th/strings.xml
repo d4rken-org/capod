@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">อุปกรณ์อยู่ใกล้เคียง เปิดการตั้งค่าบลูทูธ</string>
     <string name="overview_bluetooth_connected_icon_cd">อุปกรณ์เชื่อมต่อแล้ว เปิดการตั้งค่าบลูทูธ</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth ถูกปิดใช้งาน</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth ถูกปิดใช้งาน เปิดใช้งานเลย ;)</string>
     <string name="overview_monitoring_active_label">กำลังติดตามอุปกรณ์</string>
     <string name="overview_monitoring_active_description">ตรวจสอบให้แน่ใจว่าอุปกรณ์ของคุณอยู่ใกล้และเปิดใช้งานอยู่</string>
     <string name="overview_monitoring_off_label">ปิดการตรวจสอบพื้นหลัง</string>

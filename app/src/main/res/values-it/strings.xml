@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Dispositivo nelle vicinanze, apri le impostazioni Bluetooth</string>
     <string name="overview_bluetooth_connected_icon_cd">Dispositivo connesso, apri le impostazioni Bluetooth</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth è disabilitato</string>
-    <string name="overview_bluetooth_disabled_description">Il Bluetooth è disabilitato, abilitalo ;)</string>
     <string name="overview_monitoring_active_label">Monitoraggio dispositivi in corso</string>
     <string name="overview_monitoring_active_description">Assicurati che il tuo dispositivo sia vicino e attivo.</string>
     <string name="overview_monitoring_off_label">Il monitoraggio in background è disattivato</string>

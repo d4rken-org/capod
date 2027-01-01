@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Pajisja afër, hap cilësimet e Bluetooth</string>
     <string name="overview_bluetooth_connected_icon_cd">Pajisja e lidhur, hap cilësimet e Bluetooth</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth është i çaktivizuar</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth është i çaktivizuar, aktivizojeni ;)</string>
     <string name="overview_monitoring_active_label">Po monitorohen pajisjet</string>
     <string name="overview_monitoring_active_description">Sigurohuni që pajisja juaj është pranë dhe aktive.</string>
     <string name="overview_monitoring_off_label">Monitorimi në sfond është i fikur</string>

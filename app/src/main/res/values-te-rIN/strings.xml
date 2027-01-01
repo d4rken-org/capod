@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">పరికరం సమీపంలో ఉంది, బ్లూటూత్ సెట్టింగ్‌లు తెరవండి</string>
     <string name="overview_bluetooth_connected_icon_cd">పరికరం కనెక్ట్ అయింది, బ్లూటూత్ సెట్టింగ్‌లు తెరవండి</string>
     <string name="overview_bluetooth_disabled_label">బ్లూటూత్ నిలిపివేయబడింది</string>
-    <string name="overview_bluetooth_disabled_description">బ్లూటూత్ నిలిపివేయబడింది, దాన్ని ఎనేబుల్ చేయండి ;)</string>
     <string name="overview_monitoring_active_label">పరికరాలను మానిటర్ చేస్తోంది</string>
     <string name="overview_monitoring_active_description">మీ పరికరం సమీపంలో మరియు యాక్టివ్‌గా ఉందని నిర్ధారించుకోండి.</string>
     <string name="overview_monitoring_off_label">నేపథ్య పర్యవేక్షణ ఆఫ్‌లో ఉంది</string>

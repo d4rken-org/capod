@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">ឧបករណ៍នៅជិត, បើកការកំណត់ Bluetooth</string>
     <string name="overview_bluetooth_connected_icon_cd">ឧបករណ៍បានភ្ជាប់, បើកការកំណត់ Bluetooth</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth ត្រូវបានបិទ</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth ត្រូវបានបិទ សូមបើកវា ;)</string>
     <string name="overview_monitoring_active_label">កំពុងតាមដានឧបករណ៍</string>
     <string name="overview_monitoring_active_description">សូមប្រាកដថាឧបករណ៍របស់អ្នកនៅជិត និងសកម្ម។</string>
     <string name="overview_monitoring_off_label">ការត្រួតពិនិត្យក្រោយផ្ទៃបានបិទ</string>

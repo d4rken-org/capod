@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Tæki í nágrenninu, opna Bluetooth-stillingar</string>
     <string name="overview_bluetooth_connected_icon_cd">Tæki tengt, opna Bluetooth-stillingar</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth er óvirkt</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth er óvirkt, virkjaðu það ;)</string>
     <string name="overview_monitoring_active_label">Leitar að tækjum</string>
     <string name="overview_monitoring_active_description">Gakktu úr skugga um að tækið þitt sé nálægt og virkt.</string>
     <string name="overview_monitoring_off_label">Bakgrunnsvöktun er slegin af</string>

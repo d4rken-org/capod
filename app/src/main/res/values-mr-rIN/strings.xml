@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">डिव्हाइस जवळ आहे, ब्लूटूथ सेटिंग्ज उघडा</string>
     <string name="overview_bluetooth_connected_icon_cd">डिव्हाइस कनेक्ट झाले, ब्लूटूथ सेटिंग्ज उघडा</string>
     <string name="overview_bluetooth_disabled_label">ब्लूटूथ अक्षम आहे</string>
-    <string name="overview_bluetooth_disabled_description">ब्लूटूथ अक्षम आहे, ते सक्षम करा ;)</string>
     <string name="overview_monitoring_active_label">डिव्हाइसचे निरीक्षण सुरू आहे</string>
     <string name="overview_monitoring_active_description">तुमचे डिव्हाइस जवळ आणि सक्रिय असल्याची खात्री करा.</string>
     <string name="overview_monitoring_off_label">पार्श्वभूमी मॉनिटरिंग बंद आहे</string>

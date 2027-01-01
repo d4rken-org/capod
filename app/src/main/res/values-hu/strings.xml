@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Eszköz a közelben, Bluetooth beállítások megnyitása</string>
     <string name="overview_bluetooth_connected_icon_cd">Eszköz csatlakoztatva, Bluetooth beállítások megnyitása</string>
     <string name="overview_bluetooth_disabled_label">A Bluetooth le van tiltva</string>
-    <string name="overview_bluetooth_disabled_description">A Bluetooth le van tiltva, engedélyezze ;)</string>
     <string name="overview_monitoring_active_label">Eszközök figyelése</string>
     <string name="overview_monitoring_active_description">Győződjön meg róla, hogy az eszköze a közelben van és aktív.</string>
     <string name="overview_monitoring_off_label">Háttér-monitorozás letiltva</string>

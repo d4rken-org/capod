@@ -1,6 +1,9 @@
 package eu.darken.capod.main.ui.overview.cards
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,6 +19,7 @@ import androidx.compose.material.icons.twotone.MyLocation
 import androidx.compose.material.icons.twotone.Notifications
 import androidx.compose.material.icons.twotone.Phone
 import androidx.compose.material.icons.twotone.PhoneInTalk
+import androidx.compose.material.icons.twotone.Settings
 import androidx.compose.material.icons.twotone.ShareLocation
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -23,6 +27,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,13 +38,18 @@ import eu.darken.capod.R
 import eu.darken.capod.common.compose.Preview2
 import eu.darken.capod.common.compose.PreviewWrapper
 import eu.darken.capod.common.permissions.Permission
+import eu.darken.capod.main.ui.overview.PermissionCardItem
+import eu.darken.capod.main.ui.overview.PermissionGroup
+import eu.darken.capod.main.ui.overview.toPermissionCards
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PermissionCard(
-    permission: Permission,
-    onRequest: (Permission) -> Unit,
+    item: PermissionCardItem,
+    onRequest: (PermissionCardItem) -> Unit,
+    onOpenAppSettings: () -> Unit,
 ) {
-    val colors = if (permission.isScanBlocking) {
+    val colors = if (item.isScanBlocking) {
         CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
     } else {
         CardDefaults.cardColors()
@@ -52,16 +62,18 @@ fun PermissionCard(
         colors = colors,
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = permission.iconVector(),
+                    imageVector = item.iconVector(),
                     contentDescription = null,
                     modifier = Modifier.padding(end = 12.dp),
                 )
                 Text(
-                    text = stringResource(permission.labelRes),
+                    text = stringResource(item.labelRes),
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
@@ -69,17 +81,43 @@ fun PermissionCard(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = stringResource(permission.descriptionRes),
+                text = stringResource(item.descriptionRes),
                 style = MaterialTheme.typography.bodyMedium,
             )
 
+            if (item.isPermanentlyDenied) {
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = stringResource(R.string.permission_permanently_denied_description),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+
             Spacer(modifier = Modifier.height(16.dp))
 
-            Button(
-                onClick = { onRequest(permission) },
-                modifier = Modifier.align(Alignment.End),
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(text = stringResource(R.string.general_grant_permission_action))
+                if (item.isPermanentlyDenied) {
+                    TextButton(onClick = { onRequest(item) }) {
+                        Text(text = stringResource(R.string.permission_try_again_action))
+                    }
+                    Button(onClick = onOpenAppSettings) {
+                        Icon(
+                            imageVector = Icons.TwoTone.Settings,
+                            contentDescription = null,
+                            modifier = Modifier.padding(end = 8.dp),
+                        )
+                        Text(text = stringResource(R.string.general_open_app_settings_action))
+                    }
+                } else {
+                    Button(onClick = { onRequest(item) }) {
+                        Text(text = stringResource(R.string.general_grant_permission_action))
+                    }
+                }
             }
         }
     }
@@ -87,14 +125,40 @@ fun PermissionCard(
 
 @Preview2
 @Composable
-private fun PermissionCardPreview() = PreviewWrapper {
-    PermissionCard(permission = Permission.BLUETOOTH_SCAN, onRequest = {})
+private fun PermissionCardNearbyPreview() = PreviewWrapper {
+    PermissionCard(
+        item = setOf(Permission.BLUETOOTH_SCAN, Permission.BLUETOOTH_CONNECT).toPermissionCards(emptySet()).single(),
+        onRequest = {},
+        onOpenAppSettings = {},
+    )
+}
+
+@Preview2
+@Composable
+private fun PermissionCardDeniedPreview() = PreviewWrapper {
+    PermissionCard(
+        item = setOf(Permission.BLUETOOTH_SCAN, Permission.BLUETOOTH_CONNECT)
+            .toPermissionCards(permanentlyDenied = setOf(Permission.BLUETOOTH_SCAN))
+            .single(),
+        onRequest = {},
+        onOpenAppSettings = {},
+    )
 }
 
 @Preview2
 @Composable
 private fun PermissionCardNormalPreview() = PreviewWrapper {
-    PermissionCard(permission = Permission.IGNORE_BATTERY_OPTIMIZATION, onRequest = {})
+    PermissionCard(
+        item = setOf(Permission.IGNORE_BATTERY_OPTIMIZATION).toPermissionCards(emptySet()).single(),
+        onRequest = {},
+        onOpenAppSettings = {},
+    )
+}
+
+private fun PermissionCardItem.iconVector(): ImageVector = when (group) {
+    PermissionGroup.NEARBY_DEVICES -> Icons.AutoMirrored.TwoTone.BluetoothSearching
+    PermissionGroup.PHONE_CALLS -> Icons.TwoTone.PhoneInTalk
+    null -> primary.iconVector()
 }
 
 private fun Permission.iconVector(): ImageVector = when (this) {

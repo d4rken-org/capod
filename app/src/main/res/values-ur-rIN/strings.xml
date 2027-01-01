@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">ڈیوائس قریب ہے، بلوٹوتھ سیٹنگز کھولیں</string>
     <string name="overview_bluetooth_connected_icon_cd">ڈیوائس کنیکٹ ہے، بلوٹوتھ سیٹنگز کھولیں</string>
     <string name="overview_bluetooth_disabled_label">بلوٹوتھ غیر فعال ہے</string>
-    <string name="overview_bluetooth_disabled_description">بلوٹوتھ غیر فعال ہے، اسے فعال کریں ؛)</string>
     <string name="overview_monitoring_active_label">آلات کی نگرانی ہو رہی ہے</string>
     <string name="overview_monitoring_active_description">یقینی بنائیں کہ آپ کا آلہ قریب اور فعال ہے۔</string>
     <string name="overview_monitoring_off_label">پس منظر کی نگرانی بند ہے</string>

@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Naprava v bližini, odprite nastavitve Bluetooth</string>
     <string name="overview_bluetooth_connected_icon_cd">Naprava povezana, odprite nastavitve Bluetooth</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth je onemogočen</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth je onemogočen, omogočite ga ;)</string>
     <string name="overview_monitoring_active_label">Spremljanje naprav</string>
     <string name="overview_monitoring_active_description">Prepričajte se, da je vaša naprava v bližini in aktivna.</string>
     <string name="overview_monitoring_off_label">Spremljanje v ozadju je izklopljeno</string>

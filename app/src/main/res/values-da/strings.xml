@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Enhed i nærheden, åbn Bluetooth-indstillinger</string>
     <string name="overview_bluetooth_connected_icon_cd">Enhed forbundet, åbn Bluetooth-indstillinger</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth er deaktiveret</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth er deaktiveret, aktivér det ;)</string>
     <string name="overview_monitoring_active_label">Overvåger for enheder</string>
     <string name="overview_monitoring_active_description">Sørg for, at din enhed er i nærheden og aktiv.</string>
     <string name="overview_monitoring_off_label">Baggrundsovervågning er slået fra</string>

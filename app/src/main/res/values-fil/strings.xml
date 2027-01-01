@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Malapit ang device, buksan ang mga Bluetooth setting</string>
     <string name="overview_bluetooth_connected_icon_cd">Nakakonekta ang device, buksan ang mga Bluetooth setting</string>
     <string name="overview_bluetooth_disabled_label">Naka-disable ang Bluetooth</string>
-    <string name="overview_bluetooth_disabled_description">Naka-disable ang Bluetooth, i-enable ito ;)</string>
     <string name="overview_monitoring_active_label">Nagmo-monitor ng mga device</string>
     <string name="overview_monitoring_active_description">Siguraduhing malapit at aktibo ang iyong device.</string>
     <string name="overview_monitoring_off_label">Naka-off ang background monitoring</string>

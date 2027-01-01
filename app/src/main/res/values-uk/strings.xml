@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Пристрій поруч, відкрити налаштування Bluetooth</string>
     <string name="overview_bluetooth_connected_icon_cd">Пристрій підключено, відкрити налаштування Bluetooth</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth вимкнено</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth вимкнено, увімкніть його ;)</string>
     <string name="overview_monitoring_active_label">Пошук пристроїв</string>
     <string name="overview_monitoring_active_description">Переконайтеся, що ваш пристрій поблизу та активний.</string>
     <string name="overview_monitoring_off_label">Моніторинг у фоні вимкнено</string>

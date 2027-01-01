@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Seade on lähedal, avage Bluetoothi seaded</string>
     <string name="overview_bluetooth_connected_icon_cd">Seade on ühendatud, avage Bluetoothi seaded</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth on välja lülitatud</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth on keelatud, lubage see ;)</string>
     <string name="overview_monitoring_active_label">Seadmete jälgimine</string>
     <string name="overview_monitoring_active_description">Veenduge, et seade oleks läheduses ja kasutusel.</string>
     <string name="overview_monitoring_off_label">Taustal ei jälgita</string>

@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">მოწყობილობა ახლოს არის, გახსენით Bluetooth-ის პარამეტრები</string>
     <string name="overview_bluetooth_connected_icon_cd">მოწყობილობა დაკავშირებულია, გახსენით Bluetooth-ის პარამეტრები</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth გამორთულია</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth გამორთულია, ჩართეთ ;)</string>
     <string name="overview_monitoring_active_label">მოწყობილობების მონიტორინგი</string>
     <string name="overview_monitoring_active_description">დარწმუნდით, რომ თქვენი მოწყობილობა ახლოსაა და აქტიურია.</string>
     <string name="overview_monitoring_off_label">ფონის მონიტორინგი გამორთულია</string>

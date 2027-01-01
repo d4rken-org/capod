@@ -197,6 +197,15 @@
     <string name="onboarding_body2">Not all Android devices fully support the extra AirPod features. Your operating system requires a correctly working Bluetooth-Low-Energy implementation.</string>
     <string name="onboarding_body3">CAPod has no ads and does not collect your data.</string>
     <string name="onboarding_body4">You can upgrade to CAPod Pro to gain extra features and support development.</string>
+    <!-- Onboarding page counter, e.g. "1 of 2". %1$d is the current page, %2$d the page count. -->
+    <string name="onboarding_progress_step">%1$d of %2$d</string>
+    <string name="onboarding_skip_action">Skip</string>
+    <string name="onboarding_welcome_title">Welcome to CAPod</string>
+    <string name="onboarding_pairing_title">Pair your AirPods first</string>
+    <string name="onboarding_pairing_description">Pair them in Android\'s Bluetooth settings. CAPod can\'t pair them by itself.</string>
+    <string name="onboarding_privacy_title">Privacy</string>
+    <string name="onboarding_privacy_read_action">Read privacy policy</string>
+    <string name="onboarding_pro_title">CAPod Pro</string>
 
     <!-- Strings from app-common -->
     <string name="app_name">CAPod</string>
@@ -207,6 +216,8 @@
     <string name="general_value_not_available_label">N/A</string>
     <string name="general_error_label">Error</string>
     <string name="general_grant_permission_action">Grant permission</string>
+    <string name="general_open_app_settings_action">Open app settings</string>
+    <string name="general_open_bluetooth_settings_action">Open Bluetooth settings</string>
     <string name="general_manage_devices_action">Manage devices</string>
 
     <string name="overview_nomaindevice_label">No device configured</string>
@@ -215,7 +226,7 @@
     <string name="overview_bluetooth_nearby_icon_cd">Device nearby, open Bluetooth settings</string>
     <string name="overview_bluetooth_connected_icon_cd">Device connected, open Bluetooth settings</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth is disabled</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth is disabled, enable it ;)</string>
+    <string name="overview_bluetooth_disabled_body">CAPod needs Bluetooth to receive data from your AirPods.</string>
     <string name="overview_monitoring_active_label">Monitoring for devices</string>
     <string name="overview_monitoring_active_description">Make sure your device is nearby and active.</string>
     <string name="overview_monitoring_off_label">Background monitoring is off</string>
@@ -235,6 +246,12 @@
         <item quantity="other">%d more devices</item>
     </plurals>
 
+    <string name="permission_nearby_devices_label">Nearby devices</string>
+    <string name="permission_nearby_devices_description">The \"Nearby devices\" permission allows this app to discover and receive Bluetooth data from nearby devices such as your AirPods, and to connect to your paired devices.</string>
+    <string name="permission_phone_calls_label">Phone calls</string>
+    <string name="permission_phone_calls_description">Head gestures need to know when your phone rings, so they can answer a call when you nod and decline it when you shake your head.</string>
+    <string name="permission_permanently_denied_description">Android won\'t ask again. Open the app settings and allow it there.</string>
+    <string name="permission_try_again_action">Try again</string>
     <string name="permission_bluetooth_connect_label">Bluetooth connect</string>
     <string name="permission_bluetooth_connect_description">This app requires the \"Bluetooth connect\" permission to interact with paired devices and initiate connections.</string>
     <string name="permission_bluetooth_scan_label">Bluetooth scanning</string>

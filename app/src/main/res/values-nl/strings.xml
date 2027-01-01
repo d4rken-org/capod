@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Apparaat in de buurt, Bluetooth-instellingen openen</string>
     <string name="overview_bluetooth_connected_icon_cd">Apparaat verbonden, Bluetooth-instellingen openen</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth is uitgeschakeld</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth is uitgeschakeld, schakel het in ;)</string>
     <string name="overview_monitoring_active_label">Monitoring voor apparaten</string>
     <string name="overview_monitoring_active_description">Zorg ervoor dat je apparaat in de buurt is en actief is.</string>
     <string name="overview_monitoring_off_label">Achtergrondmonitoring is uitgeschakeld</string>

@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Amûr nêzîk e, mêhengîn Bluetooth veke</string>
     <string name="overview_bluetooth_connected_icon_cd">Amûr girêdayî ye, mêhengîn Bluetooth veke</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth neçalak e</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth neçalak e, wê çalak bikin ;)</string>
     <string name="overview_monitoring_active_label">Amûr tên şopandin</string>
     <string name="overview_monitoring_active_description">Bawer bin ku amûra we nêzîk û çalak e.</string>
     <string name="overview_monitoring_off_label">Nîgartin di paşplanê de neçalak e</string>

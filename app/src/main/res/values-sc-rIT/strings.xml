@@ -180,7 +180,6 @@
     <string name="overview_bluetooth_nearby_icon_cd">Dispositivu vicinu, abri sos impostamentos Bluetooth</string>
     <string name="overview_bluetooth_connected_icon_cd">Dispositivu connetu, abri sos impostamentos Bluetooth</string>
     <string name="overview_bluetooth_disabled_label">Bluetooth est disativadu</string>
-    <string name="overview_bluetooth_disabled_description">Bluetooth est disativadu, ativa·ddu ;)</string>
     <string name="overview_monitoring_active_label">Chirchende dispositivos</string>
     <string name="overview_monitoring_active_description">Assigura·ti chi su dispositivu tuo siat acanta e ativu.</string>
     <string name="overview_monitoring_off_label">Sa monitoritzatzione de fundo est ischizzada</string>
