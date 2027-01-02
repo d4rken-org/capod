@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
@@ -369,6 +370,12 @@ data class CompanionLinkPrompt(
     val profile: AppleDeviceProfile,
     val requiredForVolume: Boolean,
 )
+
+/** Whether a profile that just got the paired device at [address] should link it: CDM is supported and [address] isn't known to be linked. */
+suspend fun CompanionLinkManager.needsLink(address: String): Boolean {
+    if (!isSupported) return false
+    return linkedAddresses.first()?.contains(address.uppercase()) != true
+}
 
 internal fun DeviceProfile.canLink(): Boolean = this is AppleDeviceProfile && !address.isNullOrBlank()
 

@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -59,11 +60,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -83,6 +88,7 @@ import eu.darken.capod.common.navigation.NavigationEventHandler
 import eu.darken.capod.common.toHex
 import eu.darken.capod.main.ui.overview.cards.components.StatusChip
 import eu.darken.capod.pods.core.apple.PodModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun DeviceProfileCreationScreenHost(
@@ -339,13 +345,15 @@ fun DeviceProfileCreationScreen(
     }
 }
 
+/** [leading] replaces the icon, e.g. with a progress indicator. */
 @Composable
-private fun ProfileSectionCard(
+internal fun ProfileSectionCard(
     icon: ImageVector,
     title: String,
     description: String,
     modifier: Modifier = Modifier,
     headerEnd: (@Composable () -> Unit)? = null,
+    leading: (@Composable () -> Unit)? = null,
     onHeaderClick: (() -> Unit)? = null,
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
@@ -355,12 +363,16 @@ private fun ProfileSectionCard(
                 modifier = if (onHeaderClick != null) Modifier.clickable(onClick = onHeaderClick) else Modifier,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
+                    if (leading != null) {
+                        Box(modifier = Modifier.size(20.dp), contentAlignment = Alignment.Center) { leading() }
+                    } else {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = title,
@@ -398,7 +410,7 @@ private fun ExpandIndicator(expanded: Boolean) {
 }
 
 @Composable
-private fun DeviceLinkCard(
+internal fun DeviceLinkCard(
     enabled: Boolean,
     status: DeviceProfileCreationViewModel.DeviceLinkStatus,
     unlinkStopsAudioControl: Boolean,
@@ -480,7 +492,7 @@ private fun DeviceLinkCard(
 }
 
 @Composable
-private fun ProfileStatusChip(
+internal fun ProfileStatusChip(
     label: String,
     isPositive: Boolean,
 ) {
@@ -500,27 +512,72 @@ private fun ProfileStatusChip(
     )
 }
 
+/**
+ * [openPicker] opens the picker once, the first time it is true. [beforeExpand] runs before the menu opens, e.g. to
+ * make room for it, and returns whether to open; with it, an open menu isn't saved, so it can't come back without
+ * [beforeExpand] having run. [onCollapse] runs when the menu closes, and also when [beforeExpand] ran but the menu
+ * didn't open. [onFieldPlaced] reports the field the menu hangs from.
+ */
 @Composable
-private fun PairedDeviceCard(
+internal fun PairedDeviceCard(
     enabled: Boolean,
     selectedDevice: BluetoothDevice2?,
     bondedDeviceItems: List<DeviceProfileCreationViewModel.BondedDeviceItem>,
     openPicker: Boolean,
     onDeviceChange: (BluetoothDevice2?) -> Unit,
     onOpenBluetoothSettings: () -> Unit,
+    modifier: Modifier = Modifier,
+    beforeExpand: (suspend () -> Boolean)? = null,
+    onCollapse: (() -> Unit)? = null,
+    onFieldPlaced: ((LayoutCoordinates) -> Unit)? = null,
 ) {
     ProfileSectionCard(
         icon = Icons.TwoTone.Headphones,
         title = stringResource(R.string.profiles_your_airpods_title),
         description = stringResource(R.string.profiles_your_airpods_description),
+        modifier = modifier,
     ) {
-        var expanded by rememberSaveable { mutableStateOf(openPicker) }
+        val expandedState = if (beforeExpand == null) {
+            rememberSaveable { mutableStateOf(false) }
+        } else {
+            remember { mutableStateOf(false) }
+        }
+        var expanded by expandedState
+        var autoOpened by rememberSaveable { mutableStateOf(false) }
+        var opening by remember { mutableStateOf(false) }
+        val scope = rememberCoroutineScope()
+        val currentEnabled by rememberUpdatedState(enabled)
+        suspend fun expand() {
+            if (opening || expanded || !currentEnabled) return
+            opening = true
+            var opened = false
+            try {
+                val proceed = beforeExpand?.invoke() ?: true
+                if (proceed && currentEnabled) {
+                    expanded = true
+                    opened = true
+                }
+            } finally {
+                opening = false
+                if (!opened && beforeExpand != null) onCollapse?.invoke()
+            }
+        }
+        LaunchedEffect(openPicker) {
+            if (openPicker && !autoOpened) {
+                autoOpened = true
+                expand()
+            }
+        }
         val focusManager = LocalFocusManager.current
         fun closePicker() {
+            val wasExpanded = expanded
             expanded = false
             // The read-only field keeps its focused outline after the menu closes otherwise.
             focusManager.clearFocus()
+            if (wasExpanded) onCollapse?.invoke()
         }
+        // Disabling hides the menu; closing it too keeps the state and onCollapse in step.
+        LaunchedEffect(enabled) { if (!enabled && expanded) closePicker() }
         val unknownLabel = stringResource(R.string.pods_unknown_label)
         val selectedItem = bondedDeviceItems.firstOrNull { it.device.address == selectedDevice?.address }
         val displayText = when {
@@ -531,7 +588,13 @@ private fun PairedDeviceCard(
 
         ExposedDropdownMenuBox(
             expanded = expanded && enabled,
-            onExpandedChange = { if (it && enabled) expanded = true else closePicker() },
+            onExpandedChange = {
+                when {
+                    !it || !enabled -> closePicker()
+                    beforeExpand == null -> expanded = true
+                    else -> scope.launch { expand() }
+                }
+            },
         ) {
             OutlinedTextField(
                 value = displayText,
@@ -554,7 +617,8 @@ private fun PairedDeviceCard(
                 singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                    .onPlaced { onFieldPlaced?.invoke(it) },
             )
             ExposedDropdownMenu(
                 expanded = expanded && enabled,

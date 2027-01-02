@@ -33,7 +33,7 @@ class CapodApp {
         listOf(Manifest.permission.ACCESS_FINE_LOCATION)
     }
 
-    // The runtime permissions the dashboard asks a fresh install for. Counterpart: PermissionTool.
+    // The runtime permissions setup and the dashboard ask a fresh install for. Counterpart: PermissionTool.
     private val dashboardPermissions = buildList {
         addAll(scanPermissions)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
@@ -94,29 +94,107 @@ class CapodApp {
         awaitGone(By.pkg(PKG))
     }
 
-    /** Taps Continue until the dashboard shows, however many onboarding pages the installed build has. */
+    /**
+     * Steps through onboarding until the dashboard shows, however many steps the installed build has: grants what a
+     * step asks for, taps Continue while it is enabled, and Skip otherwise (an emulator has no AirPods to pick).
+     */
     fun completeOnboarding() {
         val overview = desc("settings_devices_label")
+        val grant = text("general_grant_permission_action")
+        val next = text("general_continue_action")
+        // Builds before the four-step setup have no Skip string.
+        val skip = stringOrNull("onboarding_skip_action")?.let { By.text(it) }
         val deadline = SystemClock.uptimeMillis() + TIMEOUT_MS
-        var taps = 0
-        while (taps == 0 || !device.hasObject(overview)) {
-            if (taps == 0 && device.hasObject(overview)) throw AssertionError("The dashboard showed without onboarding")
+        var actions = 0
+        var requests = 0
+        while (actions == 0 || !device.hasObject(overview)) {
+            if (actions == 0 && device.hasObject(overview)) throw AssertionError("The dashboard showed without onboarding")
             if (SystemClock.uptimeMillis() > deadline) {
                 throw AssertionError("Timed out after ${TIMEOUT_MS}ms stepping through onboarding")
             }
             dismissOtherAppNotResponding()
-            val next = device.findObject(text("general_continue_action"))
-            if (next != null) {
-                // The pager slides the next page in, so the tapped button can be gone before the tap.
-                try {
-                    click(next)
-                    taps++
-                } catch (e: StaleObjectException) {
-                    continue
-                }
+            closePairedDevicePicker()
+            // The pager slides the next page in, so a found button can be gone before the tap.
+            try {
+                val grantButton = device.findObject(grant)
+                val nextButton = device.findObject(next)
+                val skipButton = skip?.let { device.findObject(it) }
+                // The dashboard can show up between the loop check and here; its Grant belongs to the caller.
+                if (actions > 0 && device.hasObject(overview)) break
+                when {
+                    grantButton != null -> {
+                        if (requests == MAX_PERMISSION_REQUESTS) {
+                            throw AssertionError("Permission cards still shown after $MAX_PERMISSION_REQUESTS requests")
+                        }
+                        click(grantButton)
+                        requests++
+                        allowPermissionDialog()
+                    }
+
+                    nextButton != null && isButtonEnabled(nextButton) -> click(nextButton)
+                    skipButton != null -> click(skipButton)
+                    else -> null
+                }?.let { actions++ }
+            } catch (e: StaleObjectException) {
+                continue
             }
             SystemClock.sleep(SETTLE_POLL_MS)
         }
+    }
+
+    /** Taps Continue until [selector] shows, e.g. to stop at an onboarding step. */
+    fun continueUntil(selector: BySelector) {
+        val deadline = SystemClock.uptimeMillis() + TIMEOUT_MS
+        while (!device.hasObject(selector)) {
+            if (SystemClock.uptimeMillis() > deadline) throw AssertionError("Timed out after ${TIMEOUT_MS}ms waiting for $selector")
+            dismissOtherAppNotResponding()
+            try {
+                val next = device.findObject(text("general_continue_action"))
+                if (next != null && isButtonEnabled(next)) click(next)
+            } catch (e: StaleObjectException) {
+                continue
+            }
+            SystemClock.sleep(SETTLE_POLL_MS)
+        }
+    }
+
+    /** Grants what the open onboarding step asks for through its cards, until no card asks anymore. */
+    fun grantOnboardingPermissions() {
+        val grant = text("general_grant_permission_action")
+        repeat(MAX_PERMISSION_REQUESTS) {
+            dismissOtherAppNotResponding()
+            val card = device.wait(Until.findObject(grant), PERMISSION_SETTLE_MS) ?: return
+            try {
+                click(card)
+            } catch (e: StaleObjectException) {
+                return@repeat
+            }
+            allowPermissionDialog()
+        }
+        if (device.hasObject(grant)) {
+            throw AssertionError("Permission cards still shown after $MAX_PERMISSION_REQUESTS requests")
+        }
+    }
+
+    /** A button's label node reports itself enabled; the clickable node around it knows whether it is. */
+    private fun isButtonEnabled(label: UiObject2): Boolean {
+        var node: UiObject2? = label
+        while (node != null && !node.isClickable) node = node.parent
+        return (node ?: label).isEnabled
+    }
+
+    /** The device step opens its picker on arrival; back closes it without leaving the step. */
+    private fun closePairedDevicePicker() {
+        val notListed = stringOrNull("profiles_paired_device_not_listed_title") ?: return
+        if (!device.hasObject(By.text(notListed))) return
+        device.pressBack()
+        device.wait(Until.gone(By.text(notListed)), PERMISSION_SETTLE_MS)
+    }
+
+    /** Revokes the runtime permissions setup granted, so the dashboard asks for them. Stops the app. */
+    fun revokeDashboardPermissions() = dashboardPermissions.forEach { permission ->
+        val output = device.executeShellCommand("pm revoke $PKG $permission").trim()
+        if (output.isNotEmpty()) throw AssertionError("pm revoke $permission failed: $output")
     }
 
     fun awaitOverview(): UiObject2 = await(desc("settings_devices_label"))

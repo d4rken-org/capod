@@ -706,10 +706,13 @@ class DeviceSettingsViewModel @Inject constructor(
     }
 
     fun openAapCompatibilityTracker() {
-        webpageTool.open("https://github.com/d4rken-org/capod/issues/538")
+        webpageTool.open(AAP_COMPATIBILITY_URL)
     }
 
     companion object {
+        /** Which phones support the direct connection. */
+        const val AAP_COMPATIBILITY_URL = "https://github.com/d4rken-org/capod/issues/538"
+
         private val TAG = logTag("DeviceSettings", "VM")
         private const val OFF_BIT = 0x01
         private const val NC_BIT = 0x02

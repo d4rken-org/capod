@@ -26,6 +26,7 @@ import eu.darken.capod.common.upgrade.UpgradeRepo
 import eu.darken.capod.common.upgrade.proFeaturesEnabled
 import eu.darken.capod.monitor.core.companion.CompanionLinkManager
 import eu.darken.capod.monitor.core.companion.LinkRequest
+import eu.darken.capod.monitor.core.companion.needsLink
 import eu.darken.capod.monitor.core.companion.usesAudioControl
 import eu.darken.capod.pods.core.apple.PodModel
 import eu.darken.capod.pods.core.apple.ble.protocol.ContinuityProtocol
@@ -38,6 +39,7 @@ import eu.darken.capod.profiles.core.DeviceProfilesRepo
 import eu.darken.capod.profiles.core.ProfileId
 import eu.darken.capod.profiles.core.currentProfiles
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
@@ -151,24 +153,7 @@ class DeviceProfileCreationViewModel @Inject constructor(
         val showAddress: Boolean = false,
     )
 
-    // Re-read on bond changes, so AirPods paired from the Bluetooth settings shortcut show up on return.
-    private val bondedDevicesFlow = bluetoothManager.bondedDeviceAddresses
-        .distinctUntilChanged()
-        .flatMapLatest { bluetoothManager.bondedDevices().catch { emit(emptySet()) } }
-        .catch { emit(emptySet()) }
-
-    private val bondedDeviceItemsFlow = combine(
-        bondedDevicesFlow,
-        deviceProfilesRepo.profiles,
-        _profileIdFlow,
-    ) { bonded, profiles, currentProfileId ->
-        val claimedAddresses = profiles
-            .filter { it.id != currentProfileId }
-            .mapNotNull { profile -> profile.address?.let { it.uppercase() to profile.label } }
-            .toMap()
-
-        bondedDeviceItems(bonded, claimedAddresses, ::isAppleDevice)
-    }
+    private val bondedDeviceItemsFlow = bondedDeviceItemsFlow(bluetoothManager, deviceProfilesRepo.profiles, _profileIdFlow)
 
     private val hasUnsavedChangesFlow = combine(
         _currentState, _initialState
@@ -397,7 +382,7 @@ class DeviceProfileCreationViewModel @Inject constructor(
             val linkAddress = editorState.selectedDeviceAddress
                 ?.takeIf { !wasEditMode || !it.equals(initialState.selectedDeviceAddress, ignoreCase = true) }
             try {
-                if (linkAddress != null && shouldLinkAfterSave(linkAddress)) {
+                if (linkAddress != null && companionLinkManager.needsLink(linkAddress)) {
                     linkAfterSave(linkAddress)
                 } else {
                     exitScreen()
@@ -475,12 +460,6 @@ class DeviceProfileCreationViewModel @Inject constructor(
         }
     }
 
-    private suspend fun shouldLinkAfterSave(address: String): Boolean {
-        if (!companionLinkManager.isSupported) return false
-        val linked = companionLinkManager.linkedAddresses.first()
-        return linked?.contains(address.uppercase()) != true
-    }
-
     private suspend fun linkAfterSave(address: String) {
         log(TAG, INFO) { "Linking the newly saved paired device" }
         when (val request = companionLinkManager.link(address)) {
@@ -548,14 +527,6 @@ class DeviceProfileCreationViewModel @Inject constructor(
         context.tryStartActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
-    private fun isAppleDevice(device: BluetoothDevice2): Boolean = try {
-        val internal = device.internal
-        internal != null && ContinuityProtocol.BLE_FEATURE_UUIDS.any { internal.hasFeature(it) }
-    } catch (e: Exception) {
-        log(TAG, WARN) { "Can't read features of ${device.address.redactedForLogs()}: $e" }
-        false
-    }
-
     companion object {
         private val TAG = logTag("DeviceProfileCreation", "ViewModel")
         private const val KEY_SAVED_PROFILE_ID = "saved_profile_id"
@@ -578,6 +549,44 @@ class DeviceProfileCreationViewModel @Inject constructor(
             isLinked -> DeviceLinkStatus.LINKED
             isMissing -> DeviceLinkStatus.NOT_LINKED
             else -> null
+        }
+
+        private fun isAppleDevice(device: BluetoothDevice2): Boolean = try {
+            val internal = device.internal
+            internal != null && ContinuityProtocol.BLE_FEATURE_UUIDS.any { internal.hasFeature(it) }
+        } catch (e: Exception) {
+            log(TAG, WARN) { "Can't read features of ${device.address.redactedForLogs()}: $e" }
+            false
+        }
+
+        /**
+         * The paired devices to pick from for the profile [currentProfileId]. Re-read on bond changes, so AirPods
+         * paired from the Bluetooth settings shortcut show up on return, when Bluetooth turns on (the list is empty
+         * while it is off), and on every [refreshTrigger] value.
+         */
+        internal fun bondedDeviceItemsFlow(
+            bluetoothManager: BluetoothManager2,
+            profiles: Flow<List<DeviceProfile>>,
+            currentProfileId: Flow<ProfileId?>,
+            refreshTrigger: Flow<Any> = flowOf(Unit),
+        ): Flow<List<BondedDeviceItem>> = combine(
+            combine(
+                bluetoothManager.bondedDeviceAddresses,
+                bluetoothManager.isBluetoothEnabled,
+                refreshTrigger,
+            ) { addresses, enabled, trigger -> Triple(addresses, enabled, trigger) }
+                .distinctUntilChanged()
+                .flatMapLatest { bluetoothManager.bondedDevices().catch { emit(emptySet()) } }
+                .catch { emit(emptySet()) },
+            profiles,
+            currentProfileId,
+        ) { bonded, profiles, profileId ->
+            val claimedAddresses = profiles
+                .filter { it.id != profileId }
+                .mapNotNull { profile -> profile.address?.let { it.uppercase() to profile.label } }
+                .toMap()
+
+            bondedDeviceItems(bonded, claimedAddresses, ::isAppleDevice)
         }
 
         /** Apple/Beats first, devices already used by another profile last, then by name. */

@@ -10,6 +10,7 @@ import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -37,7 +38,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.app.ActivityCompat
 import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -73,6 +73,7 @@ import eu.darken.capod.main.ui.overview.cards.SinglePodsCard
 import eu.darken.capod.main.ui.overview.cards.TroubleshootSuggestionCard
 import eu.darken.capod.main.ui.overview.cards.UnknownPodDeviceCard
 import eu.darken.capod.main.ui.overview.cards.UnmatchedDevicesCard
+import eu.darken.capod.main.ui.overview.cards.rememberPermissionRequestLauncher
 import eu.darken.capod.monitor.core.PodDevice
 import eu.darken.capod.monitor.core.battery.BatteryEstimate
 import eu.darken.capod.pods.core.apple.PodModel
@@ -132,19 +133,8 @@ fun OverviewScreenHost(vm: OverviewViewModel = hiltViewModel()) {
         }
     }
 
-    val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestMultiplePermissions()
-    ) { results ->
-        val host = context as? Activity
-        vm.onPermissionResult(
-            results = results.mapNotNull { (id, granted) ->
-                Permission.entries.firstOrNull { it.permissionId == id }?.let { it to granted }
-            }.toMap(),
-            // Without an Activity to ask, treat the denial as one Android would still ask about again.
-            shouldShowRationale = { permission ->
-                host?.let { ActivityCompat.shouldShowRequestPermissionRationale(it, permission.permissionId) } ?: true
-            },
-        )
+    val permissionLauncher = rememberPermissionRequestLauncher { results, shouldShowRationale ->
+        vm.onPermissionResult(results = results, shouldShowRationale = shouldShowRationale)
     }
 
     val onOpenAppSettings: () -> Unit = {
@@ -372,13 +362,17 @@ fun OverviewScreen(
                     item = card,
                     onRequest = onRequestPermission,
                     onOpenAppSettings = onOpenAppSettings,
+                    modifier = Modifier.padding(8.dp),
                 )
             }
 
             // 2. Bluetooth disabled card
             if (!state.isBluetoothEnabled && !state.isScanBlocked) {
                 item(key = "bluetooth_disabled") {
-                    BluetoothDisabledCard(onBluetoothSettings = onBluetoothSettings)
+                    BluetoothDisabledCard(
+                        onBluetoothSettings = onBluetoothSettings,
+                        modifier = Modifier.padding(8.dp),
+                    )
                 }
             }
 

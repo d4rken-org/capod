@@ -28,6 +28,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -140,6 +141,7 @@ class DeviceLinkStatusTest : BaseTest() {
             bluetoothManager = mockk<BluetoothManager2>(relaxed = true) {
                 every { bondedDevices() } returns bondedFlow
                 every { bondedDeviceAddresses } returns bondedFlow.map { set -> set.map { it.address }.toSet() }
+                every { isBluetoothEnabled } returns flowOf(true)
             },
             webpageTool = mockk<WebpageTool>(relaxed = true),
             companionLinkManager = linkManager.also { every { it.isSupported } returns supported },

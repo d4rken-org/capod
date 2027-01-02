@@ -24,13 +24,23 @@ class GoldenPathTest {
         app.await(app.text("onboarding_welcome_title"))
         app.click(app.text("general_continue_action"))
         app.await(app.text("onboarding_privacy_title"))
+        app.click(app.text("general_continue_action"))
+
+        app.await(app.text("onboarding_access_title"))
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) app.await(app.text("permission_nearby_devices_label"))
+        app.grantOnboardingPermissions()
+        app.await(app.text("onboarding_access_done_title"))
+        app.click(app.text("general_continue_action"))
+
+        // An emulator has no AirPods to pick, so the last step is skipped. Its picker opens on arrival and scrolls the
+        // step's title away, so the menu's last entry marks the step.
+        app.await(app.text("profiles_paired_device_not_listed_title"))
         app.completeOnboarding()
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) app.await(app.text("permission_nearby_devices_label"))
-        app.grantDashboardPermissions()
         // A fresh install gets a profile without a paired device, which never starts background
         // monitoring. The card saying so only shows once nothing blocks scanning.
         app.await(app.text("overview_monitoring_off_label"))
+        app.assertAbsent(app.text("general_grant_permission_action"))
 
         app.forceStop()
         app.launch()
