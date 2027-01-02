@@ -10,11 +10,15 @@ import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.MutatePriority
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,7 +48,6 @@ import androidx.compose.material.icons.twotone.PlayCircle
 import androidx.compose.material.icons.twotone.Stars
 import androidx.compose.material.icons.twotone.SurroundSound
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -60,16 +63,30 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -96,6 +113,7 @@ import eu.darken.capod.main.ui.overview.PermissionCardItem
 import eu.darken.capod.main.ui.overview.cards.BluetoothDisabledCard
 import eu.darken.capod.main.ui.overview.cards.PermissionCard
 import eu.darken.capod.main.ui.overview.cards.components.DeviceConnectionBadge
+import eu.darken.capod.main.ui.overview.cards.components.IconTitleCard
 import eu.darken.capod.main.ui.overview.cards.rememberPermissionRequestLauncher
 import eu.darken.capod.main.ui.overview.toPermissionCards
 import eu.darken.capod.monitor.core.BleKeyState
@@ -105,8 +123,11 @@ import eu.darken.capod.profiles.ui.creation.DeviceProfileCreationViewModel
 import eu.darken.capod.profiles.ui.creation.PairedDeviceCard
 import eu.darken.capod.profiles.ui.creation.ProfileSectionCard
 import eu.darken.capod.profiles.ui.creation.ProfileStatusChip
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Instant
+import kotlin.math.roundToInt
 
 private const val PAGE_COUNT = 4
 private const val PAGE_ACCESS = 2
@@ -257,6 +278,7 @@ fun OnboardingScreen(
                         // The picker opens once the page has settled.
                         openPicker = pagerState.settledPage == PAGE_DEVICE && state.selectedDevice == null &&
                             !state.isDeviceSaved,
+                        isCurrentPage = { pagerState.targetPage == PAGE_DEVICE },
                         onBluetoothSettings = onBluetoothSettings,
                         onRequestPermission = onRequestPermission,
                         onOpenAppSettings = onOpenAppSettings,
@@ -382,6 +404,7 @@ private fun AccessPage(
 private fun DevicePage(
     state: OnboardingViewModel.State,
     openPicker: Boolean,
+    isCurrentPage: () -> Boolean,
     onBluetoothSettings: () -> Unit,
     onRequestPermission: (PermissionCardItem) -> Unit,
     onOpenAppSettings: () -> Unit,
@@ -395,16 +418,20 @@ private fun DevicePage(
     // Android 12+ refuses to list paired devices without BLUETOOTH_CONNECT. The card still requests its whole group.
     val accessCard = state.permissionCards.firstOrNull { Permission.BLUETOOTH_CONNECT in it.permissions }
     val saved = state.isDeviceSaved
+    val scrollState = rememberScrollState()
     OnboardingPage(
         onContinue = if (saved) onFinish else onSave,
         continueEnabled = if (saved) state.canFinishDevice else state.canSaveDevice && accessCard == null,
         continueLabelRes = if (saved) R.string.general_done_action else R.string.general_save_action,
         topAligned = true,
+        scrollState = scrollState,
     ) {
         DevicePageContent(
             state = state,
+            scrollState = scrollState,
             accessCard = accessCard,
             openPicker = openPicker,
+            isCurrentPage = isCurrentPage,
             onBluetoothSettings = onBluetoothSettings,
             onRequestPermission = onRequestPermission,
             onOpenAppSettings = onOpenAppSettings,
@@ -419,8 +446,10 @@ private fun DevicePage(
 @Composable
 private fun ColumnScope.DevicePageContent(
     state: OnboardingViewModel.State,
+    scrollState: ScrollState,
     accessCard: PermissionCardItem?,
     openPicker: Boolean,
+    isCurrentPage: () -> Boolean,
     onBluetoothSettings: () -> Unit,
     onRequestPermission: (PermissionCardItem) -> Unit,
     onOpenAppSettings: () -> Unit,
@@ -429,6 +458,69 @@ private fun ColumnScope.DevicePageContent(
     onUnlinkCompanion: () -> Unit,
     onAapCompatibility: () -> Unit,
 ) {
+    val scope = rememberCoroutineScope()
+    // Clear of the top fade, with the field's floating label inside the fade-free area.
+    val margin = with(LocalDensity.current) { (FadeHeight + 8.dp).roundToPx() }
+
+    // The menu opens below the field when there is room. With the header above it there often isn't, and it would
+    // open upward over the header with its last entries scrolled out, so the field is lifted to the top first.
+    // The room for it isn't saved: it only makes sense together with the open menu.
+    val picker = remember { PickerAnchor() }
+    var roomForPicker by remember { mutableStateOf(false) }
+    var scrollBeforePicker by remember { mutableIntStateOf(0) }
+    var pickerGeneration by remember { mutableIntStateOf(0) }
+    val liftPicker: suspend () -> Boolean = lift@{
+        pickerGeneration++
+        withFrameNanos { }
+        val target = (picker.fieldTopInContent() ?: return@lift isCurrentPage()) - margin
+        // Reopened while still lowering: return to where the page was before the first opening.
+        if (!roomForPicker) scrollBeforePicker = scrollState.value
+        roomForPicker = true
+        withTimeoutOrNull(1_000) { snapshotFlow { scrollState.maxValue }.first { it >= target } }
+        // Touches during the short lift would stop it halfway and open the menu from there.
+        scrollState.animateExclusivelyTo(target)
+        // Back during the lift slides to the previous step; the menu mustn't open on the way out.
+        isCurrentPage()
+    }
+    val lowerPicker: () -> Unit = {
+        if (roomForPicker) {
+            val generation = ++pickerGeneration
+            scope.launch {
+                try {
+                    // A drag cutting the lowering short would drop the room under the finger and snap the page.
+                    scrollState.animateExclusivelyTo(scrollBeforePicker)
+                } finally {
+                    if (generation == pickerGeneration) roomForPicker = false
+                }
+            }
+        }
+    }
+
+    // The connection result appears below the cards, so it is scrolled into view when it shows up or changes, and
+    // when the link card above it changes. Once the user dragged the page after it appeared, it stays where they
+    // put it.
+    var resultTop by remember { mutableIntStateOf(0) }
+    var resultBottom by remember { mutableIntStateOf(0) }
+    var userScrolledSinceResult by remember { mutableStateOf(false) }
+    val resultShown by rememberUpdatedState(state.connectionStatus != null)
+    LaunchedEffect(scrollState) {
+        scrollState.interactionSource.interactions.collect {
+            if (it is DragInteraction.Start && resultShown) userScrolledSinceResult = true
+        }
+    }
+    LaunchedEffect(state.connectionStatus != null, state.capability, state.deviceLink, roomForPicker) {
+        // While the picker holds the page, its room would skew the target and its lift blocks other scrolling.
+        if (state.connectionStatus == null || roomForPicker || userScrolledSinceResult) return@LaunchedEffect
+        withFrameNanos { }
+        withTimeoutOrNull(1_000) {
+            snapshotFlow { resultBottom > 0 && scrollState.viewportSize > 0 }.first { it }
+        } ?: return@LaunchedEffect
+        val viewport = scrollState.viewportSize
+        if (resultBottom + margin <= scrollState.value + viewport) return@LaunchedEffect
+        val target = minOf(resultTop - margin, resultBottom + margin - viewport)
+        scrollState.animateScrollTo(target.coerceIn(0, scrollState.maxValue))
+    }
+
     OnboardingPageHeader(title = stringResource(R.string.onboarding_device_title))
 
     Spacer(modifier = Modifier.height(24.dp))
@@ -454,6 +546,10 @@ private fun ColumnScope.DevicePageContent(
             openPicker = openPicker,
             onDeviceChange = onDeviceChange,
             onOpenBluetoothSettings = onBluetoothSettings,
+            modifier = Modifier.onPlaced { picker.card = it },
+            beforeExpand = liftPicker,
+            onCollapse = lowerPicker,
+            onFieldPlaced = { picker.field = it },
         )
     }
 
@@ -476,10 +572,41 @@ private fun ColumnScope.DevicePageContent(
             capability = state.capability,
             hadAapSessionBefore = state.hadAapSessionBefore,
             onAapCompatibility = onAapCompatibility,
+            modifier = Modifier.onPlaced {
+                resultTop = it.positionInParent().y.roundToInt()
+                resultBottom = resultTop + it.size.height
+            },
         )
     }
 
     Spacer(modifier = Modifier.height(24.dp))
+
+    if (roomForPicker) {
+        // Lets the page scroll the picker's field up to the top even when the content below it is short.
+        Spacer(modifier = Modifier.height(with(LocalDensity.current) { scrollState.viewportSize.toDp() }))
+    }
+}
+
+/** Animates to [target] without letting touches interrupt. */
+private suspend fun ScrollState.animateExclusivelyTo(target: Int) {
+    val delta = (target.coerceIn(0, maxValue) - value).toFloat()
+    scroll(MutatePriority.PreventUserInput) {
+        var consumed = 0f
+        animate(0f, delta) { current, _ -> consumed += scrollBy(current - consumed) }
+    }
+}
+
+/** Where the picker's field sits in the page's scroll content; the card is a direct child of that content. */
+private class PickerAnchor {
+    var card: LayoutCoordinates? = null
+    var field: LayoutCoordinates? = null
+
+    fun fieldTopInContent(): Int? {
+        val card = card?.takeIf { it.isAttached } ?: return null
+        val field = field?.takeIf { it.isAttached } ?: return null
+        val fieldInCard = field.positionInRoot().y - card.positionInRoot().y
+        return (card.positionInParent().y + fieldInCard).roundToInt()
+    }
 }
 
 /** Waits for the AirPods to connect, then shows what works with them on this phone. */
@@ -490,11 +617,13 @@ private fun ConnectionCard(
     capability: OnboardingViewModel.Capability?,
     hadAapSessionBefore: Boolean,
     onAapCompatibility: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     if (capability == null) {
         ProfileSectionCard(
             icon = Icons.TwoTone.Headphones,
             title = stringResource(R.string.device_settings_connection_title),
+            modifier = modifier,
             description = stringResource(R.string.onboarding_device_connection_waiting_description),
             leading = {
                 CircularProgressIndicator(
@@ -511,6 +640,7 @@ private fun ConnectionCard(
     ProfileSectionCard(
         icon = Icons.TwoTone.Headphones,
         title = stringResource(R.string.onboarding_device_capability_title),
+        modifier = modifier,
         description = stringResource(
             if (withAap) R.string.device_settings_connection_directly_connected_description
             else R.string.device_settings_connection_connected_description
@@ -614,13 +744,17 @@ private fun CapabilityRow(
     }
 }
 
-/** [topAligned] keeps the header in place while the cards below it change. */
+/**
+ * [topAligned] keeps the header in place while the cards below it change. Positions in [content] are offsets in
+ * [scrollState]: the content scrolls up to the progress row, with no padding above it.
+ */
 @Composable
 private fun OnboardingPage(
     onContinue: () -> Unit,
     continueEnabled: Boolean = true,
     @StringRes continueLabelRes: Int = R.string.general_continue_action,
     topAligned: Boolean = false,
+    scrollState: ScrollState = rememberScrollState(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     // Previews and screenshot tests render a single frame, so they start visible.
@@ -631,7 +765,7 @@ private fun OnboardingPage(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(32.dp),
+            .padding(start = 32.dp, end = 32.dp, bottom = 32.dp),
     ) {
         AnimatedVisibility(
             visible = isVisible,
@@ -642,16 +776,20 @@ private fun OnboardingPage(
             modifier = Modifier.weight(1f),
         ) {
             Box(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .fadeTopWhenScrolled(scrollState),
                 contentAlignment = if (topAligned) Alignment.TopCenter else Alignment.Center,
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .verticalScroll(rememberScrollState()),
+                        .verticalScroll(scrollState),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    content = content,
-                )
+                ) {
+                    Spacer(modifier = Modifier.height(32.dp))
+                    content()
+                }
             }
         }
 
@@ -669,6 +807,27 @@ private fun OnboardingPage(
         }
     }
 }
+
+private val FadeHeight = 24.dp
+
+/** Content scrolled under the top edge fades out instead of being cut off. */
+private fun Modifier.fadeTopWhenScrolled(scrollState: ScrollState): Modifier = this
+    .graphicsLayer {
+        // Offscreen only while scrolled: the layer clips the cards' side shadows, and the fade needs it only then.
+        compositingStrategy = if (scrollState.value > 0) CompositingStrategy.Offscreen else CompositingStrategy.Auto
+    }
+    .drawWithContent {
+        drawContent()
+        if (scrollState.value > 0) {
+            drawRect(
+                brush = Brush.verticalGradient(
+                    colors = listOf(Color.Transparent, Color.Black),
+                    endY = FadeHeight.toPx(),
+                ),
+                blendMode = BlendMode.DstIn,
+            )
+        }
+    }
 
 @Composable
 private fun OnboardingPageHeader(
@@ -717,51 +876,19 @@ private fun OnboardingInfoCard(
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     iconTint: Color = MaterialTheme.colorScheme.primary,
     action: Pair<String, () -> Unit>? = null,
+) = IconTitleCard(
+    icon = icon,
+    title = title,
+    colors = CardDefaults.cardColors(containerColor = containerColor, contentColor = contentColor),
+    iconTint = iconTint,
+    actions = action?.let { (label, onClick) ->
+        { TextButton(onClick = onClick) { Text(text = label) } }
+    },
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = containerColor),
-    ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = if (action == null) 8.dp else 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(24.dp),
-                    tint = iconTint,
-                )
-                Spacer(modifier = Modifier.size(12.dp))
-                Column {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Medium,
-                        color = contentColor,
-                    )
-                    Text(
-                        text = description,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = contentColor.copy(alpha = 0.8f),
-                    )
-                }
-            }
-            if (action != null) {
-                TextButton(
-                    onClick = action.second,
-                    modifier = Modifier
-                        .align(Alignment.End)
-                        .padding(end = 8.dp, bottom = 4.dp),
-                ) {
-                    Text(text = action.first)
-                }
-            }
-        }
-    }
+    Text(
+        text = description,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 /** "N of M", page dots and Skip. Keeps its height where Skip is gone. */

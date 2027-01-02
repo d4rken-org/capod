@@ -32,8 +32,9 @@ class GoldenPathTest {
         app.await(app.text("onboarding_access_done_title"))
         app.click(app.text("general_continue_action"))
 
-        // An emulator has no AirPods to pick, so the last step is skipped.
-        app.await(app.text("onboarding_device_title"))
+        // An emulator has no AirPods to pick, so the last step is skipped. Its picker opens on arrival and scrolls the
+        // step's title away, so the menu's last entry marks the step.
+        app.await(app.text("profiles_paired_device_not_listed_title"))
         app.completeOnboarding()
 
         // A fresh install gets a profile without a paired device, which never starts background

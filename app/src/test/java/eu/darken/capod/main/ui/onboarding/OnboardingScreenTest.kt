@@ -10,11 +10,18 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import androidx.test.core.app.ApplicationProvider
 import eu.darken.capod.R
 import eu.darken.capod.common.bluetooth.BluetoothDevice2
@@ -23,8 +30,13 @@ import eu.darken.capod.common.permissions.Permission
 import eu.darken.capod.main.ui.devicesettings.DeviceSettingsViewModel.ConnectionStatus
 import eu.darken.capod.main.ui.overview.toPermissionCards
 import eu.darken.capod.profiles.ui.creation.DeviceProfileCreationViewModel.BondedDeviceItem
+import eu.darken.capod.profiles.ui.creation.DeviceProfileCreationViewModel.DeviceLinkStatus
+import io.kotest.matchers.comparables.shouldBeGreaterThanOrEqualTo
+import io.kotest.matchers.comparables.shouldBeLessThan
+import io.kotest.matchers.shouldBe
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.robolectric.annotation.Config
 import testhelpers.compose.BaseComposeRobolectricTest
 import java.time.Instant
 
@@ -114,7 +126,9 @@ class OnboardingScreenTest : BaseComposeRobolectricTest() {
         assertPresent(R.string.onboarding_access_done_title)
 
         tap(R.string.general_continue_action)
-        assertShown(R.string.onboarding_device_title)
+        // The picker opens on arrival and lifts its field, so the title is scrolled away.
+        assertPresent(R.string.onboarding_device_title)
+        assertPresent(R.string.profiles_paired_device_not_listed_title)
         composeRule.onNodeWithText(string(R.string.general_save_action)).assertIsNotEnabled()
         assertEquals(0, finished)
     }
@@ -360,6 +374,132 @@ class OnboardingScreenTest : BaseComposeRobolectricTest() {
         composeRule.onAllNodesWithContentDescription(string(R.string.onboarding_device_capability_unavailable_cd))
             .assertCountEquals(1)
         assertPresent(R.string.device_settings_status_connected)
+    }
+
+    private fun bounds(id: Int) = composeRule.onNodeWithText(string(id)).getUnclippedBoundsInRoot()
+
+    /** The description sits below the title and starts left of it, where the icon is, so it spans the card. */
+    private fun assertTitleRowLayout(titleId: Int, descriptionId: Int) {
+        val title = bounds(titleId)
+        val description = bounds(descriptionId)
+        description.left shouldBeLessThan title.left
+        description.top shouldBeGreaterThanOrEqualTo title.bottom
+    }
+
+    @Test
+    fun `the pairing card puts the icon next to the title and the description at full width below`() {
+        show()
+        assertTitleRowLayout(R.string.onboarding_pairing_title, R.string.onboarding_pairing_description)
+    }
+
+    @Test
+    fun `the Pro card uses the same layout`() {
+        show(page = 1)
+        assertTitleRowLayout(R.string.onboarding_pro_title, R.string.onboarding_body4)
+    }
+
+    @Test
+    fun `the access-done card uses the same layout`() {
+        show(page = 2)
+        assertTitleRowLayout(R.string.onboarding_access_done_title, R.string.onboarding_access_done_description)
+    }
+
+    @Test
+    fun `on arrival the picker lifts its field to the top and opens, and closing lowers it again`() {
+        show(OnboardingViewModel.State(bondedDeviceItems = bonded), page = 3)
+        composeRule.onNodeWithText("Pod Pro").assertExists()
+        composeRule.onNodeWithText(string(R.string.onboarding_device_title)).assertIsNotDisplayed()
+
+        composeRule.onNodeWithText(string(R.string.profiles_paired_device_none)).performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(string(R.string.onboarding_device_title)).assertIsDisplayed()
+        composeRule.onAllNodesWithText("Pod Pro").assertCountEquals(0)
+    }
+
+    private fun bondedDevice(address: String, name: String, apple: Boolean, showAddress: Boolean = false) =
+        BondedDeviceItem(
+            device = BluetoothDevice2(address = address, name = name, seenFirstAt = Instant.EPOCH),
+            claimedByProfile = null,
+            isApple = apple,
+            showAddress = showAddress,
+        )
+
+    // The demo phone's list: two AirPods and Beats, three other devices.
+    private val sixBonded = listOf(
+        bondedDevice("F4:AF:E7:10:00:01", "AirPods Pro", apple = true, showAddress = true),
+        bondedDevice("F4:AF:E7:10:00:02", "AirPods Pro", apple = true, showAddress = true),
+        bondedDevice("F4:AF:E7:10:00:03", "Beats Studio Buds", apple = true),
+        bondedDevice("00:11:22:33:44:01", "Galaxy Watch6 (A1B2)", apple = false),
+        bondedDevice("00:11:22:33:44:02", "JBL Flip 6", apple = false),
+        bondedDevice("00:11:22:33:44:03", "VW BT 4521", apple = false),
+    )
+
+    @Test
+    @Config(qualifiers = "w411dp-h914dp")
+    fun `with six paired devices on a phone, the menu shows every entry down to Not listed`() {
+        show(OnboardingViewModel.State(bondedDeviceItems = sixBonded), page = 3)
+
+        composeRule.onNodeWithText("Beats Studio Buds").assertIsDisplayed()
+        val notListed = composeRule.onNodeWithText(string(R.string.profiles_paired_device_not_listed_title))
+        notListed.assertIsDisplayed()
+        // Fully on screen, not cut off at the menu's edge.
+        notListed.getBoundsInRoot().height shouldBe notListed.getUnclippedBoundsInRoot().height
+        composeRule.onNodeWithText(string(R.string.onboarding_device_title)).assertIsNotDisplayed()
+        // The field itself, not its card, sits near the top: progress row, fade and margin above it.
+        bounds(R.string.profiles_paired_device_placeholder).top shouldBeLessThan 160.dp
+    }
+
+    private val savedDevice = OnboardingViewModel.State(
+        bondedDeviceItems = bonded,
+        selectedDevice = pods,
+        savedAddress = pods.address,
+        deviceLink = DeviceLinkStatus.LINKED,
+    )
+
+    @Test
+    fun `the connection result scrolls into view when it appears`() {
+        var state by mutableStateOf(savedDevice)
+        showMutable { state }
+        composeRule.onNodeWithText(string(R.string.onboarding_device_title)).assertIsDisplayed()
+
+        state = savedDevice.copy(
+            connectionStatus = ConnectionStatus.CONNECTED,
+            capability = OnboardingViewModel.Capability.WITHOUT_AAP,
+        )
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(string(R.string.onboarding_device_capability_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.onboarding_device_title)).assertIsNotDisplayed()
+    }
+
+    @Test
+    fun `after the user scrolled back up, a link change doesn't pull the page down again`() {
+        var state by mutableStateOf(savedDevice)
+        showMutable { state }
+        state = savedDevice.copy(connectionStatus = ConnectionStatus.CONNECTED, capability = OnboardingViewModel.Capability.WITHOUT_AAP)
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(string(R.string.onboarding_device_capability_title)).performTouchInput { swipeDown() }
+        composeRule.waitForIdle()
+        // The picker card sits above everything that changes, so its position shows whether the page moved.
+        val scrolledTo = bounds(R.string.profiles_your_airpods_title).top
+
+        state = state.copy(deviceLink = DeviceLinkStatus.NOT_LINKED)
+        composeRule.waitForIdle()
+
+        bounds(R.string.profiles_your_airpods_title).top shouldBe scrolledTo
+    }
+
+    @Test
+    fun `the connection card stays in view when the link card above it appears`() {
+        var state by mutableStateOf(savedDevice.copy(deviceLink = null, connectionStatus = ConnectionStatus.NOT_NEARBY))
+        showMutable { state }
+
+        state = state.copy(deviceLink = DeviceLinkStatus.NOT_LINKED)
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(string(R.string.onboarding_device_connection_waiting_description)).assertIsDisplayed()
     }
 
     @Test

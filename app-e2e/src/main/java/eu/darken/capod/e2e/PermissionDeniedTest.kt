@@ -42,11 +42,14 @@ class PermissionDeniedTest {
         app.await(app.text("permission_permanently_denied_description"))
         app.click(app.text("onboarding_skip_action"))
 
-        app.await(app.text("onboarding_device_title"))
-        // The access step's own denied card must be gone, or the check below would find that one.
+        // The access step's own denied card must be gone, or the checks below would find that one.
         app.awaitGone(app.text("onboarding_access_title"))
-        // Below API 31 the scan permission is location, which keeps the picker (OnboardingScreenTest).
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        // Below API 31 the scan permission is location, which keeps the picker (OnboardingScreenTest). The picker opens
+        // on arrival and scrolls the step's title away, so its menu marks the step there.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            app.await(app.text("profiles_paired_device_not_listed_title"))
+        } else {
+            app.await(app.text("onboarding_device_title"))
             app.await(app.text("permission_permanently_denied_description"))
             app.assertAbsent(app.text("profiles_paired_device_placeholder"))
         }
