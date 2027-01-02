@@ -97,7 +97,7 @@ open class App : Application(), Configuration.Provider {
             .launchIn(appScope)
     }
 
-    // WorkManager 2.7.1 (see Dependencies.addWorkerManager) still declares Configuration.Provider
+    // WorkManager 2.8.1 (see Dependencies.addWorkerManager) still declares Configuration.Provider
     // as getWorkManagerConfiguration(); the `workManagerConfiguration` property form only exists
     // from 2.9.0 onwards.
     override fun getWorkManagerConfiguration(): Configuration = Configuration.Builder()
