@@ -448,15 +448,23 @@ private fun CaseRow(
                     .weight(1f)
                     .height(8.dp),
             )
+        }
 
-            Spacer(modifier = Modifier.width(8.dp))
+        val chargingState = device.caseChargingState
+            ?: device.isCaseCharging?.let { if (it) AapPodState.ChargingState.CHARGING else null }
+        val lidState = device.caseLidState
+        val showCharging = chargingState == AapPodState.ChargingState.CHARGING ||
+            chargingState == AapPodState.ChargingState.CHARGING_OPTIMIZED
+        val showLid = lidState == LidState.OPEN || lidState == LidState.CLOSED
 
+        if (showCharging || showLid) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
+                // Under the percent: the case icon is 28dp plus an 8dp gap.
+                modifier = Modifier.padding(start = 36.dp, top = 4.dp),
             ) {
-                when (val caseState = device.caseChargingState
-                    ?: device.isCaseCharging?.let { if (it) AapPodState.ChargingState.CHARGING else null }) {
+                when (chargingState) {
                     AapPodState.ChargingState.CHARGING_OPTIMIZED -> StatusChip(
                         icon = Icons.TwoTone.BatteryChargingFull,
                         label = stringResource(R.string.pods_charging_optimized_label),
@@ -468,8 +476,7 @@ private fun CaseRow(
                     else -> Unit
                 }
 
-                val lidState = device.caseLidState
-                if (lidState == LidState.OPEN || lidState == LidState.CLOSED) {
+                if (showLid) {
                     StatusChip(
                         icon = Icons.TwoTone.GridView,
                         label = when (lidState) {
@@ -492,9 +499,9 @@ private fun CaseRow(
 }
 
 /**
- * Stacked below the case row rather than inline: that row already carries four children of which
- * only the capsule is weighted, so an unbounded plural in front of it squeezes the capsule away at
- * large font scales and in locales with long plural forms.
+ * Stacked below the case row rather than inline: only the capsule in that row is weighted, so an
+ * unbounded plural in front of it squeezes the capsule away at large font scales and in locales
+ * with long plural forms.
  */
 @Composable
 private fun CaseChargesLine(
