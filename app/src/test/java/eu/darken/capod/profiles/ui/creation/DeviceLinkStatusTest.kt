@@ -2,6 +2,7 @@ package eu.darken.capod.profiles.ui.creation
 
 import android.content.Context
 import android.content.IntentSender
+import androidx.lifecycle.SavedStateHandle
 import eu.darken.capod.common.WebpageTool
 import eu.darken.capod.common.bluetooth.BluetoothDevice2
 import eu.darken.capod.common.bluetooth.BluetoothManager2
@@ -27,6 +28,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -58,17 +60,21 @@ class DeviceLinkStatusTest : BaseTest() {
         }
 
         @Test
-        fun `hidden for new profiles, profiles without a paired device and an unknown link state`() {
-            deviceLinkStatus(false, address, address, isLinked = true, isMissing = false) shouldBe null
+        fun `hidden without a paired device and while the saved device's link state is unknown`() {
             deviceLinkStatus(true, null, null, isLinked = false, isMissing = true) shouldBe null
             deviceLinkStatus(true, " ", " ", isLinked = false, isMissing = true) shouldBe null
+            deviceLinkStatus(true, address, null, isLinked = false, isMissing = true) shouldBe null
             deviceLinkStatus(true, address, address, isLinked = false, isMissing = false) shouldBe null
         }
 
         @Test
-        fun `hidden while the paired device selection differs from the saved one`() {
-            deviceLinkStatus(true, address, "AA:BB:CC:DD:EE:FF", isLinked = true, isMissing = false) shouldBe null
-            deviceLinkStatus(true, address, null, isLinked = false, isMissing = true) shouldBe null
+        fun `a paired device that isn't saved yet is linked on save`() {
+            deviceLinkStatus(false, null, address, isLinked = false, isMissing = false) shouldBe
+                DeviceLinkStatus.LINK_ON_SAVE
+            deviceLinkStatus(true, null, address, isLinked = false, isMissing = false) shouldBe
+                DeviceLinkStatus.LINK_ON_SAVE
+            deviceLinkStatus(true, address, "AA:BB:CC:DD:EE:FF", isLinked = true, isMissing = false) shouldBe
+                DeviceLinkStatus.LINK_ON_SAVE
         }
     }
 
@@ -96,6 +102,7 @@ class DeviceLinkStatusTest : BaseTest() {
         private fun bonded(address: String): BluetoothDevice2 = mockk {
             every { this@mockk.address } returns address
             every { name } returns "AirPods"
+            every { internal } returns null
         }
 
         @BeforeEach
@@ -121,7 +128,10 @@ class DeviceLinkStatusTest : BaseTest() {
             Dispatchers.resetMain()
         }
 
-        private fun createViewModel(supported: Boolean = true) = DeviceProfileCreationViewModel(
+        private fun createViewModel(
+            supported: Boolean = true,
+            savedState: SavedStateHandle = SavedStateHandle(),
+        ) = DeviceProfileCreationViewModel(
             context = mockk<Context>(relaxed = true),
             dispatcherProvider = TestDispatcherProvider(testDispatcher),
             deviceProfilesRepo = mockk<DeviceProfilesRepo>(relaxed = true) {
@@ -129,10 +139,12 @@ class DeviceLinkStatusTest : BaseTest() {
             },
             bluetoothManager = mockk<BluetoothManager2>(relaxed = true) {
                 every { bondedDevices() } returns bondedFlow
+                every { bondedDeviceAddresses } returns bondedFlow.map { set -> set.map { it.address }.toSet() }
             },
             webpageTool = mockk<WebpageTool>(relaxed = true),
             companionLinkManager = linkManager.also { every { it.isSupported } returns supported },
             upgradeRepo = fakeUpgradeRepo(proState),
+            savedState = savedState,
         ).also {
             vm = it
             it.initialize(profile.id)
@@ -163,13 +175,13 @@ class DeviceLinkStatusTest : BaseTest() {
         }
 
         @Test
-        fun `hidden while another paired device is selected, an unbonded device, or without CDM`() = runVmTest {
+        fun `link on save for another paired device, hidden for an unbonded device or without CDM`() = runVmTest {
             linkedFlow.value = setOf(address)
             val vm = createViewModel()
             vm.state.first { it.deviceLink == DeviceLinkStatus.LINKED }
 
             vm.updateSelectedDevice(otherDevice)
-            vm.state.first { it.deviceLink == null }
+            vm.state.first { it.deviceLink == DeviceLinkStatus.LINK_ON_SAVE }
             vm.updateSelectedDevice(bonded(address))
             vm.state.first { it.deviceLink == DeviceLinkStatus.LINKED }
 

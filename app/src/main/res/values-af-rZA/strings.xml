@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Moniteer vir toestelle</string>
     <string name="overview_monitoring_active_description">Maak seker jou toestel is naby en aktief.</string>
     <string name="overview_monitoring_off_label">Agtergrondtoesig is uit</string>
-    <string name="overview_monitoring_off_description">Geen profiel het \'n gekoppelde Bluetooth-toestel nie, dus werk CAPod slegs terwyl die toepassing oop is. Kies een om agtergrondtoesig, die deurlopende melding en reaksies in te skakel.</string>
-    <string name="overview_monitoring_off_action">Kies gekoppelde toestel</string>
     <string name="overview_troubleshoot_suggestion_label">Verbind, maar geen data nie</string>
     <string name="overview_troubleshoot_suggestion_description">Jou toestel is verbind, maar CAPod ontvang geen lewende data daarvan nie. Jou foon het dalk \'n versoenbaarheidsopsie nodig — die probleemoplosser kan probeer om een outomaties te vind.</string>
     <string name="overview_troubleshoot_suggestion_action">Voer probleemoplosser uit</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">Vee profiel uit</string>
     <string name="profiles_delete_message">Is jy seker jy wil hierdie profiel uitvee? Hierdie aksie kan nie ongedaan gemaak word nie.</string>
     <string name="profiles_delete_action">Vee uit</string>
-    <string name="profiles_basic_info_title">Toestelinligting</string>
-    <string name="profiles_basic_info_description">Stel jou toestelnaam, model en opsionele Bluetooth-paring op.</string>
-    <string name="profiles_signal_quality_title">Minimum seingehalte</string>
     <string name="profiles_signal_quality_description">Bespeur slegs toestelle met seinsterkte bo hierdie drempel. Laer waardes vergroot opsporingsreikwydte maar kan vals positiewes veroorsaak. Moenie dit te hoog stel nie - Bluetooth-ontvangs is oor die algemeen swak en wissel met afstand en hindernisse.</string>
-    <string name="profiles_identitykey_label">Identiteitsleutel</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods verander dikwels hul Bluetooth-adres vir privaatheid. Die IRK help CAPod om jou toestel te herken. Jy benodig eenmalige toegang tot \'n MacBook.</string>
-    <string name="profiles_maindevice_encryptionkey_label">Enkripsiesleutel</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods stuur \'n statusboodskap, waarvan \'n deel geënkripteer is. Die enkripsiesleutel laat CAPod toe om die volle boodskap te dekripteer. Jy benodig eenmalige toegang tot \'n MacBook.</string>
     <string name="profiles_key_invalid_format">Ongeldige sleutelformaat</string>
     <string name="profiles_key_expected_format">Verwagte formaat: %1$s</string>
-    <string name="profiles_key_status_configured">Gekonfigureer</string>
-    <string name="profiles_key_status_not_set">Nie gestel nie</string>
     <string name="profiles_signal_quality_min_label">Af</string>
     <string name="profiles_signal_quality_max_label">Streng</string>
     <string name="profiles_priority_hint">Profielvolgorde bepaal prioriteit. Sleep profiele om hulle te herrangskik - profiele hoër in die lys kry voorrang wanneer veelvuldige toestelle ooreenstem.</string>

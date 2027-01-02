@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">စက်ပစ္စည်းများကို စောင့်ကြည့်နေသည်</string>
     <string name="overview_monitoring_active_description">သင့်စက်ပစ္စည်းသည် အနီးအနားတွင်ရှိပြီး အသုံးပြုနေကြောင်း သေချာပါစေ။</string>
     <string name="overview_monitoring_off_label">နောက်ခံ စောင့်ကြည့်မှု ပိတ်ထားသည်</string>
-    <string name="overview_monitoring_off_description">Bluetooth စက်ပစ္စည်း ချည်းဆက်ထားသော အကျောင်းအထည်း မရှိသောကြောင့် CAPod သည် အက်ပ်ကျင်လည်စဉ်သာ အဆင့်မြှင့်တင်သည်။ နောက်ခံစောင့်ကြည့်မှု၊ ဆက်လက်သည့်အကြော်စာ နှင့် တုံ့ပြန်မှုများ ကျင်လည်စေရန် တစ်ခုကို ရွေးချယ်ပါ။</string>
-    <string name="overview_monitoring_off_action">ချည်းဆက်ထားသော စက်ပစ္စည်း ရွေးချယ်ပါ</string>
     <string name="overview_troubleshoot_suggestion_label">ချိတ်ဆက်ထားသည်၊ သို့သော် ဒေတာမရှိ</string>
     <string name="overview_troubleshoot_suggestion_description">သင့်ကိရိယာ ချိတ်ဆက်ထားသော်လည်း CAPod မှ ၎င်းထံမှ တိုက်ရိုက်ဒေတာ မရရှိပါ။ သင့်ဖုန်းသည် တွဲဖက်သုံးနိုင်မှု ရွေးချယ်မှုတစ်ခု လိုအပ်နိုင်သည် — ပြဿနာဖြေရှင်းသူက အလိုအလျောက် ရှာဖွေကြည့်နိုင်သည်။</string>
     <string name="overview_troubleshoot_suggestion_action">ပြဿနာဖြေရှင်းသူ စတင်ရန်</string>
@@ -293,18 +291,9 @@
     <string name="profiles_delete_title">ပရိုဖိုင်ဖျက်ရန်</string>
     <string name="profiles_delete_message">ဤပရိုဖိုင်ကို ဖျက်လိုသည်မှာ သေချာပါသလား။ ဤလုပ်ဆောင်ချက်ကို ပြန်ဖျက်၍မရပါ။</string>
     <string name="profiles_delete_action">ဖျက်ရန်</string>
-    <string name="profiles_basic_info_title">စက်ပစ္စည်းအချက်အလက်</string>
-    <string name="profiles_basic_info_description">သင့်စက်ပစ္စည်းအမည်၊ မော်ဒယ်နှင့် ရွေးချယ်နိုင်သော Bluetooth တွဲချိတ်မှုကို ပြင်ဆင်ပါ။</string>
-    <string name="profiles_signal_quality_title">အနိမ့်ဆုံးအချက်ပြအရည်အသွေး</string>
     <string name="profiles_signal_quality_description">ဤအဆင့်ထက်ပိုသော အချက်ပြအားကောင်းမှုရှိသော စက်ပစ္စည်းများကိုသာ ရှာဖွေပါ။ နိမ့်သောတန်ဖိုးများသည် ရှာဖွေမှုအကွာအဝေးကို တိုးမြှင့်သော်လည်း မှားယွင်းသောရလဒ်များ ဖြစ်နိုင်သည်။ အလွန်မြင့်မားစွာ မသတ်မှတ်ပါနှင့် - Bluetooth လက်ခံမှုသည် ယေဘုယျအားဖြင့် အားနည်းပြီး အကွာအဝေးနှင့် အတားအဆီးများအပေါ် မူတည်၍ ကွဲပြားသည်။</string>
-    <string name="profiles_identitykey_label">အထောက်အထားသော့</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods သည် ကိုယ်ရေးကိုယ်တာအတွက် ၎င်းတို့၏ Bluetooth လိပ်စာကို မကြာခဏပြောင်းလဲသည်။ IRK သည် CAPod ကို သင့်စက်ပစ္စည်းကို မှတ်မိရန် ကူညီသည်။ MacBook သို့ တစ်ကြိမ်တည်းဝင်ရောက်ခွင့် လိုအပ်သည်။</string>
-    <string name="profiles_maindevice_encryptionkey_label">ကုဒ်ဝှက်သော့</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods သည် အခြေအနေမက်ဆေ့ချ်တစ်ခုပို့သည်၊ ၎င်း၏အစိတ်အပိုင်းတစ်ခုသည် ကုဒ်ဝှက်ထားသည်။ ကုဒ်ဝှက်သော့သည် CAPod ကို မက်ဆေ့ချ်အပြည့်အစုံကို ကုဒ်ဖြည်ခွင့်ပေးသည်။ MacBook သို့ တစ်ကြိမ်တည်းဝင်ရောက်ခွင့် လိုအပ်သည်။</string>
     <string name="profiles_key_invalid_format">သော့ပုံစံမမှန်ပါ</string>
     <string name="profiles_key_expected_format">မျှော်မှန်းထားသောပုံစံ: %1$s</string>
-    <string name="profiles_key_status_configured">စိမ်ချပြီးဆဲ</string>
-    <string name="profiles_key_status_not_set">မသတ်မှတ်ရသေး</string>
     <string name="profiles_signal_quality_min_label">ပိတ်</string>
     <string name="profiles_signal_quality_max_label">တင်းကျပ်</string>
     <string name="profiles_priority_hint">ပရိုဖိုင်အစဉ်သည် ဦးစားပေးအဆင့်ကို ဆုံးဖြတ်သည်။ ပရိုဖိုင်များကို ပြန်စီရန် ဆွဲယူပါ - စာရင်းတွင် အပေါ်ပိုင်းရှိ ပရိုဖိုင်များသည် စက်ပစ္စည်းများစွာ ကိုက်ညီသောအခါ ဦးစားပေးခံရသည်။</string>

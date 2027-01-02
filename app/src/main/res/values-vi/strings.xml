@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Đang giám sát thiết bị</string>
     <string name="overview_monitoring_active_description">Đảm bảo thiết bị của bạn ở gần và đang hoạt động.</string>
     <string name="overview_monitoring_off_label">Theo dõi nền bị tắt</string>
-    <string name="overview_monitoring_off_description">Không có hồ sơ nào có thiết bị Bluetooth được ghép nối, vì vậy CAPod chỉ cập nhật khi ứng dụng mở. Chọn một để bật theo dõi nền, thông báo liên tục và phản ứng.</string>
-    <string name="overview_monitoring_off_action">Chọn thiết bị được ghép nối</string>
     <string name="overview_troubleshoot_suggestion_label">Đã kết nối, nhưng không có dữ liệu</string>
     <string name="overview_troubleshoot_suggestion_description">Thiết bị của bạn đã kết nối, nhưng CAPod không nhận được dữ liệu trực tiếp từ nó. Điện thoại của bạn có thể cần tùy chọn tương thích — trình khắc phục sự cố có thể tự động tìm một tùy chọn.</string>
     <string name="overview_troubleshoot_suggestion_action">Chạy trình khắc phục sự cố</string>
@@ -293,18 +291,9 @@
     <string name="profiles_delete_title">Xóa hồ sơ</string>
     <string name="profiles_delete_message">Bạn có chắc muốn xóa hồ sơ này không? Hành động này không thể hoàn tác.</string>
     <string name="profiles_delete_action">Xóa</string>
-    <string name="profiles_basic_info_title">Thông tin thiết bị</string>
-    <string name="profiles_basic_info_description">Cấu hình tên, mẫu và tùy chọn ghép đôi Bluetooth cho thiết bị của bạn.</string>
-    <string name="profiles_signal_quality_title">Chất lượng tín hiệu tối thiểu</string>
     <string name="profiles_signal_quality_description">Chỉ phát hiện thiết bị có cường độ tín hiệu cao hơn ngưỡng này. Giá trị thấp hơn tăng phạm vi phát hiện nhưng có thể gây nhận diện nhầm. Đừng đặt giá trị này quá cao - chất lượng thu Bluetooth thường kém và thay đổi theo khoảng cách cũng như vật cản.</string>
-    <string name="profiles_identitykey_label">Khóa định danh</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods thường xuyên thay đổi địa chỉ Bluetooth để bảo vệ quyền riêng tư. IRK giúp CAPod nhận diện thiết bị của bạn. Bạn cần quyền truy cập một lần vào MacBook.</string>
-    <string name="profiles_maindevice_encryptionkey_label">Khóa mã hóa</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods gửi một thông điệp trạng thái, trong đó một phần được mã hóa. Khóa mã hóa cho phép CAPod giải mã toàn bộ thông điệp. Bạn cần quyền truy cập một lần vào MacBook.</string>
     <string name="profiles_key_invalid_format">Định dạng khóa không hợp lệ</string>
     <string name="profiles_key_expected_format">Định dạng mong đợi: %1$s</string>
-    <string name="profiles_key_status_configured">Đã cấu hình</string>
-    <string name="profiles_key_status_not_set">Chưa cài đặt</string>
     <string name="profiles_signal_quality_min_label">Tắt</string>
     <string name="profiles_signal_quality_max_label">Nghiêm ngặt</string>
     <string name="profiles_priority_hint">Thứ tự hồ sơ quyết định mức ưu tiên. Kéo để sắp xếp lại hồ sơ - hồ sơ ở vị trí cao hơn trong danh sách sẽ được ưu tiên khi có nhiều thiết bị khớp.</string>

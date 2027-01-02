@@ -156,6 +156,7 @@ class DeviceProfilesRepo @Inject constructor(
         val currentContainer = settings.profiles.valueBlocking
         val otherProfiles = currentContainer.profiles.filter { it.id != profile.id }
         checkAddressUniqueness(profile, otherProfiles)
+        dropUnpairedState(currentContainer.profiles.firstOrNull { it.id == profile.id }, profile)
         val updatedProfiles = currentContainer.profiles.map {
             if (it.id == profile.id) profile else it
         }
@@ -182,9 +183,19 @@ class DeviceProfilesRepo @Inject constructor(
         val updated = transform(existing)
         val otherProfiles = currentContainer.profiles.filter { it.id != id }
         checkAddressUniqueness(updated, otherProfiles)
+        dropUnpairedState(existing, updated)
         val updatedProfiles = currentContainer.profiles.map { if (it.id == id) updated else it }
         settings.profiles.valueBlocking = DeviceProfilesContainer(updatedProfiles)
         log(TAG, VERBOSE) { "Updated apple device profile: ${updated.label}" }
+    }
+
+    /** State stored without a paired device may be anyone's, unless it was learned from this same device. */
+    private suspend fun dropUnpairedState(before: DeviceProfile?, after: DeviceProfile) {
+        if (before == null || before.address != null || after.address == null) return
+        if (deviceStateCache.load(after.id)?.address == after.address) return
+        log(TAG) { "Profile ${after.id} got its paired device, dropping state stored without one" }
+        deviceStateCache.delete(after.id)
+        batteryDrainStore.delete(after.id)
     }
 
     suspend fun removeProfile(profileId: ProfileId) = mutex.withLock {

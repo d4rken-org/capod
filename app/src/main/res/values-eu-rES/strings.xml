@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Gailuen jarraipena</string>
     <string name="overview_monitoring_active_description">Ziurtatu zure gailua gertuan eta aktibo dagoela.</string>
     <string name="overview_monitoring_off_label">Atzealdeko seguimendua itzalita dago</string>
-    <string name="overview_monitoring_off_description">Ez da Bluetooth gailurik binatua duen profilrik, beraz CAPod soilik eguneratzen da aplikazioa irekita dagoenean. Bat hautatu atzealdeko monitoritza, etengabeko notifikazioa eta erantzunak gaitzeko.</string>
-    <string name="overview_monitoring_off_action">Hautatu gailurik binatua</string>
     <string name="overview_troubleshoot_suggestion_label">Konektatuta, baina daturik ez</string>
     <string name="overview_troubleshoot_suggestion_description">Zure gailua konektatuta dago, baina CAPod-ek ez du zuzeneko daturik jasotzen. Baliteke zure telefonoak bateragarritasun-aukera bat behar izatea — arazo-konpontzaileak automatikoki bila dezake.</string>
     <string name="overview_troubleshoot_suggestion_action">Exekutatu arazo-konpontzailea</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">Ezabatu Profila</string>
     <string name="profiles_delete_message">Ziur zaude profil hau ezabatu nahi duzula? Ekintza hau ezin da desegin.</string>
     <string name="profiles_delete_action">Ezabatu</string>
-    <string name="profiles_basic_info_title">Gailuaren Informazioa</string>
-    <string name="profiles_basic_info_description">Konfiguratu zure gailuaren izena, modeloa eta aukerako Bluetooth parekatzea.</string>
-    <string name="profiles_signal_quality_title">Seinalearen Gutxieneko Kalitatea</string>
     <string name="profiles_signal_quality_description">Atalase honen gaineko seinale-indarrarekin soilik detektatu gailuak. Balio txikiagoak detekzio-barrutia handitzen dute baina positibo faltsuak eragin ditzakete. Ez ezarri hau altuegia - Bluetooth-aren harrera orokorrean txarra da eta distantzia eta oztopoen arabera aldatzen da.</string>
-    <string name="profiles_identitykey_label">Identitate Gakoa</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods-ek maiz aldatzen dute euren Bluetooth helbidea pribatutasunerako. IRK-k CAPod-i zure gailua ezagutzen laguntzen dio. MacBook baterako behin-behineko sarbidea behar duzu.</string>
-    <string name="profiles_maindevice_encryptionkey_label">Enkriptatze Gakoa</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods-ek egoera-mezu bat bidaltzen dute, zeinaren zati bat enkriptatuta dagoen. Enkriptatze gakoak CAPod-i mezu osoa deszifratzea ahalbidetzen dio. MacBook baterako behin-behineko sarbidea behar duzu.</string>
     <string name="profiles_key_invalid_format">Gako-formatu baliogabea</string>
     <string name="profiles_key_expected_format">Espero den formatua: %1$s</string>
-    <string name="profiles_key_status_configured">Konfiguratuta</string>
-    <string name="profiles_key_status_not_set">Ezarri gabe</string>
     <string name="profiles_signal_quality_min_label">Itzalita</string>
     <string name="profiles_signal_quality_max_label">Zorrotza</string>
     <string name="profiles_priority_hint">Profilen ordenak lehentasuna zehazten du. Arrastatu profilak berrordenatzeko - zerrendan gorago dauden profilek lehentasuna dute gailu anitz bat datozenean.</string>

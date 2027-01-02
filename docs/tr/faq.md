@@ -12,7 +12,7 @@ source_hash: 8148c24196277402
 ## CAPod AirPods'umu algılamıyor
 {: #not-detected }
 
-1. Profilinizdeki **Cihaz modeli**'nin tam olarak sizin modeliniz olduğunu kontrol edin. CAPod diğer modellerin yayınlarını yok sayar.
+1. Profilinizdeki **Cihaz modeli**'nin **Otomatik algıla** ya da tam olarak sizin modeliniz olduğunu kontrol edin. Belirli bir model seçiliyken CAPod diğer modellerin yayınlarını yok sayar.
 2. Ana ekranda **Eşleşmeyen cihazlar**'ı arayın ve **Göster**'e dokunun. AirPods'unuz orada görünüyorsa profil onlarla eşleşmiyordur. Kartı görmüyorsanız genel ayarlarda **Eşleşmeyen cihazları gizle**'yi kapatın.
 3. İçinde AirPods varken kutuyu telefonun yakınında açın.
 4. **Ayarlar**, **Destek** içinden **Sorun giderici**'yi çalıştırın. Uyumluluk seçeneklerini tek tek dener, çalışan kombinasyonu korur ve bulduğu bir cihaz için profil oluşturabilir.
@@ -40,7 +40,7 @@ Kutu, pil durumunu içindeki AirPods aracılığıyla bildirir. Güncel bir değ
 ## CAPod başkasının AirPods'unu gösteriyor
 {: #wrong-device }
 
-Anahtarlar olmadan CAPod cihazları model ve sinyal gücüne göre eşleştirir, bu yüzden yakındaki aynı modelden başka bir çift sizinkiyle karıştırılabilir. CAPod'un AirPods'unuzu tam olarak tanıması için profile [anahtarları](/tr/airpod-keys) ekleyin veya profildeki **Minimum Sinyal Kalitesi**'ni yükseltin.
+Anahtarlar olmadan CAPod cihazları model ve sinyal gücüne göre eşleştirir, bu yüzden yakındaki aynı modelden başka bir çift sizinkiyle karıştırılabilir. CAPod'un AirPods'unuzu tam olarak tanıması için profile [anahtarları](/tr/airpod-keys) ekleyin veya profildeki **Minimum sinyal kalitesi**'ni yükseltin.
 
 ## CAPod neden konum erişimine ihtiyaç duyuyor?
 {: #location }

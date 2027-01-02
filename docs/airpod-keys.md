@@ -20,9 +20,9 @@ The keys stay the same no matter which phone or computer the AirPods are paired 
 ## Automatic retrieval
 {: #automatic }
 
-On phones that support the [direct connection](/compatibility#airpods-settings), CAPod asks the AirPods for both keys when it connects and saves them in the profile whose **Paired device** is those AirPods. Nothing to do on your part: open the profile and both keys show **Configured**.
+On phones that support the [direct connection](/compatibility#airpods-settings), CAPod asks the AirPods for both keys when it connects and saves them in the profile whose **Paired device** is those AirPods. Nothing to do on your part: open the profile and **Advanced** shows **Keys set**.
 
-Extract the keys manually if your phone doesn't support the direct connection, or if the keys stay **Not set**.
+Extract the keys manually if your phone doesn't support the direct connection, or if **Advanced** keeps showing **Keys not set**.
 
 ## Manual extraction
 {: #manual }
@@ -340,8 +340,9 @@ Reported in [#757](https://github.com/d4rken-org/capod/discussions/757).
 {: #enter-keys }
 
 1. Open **Settings**, **Devices** and tap your profile.
-2. Tap **Identity Key** and paste the identity key (`MagicAccIRK`, or `IRK` from the Linux script).
-3. Tap **Encryption Key** and paste the encryption key (`MagicAccEncKey`, or `ENC_KEY`).
-4. Save the profile.
+2. Tap **Advanced** to expand it.
+3. Tap **Identity key** and paste the identity key (`MagicAccIRK`, or `IRK` from the Linux script).
+4. Tap **Encryption key** and paste the encryption key (`MagicAccEncKey`, or `ENC_KEY`).
+5. Save the profile.
 
 CAPod accepts the keys with dashes, spaces or neither, for example `71-44-65-1E-…`. Once both keys work, the dashboard shows exact battery percentages for your AirPods.

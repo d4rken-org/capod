@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Түзмөктөрдү издөөдө</string>
     <string name="overview_monitoring_active_description">Түзмөгүңүз жакын жана активдүү экенин текшериңиз.</string>
     <string name="overview_monitoring_off_label">Фондо мониторинг өчүк</string>
-    <string name="overview_monitoring_off_description">Профильдер туташтырылган Bluetooth түзмөгүнө ээ эмес, ошондуктан CAPod гана приложениелер ачык болгондо жаңыланат. Фондо мониторинг, туруктуу эскертмелер жана реакциялар жүргүзүү үчүн бирөөнү тандаңыз.</string>
-    <string name="overview_monitoring_off_action">Туташтырылган түзмөгүнү тандаңыз</string>
     <string name="overview_troubleshoot_suggestion_label">Туташтырылган, бирок маалымат жок</string>
     <string name="overview_troubleshoot_suggestion_description">Түзмөгүңүз туташтырылган, бирок CAPod андан жандуу маалымат алып жаткан жок. Телефонуңузга шайкештик параметри керек болушу мүмкүн — кыйынчылыктарды аныктагыч аны автоматтык түрдө тапкыла кыла алат.</string>
     <string name="overview_troubleshoot_suggestion_action">Кыйынчылыктарды аныктагычты иштетүү</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">Профилди жок кылуу</string>
     <string name="profiles_delete_message">Бул профилди жок кылгыңыз келеби? Бул аракетти кайтаруу мүмкүн эмес.</string>
     <string name="profiles_delete_action">Жок кылуу</string>
-    <string name="profiles_basic_info_title">Түзмөк маалыматы</string>
-    <string name="profiles_basic_info_description">Түзмөгүңүздүн атын, моделин жана кошумча Bluetooth жупташуусун конфигурациялаңыз.</string>
-    <string name="profiles_signal_quality_title">Минималдуу сигнал сапаты</string>
     <string name="profiles_signal_quality_description">Бул чекиттен жогорку сигнал күчү бар түзмөктөрдү гана аныктаңыз. Төмөн маанилер аныктоо аралыгын жогорулатат, бирок жалган позитивдерди жаратышы мүмкүн. Муну өтө жогору койбоңуз — Bluetooth кабыл алуу жалпысынан начар жана аралыкка жана тоскоолдуктарга жараша өзгөрөт.</string>
-    <string name="profiles_identitykey_label">Идентификация ачкычы</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods купуялык үчүн Bluetooth дарегин тез-тез өзгөртөт. IRK CAPod\'го түзмөгүңүздү таанууга жардам берет. Сизге MacBook\'ка бир жолку мүмкүнчүлүк керек.</string>
-    <string name="profiles_maindevice_encryptionkey_label">Шифрлөө ачкычы</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods абал билдирүүсүн жөнөтөт, анын бир бөлүгү шифрленген. Шифрлөө ачкычы CAPod\'го толук билдирүүнү чечмелөөгө мүмкүндүк берет. Сизге MacBook\'ка бир жолку мүмкүнчүлүк керек.</string>
     <string name="profiles_key_invalid_format">Жараксыз ачкыч форматы</string>
     <string name="profiles_key_expected_format">Күтүлгөн формат: %1$s</string>
-    <string name="profiles_key_status_configured">Орнотулду</string>
-    <string name="profiles_key_status_not_set">Коюлган жок</string>
     <string name="profiles_signal_quality_min_label">Өчүк</string>
     <string name="profiles_signal_quality_max_label">Катуу</string>
     <string name="profiles_priority_hint">Профиль иретин артыкчылыкты аныктайт. Профилдерди иреттөө үчүн сүйрөңүз — тизмеде жогору турган профилдер бир нече түзмөк дал келгенде артыкчылыкка ээ.</string>

@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">መሣሪያዎችን በመከታተል ላይ</string>
     <string name="overview_monitoring_active_description">መሣሪያዎ ቅርብ እና ንቁ መሆኑን ያረጋግጡ።</string>
     <string name="overview_monitoring_off_label">ዳራ ሞኒተር ዝግ ነው</string>
-    <string name="overview_monitoring_off_description">ተጣምሮ Bluetooth መሳሪያ ስለሌለ፣ CAPod በትግበራ ክፍት ሲሆን ብቻ ይሻሻላል። ዳራ ሞኒተር፣ ቀጠሮ ያለ ማስታወቂያ እና ምላሾች ለማብቅ ገጽታ ይምረጡ።</string>
-    <string name="overview_monitoring_off_action">ተጣምሮ መሳሪያ ይምረጡ</string>
     <string name="overview_troubleshoot_suggestion_label">ተገናኝቷል፣ ግን ምንም ዳታ የለም</string>
     <string name="overview_troubleshoot_suggestion_description">መሳሪያህ ተገናኝቷል፣ ግን CAPod ከእሱ ምንም ቀጥታ ዳታ አይቀበልም። ስልክህ የተኳሃኝነት አማራጭ ሊፈልግ ይችላል — ችግር ፈቺው በራስ-ሰር ለማግኘት ሊሞክር ይችላል።</string>
     <string name="overview_troubleshoot_suggestion_action">ችግር ፈቺን አስጀምር</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">መገለጫ ሰርዝ</string>
     <string name="profiles_delete_message">ይህንን መገለጫ መሰረዝ እንደሚፈልጉ እርግጠኛ ነዎት? ይህ ድርጊት ሊቀለበስ አይችልም።</string>
     <string name="profiles_delete_action">ሰርዝ</string>
-    <string name="profiles_basic_info_title">የመሣሪያ መረጃ</string>
-    <string name="profiles_basic_info_description">የመሣሪያዎን ስም፣ ሞዴል እና አማራጭ Bluetooth ጥምረትን ያዋቅሩ።</string>
-    <string name="profiles_signal_quality_title">ዝቅተኛ የሲግናል ጥራት</string>
     <string name="profiles_signal_quality_description">ከዚህ ገደብ በላይ የሲግናል ጥንካሬ ያላቸውን መሣሪያዎች ብቻ ይፈልጉ። ዝቅተኛ እሴቶች የፍለጋ ክልልን ይጨምራሉ ግን ውሸታም ውጤቶችን ሊያስከትሉ ይችላሉ። ይህንን በጣም ከፍ አያድርጉ - Bluetooth ምልክት በአጠቃላይ ደካማ ነው እና ከርቀት እና ከእንቅፋቶች ጋር ይለያያል።</string>
-    <string name="profiles_identitykey_label">የማንነት ቁልፍ</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods ለግላዊነት ብዙ ጊዜ የBluetooth አድራሻቸውን ይቀይራሉ። IRK CAPod መሣሪያዎን እንዲያውቅ ይረዳል። አንድ ጊዜ MacBook ላይ ተደራሽነት ያስፈልግዎታል።</string>
-    <string name="profiles_maindevice_encryptionkey_label">የመመሰጫ ቁልፍ</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods የሁኔታ መልዕክት ይልካሉ፣ ክፍሉ የተመሰጠረ ነው። የመመሰጫ ቁልፉ CAPod ሙሉ መልዕክቱን እንዲፈታ ያስችለዋል። አንድ ጊዜ MacBook ላይ ተደራሽነት ያስፈልግዎታል።</string>
     <string name="profiles_key_invalid_format">ልክ ያልሆነ የቁልፍ ቅርጸት</string>
     <string name="profiles_key_expected_format">የሚጠበቅ ቅርጸት: %1$s</string>
-    <string name="profiles_key_status_configured">ተዋቅሯል</string>
-    <string name="profiles_key_status_not_set">አልተቀናበረም</string>
     <string name="profiles_signal_quality_min_label">ጠፍቷል</string>
     <string name="profiles_signal_quality_max_label">ጥብቅ</string>
     <string name="profiles_priority_hint">የመገለጫ ቅደም ተከተል ቅድሚያ ይወስናል። መገለጫዎችን ለማስተካከል ይጎትቱ - በዝርዝሩ ውስጥ ከፍ ያሉ መገለጫዎች ብዙ መሣሪያዎች ሲዛመዱ ቅድሚያ ይሰጣቸዋል።</string>

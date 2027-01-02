@@ -12,7 +12,7 @@ source_hash: 8148c24196277402
 ## CAPod no detecta mis AirPods
 {: #not-detected }
 
-1. Comprueba que el **Modelo del dispositivo** de tu perfil sea exactamente tu modelo. CAPod ignora las emisiones de otros modelos.
+1. Comprueba que el **Modelo del dispositivo** de tu perfil sea **Detectar automáticamente** o exactamente tu modelo. Con un modelo concreto, CAPod ignora las emisiones de otros modelos.
 2. Busca **Dispositivos no emparejados** en el panel principal y toca **Mostrar**. Si tus AirPods aparecen ahí, el perfil no coincide con ellos. Si no ves la tarjeta, desactiva **Ocultar dispositivos no reconocidos** en los ajustes generales.
 3. Abre el estuche cerca del teléfono con los AirPods dentro.
 4. Ejecuta el **Solucionador de problemas** desde **Ajustes**, **Soporte**. Prueba las opciones de compatibilidad una a una, conserva la combinación que funciona y puede crear un perfil para un dispositivo que encuentre.

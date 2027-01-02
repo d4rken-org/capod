@@ -269,6 +269,12 @@ class CapodApp {
         return resources.getString(id)
     }
 
+    /** For a string that only some of the builds under test have. */
+    fun stringOrNull(name: String): String? {
+        val id = resources.getIdentifier(name, "string", PKG)
+        return if (id == 0) null else resources.getString(id)
+    }
+
     companion object {
         const val PKG = "eu.darken.capod"
         private const val TIMEOUT_MS = 30_000L

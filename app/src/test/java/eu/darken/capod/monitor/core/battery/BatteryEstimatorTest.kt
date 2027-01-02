@@ -37,6 +37,7 @@ class BatteryEstimatorTest : BaseTest() {
         optimized: Boolean = false,
         model: PodModel? = null,
         estimateEnabled: Boolean = true,
+        address: String? = "AA:BB:CC:DD:EE:FF",
         worn: Boolean = false,
         systemConnected: Boolean = false,
         ancMode: AapSetting.AncMode.Value? = null,
@@ -69,6 +70,7 @@ class BatteryEstimatorTest : BaseTest() {
             ble = null,
             aap = AapPodState(batteries = batteries, settings = settings),
             profileModel = model,
+            profileAddress = address,
             batteryEstimateEnabled = estimateEnabled,
             isSystemConnected = systemConnected,
         )
@@ -112,8 +114,58 @@ class BatteryEstimatorTest : BaseTest() {
     @Test
     fun `cached-only device is not sampled`() = runTest(UnconfinedTestDispatcher()) {
         // ble == null && aap == null -> not live -> ignored.
-        val offline = PodDevice(profileId = "p1", ble = null, aap = null)
+        val offline = PodDevice(profileId = "p1", ble = null, aap = null, profileAddress = "AA:BB:CC:DD:EE:FF")
         collectEstimate(estimator(listOf(listOf(offline)))) shouldBe emptyMap()
+    }
+
+    @Test
+    fun `a profile without a paired device gets no estimate`() = runTest(UnconfinedTestDispatcher()) {
+        // Same input as `a charging device projects runtime from the model rating`, minus the paired device.
+        val unpaired = device("p1", left = 1.0f, right = 1.0f, charging = true, model = PodModel.AIRPODS_PRO2, address = null)
+        collectEstimate(estimator(listOf(listOf(unpaired)))) shouldBe emptyMap()
+    }
+
+    @Test
+    fun `a profile without a paired device learns nothing`() = runTest(UnconfinedTestDispatcher()) {
+        // Same input as `charge rates and band rates are persisted`, minus the paired device.
+        val drainStore = mockk<BatteryDrainStore> {
+            every { profiles } returns MutableStateFlow(emptyMap())
+            coEvery { save(any(), any()) } returns Unit
+        }
+        val emissions = (0 until 4).map { i ->
+            val level = 0.20f + i * 0.08f
+            listOf(device("p1", left = level, right = level, charging = true, model = PodModel.AIRPODS_PRO2, address = null))
+        }
+        val deviceMonitor = mockk<DeviceMonitor> { every { devices } returns flowOf(*emissions.toTypedArray()) }
+        val timeSource = mockk<TimeSource> {
+            every { elapsedRealtime() } returnsMany emissions.indices.map { it * 4 * 60_000L }
+            every { now() } returns now
+        }
+        val audioManager = mockk<android.media.AudioManager> { every { isMusicActive } returns false }
+
+        BatteryEstimator(deviceMonitor, drainStore, timeSource, audioManager).monitor().collect {}
+
+        coVerify(exactly = 0) { drainStore.save(any(), any()) }
+    }
+
+    @Test
+    fun `other pods on the same profile do not extend the previous pods' window`() = runTest(UnconfinedTestDispatcher()) {
+        val podsA = (0 until 5).map { i ->
+            val level = 0.80f - i * 0.01f
+            listOf(device("p1", left = level, right = level, address = "AA:AA:AA:AA:AA:AA"))
+        }
+        val podsB = listOf(device("p1", left = 0.70f, right = 0.70f, address = "BB:BB:BB:BB:BB:BB"))
+
+        suspend fun TestScope.estimatesSeen(emissions: List<List<PodDevice>>): List<Map<String, BatteryEstimate>> {
+            val captured = mutableListOf<Map<String, BatteryEstimate>>()
+            val estimator = estimator(emissions)
+            backgroundScope.launch { estimator.estimates.collect { captured += it } }
+            estimator.monitor().collect {}
+            return captured.filter { it.isNotEmpty() }
+        }
+
+        // A single reading of B has nothing to project from, so it adds no estimate of its own.
+        estimatesSeen(podsA + listOf(podsB)) shouldBe estimatesSeen(podsA)
     }
 
     @Test

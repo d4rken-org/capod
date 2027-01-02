@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Kuqashwe amadivayisi</string>
     <string name="overview_monitoring_active_description">Qinisekisa ukuthi idivayisi yakho iseduze futhi iyasebenza.</string>
     <string name="overview_monitoring_off_label">Ukuqapha kwangemuva kuvaliwe.</string>
-    <string name="overview_monitoring_off_description">Akukho phrofayela enedivayisi ye-Bluetooth ehlangene, ngakho i-CAPod ibuyekeza kuphela ngenkathi uhlelo lokusebenza luvuliwe. Khetha eyodwa ukuze uvumele ukuqapha kwangemuva, isaziso esiqhubekayo nezenzo.</string>
-    <string name="overview_monitoring_off_action">Khetha idivayisi eyotshwa</string>
     <string name="overview_troubleshoot_suggestion_label">Kuxhunyiwe, kodwa awekho idatha</string>
     <string name="overview_troubleshoot_suggestion_description">Idivayisi yakho ixhunyiwe, kodwa i-CAPod ayamukeli idatha ephilayo evela kuyona. Ifoni yakho ingadinga inketho yokufanelana — isixazululi sezinkinga singazama ukuthola enye ngokuzenzakalela.</string>
     <string name="overview_troubleshoot_suggestion_action">Qalisa isixazululi sezinkinga</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">Susa Iphrofayili</string>
     <string name="profiles_delete_message">Uqinisekile ukuthi ufuna ukususa le phrofayili? Lesi senzo asikwazi ukuhlehliswa.</string>
     <string name="profiles_delete_action">Susa</string>
-    <string name="profiles_basic_info_title">Ulwazi Lwedivayisi</string>
-    <string name="profiles_basic_info_description">Lungiselela igama ledivayisi yakho, imodeli, nokubhanqa kwe-Bluetooth okukhethekayo.</string>
-    <string name="profiles_signal_quality_title">Izinga Elincane Lesignali</string>
     <string name="profiles_signal_quality_description">Thola kuphela amadivayisi anamandla esignali angaphezu kwalo mkhawulo. Amanani aphansi andisa ibanga lokuthola kodwa angadala ukuthola okungamanga. Ungasetha lokhu kuphezulu kakhulu - ukwamukelwa kwe-Bluetooth ngokuvamile kuphansi futhi kuhluka ngebanga nezithiyo.</string>
-    <string name="profiles_identitykey_label">Ukhiye Wokuzazisa</string>
-    <string name="profiles_maindevice_identitykey_explanation">Ama-AirPods ashintsha ikheli lawo le-Bluetooth njalo ngenxa yobumfihlo. I-IRK isiza i-CAPod ukuthi ibbone idivayisi yakho. Udinga ukufinyelela i-MacBook kanye.</string>
-    <string name="profiles_maindevice_encryptionkey_label">Ukhiye Wokubethela</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">Ama-AirPods athumela umlayezo wesimo, ingxenye yawo ebethelwe. Ukhiye wokubethela uvumela i-CAPod ukuthi ikhumule umlayezo wonke. Udinga ukufinyelela i-MacBook kanye.</string>
     <string name="profiles_key_invalid_format">Ifomathi yokhiye engavumelekile</string>
     <string name="profiles_key_expected_format">Ifomathi elindelekile: %1$s</string>
-    <string name="profiles_key_status_configured">Kuhlelelwe</string>
-    <string name="profiles_key_status_not_set">Akusetelwanga</string>
     <string name="profiles_signal_quality_min_label">Valiwe</string>
     <string name="profiles_signal_quality_max_label">Eqinile</string>
     <string name="profiles_priority_hint">Uhlelo lwamaphrofayili lunquma ukubaluleka. Hudula amaphrofayili ukuze uwahlelele kabusha - amaphrofayili aphezulu ohlwini athatha iqhaza elikhulu lapho amadivayisi amaningi ehambisana.</string>

@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">उपकरणहरू खोज्दै</string>
     <string name="overview_monitoring_active_description">तपाईंको उपकरण नजिकै र सक्रिय छ भनी सुनिश्चित गर्नुहोस्।</string>
     <string name="overview_monitoring_off_label">पृष्ठभूमि निगरानी बन्द छ</string>
-    <string name="overview_monitoring_off_description">कुनै प्रोफाइलमा जोडीबद्ध Bluetooth उपकरण छैन, त्यसैले CAPod केवल एप खुला हुँदा अपडेट गर्छ। पृष्ठभूमि निगरानी, चलिरहेको सूचना र प्रतिक्रियाहरु सक्षम गर्न एक छनोट गर्नुहोस्।</string>
-    <string name="overview_monitoring_off_action">जोडीबद्ध उपकरण छनोट गर्नुहोस्</string>
     <string name="overview_troubleshoot_suggestion_label">जोडिएको छ, तर डेटा छैन</string>
     <string name="overview_troubleshoot_suggestion_description">तपाईंको यन्त्र जोडिएको छ, तर CAPod ले यसबाट कुनै लाइभ डेटा प्राप्त गरिरहेको छैन। तपाईंको फोनलाई अनुकूलता विकल्पको आवश्यकता पर्न सक्छ — समस्या निवारकले स्वतः एउटा खोज्ने प्रयास गर्न सक्छ।</string>
     <string name="overview_troubleshoot_suggestion_action">समस्या निवारक चलाउनुस्</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">प्रोफाइल मेट्नुहोस्</string>
     <string name="profiles_delete_message">के तपाईं यो प्रोफाइल मेट्न चाहनुहुन्छ? यो कार्य पूर्ववत गर्न सकिँदैन।</string>
     <string name="profiles_delete_action">मेट्नुहोस्</string>
-    <string name="profiles_basic_info_title">उपकरण जानकारी</string>
-    <string name="profiles_basic_info_description">तपाईंको उपकरणको नाम, मोडेल, र वैकल्पिक Bluetooth जोडा कन्फिगर गर्नुहोस्।</string>
-    <string name="profiles_signal_quality_title">न्यूनतम सिग्नल गुणस्तर</string>
     <string name="profiles_signal_quality_description">यो थ्रेसहोल्डभन्दा माथिको सिग्नल शक्ति भएका उपकरणहरू मात्र पत्ता लगाउनुहोस्। कम मानहरूले पत्ता लगाउने दायरा बढाउँछ तर गलत सकारात्मक निम्त्याउन सक्छ। यसलाई धेरै उच्च नराख्नुहोस् — Bluetooth रिसेप्सन सामान्यतया कमजोर हुन्छ र दूरी र बाधाहरूसँग भिन्न हुन्छ।</string>
-    <string name="profiles_identitykey_label">पहिचान कुञ्जी</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods ले गोपनीयताको लागि आफ्नो Bluetooth ठेगाना बारम्बार परिवर्तन गर्छ। IRK ले CAPod लाई तपाईंको उपकरण चिन्न मद्दत गर्छ। तपाईंलाई MacBook मा एक पटक पहुँच चाहिन्छ।</string>
-    <string name="profiles_maindevice_encryptionkey_label">इन्क्रिप्शन कुञ्जी</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods ले स्थिति सन्देश पठाउँछ, जसको एक भाग इन्क्रिप्टेड हुन्छ। इन्क्रिप्शन कुञ्जीले CAPod लाई पूर्ण सन्देश डिक्रिप्ट गर्न अनुमति दिन्छ। तपाईंलाई MacBook मा एक पटक पहुँच चाहिन्छ।</string>
     <string name="profiles_key_invalid_format">अमान्य कुञ्जी ढाँचा</string>
     <string name="profiles_key_expected_format">अपेक्षित ढाँचा: %1$s</string>
-    <string name="profiles_key_status_configured">कन्फिगर गरिएको</string>
-    <string name="profiles_key_status_not_set">सेट गरिएको छैन</string>
     <string name="profiles_signal_quality_min_label">बन्द</string>
     <string name="profiles_signal_quality_max_label">कडा</string>
     <string name="profiles_priority_hint">प्रोफाइल क्रमले प्राथमिकता निर्धारण गर्छ। प्रोफाइलहरूलाई पुन: क्रमबद्ध गर्न तान्नुहोस् — सूचीमा माथि रहेका प्रोफाइलहरूले बहु उपकरणहरू मेल खाँदा प्राथमिकता पाउँछन्।</string>

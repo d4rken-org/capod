@@ -21,9 +21,9 @@ Klucze pozostają takie same niezależnie od tego, z jakim telefonem lub kompute
 ## Automatyczne pobieranie
 {: #automatic }
 
-Na telefonach, które obsługują [bezpośrednie połączenie](/pl/compatibility#airpods-settings), CAPod przy połączeniu prosi AirPods o oba klucze i zapisuje je w profilu, którego **Sparowane urządzenie** to te AirPods. Nie musisz nic robić: otwórz profil, a przy obu kluczach będzie widniało **Skonfigurowano**.
+Na telefonach, które obsługują [bezpośrednie połączenie](/pl/compatibility#airpods-settings), CAPod przy połączeniu prosi AirPods o oba klucze i zapisuje je w profilu, którego **Sparowane urządzenie** to te AirPods. Nie musisz nic robić: otwórz profil, a przy **Zaawansowane** będzie widniało **Klucze ustawione**.
 
-Wyodrębnij klucze ręcznie, jeśli twój telefon nie obsługuje bezpośredniego połączenia albo jeśli przy kluczach nadal widnieje **Nie ustawiono**.
+Wyodrębnij klucze ręcznie, jeśli twój telefon nie obsługuje bezpośredniego połączenia albo jeśli przy **Zaawansowane** nadal widnieje **Nie ustawiono kluczy**.
 
 ## Ręczne wyodrębnianie
 {: #manual }
@@ -341,8 +341,9 @@ Zgłoszone w [#757](https://github.com/d4rken-org/capod/discussions/757).
 {: #enter-keys }
 
 1. Otwórz **Ustawienia**, **Urządzenia** i dotknij swojego profilu.
-2. Dotknij **Klucz identyfikacyjny** i wklej klucz identyfikacyjny (`MagicAccIRK` albo `IRK` ze skryptu dla Linuksa).
-3. Dotknij **Klucz szyfrowania** i wklej klucz szyfrowania (`MagicAccEncKey` albo `ENC_KEY`).
-4. Zapisz profil.
+2. Dotknij **Zaawansowane**, aby rozwinąć tę sekcję.
+3. Dotknij **Klucz identyfikacyjny** i wklej klucz identyfikacyjny (`MagicAccIRK` albo `IRK` ze skryptu dla Linuksa).
+4. Dotknij **Klucz szyfrowania** i wklej klucz szyfrowania (`MagicAccEncKey` albo `ENC_KEY`).
+5. Zapisz profil.
 
 CAPod przyjmuje klucze z myślnikami, ze spacjami lub bez nich, na przykład `71-44-65-1E-…`. Gdy oba klucze działają, panel pokazuje dokładne wartości procentowe baterii twoich AirPods.

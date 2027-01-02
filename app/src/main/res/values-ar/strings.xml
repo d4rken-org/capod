@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">تجري مراقبة الأجهزة</string>
     <string name="overview_monitoring_active_description">تأكّد أنّ جهازك قريبٌ ونشيط.</string>
     <string name="overview_monitoring_off_label">المراقبة الخلفية موقَفة</string>
-    <string name="overview_monitoring_off_description">لا يوجد جهاز بلوتوث مُقرَنٌ بأيّ ملفّ تعريفٍ، لذا يتمّ تحديث كابود فقط في أثناء فتح التطبيق. حدّد جهازًا واحدًا لتمكين المراقبة الخلفية والإشعارات والتفاعلات المستمرّة.</string>
-    <string name="overview_monitoring_off_action">حدّد جهازًا مُقرَنًا</string>
     <string name="overview_troubleshoot_suggestion_label">متّصلٌ، ولكنْ لا توجد بيانات</string>
     <string name="overview_troubleshoot_suggestion_description">جهازك متّصلٌ، لكنّ كابود لا يستقبل أيّ بياناتٍ مباشِرةٍ منه. قد يحتاج هاتفك إلى خيار توافقٍ — يمكن لمستكشف الأخطاء ومصلحها محاولة عثور واحدٍ تلقائيًّا.</string>
     <string name="overview_troubleshoot_suggestion_action">شغّل مستكشف الأخطاء ومصلحها</string>
@@ -313,18 +311,9 @@
     <string name="profiles_delete_title">حذف الملف التعريفي</string>
     <string name="profiles_delete_message">هل أنت متأكد أنك تريد حذف هذا الملف التعريفي؟ لا يمكن التراجع عن هذا الإجراء.</string>
     <string name="profiles_delete_action">حذف</string>
-    <string name="profiles_basic_info_title">معلومات الجهاز</string>
-    <string name="profiles_basic_info_description">قم بتكوين اسم الجهاز والطراز والاقتران الاختياري بالبلوتوث.</string>
-    <string name="profiles_signal_quality_title">الحد الأدنى لجودة الإشارة</string>
     <string name="profiles_signal_quality_description">كشف الأجهزة التي تتجاوز قوة إشارتها هذا الحد فقط. القيم المنخفضة تزيد نطاق الكشف ولكنها قد تسبب نتائج إيجابية خاطئة. لا تضع هذا عاليًا جدًا - استقبال Bluetooth ضعيف بشكل عام ويتغير مع المسافة والعوائق.</string>
-    <string name="profiles_identitykey_label">مفتاح الهوية</string>
-    <string name="profiles_maindevice_identitykey_explanation">تغير AirPods عنوان Bluetooth الخاص بها بشكل متكرر للخصوصية. يساعد IRK تطبيق CAPod في التعرف على جهازك. تحتاج إلى وصول لمرة واحدة إلى MacBook.</string>
-    <string name="profiles_maindevice_encryptionkey_label">مفتاح التشفير</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">ترسل AirPods رسالة حالة، جزء منها مشفر. يسمح مفتاح التشفير لـ CAPod بفك تشفير الرسالة الكاملة. تحتاج إلى وصول لمرة واحدة إلى MacBook.</string>
     <string name="profiles_key_invalid_format">تنسيق مفتاح غير صالح</string>
     <string name="profiles_key_expected_format">التنسيق المتوقع: %1$s</string>
-    <string name="profiles_key_status_configured">تم الضبط</string>
-    <string name="profiles_key_status_not_set">غير محدد</string>
     <string name="profiles_signal_quality_min_label">إيقاف</string>
     <string name="profiles_signal_quality_max_label">صارم</string>
     <string name="profiles_priority_hint">يحدد ترتيب الملف التعريفي الأولوية. اسحب الملفات التعريفية لإعادة ترتيبها - الملفات الأعلى في القائمة لها الأسبقية عند تطابق أجهزة متعددة.</string>

@@ -2,6 +2,7 @@ package eu.darken.capod.monitor.core.battery
 
 import android.media.AudioManager
 import eu.darken.capod.common.TimeSource
+import eu.darken.capod.common.bluetooth.BluetoothAddress
 import eu.darken.capod.common.debug.logging.Logging.Priority.VERBOSE
 import eu.darken.capod.common.debug.logging.log
 import eu.darken.capod.common.debug.logging.logTag
@@ -93,7 +94,7 @@ class BatteryEstimator @Inject constructor(
         fun toList(): List<DrainSample> = samples.toList()
     }
 
-    private class DeviceTracker {
+    private class DeviceTracker(val address: BluetoothAddress?) {
         var modeBucket: String = MODE_UNKNOWN
         val slots: Map<Slot, SlotHistory> = Slot.entries.associateWith { SlotHistory() }
 
@@ -177,7 +178,7 @@ class BatteryEstimator @Inject constructor(
         // blending two physical devices' levels would be garbage — skip those. A device with the
         // feature disabled is skipped entirely (not sampled, not persisted).
         val unambiguous = devices
-            .filter { it.profileId != null && it.isLive && it.batteryEstimateEnabled }
+            .filter { it.profileId != null && it.isPairedMatch && it.isLive && it.batteryEstimateEnabled }
             .groupBy { it.profileId!! }
             .filter { (_, group) -> group.size == 1 }
             .mapValues { (_, group) -> group.single() }
@@ -198,7 +199,9 @@ class BatteryEstimator @Inject constructor(
     }
 
     private suspend fun updateTracker(profileId: ProfileId, device: PodDevice, musicActive: Boolean): BatteryEstimate? {
-        val tracker = trackers.getOrPut(profileId) { DeviceTracker() }
+        // A profile pointed at other pods starts over instead of extending the previous pods' windows.
+        val tracker = trackers[profileId]?.takeIf { it.address == device.profileAddress }
+            ?: DeviceTracker(device.profileAddress).also { trackers[profileId] = it }
         val nowMs = timeSource.elapsedRealtime()
         val bucket = device.modeBucket()
 

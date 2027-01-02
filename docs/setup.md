@@ -31,14 +31,14 @@ On Android 12 and newer, CAPod tells Android it never derives your location from
 ## Set up your device profile
 {: #profile }
 
-A profile tells CAPod which headphones are yours. CAPod creates an empty one called **My Headphones** on first start. Open **Settings**, then **Devices**, or tap **Manage devices** on the dashboard, and edit it:
+A profile tells CAPod which headphones are yours. CAPod creates an empty one called **My Headphones** on first start. Tap **Are these your AirPods?** on the dashboard, or open **Settings**, then **Devices**, or tap **Manage devices** on the dashboard, and edit it:
 
-1. **Profile name**: any name you like.
-2. **Device model**: your exact model. CAPod only recognizes broadcasts that match it. See [Compatibility](/compatibility#models).
-3. **Paired device**: pick your AirPods from the list of devices paired with this phone. Without it, CAPod can only show battery while the app is open. See [Background monitoring](#background).
-4. **Identity Key** and **Encryption Key**: optional. They give exact battery percentages and make sure CAPod never shows someone else's AirPods. On many phones CAPod fills them in by itself. See [AirPods keys](/airpod-keys).
-5. **Minimum Signal Quality**: ignore devices with a weaker signal than this. Raise it if CAPod picks up other people's AirPods. Lower it if yours are only seen when right next to the phone.
-6. Tap **Save profile**. Your headphones then appear on the dashboard when they are nearby.
+1. **Paired device**: pick your AirPods from the list of devices paired with this phone. AirPods and Beats are listed first. If yours are missing, pair them in Android's Bluetooth settings first; the list has a shortcut. Without a paired device, CAPod can only show battery while the app is open. See [Background monitoring](#background).
+2. **Profile name**: any name you like. While it still reads **My Headphones**, CAPod takes the name of the paired device.
+3. **Device model**: **Detect automatically** lets CAPod fill it in once it connects to your AirPods. If that doesn't happen on your phone, pick your exact model. See [Compatibility](/compatibility#models).
+4. **Minimum signal quality**: tap it to change it. CAPod ignores devices with a weaker signal than this. Raise it if CAPod picks up other people's AirPods. Lower it if yours are only seen when right next to the phone.
+5. **Advanced**: the **Identity key** and **Encryption key**, optional. They give exact battery percentages and make sure CAPod never shows someone else's AirPods. On many phones CAPod fills them in by itself. See [AirPods keys](/airpod-keys).
+6. Tap **Save profile**. On Android 13 and newer, Android then asks whether CAPod may link to your AirPods, which lets it start in the background. Your headphones appear on the dashboard when they are nearby.
 
 You can add a profile for each pair of headphones. Drag profiles in the list to change their order; higher profiles take precedence. The free version shows one profile on the dashboard, more need Pro.
 
@@ -47,7 +47,7 @@ You can add a profile for each pair of headphones. Drag profiles in the list to 
 
 CAPod has no monitoring switch. It decides how much to run from your first profile with a paired device:
 
-- **No paired device**: CAPod only updates while the app is open. The dashboard says **Background monitoring is off**. Popups, automatic play and pause and notifications don't work.
+- **No paired device**: CAPod only updates while the app is open. The dashboard asks you to select your AirPods, or says **Background monitoring is off** when none are nearby. Popups, automatic play and pause and notifications don't work.
 - **Paired device set**: CAPod runs in the background while those AirPods are connected and stops shortly after they disconnect.
 - **Auto connect turned on** in that profile's device settings: CAPod runs all the time, so it can ask Android to connect the AirPods when they are nearby.
 

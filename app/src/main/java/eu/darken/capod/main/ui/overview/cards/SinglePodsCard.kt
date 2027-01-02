@@ -49,7 +49,7 @@ import eu.darken.capod.main.ui.overview.cards.components.CompactBatterySummary
 import eu.darken.capod.main.ui.overview.cards.components.DebugSection
 import eu.darken.capod.main.ui.overview.cards.components.DeviceControlsSection
 import eu.darken.capod.main.ui.overview.cards.components.DeviceStatusFooter
-import eu.darken.capod.main.ui.overview.cards.components.MissingPairedDeviceBanner
+import eu.darken.capod.main.ui.overview.cards.components.SelectAirPodsBanner
 import eu.darken.capod.main.ui.overview.cards.components.SignalIndicator
 import eu.darken.capod.main.ui.overview.cards.components.StatusChip
 import eu.darken.capod.main.ui.overview.cards.components.batteryTierState
@@ -89,8 +89,10 @@ fun SinglePodsCard(
     onLinkCompanion: (() -> Unit)? = null,
     companionLinkRequiredForVolume: Boolean = false,
     onDismissCompanionLink: (() -> Unit)? = null,
+    nearbyCount: Int = 1,
 ) {
     val context = LocalContext.current
+    val awaitsSelection = device.profileId != null && !device.hasSelectedPairedDevice && onEditProfile != null
 
     ElevatedCard(
         modifier = Modifier
@@ -131,7 +133,7 @@ fun SinglePodsCard(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = device.label ?: "?",
+                            text = if (awaitsSelection) device.getLabel(context) else device.label ?: "?",
                             style = MaterialTheme.typography.titleMedium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -144,7 +146,11 @@ fun SinglePodsCard(
                         )
                     }
                     Text(
-                        text = device.getLabel(context),
+                        text = if (awaitsSelection) {
+                            stringResource(R.string.overview_card_not_selected_label)
+                        } else {
+                            device.getLabel(context)
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -163,13 +169,9 @@ fun SinglePodsCard(
                 }
             }
 
-            if (!isCollapsed
-                && device.profileId != null
-                && !device.hasSelectedPairedDevice
-                && onEditProfile != null
-            ) {
+            if (!isCollapsed && awaitsSelection && device.isLive) {
                 Spacer(modifier = Modifier.height(12.dp))
-                MissingPairedDeviceBanner(onClick = onEditProfile)
+                SelectAirPodsBanner(nearbyCount = nearbyCount, onClick = onEditProfile)
             }
 
             if (onLinkCompanion != null) {

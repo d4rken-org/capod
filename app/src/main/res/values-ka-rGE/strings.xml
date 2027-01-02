@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">მოწყობილობების მონიტორინგი</string>
     <string name="overview_monitoring_active_description">დარწმუნდით, რომ თქვენი მოწყობილობა ახლოსაა და აქტიურია.</string>
     <string name="overview_monitoring_off_label">ფონის მონიტორინგი გამორთულია</string>
-    <string name="overview_monitoring_off_description">არცერთ პროფილს არ აქვს დაკავშირებული Bluetooth მოწყობილობა, ამიტომ CAPod მხოლოდ აპლიკაციის ღია ჯერი განახლდება. აირჩიეთ ერთი, რათა ჩართოთ ფონის მონიტორინგი, მიმდინარე შეტყობინება და რეაქციები.</string>
-    <string name="overview_monitoring_off_action">აირჩიეთ დაკავშირებული მოწყობილობა</string>
     <string name="overview_troubleshoot_suggestion_label">დაკავშირებულია, მაგრამ მონაცემები არ არის</string>
     <string name="overview_troubleshoot_suggestion_description">თქვენი მოწყობილობა დაკავშირებულია, მაგრამ CAPod არ იღებს მისგან ცოცხალ მონაცემებს. თქვენს ტელეფონს შეიძლება სჭირდებოდეს თავსებადობის პარამეტრი — პრობლემების გადამჭრელი შეძლებს ავტომატურად მოძებნოს.</string>
     <string name="overview_troubleshoot_suggestion_action">პრობლემების გადამჭრელის გაშვება</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">პროფილის წაშლა</string>
     <string name="profiles_delete_message">დარწმუნებული ხართ, რომ გსურთ ამ პროფილის წაშლა? ამ მოქმედების გაუქმება შეუძლებელია.</string>
     <string name="profiles_delete_action">წაშლა</string>
-    <string name="profiles_basic_info_title">მოწყობილობის ინფორმაცია</string>
-    <string name="profiles_basic_info_description">დააკონფიგურირეთ თქვენი მოწყობილობის სახელი, მოდელი და სურვილისამებრ Bluetooth დაწყვილება.</string>
-    <string name="profiles_signal_quality_title">სიგნალის მინიმალური ხარისხი</string>
     <string name="profiles_signal_quality_description">აღმოაჩინეთ მხოლოდ ის მოწყობილობები, რომელთა სიგნალის სიმძლავრე ამ ზღვარზე მაღალია. დაბალი მნიშვნელობები ზრდის აღმოჩენის არეალს, მაგრამ შეიძლება გამოიწვიოს მცდარი დადებითი შედეგები. ნუ დააყენებთ ამას ძალიან მაღლა - Bluetooth მიღება ჩვეულებრივ სუსტია და იცვლება მანძილისა და დაბრკოლებების მიხედვით.</string>
-    <string name="profiles_identitykey_label">იდენტობის გასაღები</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods კონფიდენციალურობისთვის ხშირად ცვლის Bluetooth მისამართს. IRK CAPod-ს ეხმარება თქვენი მოწყობილობის ამოცნობაში. საჭიროა MacBook-ზე ერთჯერადი წვდომა.</string>
-    <string name="profiles_maindevice_encryptionkey_label">დაშიფვრის გასაღები</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods აგზავნის სტატუსის შეტყობინებას, რომლის ნაწილიც დაშიფრულია. დაშიფვრის გასაღები CAPod-ს სრული შეტყობინების გაშიფვრის საშუალებას აძლევს. საჭიროა MacBook-ზე ერთჯერადი წვდომა.</string>
     <string name="profiles_key_invalid_format">გასაღების ფორმატი არასწორია</string>
     <string name="profiles_key_expected_format">მოსალოდნელი ფორმატი: %1$s</string>
-    <string name="profiles_key_status_configured">კონფიგურირებული</string>
-    <string name="profiles_key_status_not_set">დაუყენებელი</string>
     <string name="profiles_signal_quality_min_label">გამორტული</string>
     <string name="profiles_signal_quality_max_label">მკაცრი</string>
     <string name="profiles_priority_hint">პროფილების მიმდევრობა განსაზღვრავს პრიორიტეტს. მიმდევრობის შესაცვლელად პროფილები გადაათრიეთ - სიაში უფრო მაღლა მყოფ პროფილებს უპირატესობა ენიჭება, როცა რამდენიმე მოწყობილობა ემთხვევა.</string>

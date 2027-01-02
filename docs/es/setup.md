@@ -32,14 +32,14 @@ En Android 12 y posteriores, CAPod indica a Android que nunca deduce tu ubicaci�
 ## Configura tu perfil de dispositivo
 {: #profile }
 
-Un perfil le indica a CAPod cuáles son tus auriculares. CAPod crea uno vacío llamado **Mis auriculares** la primera vez que se inicia. Abre **Ajustes** y luego **Dispositivos**, o toca **Gestionar dispositivos** en el panel principal, y edítalo:
+Un perfil le indica a CAPod cuáles son tus auriculares. CAPod crea uno vacío llamado **Mis auriculares** la primera vez que se inicia. Toca **¿Son estos tus AirPods?** en el panel principal, o abre **Ajustes** y luego **Dispositivos**, o toca **Gestionar dispositivos** en el panel principal, y edítalo:
 
-1. **Nombre del perfil**: el nombre que quieras.
-2. **Modelo del dispositivo**: tu modelo exacto. CAPod solo reconoce las emisiones que coinciden con él. Consulta [Compatibilidad](/es/compatibility#models).
-3. **Dispositivo emparejado**: elige tus AirPods en la lista de dispositivos emparejados con este teléfono. Sin él, CAPod solo puede mostrar la batería mientras la app está abierta. Consulta [Monitoreo en segundo plano](#background).
-4. **Clave de Identidad** y **Clave de cifrado**: opcionales. Dan porcentajes de batería exactos y garantizan que CAPod nunca muestre los AirPods de otra persona. En muchos teléfonos CAPod las rellena por sí solo. Consulta [Claves de los AirPods](/es/airpod-keys).
-5. **Calidad mínima de la señal**: ignora los dispositivos con una señal más débil que esta. Súbela si CAPod detecta los AirPods de otras personas. Bájala si los tuyos solo se detectan cuando están justo al lado del teléfono.
-6. Toca **Guarda el perfil**. Tus auriculares aparecerán entonces en el panel principal cuando estén cerca.
+1. **Dispositivo emparejado**: elige tus AirPods en la lista de dispositivos emparejados con este teléfono. Los AirPods y los Beats aparecen primero. Si no están los tuyos, emparéjalos primero en los ajustes de Bluetooth de Android; la lista tiene un acceso directo. Sin un dispositivo emparejado, CAPod solo puede mostrar la batería mientras la app está abierta. Consulta [Monitoreo en segundo plano](#background).
+2. **Nombre del perfil**: el nombre que quieras. Mientras siga siendo **Mis auriculares**, CAPod toma el nombre del dispositivo emparejado.
+3. **Modelo del dispositivo**: con **Detectar automáticamente**, CAPod lo rellena en cuanto se conecta a tus AirPods. Si eso no ocurre en tu teléfono, elige tu modelo exacto. Consulta [Compatibilidad](/es/compatibility#models).
+4. **Calidad mínima de la señal**: tócala para cambiarla. CAPod ignora los dispositivos con una señal más débil que esta. Súbela si CAPod detecta los AirPods de otras personas. Bájala si los tuyos solo se detectan cuando están justo al lado del teléfono.
+5. **Avanzado**: la **Clave de identidad** y la **Clave de cifrado**, opcionales. Dan porcentajes de batería exactos y garantizan que CAPod nunca muestre los AirPods de otra persona. En muchos teléfonos CAPod las rellena por sí solo. Consulta [Claves de los AirPods](/es/airpod-keys).
+6. Toca **Guarda el perfil**. En Android 13 y posteriores, Android te pregunta entonces si CAPod puede vincularse con tus AirPods, lo que le permite iniciarse en segundo plano. Tus auriculares aparecen en el panel principal cuando están cerca.
 
 Puedes añadir un perfil para cada par de auriculares. Arrastra los perfiles en la lista para cambiar su orden; los perfiles situados más arriba tienen prioridad. La versión gratuita muestra un perfil en el panel principal; para mostrar más se necesita Pro.
 
@@ -48,7 +48,7 @@ Puedes añadir un perfil para cada par de auriculares. Arrastra los perfiles en 
 
 CAPod no tiene un interruptor de monitoreo. Decide cuánto funciona según tu primer perfil con un dispositivo emparejado:
 
-- **Sin dispositivo emparejado**: CAPod solo se actualiza mientras la app está abierta. El panel principal indica **Monitoreo en segundo plano desactivado**. Las ventanas emergentes, la reproducción y pausa automáticas y las notificaciones no funcionan.
+- **Sin dispositivo emparejado**: CAPod solo se actualiza mientras la app está abierta. El panel principal te pide que selecciones tus AirPods, o indica **Monitoreo en segundo plano desactivado** cuando no hay ninguno cerca. Las ventanas emergentes, la reproducción y pausa automáticas y las notificaciones no funcionan.
 - **Con dispositivo emparejado**: CAPod funciona en segundo plano mientras esos AirPods están conectados y se detiene poco después de que se desconecten.
 - **Conexión automática activada** en los ajustes del dispositivo de ese perfil: CAPod funciona todo el tiempo, para poder pedir a Android que conecte los AirPods cuando estén cerca.
 

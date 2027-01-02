@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Nagmo-monitor ng mga device</string>
     <string name="overview_monitoring_active_description">Siguraduhing malapit at aktibo ang iyong device.</string>
     <string name="overview_monitoring_off_label">Naka-off ang background monitoring</string>
-    <string name="overview_monitoring_off_description">Walang profile na may paired Bluetooth device, kaya ang CAPod ay nag-update lamang kapag bukas ang app. Pumili ng isa upang paganahin ang background monitoring, ang ongoing notification at reactions.</string>
-    <string name="overview_monitoring_off_action">Pumili ng paired device</string>
     <string name="overview_troubleshoot_suggestion_label">Nakakonekta, ngunit walang data</string>
     <string name="overview_troubleshoot_suggestion_description">Nakakonekta ang iyong device, ngunit hindi nakakatanggap ng live data ang CAPod mula rito. Maaaring kailanganin ng iyong telepono ng opsyon sa compatibility — maaaring subukang hanapin ito nang awtomatiko ng troubleshooter.</string>
     <string name="overview_troubleshoot_suggestion_action">Patakbuhin ang troubleshooter</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">I-delete ang Profile</string>
     <string name="profiles_delete_message">Sigurado ka bang gusto mong i-delete ang profile na ito? Hindi na ito maibabalik.</string>
     <string name="profiles_delete_action">I-delete</string>
-    <string name="profiles_basic_info_title">Impormasyon ng Device</string>
-    <string name="profiles_basic_info_description">I-configure ang pangalan ng iyong device, modelo, at opsyonal na Bluetooth pairing.</string>
-    <string name="profiles_signal_quality_title">Minimum na Kalidad ng Signal</string>
     <string name="profiles_signal_quality_description">Tukuyin lang ang mga device na may lakas ng signal na mas mataas sa threshold na ito. Ang mas mababang halaga ay nagpapalawak ng saklaw ng pagtukoy ngunit maaaring magdulot ng mga maling positibo. Huwag itong itakda ng masyadong mataas - ang pagtanggap ng Bluetooth ay karaniwang mahina at nagbabago depende sa distansya at mga hadlang.</string>
-    <string name="profiles_identitykey_label">Identity Key</string>
-    <string name="profiles_maindevice_identitykey_explanation">Madalas nagpapalit ang AirPods ng kanilang Bluetooth address para sa privacy. Tinutulungan ng IRK ang CAPod na makilala ang iyong device. Kailangan mo ng isang beses na access sa isang MacBook.</string>
-    <string name="profiles_maindevice_encryptionkey_label">Encryption Key</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">Nagpapadala ang AirPods ng status message, na ang bahagi ay naka-encrypt. Pinapayagan ng encryption key ang CAPod na i-decrypt ang buong mensahe. Kailangan mo ng isang beses na access sa isang MacBook.</string>
     <string name="profiles_key_invalid_format">Hindi wastong format ng key</string>
     <string name="profiles_key_expected_format">Inaasahang format: %1$s</string>
-    <string name="profiles_key_status_configured">Naka-configure</string>
-    <string name="profiles_key_status_not_set">Hindi nakatakda</string>
     <string name="profiles_signal_quality_min_label">Naka-off</string>
     <string name="profiles_signal_quality_max_label">Mahigpit</string>
     <string name="profiles_priority_hint">Ang pagkakasunod-sunod ng profile ang nagtatakda ng priority. I-drag ang mga profile para i-reorder - ang mga profile na mas mataas sa listahan ang may mas mataas na priority kapag maraming device ang nakatugma.</string>

@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Սարքերի մոնիթորինգ</string>
     <string name="overview_monitoring_active_description">Համոզվեք, որ ձեր սարքը մոտակայքում է և ակտիվ է։</string>
     <string name="overview_monitoring_off_label">Ֆոնային մոնիտորինգն անջատված է</string>
-    <string name="overview_monitoring_off_description">Ոչ մի պրոֆիլ չունի զուգակցված Bluetooth սարք, ուստի CAPod-ը թարմացվում է միայն հավելվածը բաց լինելիս: Ընտրեք մեկը, որպեսզի միացնեք ֆոնային մոնիտորինգը, ընթացիկ ծանուցումը և ռեակցիաները:</string>
-    <string name="overview_monitoring_off_action">Ընտրել զուգակցված սարքը</string>
     <string name="overview_troubleshoot_suggestion_label">Միացված է, բայց տվյալներ չկան</string>
     <string name="overview_troubleshoot_suggestion_description">Ձեր սարքը միացված է, սակայն CAPod-ը կենդանի տվյալներ չի ստանում դրանից: Ձեր հեռախոսը կարող է կոմպատիբիլության տարբերակի կարիք ունենալ — խնդիրների լուծիչը կարող է ավտոմատ կերպով գտնել համապատասխանը:</string>
     <string name="overview_troubleshoot_suggestion_action">Գործարկել խնդիրների լուծիչը</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">Ջնջել պրոֆիլը</string>
     <string name="profiles_delete_message">Վստա՞հ եք, որ ցանկանում եք ջնջել այս պրոֆիլը։ Այս գործողությունը հնարավոր չէ հետարկել։</string>
     <string name="profiles_delete_action">Ջնջել</string>
-    <string name="profiles_basic_info_title">Սարքի տեղեկատվություն</string>
-    <string name="profiles_basic_info_description">Կարգավորեք ձեր սարքի անունը, մոդելը և կամընտիր Bluetooth զույգավորումը։</string>
-    <string name="profiles_signal_quality_title">Ազդանշանի նվազագույն որակ</string>
     <string name="profiles_signal_quality_description">Հայտնաբերել միայն այն սարքերը, որոնց ազդանշանի ուժը բարձր է այս շեմից։ Ցածր արժեքները մեծացնում են հայտնաբերման տարածությունը, բայց կարող են առաջացնել սխալ դրական արդյունքներ։ Սա չափազանց բարձր մի՛ դրեք՝ Bluetooth ընդունումն ընդհանրապես թույլ է և փոխվում է՝ կախված հեռավորությունից և խոչընդոտներից։</string>
-    <string name="profiles_identitykey_label">Ինքնության բանալի</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods-ները հաճախ են փոխում իրենց Bluetooth հասցեն՝ գաղտնիության նպատակներով։ IRK-ն օգնում է CAPod-ին ճանաչել ձեր սարքը։ Ձեզ անհրաժեշտ է միանվագ մուտք MacBook։</string>
-    <string name="profiles_maindevice_encryptionkey_label">Գաղտնագրման բանալի</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods-ները ուղարկում են վիճակի հաղորդագրություն, որի մի մասը գաղտնագրված է։ Գաղտնագրման բանալին թույլ է տալիս CAPod-ին վերծանել ամբողջ հաղորդագրությունը։ Ձեզ անհրաժեշտ է միանվագ մուտք MacBook։</string>
     <string name="profiles_key_invalid_format">Անվավեր բանալու ձևաչափ</string>
     <string name="profiles_key_expected_format">Ակնկալվող ձևաչափ՝ %1$s</string>
-    <string name="profiles_key_status_configured">Կարգավորված</string>
-    <string name="profiles_key_status_not_set">Սահմանված չէ</string>
     <string name="profiles_signal_quality_min_label">Անջատված</string>
     <string name="profiles_signal_quality_max_label">Խիստ</string>
     <string name="profiles_priority_hint">Պրոֆիլների հերթականությունը որոշում է առաջնահերթությունը։ Քաշեք պրոֆիլները՝ վերադասավորելու համար՝ ցանկի վերևում գտնվող պրոֆիլներն ունեն առավելություն, երբ մի քանի սարքեր համապատասխանում են։</string>

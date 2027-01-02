@@ -32,14 +32,14 @@ Na Androidzie 12 i nowszym CAPod informuje Androida, że nigdy nie ustala twojej
 ## Skonfiguruj profil urządzenia
 {: #profile }
 
-Profil mówi CAPod, które słuchawki są twoje. Przy pierwszym uruchomieniu CAPod tworzy pusty profil o nazwie **Moje słuchawki**. Otwórz **Ustawienia**, a potem **Urządzenia**, albo dotknij **Zarządzaj urządzeniami** na panelu i edytuj go:
+Profil mówi CAPod, które słuchawki są twoje. Przy pierwszym uruchomieniu CAPod tworzy pusty profil o nazwie **Moje słuchawki**. Dotknij **Czy to twoje AirPods?** na panelu albo otwórz **Ustawienia**, a potem **Urządzenia**, albo dotknij **Zarządzaj urządzeniami** na panelu i edytuj go:
 
-1. **Nazwa profilu**: dowolna nazwa.
-2. **Model urządzenia**: dokładnie twój model. CAPod rozpoznaje tylko transmisje, które do niego pasują. Zobacz [Kompatybilność](/pl/compatibility#models).
-3. **Sparowane urządzenie**: wybierz swoje AirPods z listy urządzeń sparowanych z tym telefonem. Bez tego CAPod może pokazywać baterię tylko wtedy, gdy aplikacja jest otwarta. Zobacz [Monitorowanie w tle](#background).
-4. **Klucz identyfikacyjny** i **Klucz szyfrowania**: opcjonalne. Dają dokładne wartości procentowe baterii i sprawiają, że CAPod nigdy nie pokaże cudzych AirPods. Na wielu telefonach CAPod uzupełnia je sam. Zobacz [Klucze AirPods](/pl/airpod-keys).
-5. **Minimalna jakość sygnału**: ignoruj urządzenia ze słabszym sygnałem. Zwiększ ją, jeśli CAPod wykrywa AirPods innych osób. Zmniejsz ją, jeśli twoje są widoczne tylko tuż obok telefonu.
-6. Dotknij **Zapisz profil**. Twoje słuchawki pojawią się wtedy na panelu, gdy będą w pobliżu.
+1. **Sparowane urządzenie**: wybierz swoje AirPods z listy urządzeń sparowanych z tym telefonem. AirPods i Beats są na początku listy. Jeśli twoich brakuje, najpierw sparuj je w ustawieniach Bluetooth Androida; lista zawiera skrót do tych ustawień. Bez sparowanego urządzenia CAPod może pokazywać baterię tylko wtedy, gdy aplikacja jest otwarta. Zobacz [Monitorowanie w tle](#background).
+2. **Nazwa profilu**: dowolna nazwa. Dopóki brzmi ona **Moje słuchawki**, CAPod używa nazwy sparowanego urządzenia.
+3. **Model urządzenia**: przy opcji **Wykryj automatycznie** CAPod uzupełni go sam, gdy połączy się z twoimi AirPods. Jeśli na twoim telefonie tak się nie stanie, wybierz dokładnie swój model. Zobacz [Kompatybilność](/pl/compatibility#models).
+4. **Minimalna jakość sygnału**: dotknij, aby ją zmienić. CAPod ignoruje urządzenia ze słabszym sygnałem. Zwiększ ją, jeśli CAPod wykrywa AirPods innych osób. Zmniejsz ją, jeśli twoje są widoczne tylko tuż obok telefonu.
+5. **Zaawansowane**: **Klucz identyfikacyjny** i **Klucz szyfrowania**, opcjonalne. Dają dokładne wartości procentowe baterii i sprawiają, że CAPod nigdy nie pokaże cudzych AirPods. Na wielu telefonach CAPod uzupełnia je sam. Zobacz [Klucze AirPods](/pl/airpod-keys).
+6. Dotknij **Zapisz profil**. Na Androidzie 13 i nowszym Android zapyta wtedy, czy CAPod może powiązać się z twoimi AirPods, co pozwala mu uruchamiać się w tle. Twoje słuchawki pojawią się na panelu, gdy będą w pobliżu.
 
 Możesz dodać profil dla każdej pary słuchawek. Przeciągaj profile na liście, aby zmienić ich kolejność; profile wyżej mają pierwszeństwo. Wersja bezpłatna pokazuje na panelu jeden profil, więcej wymaga Pro.
 
@@ -48,7 +48,7 @@ Możesz dodać profil dla każdej pary słuchawek. Przeciągaj profile na liści
 
 CAPod nie ma przełącznika monitorowania. Sam decyduje, jak dużo ma działać, na podstawie pierwszego profilu ze sparowanym urządzeniem:
 
-- **Brak sparowanego urządzenia**: CAPod aktualizuje dane tylko wtedy, gdy aplikacja jest otwarta. Panel wyświetla **Monitorowanie w tle jest wyłączone**. Wyskakujące okienka, automatyczne odtwarzanie i wstrzymywanie oraz powiadomienia nie działają.
+- **Brak sparowanego urządzenia**: CAPod aktualizuje dane tylko wtedy, gdy aplikacja jest otwarta. Panel prosi o wybranie twoich AirPods albo wyświetla **Monitorowanie w tle jest wyłączone**, gdy żadnych nie ma w pobliżu. Wyskakujące okienka, automatyczne odtwarzanie i wstrzymywanie oraz powiadomienia nie działają.
 - **Ustawione sparowane urządzenie**: CAPod działa w tle, dopóki te AirPods są połączone, i zatrzymuje się wkrótce po ich rozłączeniu.
 - **Automatyczne połączenie włączone** w ustawieniach urządzenia tego profilu: CAPod działa cały czas, aby móc poprosić Androida o połączenie AirPods, gdy są w pobliżu.
 

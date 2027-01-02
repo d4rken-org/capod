@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">పరికరాలను మానిటర్ చేస్తోంది</string>
     <string name="overview_monitoring_active_description">మీ పరికరం సమీపంలో మరియు యాక్టివ్‌గా ఉందని నిర్ధారించుకోండి.</string>
     <string name="overview_monitoring_off_label">నేపథ్య పర్యవేక్షణ ఆఫ్‌లో ఉంది</string>
-    <string name="overview_monitoring_off_description">ఏ ప్రొఫైల్‌కు జత చేయబడిన Bluetooth పరికరం లేనందువల్ల, CAPod కేవలం యాప్ తెరిచి ఉన్నప్పుడు మాత్రమే నవీకరించుకుంటుంది. నేపథ్య పర్యవేక్షణ, కొనసాగుతున్న నోటిఫికేషన్ మరియు ప్రతిచర్యలను ప్రారంభించడానికి ఒకటిని ఎంచుకోండి.</string>
-    <string name="overview_monitoring_off_action">జత చేయబడిన పరికరాన్ని ఎంచుకోండి</string>
     <string name="overview_troubleshoot_suggestion_label">కనెక్ట్ అయింది, కానీ డేటా లేదు</string>
     <string name="overview_troubleshoot_suggestion_description">మీ పరికరం కనెక్ట్ అయింది, కానీ CAPod దాని నుండి ఏ లైవ్ డేటాను అందుకోవడం లేదు. మీ ఫోన్‌కు ఒక అనుకూలత ఎంపిక అవసరం కావచ్చు — ట్రబుల్షూటర్ స్వయంచాలకంగా ఒకటి కనుగొనడానికి ప్రయత్నించగలదు.</string>
     <string name="overview_troubleshoot_suggestion_action">ట్రబుల్షూటర్ అమలు చేయి</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">ప్రొఫైల్ తొలగించు</string>
     <string name="profiles_delete_message">ఈ ప్రొఫైల్‌ను తొలగించాలనుకుంటున్నారా? ఈ చర్యను రద్దు చేయలేరు.</string>
     <string name="profiles_delete_action">తొలగించు</string>
-    <string name="profiles_basic_info_title">పరికర సమాచారం</string>
-    <string name="profiles_basic_info_description">మీ పరికర పేరు, మోడల్ మరియు ఐచ్ఛిక బ్లూటూత్ జత చేయడాన్ని కాన్ఫిగర్ చేయండి.</string>
-    <string name="profiles_signal_quality_title">కనీస సిగ్నల్ నాణ్యత</string>
     <string name="profiles_signal_quality_description">ఈ థ్రెషోల్డ్ కంటే ఎక్కువ సిగ్నల్ బలం ఉన్న పరికరాలను మాత్రమే గుర్తించండి. తక్కువ విలువలు గుర్తింపు పరిధిని పెంచుతాయి కానీ తప్పుడు సానుకూలతలను కలిగిస్తాయి. దీన్ని చాలా ఎక్కువగా సెట్ చేయకండి — బ్లూటూత్ రిసెప్షన్ సాధారణంగా బలహీనంగా ఉంటుంది మరియు దూరం మరియు అడ్డంకులతో మారుతుంది.</string>
-    <string name="profiles_identitykey_label">గుర్తింపు కీ</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods గోప్యత కోసం తమ బ్లూటూత్ చిరునామాను తరచుగా మారుస్తాయి. IRK మీ పరికరాన్ని CAPod గుర్తించడంలో సహాయపడుతుంది. మీకు MacBookకు ఒకసారి యాక్సెస్ అవసరం.</string>
-    <string name="profiles_maindevice_encryptionkey_label">ఎన్‌క్రిప్షన్ కీ</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods ఒక స్థితి సందేశాన్ని పంపుతాయి, దానిలో కొంత భాగం ఎన్‌క్రిప్ట్ చేయబడింది. ఎన్‌క్రిప్షన్ కీ CAPod పూర్తి సందేశాన్ని డీక్రిప్ట్ చేయడానికి అనుమతిస్తుంది. మీకు MacBookకు ఒకసారి యాక్సెస్ అవసరం.</string>
     <string name="profiles_key_invalid_format">చెల్లని కీ ఫార్మాట్</string>
     <string name="profiles_key_expected_format">ఆశించిన ఫార్మాట్: %1$s</string>
-    <string name="profiles_key_status_configured">కాన్ఫిగర్ చేయబడింది</string>
-    <string name="profiles_key_status_not_set">సెట్ చేయబడలేదు</string>
     <string name="profiles_signal_quality_min_label">ఆఫ్</string>
     <string name="profiles_signal_quality_max_label">కట్టుదిట్టంగా</string>
     <string name="profiles_priority_hint">ప్రొఫైల్ క్రమం ప్రాధాన్యతను నిర్ణయిస్తుంది. ప్రొఫైల్‌లను పునఃక్రమం చేయడానికి లాగండి — జాబితాలో ఎక్కువగా ఉన్న ప్రొఫైల్‌లు బహుళ పరికరాలు సరిపోలినప్పుడు ప్రాధాన్యత పొందుతాయి.</string>

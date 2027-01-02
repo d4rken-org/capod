@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Etsitään laitteita</string>
     <string name="overview_monitoring_active_description">Varmista, että laitteesi on lähellä ja aktiivinen.</string>
     <string name="overview_monitoring_off_label">Taustaseuranta on pois päältä</string>
-    <string name="overview_monitoring_off_description">Mikään profiili ei ole yhdistetty Bluetooth-laitteeseen, joten CAPod päivittyy vain, kun sovellus on avoinna. Valitse yksi ottaaksesi taustaseurannan, jatkuvan ilmoituksen ja reaktiot käyttöön.</string>
-    <string name="overview_monitoring_off_action">Valitse yhdistetty laite</string>
     <string name="overview_troubleshoot_suggestion_label">Yhdistetty, mutta ei dataa</string>
     <string name="overview_troubleshoot_suggestion_description">Laitteesi on yhdistetty, mutta CAPod ei vastaanota siitä reaaliaikaista dataa. Puhelimesi saattaa tarvita yhteensopivuusasetuksen — vianmääritys voi yrittää löytää sellaisen automaattisesti.</string>
     <string name="overview_troubleshoot_suggestion_action">Käynnistä vianmääritys</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">Poista profiili</string>
     <string name="profiles_delete_message">Haluatko varmasti poistaa tämän profiilin? Tätä toimintoa ei voi kumota.</string>
     <string name="profiles_delete_action">Poista</string>
-    <string name="profiles_basic_info_title">Laitteen tiedot</string>
-    <string name="profiles_basic_info_description">Määritä laitteen nimi, malli ja valinnainen Bluetooth-paritus.</string>
-    <string name="profiles_signal_quality_title">Signaalin vähimmäislaatu</string>
     <string name="profiles_signal_quality_description">Tunnista vain laitteet, joiden signaalin voimakkuus ylittää tämän kynnyksen. Matalammat arvot kasvattavat tunnistusaluetta, mutta voivat aiheuttaa vääriä tunnistuksia. Älä aseta tätä liian korkeaksi - Bluetooth-vastaanotto on yleensä heikkoa ja vaihtelee etäisyyden ja esteiden mukaan.</string>
-    <string name="profiles_identitykey_label">Identiteettiavain</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPodit vaihtavat Bluetooth-osoitettaan usein yksityisyyden vuoksi. IRK auttaa CAPod-sovellusta tunnistamaan laitteesi. Tarvitset kertaluonteisen pääsyn MacBookiin.</string>
-    <string name="profiles_maindevice_encryptionkey_label">Salausavain</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPodit lähettävät tilaviestin, joka on osittain salattu. Salausavain mahdollistaa CAPod-sovelluksen purkaa koko viestin salauksen. Tarvitset kertaluonteisen pääsyn MacBookiin.</string>
     <string name="profiles_key_invalid_format">Virheellinen avainmuoto</string>
     <string name="profiles_key_expected_format">Odotettu muoto: %1$s</string>
-    <string name="profiles_key_status_configured">Määritetty</string>
-    <string name="profiles_key_status_not_set">Ei asetettu</string>
     <string name="profiles_signal_quality_min_label">Pois</string>
     <string name="profiles_signal_quality_max_label">Tarkka</string>
     <string name="profiles_priority_hint">Profiilien järjestys määrittää prioriteetin. Vedä profiileja järjestääksesi ne uudelleen - listassa ylempänä olevat profiilit ovat etusijalla, kun useita laitteita vastaa.</string>

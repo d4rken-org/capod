@@ -3,6 +3,7 @@ package eu.darken.capod.e2e
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
+import java.util.regex.Pattern
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,7 +31,9 @@ class UpgradeTest {
         app.click(app.desc("settings_devices_label"))
         app.click(app.text("profiles_name_default"))
         app.await(By.clazz(EDIT_TEXT).text(app.string("profiles_name_default"))).text = PROFILE_NAME
-        app.click(By.clazz(EDIT_TEXT).text(UNKNOWN_MODEL))
+        // 5.8.0 and older label the unknown model "Unknown"; later builds use profiles_model_auto_label.
+        val unknownModel = listOfNotNull(UNKNOWN_MODEL, app.stringOrNull("profiles_model_auto_label"))
+        app.click(By.clazz(EDIT_TEXT).text(Pattern.compile(unknownModel.joinToString("|") { Pattern.quote(it) })))
         app.click(By.text(PROFILE_MODEL))
         app.click(app.desc("profiles_save_action"))
         app.await(app.desc("profiles_add_action"))
@@ -90,7 +93,7 @@ class UpgradeTest {
     companion object {
         private const val EDIT_TEXT = "android.widget.EditText"
         private const val PROFILE_NAME = "E2E Pods"
-        // Model names are not translated.
+        // Model names are not translated, nor is the unknown model's label up to 5.8.0.
         private const val UNKNOWN_MODEL = "Unknown"
         private const val PROFILE_MODEL = "AirPods (Gen 2)"
         private const val SETTINGS_SAVE_SETTLE_MS = 2_000L

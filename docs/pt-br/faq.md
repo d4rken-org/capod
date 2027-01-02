@@ -12,7 +12,7 @@ source_hash: 8148c24196277402
 ## O CAPod não detecta meus AirPods
 {: #not-detected }
 
-1. Verifique se o **Modelo do dispositivo** no seu perfil é exatamente o seu modelo. O CAPod ignora transmissões de outros modelos.
+1. Verifique se o **Modelo do dispositivo** no seu perfil é **Detectar automaticamente** ou exatamente o seu modelo. Com um modelo específico, o CAPod ignora transmissões de outros modelos.
 2. Procure **Dispositivos sem correspondência** no painel e toque em **Exibir**. Se os seus AirPods aparecerem ali, o perfil não corresponde a eles. Se você não vir o cartão, desative **Ocultar dispositivos sem correspondência** nas configurações gerais.
 3. Abra o estojo perto do telefone com os AirPods dentro.
 4. Execute o **Solucionador de problemas** em **Configurações**, **Suporte**. Ele testa as opções de compatibilidade uma a uma, mantém a combinação que funciona e pode criar um perfil para um dispositivo que encontrar.
@@ -40,7 +40,7 @@ O estojo informa a bateria por meio dos AirPods que estão dentro dele. Coloque 
 ## O CAPod mostra os AirPods de outra pessoa
 {: #wrong-device }
 
-Sem as chaves, o CAPod identifica os dispositivos pelo modelo e pela intensidade do sinal, então outro par do mesmo modelo por perto pode ser confundido com o seu. Adicione as [chaves](/pt-br/airpod-keys) ao perfil para que o CAPod identifique exatamente os seus AirPods, ou aumente a **Qualidade Mínima do Sinal** no perfil.
+Sem as chaves, o CAPod identifica os dispositivos pelo modelo e pela intensidade do sinal, então outro par do mesmo modelo por perto pode ser confundido com o seu. Adicione as [chaves](/pt-br/airpod-keys) ao perfil para que o CAPod identifique exatamente os seus AirPods, ou aumente a **Qualidade mínima do sinal** no perfil.
 
 ## Por que o CAPod precisa de acesso à localização?
 {: #location }

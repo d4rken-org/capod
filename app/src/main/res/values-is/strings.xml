@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Leitar að tækjum</string>
     <string name="overview_monitoring_active_description">Gakktu úr skugga um að tækið þitt sé nálægt og virkt.</string>
     <string name="overview_monitoring_off_label">Bakgrunnsvöktun er slegin af</string>
-    <string name="overview_monitoring_off_description">Engin prófíll er með pöruðu Bluetooth-tæki, svo CAPod uppfærist aðeins meðan appið er opið. Veldu einn til að kveikja á bakgrunnsvöktun, áframhaldandi tilkynningum og viðbrögðum.</string>
-    <string name="overview_monitoring_off_action">Veldu pörað tæki</string>
     <string name="overview_troubleshoot_suggestion_label">Tengt, en engar gögn</string>
     <string name="overview_troubleshoot_suggestion_description">Tækið þitt er tengt, en CAPod er ekki að taka við lifandi gögnum frá því. Síminn þinn þarf kannski samhæfnismöguleika — villuleitin getur reynt að finna hann sjálfkrafa.</string>
     <string name="overview_troubleshoot_suggestion_action">Keyra villuleit</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">Eyða sniði</string>
     <string name="profiles_delete_message">Ertu viss um að þú viljir eyða þessu sniði? Ekki er hægt að afturkalla þessa aðgerð.</string>
     <string name="profiles_delete_action">Eyða</string>
-    <string name="profiles_basic_info_title">Upplýsingar um tæki</string>
-    <string name="profiles_basic_info_description">Stilltu nafn, gerð og valfrjálsa Bluetooth pörun tækisins þíns.</string>
-    <string name="profiles_signal_quality_title">Lágmarksgæði merkis</string>
     <string name="profiles_signal_quality_description">Greina aðeins tæki með merkisstyrkinn yfir þessum þröskuldi. Lægri gildi auka greiningarsvæðið en geta valdið röngum jákvæðum. Ekki stilla þetta of hátt — Bluetooth móttaka er yfirleitt léleg og breytist eftir fjarlægð og hindrunum.</string>
-    <string name="profiles_identitykey_label">Auðkennislykill</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods breyta Bluetooth vistfangi sínu reglulega vegna persónuverndar. IRK hjálpar CAPod að þekkja tækið þitt. Þú þarft einu sinni aðgang að MacBook.</string>
-    <string name="profiles_maindevice_encryptionkey_label">Dulritunarlykill</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods senda stöðuskilaboð, hluti þeirra er dulritaður. Dulritunarlykillinn gerir CAPod kleift að afkóða öll skilaboðin. Þú þarft einu sinni aðgang að MacBook.</string>
     <string name="profiles_key_invalid_format">Ógilt lyklasnið</string>
     <string name="profiles_key_expected_format">Vænt snið: %1$s</string>
-    <string name="profiles_key_status_configured">Skilgreint</string>
-    <string name="profiles_key_status_not_set">Ekki stillt</string>
     <string name="profiles_signal_quality_min_label">Af</string>
     <string name="profiles_signal_quality_max_label">Strangt</string>
     <string name="profiles_priority_hint">Röð sniða ákvarðar forgang. Dragðu snið til að endurraða þeim — snið ofar á listanum hafa forgang þegar mörg tæki passa.</string>

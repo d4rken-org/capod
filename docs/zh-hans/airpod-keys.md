@@ -21,9 +21,9 @@ AirPods 每秒会通过低功耗蓝牙（BLE）多次广播自身状态。每条
 ## 自动获取
 {: #automatic }
 
-在支持 [直接连接](/zh-hans/compatibility#airpods-settings) 的手机上，CAPod 连接时会向 AirPods 请求这两个密钥，并保存到以这副 AirPods 作为 **已配对的设备** 的配置文件中。您无需做任何操作：打开配置文件，两个密钥都会显示 **已配置**。
+在支持 [直接连接](/zh-hans/compatibility#airpods-settings) 的手机上，CAPod 连接时会向 AirPods 请求这两个密钥，并保存到以这副 AirPods 作为 **已配对的设备** 的配置文件中。您无需做任何操作：打开配置文件，**高级** 会显示 **已设置密钥**。
 
-如果您的手机不支持直接连接，或者密钥一直显示 **未设置**，请手动提取密钥。
+如果您的手机不支持直接连接，或者 **高级** 一直显示 **未设置密钥**，请手动提取密钥。
 
 ## 手动提取
 {: #manual }
@@ -341,8 +341,9 @@ if __name__ == "__main__":
 {: #enter-keys }
 
 1. 打开 **设置**、**设备**，然后点击您的配置文件。
-2. 点击 **身份密钥（Identity Key）** 并粘贴身份密钥（`MagicAccIRK`，或 Linux 脚本输出的 `IRK`）。
-3. 点击 **加密密钥（Encryption Key）** 并粘贴加密密钥（`MagicAccEncKey`，或 `ENC_KEY`）。
-4. 保存配置文件。
+2. 点击 **高级** 将其展开。
+3. 点击 **身份密钥（Identity key）** 并粘贴身份密钥（`MagicAccIRK`，或 Linux 脚本输出的 `IRK`）。
+4. 点击 **加密密钥（Encryption key）** 并粘贴加密密钥（`MagicAccEncKey`，或 `ENC_KEY`）。
+5. 保存配置文件。
 
 CAPod 接受带短横线、带空格或两者都不带的密钥，例如 `71-44-65-1E-…`。两个密钥都生效后，概览会显示您 AirPods 的精确电量百分比。

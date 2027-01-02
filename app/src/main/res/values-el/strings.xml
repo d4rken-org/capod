@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Παρακολούθηση συσκευών</string>
     <string name="overview_monitoring_active_description">Βεβαιωθείτε ότι η συσκευή σας είναι κοντά και ενεργή.</string>
     <string name="overview_monitoring_off_label">Η παρακολούθηση υποβάθρου είναι απενεργοποιημένη</string>
-    <string name="overview_monitoring_off_description">Κανένα προφίλ δεν διαθέτει μια συνδεδεμένη συσκευή Bluetooth, οπότε το CAPod ενημερώνεται μόνο όταν η εφαρμογή είναι ανοιχτή. Επιλέξτε ένα για να ενεργοποιήσετε την παρακολούθηση υποβάθρου, τη συνεχή ειδοποίηση και τις αντιδράσεις.</string>
-    <string name="overview_monitoring_off_action">Επιλέξτε συνδεμένη συσκευή</string>
     <string name="overview_troubleshoot_suggestion_label">Συνδέθηκε, αλλά χωρίς δεδομένα</string>
     <string name="overview_troubleshoot_suggestion_description">Η συσκευή σου είναι συνδεδεμένη, αλλά το CAPod δεν λαμβάνει ζωντανά δεδομένα από αυτήν. Το τηλέφωνό σου μπορεί να χρειαστεί μια επιλογή συμβατότητας — ο εντοπισμός προβλημάτων μπορεί να προσπαθήσει να βρει μία αυτόματα.</string>
     <string name="overview_troubleshoot_suggestion_action">Εκτέλεση εντοπισμού προβλημάτων</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">Διαγραφή Προφίλ</string>
     <string name="profiles_delete_message">Είστε σίγουροι ότι θέλετε να διαγράψετε αυτό το προφίλ; Αυτή η ενέργεια δεν μπορεί να αναιρεθεί.</string>
     <string name="profiles_delete_action">Διαγραφή</string>
-    <string name="profiles_basic_info_title">Πληροφορίες Συσκευής</string>
-    <string name="profiles_basic_info_description">Ρυθμίστε το όνομα της συσκευής σας, το μοντέλο και την προαιρετική σύζευξη Bluetooth.</string>
-    <string name="profiles_signal_quality_title">Ελάχιστη Ποιότητα Σήματος</string>
     <string name="profiles_signal_quality_description">Ανιχνεύστε μόνο συσκευές με ισχύ σήματος πάνω από αυτό το κατώφλι. Χαμηλότερες τιμές αυξάνουν το εύρος ανίχνευσης αλλά μπορεί να προκαλέσουν ψευδώς θετικά αποτελέσματα. Μην το ρυθμίσετε πολύ ψηλά - η λήψη Bluetooth είναι γενικά κακή και ποικίλλει ανάλογα με την απόσταση και τα εμπόδια.</string>
-    <string name="profiles_identitykey_label">Κλειδί Ταυτότητας</string>
-    <string name="profiles_maindevice_identitykey_explanation">Τα AirPods αλλάζουν συχνά τη διεύθυνση Bluetooth τους για λόγους απορρήτου. Το IRK βοηθά το CAPod να αναγνωρίσει τη συσκευή σας. Χρειάζεστε πρόσβαση σε MacBook μία φορά.</string>
-    <string name="profiles_maindevice_encryptionkey_label">Κλειδί Κρυπτογράφησης</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">Τα AirPods στέλνουν ένα μήνυμα κατάστασης, μέρος του οποίου είναι κρυπτογραφημένο. Το κλειδί κρυπτογράφησης επιτρέπει στο CAPod να αποκρυπτογραφήσει το πλήρες μήνυμα. Χρειάζεστε πρόσβαση σε MacBook μία φορά.</string>
     <string name="profiles_key_invalid_format">Μη έγκυρη μορφή κλειδιού</string>
     <string name="profiles_key_expected_format">Αναμενόμενη μορφή: %1$s</string>
-    <string name="profiles_key_status_configured">Διαμορφωμένο</string>
-    <string name="profiles_key_status_not_set">Μη ορισμένο</string>
     <string name="profiles_signal_quality_min_label">Απενεργο</string>
     <string name="profiles_signal_quality_max_label">Αυστηρό</string>
     <string name="profiles_priority_hint">Η σειρά των προφίλ καθορίζει την προτεραιότητα. Σύρετε τα προφίλ για αναδιάταξη - τα προφίλ υψηλότερα στη λίστα έχουν προτεραιότητα όταν ταιριάζουν πολλαπλές συσκευές.</string>

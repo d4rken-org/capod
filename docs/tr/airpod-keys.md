@@ -21,9 +21,9 @@ AirPods hangi telefon veya bilgisayarla eşleştirilmiş olursa olsun anahtarlar
 ## Otomatik alma
 {: #automatic }
 
-[Doğrudan bağlantıyı](/tr/compatibility#airpods-settings) destekleyen telefonlarda CAPod, bağlandığında AirPods'tan her iki anahtarı ister ve bunları **Eşleştirilmiş cihaz**'ı bu AirPods olan profile kaydeder. Sizin bir şey yapmanız gerekmez: profili açın, iki anahtarda da **Yapılandırıldı** yazar.
+[Doğrudan bağlantıyı](/tr/compatibility#airpods-settings) destekleyen telefonlarda CAPod, bağlandığında AirPods'tan her iki anahtarı ister ve bunları **Eşleştirilmiş cihaz**'ı bu AirPods olan profile kaydeder. Sizin bir şey yapmanız gerekmez: profili açın, **Gelişmiş** bölümünde **Anahtarlar ayarlandı** yazar.
 
-Telefonunuz doğrudan bağlantıyı desteklemiyorsa veya anahtarlar **Ayarlanmadı** olarak kalıyorsa anahtarları elle çıkarın.
+Telefonunuz doğrudan bağlantıyı desteklemiyorsa veya **Gelişmiş** bölümünde hâlâ **Anahtarlar ayarlanmadı** yazıyorsa anahtarları elle çıkarın.
 
 ## Elle çıkarma
 {: #manual }
@@ -341,8 +341,9 @@ AirPods ile çalıştığı henüz doğrulanmadı. [Home Assistant Private BLE D
 {: #enter-keys }
 
 1. **Ayarlar**, **Cihazlar**'ı açın ve profilinize dokunun.
-2. **Kimlik Anahtarı**'na dokunun ve kimlik anahtarını yapıştırın (`MagicAccIRK` veya Linux betiğindeki `IRK`).
-3. **Şifreleme Anahtarı**'na dokunun ve şifreleme anahtarını yapıştırın (`MagicAccEncKey` veya `ENC_KEY`).
-4. Profili kaydedin.
+2. Genişletmek için **Gelişmiş**'e dokunun.
+3. **Kimlik anahtarı**'na dokunun ve kimlik anahtarını yapıştırın (`MagicAccIRK` veya Linux betiğindeki `IRK`).
+4. **Şifreleme anahtarı**'na dokunun ve şifreleme anahtarını yapıştırın (`MagicAccEncKey` veya `ENC_KEY`).
+5. Profili kaydedin.
 
 CAPod anahtarları tirelerle, boşluklarla veya hiçbiri olmadan kabul eder, örneğin `71-44-65-1E-…`. İki anahtar da çalıştığında ana ekran AirPods'unuz için tam pil yüzdelerini gösterir.

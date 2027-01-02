@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Inafuatilia vifaa</string>
     <string name="overview_monitoring_active_description">Hakikisha kifaa chako kiko karibu na kinatumika.</string>
     <string name="overview_monitoring_off_label">Ufuatiliaji wa nyuma umezimwa</string>
-    <string name="overview_monitoring_off_description">Hakuna profaili yenye kifaa kilichofungwa cha Bluetooth, kwa hivyo CAPod inasasisha tu wakati programu iko wazi. Chagua moja ili kuwezesha ufuatiliaji wa nyuma, ilani endelevu na matendo.</string>
-    <string name="overview_monitoring_off_action">Chagua kifaa kilichofungwa</string>
     <string name="overview_troubleshoot_suggestion_label">Imeunganishwa, lakini hakuna data</string>
     <string name="overview_troubleshoot_suggestion_description">Kifaa chako kimeunganishwa, lakini CAPod haipokei data yoyote ya moja kwa moja kutoka kwake. Simu yako inaweza kuhitaji chaguo la uoanifu — kitatuzi cha matatizo kinaweza kujaribu kupata moja kiotomatiki.</string>
     <string name="overview_troubleshoot_suggestion_action">Endesha kitatuzi cha matatizo</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">Futa Wasifu</string>
     <string name="profiles_delete_message">Je, una uhakika unataka kufuta wasifu huu? Kitendo hiki hakiwezi kutendwa tena.</string>
     <string name="profiles_delete_action">Futa</string>
-    <string name="profiles_basic_info_title">Maelezo ya Kifaa</string>
-    <string name="profiles_basic_info_description">Sanidi jina la kifaa chako, modeli, na uunganishaji wa Bluetooth wa hiari.</string>
-    <string name="profiles_signal_quality_title">Ubora wa Chini wa Mawimbi</string>
     <string name="profiles_signal_quality_description">Tambua vifaa vyenye nguvu ya mawimbi juu ya kizingiti hiki tu. Thamani za chini huongeza anuwai ya utambuzi lakini zinaweza kusababisha matokeo ya uwongo. Usiweke juu sana — mapokeo ya Bluetooth kwa ujumla ni dhaifu na yanabadilika kwa umbali na vizuizi.</string>
-    <string name="profiles_identitykey_label">Ufunguo wa Utambulisho</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods mara kwa mara hubadilisha anwani yao ya Bluetooth kwa faragha. IRK husaidia CAPod kutambua kifaa chako. Unahitaji ufikiaji wa mara moja wa MacBook.</string>
-    <string name="profiles_maindevice_encryptionkey_label">Ufunguo wa Usimbaji</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods hutuma ujumbe wa hali, sehemu ambayo imesimbwa. Ufunguo wa usimbaji unaruhusu CAPod kusimbua ujumbe kamili. Unahitaji ufikiaji wa mara moja wa MacBook.</string>
     <string name="profiles_key_invalid_format">Muundo batili wa ufunguo</string>
     <string name="profiles_key_expected_format">Muundo unaotarajiwa: %1$s</string>
-    <string name="profiles_key_status_configured">Imesanidiwa</string>
-    <string name="profiles_key_status_not_set">Haijawekwa</string>
     <string name="profiles_signal_quality_min_label">Imezimwa</string>
     <string name="profiles_signal_quality_max_label">Mkali</string>
     <string name="profiles_priority_hint">Mpangilio wa wasifu unaamua kipaumbele. Buruta wasifu ili kupanga upya — wasifu wa juu zaidi katika orodha una kipaumbele wakati vifaa vingi vinapolingana.</string>

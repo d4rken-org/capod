@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Monitorizare dispozitive</string>
     <string name="overview_monitoring_active_description">Asigurați-vă că dispozitivul este în apropiere și activ.</string>
     <string name="overview_monitoring_off_label">Monitorizarea de fundal este oprită</string>
-    <string name="overview_monitoring_off_description">Niciun profil nu are un dispozitiv Bluetooth asociat, deci CAPod se actualizează doar cât timp aplicația este deschisă. Selectează unul pentru a activa monitorizarea de fundal, notificarea continuă și reacțiile.</string>
-    <string name="overview_monitoring_off_action">Selectează dispozitivul asociat</string>
     <string name="overview_troubleshoot_suggestion_label">Conectat, dar fără date</string>
     <string name="overview_troubleshoot_suggestion_description">Dispozitivul tău este conectat, dar CAPod nu primește date în timp real de la acesta. Este posibil ca telefonul tău să aibă nevoie de o opțiune de compatibilitate — depuratorul poate încerca să găsească una automat.</string>
     <string name="overview_troubleshoot_suggestion_action">Rulează depuratorul</string>
@@ -301,18 +299,9 @@
     <string name="profiles_delete_title">Ștergere Profil</string>
     <string name="profiles_delete_message">Sunteți sigur că doriți să ștergeți acest profil? Această acțiune nu poate fi anulată.</string>
     <string name="profiles_delete_action">Șterge</string>
-    <string name="profiles_basic_info_title">Informații Dispozitiv</string>
-    <string name="profiles_basic_info_description">Configurați numele dispozitivului, modelul și asocierea Bluetooth opțională.</string>
-    <string name="profiles_signal_quality_title">Calitate Minimă a Semnalului</string>
     <string name="profiles_signal_quality_description">Detectați doar dispozitivele cu puterea semnalului peste acest prag. Valorile mai mici cresc raza de detectare, dar pot cauza fals pozitive. Nu setați prea mare - recepția Bluetooth este în general slabă și variază în funcție de distanță și obstacole.</string>
-    <string name="profiles_identitykey_label">Cheie de Identitate</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods-urile își schimbă frecvent adresa Bluetooth pentru confidențialitate. IRK-ul ajută CAPod să recunoască dispozitivul dvs. Aveți nevoie de acces unic la un MacBook.</string>
-    <string name="profiles_maindevice_encryptionkey_label">Cheie de Criptare</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods-urile trimit un mesaj de stare, o parte din care este criptat. Cheia de criptare permite CAPod să decripteze mesajul complet. Aveți nevoie de acces unic la un MacBook.</string>
     <string name="profiles_key_invalid_format">Format cheie invalid</string>
     <string name="profiles_key_expected_format">Format așteptat: %1$s</string>
-    <string name="profiles_key_status_configured">Configurat</string>
-    <string name="profiles_key_status_not_set">Nesetat</string>
     <string name="profiles_signal_quality_min_label">Oprit</string>
     <string name="profiles_signal_quality_max_label">Strict</string>
     <string name="profiles_priority_hint">Ordinea profilurilor determină prioritatea. Trageți profilurile pentru a le reordona - profilurile mai sus în listă au prioritate când mai multe dispozitive corespund.</string>

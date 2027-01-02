@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Seadmete jälgimine</string>
     <string name="overview_monitoring_active_description">Veenduge, et seade oleks läheduses ja kasutusel.</string>
     <string name="overview_monitoring_off_label">Taustal ei jälgita</string>
-    <string name="overview_monitoring_off_description">Mitte üheski profiilis pole ühendatud Bluetooth-seadet, seega CAPod uuendab vaid rakenduse kasutamisel. Taustal jälgimiseks, teadete ja reaktsioonide edaspidi kuvamiseks vali üks.</string>
-    <string name="overview_monitoring_off_action">Vali ühendatud seade</string>
     <string name="overview_troubleshoot_suggestion_label">Ühendatud, kuid andmeid pole</string>
     <string name="overview_troubleshoot_suggestion_description">Seade on ühendatud, kuid CAPod ei saa sellelt otseandmeid. Telefon vajab tõenäoliselt ühilduvuse valikut — abistaja kontrollib, kas suudab selle ise leida.</string>
     <string name="overview_troubleshoot_suggestion_action">Käivita abistaja</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">Eemalda Profiil</string>
     <string name="profiles_delete_message">Kas soovid kindlasti seda profiili kustutada? Seda toimingut ei saa tagasi võtta.</string>
     <string name="profiles_delete_action">Delete</string>
-    <string name="profiles_basic_info_title">Seadme teave</string>
-    <string name="profiles_basic_info_description">Seadistage seadme nime, mudelit ja valikulist Bluetooth-sidumist.</string>
-    <string name="profiles_signal_quality_title">Väikseim signaali kvaliteet</string>
     <string name="profiles_signal_quality_description">Kuvage ainult sellest lävest kõrgema signaalitugevusega seadmed. Väiksemad väärtused vähendavad tuvastamismäära, ent võivad valesti teavitada. Ärge seadistage seda liiga suureks, kuna Bluetooth vastuvõtmine on tavaliselt kehv ja sõltub vahemaast ning takistustest.</string>
-    <string name="profiles_identitykey_label">Tuvastamisvõti</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPodsid muudavad privaatsuse tõttu sageli oma Bluetooth aadressi. IRK aitab CAPodil tuvastada teie seadet. Vajate MacBooki jaoks ühekordset juurdepääsukoodi.</string>
-    <string name="profiles_maindevice_encryptionkey_label">Krüpteerimisvõti</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPodsid saadavad olekuteateid, millest osad on krüptitut. Krüpteerimisvõti võimaldab CAPodil kogu teadet lugeda. Vajate MacBooki jaoks ühekordset juurdepääsukoodi.</string>
     <string name="profiles_key_invalid_format">Vigane loa vorming</string>
     <string name="profiles_key_expected_format">Eeldati vormingut: %1$s</string>
-    <string name="profiles_key_status_configured">Seadistatud</string>
-    <string name="profiles_key_status_not_set">Määramata</string>
     <string name="profiles_signal_quality_min_label">Väljas</string>
     <string name="profiles_signal_quality_max_label">Range</string>
     <string name="profiles_priority_hint">Profiili asukoht määrab olulisuse. Profiilide asukoha muutmiseks lohistage neid. Nimekirja eesosas olevad profiilid on eelisjärjekorras mitme samasuguse seadme puhul.</string>

@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">מחפש מכשירים</string>
     <string name="overview_monitoring_active_description">ודא שהמכשיר שלך בקרבת מקום ופעיל.</string>
     <string name="overview_monitoring_off_label">ניטור הרקע כבוי</string>
-    <string name="overview_monitoring_off_description">אף פרופיל אינו כולל התקן Bluetooth משויך, כך ש-CAPod מעדכן רק כאשר האפליקציה פתוחה. בחר אחד כדי להפעיל ניטור רקע, התראה מתמשכת ותגובות.</string>
-    <string name="overview_monitoring_off_action">בחר התקן משויך</string>
     <string name="overview_troubleshoot_suggestion_label">מחובר, אך אין נתונים</string>
     <string name="overview_troubleshoot_suggestion_description">המכשיר שלך מחובר, אך CAPod אינו מקבל ממנו נתונים חיים. הטלפון שלך עשוי להזדקק לאפשרות תאימות — פותר הבעיות יכול לנסות למצוא אחת אוטומטית.</string>
     <string name="overview_troubleshoot_suggestion_action">הפעל פותר בעיות</string>
@@ -301,18 +299,9 @@
     <string name="profiles_delete_title">מחיקת פרופיל</string>
     <string name="profiles_delete_message">האם אתה בטוח שברצונך למחוק פרופיל זה? פעולה זו אינה ניתנת לביטול.</string>
     <string name="profiles_delete_action">מחק</string>
-    <string name="profiles_basic_info_title">פרטי מכשיר</string>
-    <string name="profiles_basic_info_description">הגדר את שם המכשיר, הדגם והתאמת Bluetooth אופציונלית.</string>
-    <string name="profiles_signal_quality_title">איכות אות מינימלית</string>
     <string name="profiles_signal_quality_description">זהה רק מכשירים עם עוצמת אות מעל סף זה. ערכים נמוכים יותר מגדילים את טווח הזיהוי אך עלולים לגרום לזיהויים שגויים. אל תגדיר ערך גבוה מדי - קליטת Bluetooth בדרך כלל חלשה ומשתנה עם המרחק והמכשולים.</string>
-    <string name="profiles_identitykey_label">מפתח זיהוי</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods משנים לעיתים קרובות את כתובת ה-Bluetooth שלהם לצורכי פרטיות. ה-IRK עוזר ל-CAPod לזהות את המכשיר שלך. נדרשת גישה חד-פעמית ל-MacBook.</string>
-    <string name="profiles_maindevice_encryptionkey_label">מפתח הצפנה</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods שולחים הודעת מצב, שחלקה מוצפן. מפתח ההצפנה מאפשר ל-CAPod לפענח את ההודעה המלאה. נדרשת גישה חד-פעמית ל-MacBook.</string>
     <string name="profiles_key_invalid_format">פורמט מפתח לא חוקי</string>
     <string name="profiles_key_expected_format">פורמט צפוי: %1$s</string>
-    <string name="profiles_key_status_configured">מוגדר</string>
-    <string name="profiles_key_status_not_set">לא נקבע</string>
     <string name="profiles_signal_quality_min_label">כבוי</string>
     <string name="profiles_signal_quality_max_label">קפדני</string>
     <string name="profiles_priority_hint">סדר הפרופילים קובע את העדיפות. גרור פרופילים כדי לסדר אותם מחדש - פרופילים גבוהים יותר ברשימה מקבלים עדיפות כאשר מספר מכשירים תואמים.</string>

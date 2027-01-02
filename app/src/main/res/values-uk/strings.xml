@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">Пошук пристроїв</string>
     <string name="overview_monitoring_active_description">Переконайтеся, що ваш пристрій поблизу та активний.</string>
     <string name="overview_monitoring_off_label">Моніторинг у фоні вимкнено</string>
-    <string name="overview_monitoring_off_description">Жоден профіль не має пов\'язаного Bluetooth-пристрою, тому CAPod оновлюється лише при відкритому застосунку. Виберіть один, щоб увімкнути моніторинг у фоні, постійне сповіщення та реакції.</string>
-    <string name="overview_monitoring_off_action">Виберіть пов\'язаний пристрій</string>
     <string name="overview_troubleshoot_suggestion_label">Підключено, але немає даних</string>
     <string name="overview_troubleshoot_suggestion_description">Пристрій підключено, але CAPod не отримує від нього жодних актуальних даних. Вашому телефону може знадобитися параметр сумісності — засіб усунення несправностей спробує знайти його автоматично.</string>
     <string name="overview_troubleshoot_suggestion_action">Запустити засіб усунення несправностей</string>
@@ -305,18 +303,9 @@
     <string name="profiles_delete_title">Видалити профіль</string>
     <string name="profiles_delete_message">Ви впевнені, що хочете видалити цей профіль? Цю дію неможливо скасувати.</string>
     <string name="profiles_delete_action">Видалити</string>
-    <string name="profiles_basic_info_title">Інформація про пристрій</string>
-    <string name="profiles_basic_info_description">Налаштуйте назву пристрою, модель та (опціонально) спарювання Bluetooth.</string>
-    <string name="profiles_signal_quality_title">Мінімальна якість сигналу</string>
     <string name="profiles_signal_quality_description">Виявляти лише пристрої з силою сигналу вище цього порогу. Менші значення збільшують діапазон виявлення, але можуть викликати хибні спрацьовування. Не встановлюйте занадто високе значення — прийом Bluetooth зазвичай поганий і залежить від відстані та перешкод.</string>
-    <string name="profiles_identitykey_label">Ключ ідентифікації</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods часто змінюють свою Bluetooth-адресу задля приватності. IRK допомагає CAPod розпізнати ваш пристрій. Вам знадобиться одноразовий доступ до MacBook.</string>
-    <string name="profiles_maindevice_encryptionkey_label">Ключ шифрування</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods надсилають повідомлення про стан, частина якого зашифрована. Ключ шифрування дозволяє CAPod розшифрувати повне повідомлення. Вам знадобиться одноразовий доступ до MacBook.</string>
     <string name="profiles_key_invalid_format">Невірний формат ключа</string>
     <string name="profiles_key_expected_format">Очікуваний формат: %1$s</string>
-    <string name="profiles_key_status_configured">Налаштовано</string>
-    <string name="profiles_key_status_not_set">Не встановлено</string>
     <string name="profiles_signal_quality_min_label">Вимкнено</string>
     <string name="profiles_signal_quality_max_label">Суворий</string>
     <string name="profiles_priority_hint">Порядок профілів визначає пріоритет. Перетягуйте профілі, щоб змінити їхній порядок — профілі, що знаходяться вище у списку, мають пріоритет, коли знайдено кілька відповідних пристроїв.</string>

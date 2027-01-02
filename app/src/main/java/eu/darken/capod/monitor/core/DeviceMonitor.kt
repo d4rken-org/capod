@@ -134,7 +134,10 @@ class DeviceMonitor @Inject constructor(
         liveState,
         deviceStateCache.cachedStates,
         upgradeRepo.proFeaturesEnabled,
-    ) { liveState, cachedStates, proFeatures ->
+    ) { liveState, allCachedStates, proFeatures ->
+        // Without a paired device nothing ties a match to the user's own pods, so there is no last-known state.
+        val pairedProfileIds = liveState.profiles.filter { it.address != null }.map { it.id }.toSet()
+        val cachedStates = allCachedStates.filterKeys { it in pairedProfileIds }
         val liveDevices = liveState.liveDevices.map { device ->
             device.copy(cached = device.profileId?.let { cachedStates[it] })
         }
@@ -245,6 +248,7 @@ class DeviceMonitor @Inject constructor(
     private suspend fun persistLiveDevices(devices: List<PodDevice>) {
         for (device in devices) {
             val profileId = device.profileId ?: continue
+            if (!device.isPairedMatch) continue
             try {
                 val existing = deviceStateCache.cachedStates.value[profileId]
                 val newState = device.copy(cached = existing).toCachedState(existing, timeSource.now()) ?: continue
@@ -283,7 +287,7 @@ class DeviceMonitor @Inject constructor(
             log(TAG) { "No profile with id $profileId" }
             return null
         }
-        val cached = deviceStateCache.load(profileId)
+        val cached = if (profile.address != null) deviceStateCache.load(profileId) else null
         val aap = aapManager.allStates.value.forProfile(profile)
 
         log(TAG) {

@@ -5,6 +5,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -20,14 +21,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.twotone.ArrowBack
+import androidx.compose.material.icons.twotone.Bluetooth
 import androidx.compose.material.icons.twotone.Check
 import androidx.compose.material.icons.twotone.Delete
 import androidx.compose.material.icons.twotone.DevicesOther
+import androidx.compose.material.icons.twotone.ExpandLess
+import androidx.compose.material.icons.twotone.ExpandMore
+import androidx.compose.material.icons.twotone.Headphones
 import androidx.compose.material.icons.twotone.Key
 import androidx.compose.material.icons.twotone.Link
 import androidx.compose.material.icons.twotone.Save
 import androidx.compose.material.icons.twotone.SettingsInputAntenna
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -48,6 +54,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,6 +64,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -79,6 +87,7 @@ import eu.darken.capod.pods.core.apple.PodModel
 @Composable
 fun DeviceProfileCreationScreenHost(
     profileId: String? = null,
+    openPairedDevicePicker: Boolean = false,
     vm: DeviceProfileCreationViewModel = hiltViewModel(),
 ) {
     LaunchedEffect(Unit) { vm.initialize(profileId) }
@@ -149,6 +158,9 @@ fun DeviceProfileCreationScreenHost(
             onEncryptionKeyChange = { key -> vm.updateEncryptionKey(key) },
             onSignalQualityChange = { quality -> vm.updateMinimumSignalQuality(quality) },
             onKeyGuide = { vm.openKeyGuide() },
+            onOpenBluetoothSettings = { vm.openBluetoothSettings() },
+            onKeyValidityChange = { field, isValid -> vm.updateKeyFieldValidity(field, isValid) },
+            openPairedDevicePicker = openPairedDevicePicker,
         )
     }
 
@@ -196,6 +208,9 @@ fun DeviceProfileCreationScreen(
     onKeyGuide: () -> Unit,
     onLinkCompanion: () -> Unit = {},
     onUnlinkCompanion: () -> Unit = {},
+    onOpenBluetoothSettings: () -> Unit = {},
+    onKeyValidityChange: (field: String, isValid: Boolean) -> Unit = { _, _ -> },
+    openPairedDevicePicker: Boolean = false,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val title = if (state.isEditMode) {
@@ -232,7 +247,7 @@ fun DeviceProfileCreationScreen(
                         )
                     }
                     if (state.isEditMode) {
-                        IconButton(onClick = onDelete) {
+                        IconButton(onClick = onDelete, enabled = !state.isSaving) {
                             Icon(
                                 imageVector = Icons.TwoTone.Delete,
                                 contentDescription = stringResource(R.string.profiles_delete_action),
@@ -252,21 +267,19 @@ fun DeviceProfileCreationScreen(
                 .padding(innerPadding)
                 .padding(16.dp),
         ) {
-            DeviceInfoCard(
-                name = state.name,
-                nameError = state.nameError,
-                selectedModel = state.selectedModel,
-                availableModels = state.availableModels,
+            PairedDeviceCard(
+                enabled = !state.isSaving,
                 selectedDevice = state.selectedDevice,
                 bondedDeviceItems = state.bondedDeviceItems,
-                onNameChange = onNameChange,
-                onModelChange = onModelChange,
+                openPicker = openPairedDevicePicker,
                 onDeviceChange = onDeviceChange,
+                onOpenBluetoothSettings = onOpenBluetoothSettings,
             )
 
             state.deviceLink?.let { link ->
                 Spacer(modifier = Modifier.height(16.dp))
                 DeviceLinkCard(
+                    enabled = !state.isSaving,
                     status = link,
                     unlinkStopsAudioControl = state.unlinkStopsAudioControl,
                     onLink = onLinkCompanion,
@@ -276,22 +289,14 @@ fun DeviceProfileCreationScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            KeyCard(
-                title = stringResource(R.string.profiles_identitykey_label),
-                description = stringResource(R.string.profiles_maindevice_identitykey_explanation),
-                keyValue = state.identityKey,
-                onKeyChange = onIdentityKeyChange,
-                onKeyGuide = onKeyGuide,
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            KeyCard(
-                title = stringResource(R.string.profiles_maindevice_encryptionkey_label),
-                description = stringResource(R.string.profiles_maindevice_encryptionkey_explanation),
-                keyValue = state.encryptionKey,
-                onKeyChange = onEncryptionKeyChange,
-                onKeyGuide = onKeyGuide,
+            DetailsCard(
+                enabled = !state.isSaving,
+                name = state.name,
+                nameError = state.nameError,
+                selectedModel = state.selectedModel,
+                availableModels = state.availableModels,
+                onNameChange = onNameChange,
+                onModelChange = onModelChange,
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -299,9 +304,37 @@ fun DeviceProfileCreationScreen(
             SignalQualityCard(
                 minimumSignalQuality = state.minimumSignalQuality,
                 onSignalQualityChange = onSignalQualityChange,
+                enabled = !state.isSaving,
             )
 
-            Spacer(modifier = Modifier.height(48.dp))
+            Spacer(modifier = Modifier.height(16.dp))
+
+            KeysCard(
+                identityKey = state.identityKey,
+                encryptionKey = state.encryptionKey,
+                onIdentityKeyChange = onIdentityKeyChange,
+                onEncryptionKeyChange = onEncryptionKeyChange,
+                onKeyValidityChange = onKeyValidityChange,
+                onKeyGuide = onKeyGuide,
+                enabled = !state.isSaving,
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Button(
+                onClick = onSave,
+                enabled = state.canSave,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(
+                    imageVector = Icons.TwoTone.Save,
+                    contentDescription = null,
+                    modifier = Modifier.padding(end = 8.dp),
+                )
+                Text(text = stringResource(R.string.profiles_save_action))
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 }
@@ -313,44 +346,60 @@ private fun ProfileSectionCard(
     description: String,
     modifier: Modifier = Modifier,
     headerEnd: (@Composable () -> Unit)? = null,
-    content: @Composable ColumnScope.() -> Unit,
+    onHeaderClick: (() -> Unit)? = null,
+    content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     ElevatedCard(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (headerEnd != null) {
+            Column(
+                modifier = if (onHeaderClick != null) Modifier.clickable(onClick = onHeaderClick) else Modifier,
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
                     Spacer(modifier = Modifier.width(8.dp))
-                    headerEnd()
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.weight(1f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (headerEnd != null) {
+                        Spacer(modifier = Modifier.width(8.dp))
+                        headerEnd()
+                    }
                 }
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
-            content()
+            if (content != null) {
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+                content()
+            }
         }
     }
 }
 
 @Composable
+private fun ExpandIndicator(expanded: Boolean) {
+    Icon(
+        imageVector = if (expanded) Icons.TwoTone.ExpandLess else Icons.TwoTone.ExpandMore,
+        contentDescription = stringResource(if (expanded) R.string.general_hide_action else R.string.general_show_action),
+    )
+}
+
+@Composable
 private fun DeviceLinkCard(
+    enabled: Boolean,
     status: DeviceProfileCreationViewModel.DeviceLinkStatus,
     unlinkStopsAudioControl: Boolean,
     onLink: () -> Unit,
@@ -388,6 +437,24 @@ private fun DeviceLinkCard(
             },
         )
     }
+    val statusChip: @Composable () -> Unit = {
+        ProfileStatusChip(
+            label = stringResource(
+                if (isLinked) R.string.profiles_device_link_status_linked
+                else R.string.profiles_device_link_status_not_linked
+            ),
+            isPositive = isLinked,
+        )
+    }
+    if (status == DeviceProfileCreationViewModel.DeviceLinkStatus.LINK_ON_SAVE) {
+        ProfileSectionCard(
+            icon = Icons.TwoTone.Link,
+            title = stringResource(R.string.profiles_device_link_title),
+            description = stringResource(R.string.profiles_device_link_on_save_description),
+            headerEnd = statusChip,
+        )
+        return
+    }
     ProfileSectionCard(
         icon = Icons.TwoTone.Link,
         title = stringResource(R.string.profiles_device_link_title),
@@ -395,24 +462,16 @@ private fun DeviceLinkCard(
             if (isLinked) R.string.profiles_device_link_linked_description
             else R.string.profiles_device_link_unlinked_description
         ),
-        headerEnd = {
-            ProfileStatusChip(
-                label = stringResource(
-                    if (isLinked) R.string.profiles_device_link_status_linked
-                    else R.string.profiles_device_link_status_not_linked
-                ),
-                isPositive = isLinked,
-            )
-        },
+        headerEnd = statusChip,
     ) {
         Row(modifier = Modifier.fillMaxWidth()) {
             Spacer(modifier = Modifier.weight(1f))
             if (isLinked) {
-                OutlinedButton(onClick = { showUnlinkDialog = true }) {
+                OutlinedButton(onClick = { showUnlinkDialog = true }, enabled = enabled) {
                     Text(text = stringResource(R.string.profiles_device_link_unlink_action))
                 }
             } else {
-                FilledTonalButton(onClick = onLink) {
+                FilledTonalButton(onClick = onLink, enabled = enabled) {
                     Text(text = stringResource(R.string.profiles_device_link_action))
                 }
             }
@@ -442,27 +501,215 @@ private fun ProfileStatusChip(
 }
 
 @Composable
-private fun DeviceInfoCard(
+private fun PairedDeviceCard(
+    enabled: Boolean,
+    selectedDevice: BluetoothDevice2?,
+    bondedDeviceItems: List<DeviceProfileCreationViewModel.BondedDeviceItem>,
+    openPicker: Boolean,
+    onDeviceChange: (BluetoothDevice2?) -> Unit,
+    onOpenBluetoothSettings: () -> Unit,
+) {
+    ProfileSectionCard(
+        icon = Icons.TwoTone.Headphones,
+        title = stringResource(R.string.profiles_your_airpods_title),
+        description = stringResource(R.string.profiles_your_airpods_description),
+    ) {
+        var expanded by rememberSaveable { mutableStateOf(openPicker) }
+        val focusManager = LocalFocusManager.current
+        fun closePicker() {
+            expanded = false
+            // The read-only field keeps its focused outline after the menu closes otherwise.
+            focusManager.clearFocus()
+        }
+        val unknownLabel = stringResource(R.string.pods_unknown_label)
+        val selectedItem = bondedDeviceItems.firstOrNull { it.device.address == selectedDevice?.address }
+        val displayText = when {
+            selectedDevice == null -> stringResource(R.string.profiles_paired_device_placeholder)
+            selectedItem?.showAddress == true -> "${selectedDevice.name ?: unknownLabel} (${selectedDevice.address})"
+            else -> selectedDevice.name ?: unknownLabel
+        }
+
+        ExposedDropdownMenuBox(
+            expanded = expanded && enabled,
+            onExpandedChange = { if (it && enabled) expanded = true else closePicker() },
+        ) {
+            OutlinedTextField(
+                value = displayText,
+                onValueChange = {},
+                readOnly = true,
+                label = { Text(text = stringResource(R.string.profiles_paired_device_label)) },
+                enabled = enabled,
+                leadingIcon = if (selectedDevice != null) {
+                    {
+                        Icon(
+                            imageVector = if (selectedItem?.isApple == false) Icons.TwoTone.DevicesOther else Icons.TwoTone.Headphones,
+                            contentDescription = null,
+                        )
+                    }
+                } else null,
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                supportingText = if (selectedDevice == null) {
+                    { Text(text = stringResource(R.string.profiles_paired_device_not_listed_hint)) }
+                } else null,
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+            )
+            ExposedDropdownMenu(
+                expanded = expanded && enabled,
+                onDismissRequest = { closePicker() },
+            ) {
+                val apple = bondedDeviceItems.filter { it.isApple }
+                val other = bondedDeviceItems.filter { !it.isApple }
+                if (apple.isNotEmpty()) {
+                    PickerGroupHeader(stringResource(R.string.profiles_paired_device_group_apple))
+                    apple.forEach { item ->
+                        BondedDeviceMenuItem(item = item) {
+                            onDeviceChange(item.device)
+                            closePicker()
+                        }
+                    }
+                }
+                if (other.isNotEmpty()) {
+                    if (apple.isNotEmpty()) HorizontalDivider()
+                    PickerGroupHeader(stringResource(R.string.profiles_paired_device_group_other))
+                    other.forEach { item ->
+                        BondedDeviceMenuItem(item = item) {
+                            onDeviceChange(item.device)
+                            closePicker()
+                        }
+                    }
+                }
+                HorizontalDivider()
+                DropdownMenuItem(
+                    text = {
+                        Column {
+                            Text(text = stringResource(R.string.profiles_paired_device_none))
+                            Text(
+                                text = stringResource(R.string.profiles_paired_device_none_description),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    },
+                    leadingIcon = { Spacer(modifier = Modifier.size(24.dp)) },
+                    onClick = {
+                        onDeviceChange(null)
+                        closePicker()
+                    },
+                )
+                DropdownMenuItem(
+                    text = {
+                        Column {
+                            Text(text = stringResource(R.string.profiles_paired_device_not_listed_title))
+                            Text(
+                                text = stringResource(R.string.profiles_paired_device_not_listed_action),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.TwoTone.Bluetooth,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    },
+                    onClick = {
+                        closePicker()
+                        onOpenBluetoothSettings()
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PickerGroupHeader(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+    )
+}
+
+@Composable
+private fun BondedDeviceMenuItem(
+    item: DeviceProfileCreationViewModel.BondedDeviceItem,
+    onClick: () -> Unit,
+) {
+    val isClaimed = item.claimedByProfile != null
+    val unknownLabel = stringResource(R.string.pods_unknown_label)
+    val secondary = when {
+        isClaimed -> stringResource(R.string.profiles_paired_device_used_by, item.claimedByProfile!!)
+        item.showAddress -> item.device.address
+        else -> null
+    }
+    val primaryColor = when {
+        isClaimed -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+        item.isApple -> MaterialTheme.colorScheme.onSurface
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    DropdownMenuItem(
+        text = {
+            Column {
+                Text(text = item.device.name ?: unknownLabel, color = primaryColor)
+                if (secondary != null) {
+                    Text(
+                        text = secondary,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (isClaimed) {
+                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                    )
+                }
+            }
+        },
+        leadingIcon = {
+            Icon(
+                imageVector = if (item.isApple) Icons.TwoTone.Headphones else Icons.TwoTone.DevicesOther,
+                contentDescription = null,
+                tint = when {
+                    isClaimed -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                    item.isApple -> MaterialTheme.colorScheme.primary
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                },
+            )
+        },
+        enabled = !isClaimed,
+        onClick = onClick,
+    )
+}
+
+@Composable
+private fun DetailsCard(
+    enabled: Boolean,
     name: String,
     nameError: String?,
     selectedModel: PodModel?,
     availableModels: List<PodModel>,
-    selectedDevice: BluetoothDevice2?,
-    bondedDeviceItems: List<DeviceProfileCreationViewModel.BondedDeviceItem>,
     onNameChange: (String) -> Unit,
     onModelChange: (PodModel) -> Unit,
-    onDeviceChange: (BluetoothDevice2?) -> Unit,
 ) {
+    val autoLabel = stringResource(R.string.profiles_model_auto_label)
+    fun PodModel.editorLabel() = if (this == PodModel.UNKNOWN) autoLabel else label
+
     ProfileSectionCard(
         icon = Icons.TwoTone.DevicesOther,
-        title = stringResource(R.string.profiles_basic_info_title),
-        description = stringResource(R.string.profiles_basic_info_description),
+        title = stringResource(R.string.profiles_details_title),
+        description = stringResource(R.string.profiles_details_description),
     ) {
-        // Name input
         OutlinedTextField(
             value = name,
             onValueChange = onNameChange,
             label = { Text(text = stringResource(R.string.profiles_name_label)) },
+            enabled = enabled,
             isError = nameError != null,
             supportingText = nameError?.let { { Text(text = it) } },
             singleLine = true,
@@ -471,18 +718,18 @@ private fun DeviceInfoCard(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Model dropdown
         var modelExpanded by remember { mutableStateOf(false) }
         ExposedDropdownMenuBox(
-            expanded = modelExpanded,
-            onExpandedChange = { modelExpanded = it },
+            expanded = modelExpanded && enabled,
+            onExpandedChange = { modelExpanded = it && enabled },
         ) {
             OutlinedTextField(
-                value = selectedModel?.label ?: "",
+                value = selectedModel?.editorLabel() ?: "",
                 onValueChange = {},
                 readOnly = true,
                 label = { Text(text = stringResource(R.string.profiles_model_label)) },
-                leadingIcon = selectedModel?.let {
+                enabled = enabled,
+                leadingIcon = selectedModel?.takeIf { it != PodModel.UNKNOWN }?.let {
                     {
                         Icon(
                             painter = painterResource(it.iconRes),
@@ -492,12 +739,14 @@ private fun DeviceInfoCard(
                     }
                 },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = modelExpanded) },
+                supportingText = { Text(text = stringResource(R.string.profiles_model_auto_hint)) },
+                singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()
                     .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
             )
             ExposedDropdownMenu(
-                expanded = modelExpanded,
+                expanded = modelExpanded && enabled,
                 onDismissRequest = { modelExpanded = false },
             ) {
                 availableModels.forEach { model ->
@@ -510,7 +759,7 @@ private fun DeviceInfoCard(
                                     modifier = Modifier.size(24.dp),
                                 )
                                 Spacer(modifier = Modifier.width(12.dp))
-                                Text(text = model.label)
+                                Text(text = model.editorLabel())
                             }
                         },
                         onClick = {
@@ -521,240 +770,222 @@ private fun DeviceInfoCard(
                 }
             }
         }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Paired device dropdown
-        var deviceExpanded by remember { mutableStateOf(false) }
-        val noneLabel = stringResource(R.string.profiles_paired_device_none)
-        val unknownLabel = stringResource(R.string.pods_unknown_label)
-        val deviceDisplayText = if (selectedDevice != null) {
-            "${selectedDevice.name ?: unknownLabel} (${selectedDevice.address})"
-        } else {
-            noneLabel
-        }
-
-        ExposedDropdownMenuBox(
-            expanded = deviceExpanded,
-            onExpandedChange = { deviceExpanded = it },
-        ) {
-            OutlinedTextField(
-                value = deviceDisplayText,
-                onValueChange = {},
-                readOnly = true,
-                label = { Text(text = stringResource(R.string.profiles_paired_device_label)) },
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = deviceExpanded) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-            )
-            ExposedDropdownMenu(
-                expanded = deviceExpanded,
-                onDismissRequest = { deviceExpanded = false },
-            ) {
-                // "None" option
-                DropdownMenuItem(
-                    text = {
-                        Column {
-                            Text(text = noneLabel)
-                            Text(
-                                text = stringResource(R.string.profiles_paired_device_none_description),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    },
-                    onClick = {
-                        onDeviceChange(null)
-                        deviceExpanded = false
-                    },
-                )
-                bondedDeviceItems.forEach { item ->
-                    val isClaimed = item.claimedByProfile != null
-                    DropdownMenuItem(
-                        text = {
-                            Column {
-                                Text(
-                                    text = item.device.name ?: unknownLabel,
-                                    color = if (isClaimed) {
-                                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface
-                                    },
-                                )
-                                Text(
-                                    text = if (isClaimed) {
-                                        stringResource(R.string.profiles_paired_device_used_by, item.claimedByProfile!!)
-                                    } else {
-                                        item.device.address
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = if (isClaimed) {
-                                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                                )
-                            }
-                        },
-                        enabled = !isClaimed,
-                        onClick = {
-                            onDeviceChange(item.device)
-                            deviceExpanded = false
-                        },
-                    )
-                }
-            }
-        }
     }
 }
 
 @Composable
-private fun KeyCard(
-    title: String,
+private fun KeysCard(
+    identityKey: ByteArray?,
+    encryptionKey: ByteArray?,
+    onIdentityKeyChange: (ByteArray?) -> Unit,
+    onEncryptionKeyChange: (ByteArray?) -> Unit,
+    onKeyValidityChange: (field: String, isValid: Boolean) -> Unit,
+    onKeyGuide: () -> Unit,
+    enabled: Boolean,
+) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val keyCount = listOfNotNull(identityKey, encryptionKey).size
+
+    ProfileSectionCard(
+        icon = Icons.TwoTone.Key,
+        title = stringResource(R.string.profiles_advanced_title),
+        description = stringResource(
+            if (expanded) R.string.profiles_advanced_keys_description_expanded
+            else R.string.profiles_advanced_keys_description
+        ),
+        headerEnd = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ProfileStatusChip(
+                    label = stringResource(
+                        when (keyCount) {
+                            2 -> R.string.profiles_keys_status_set
+                            1 -> R.string.profiles_keys_status_partial
+                            else -> R.string.profiles_keys_status_not_set
+                        }
+                    ),
+                    isPositive = keyCount == 2,
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                ExpandIndicator(expanded)
+            }
+        },
+        onHeaderClick = { expanded = !expanded },
+        content = if (expanded) {
+            {
+                KeyField(
+                    label = stringResource(R.string.profiles_identity_key_label),
+                    description = stringResource(R.string.profiles_identity_key_description),
+                    keyValue = identityKey,
+                    onKeyChange = onIdentityKeyChange,
+                    onValidityChange = { onKeyValidityChange(KEY_FIELD_IDENTITY, it) },
+                    enabled = enabled,
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                KeyField(
+                    label = stringResource(R.string.profiles_encryption_key_label),
+                    description = stringResource(R.string.profiles_encryption_key_description),
+                    keyValue = encryptionKey,
+                    onKeyChange = onEncryptionKeyChange,
+                    onValidityChange = { onKeyValidityChange(KEY_FIELD_ENCRYPTION, it) },
+                    enabled = enabled,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    Spacer(modifier = Modifier.weight(1f))
+                    OutlinedButton(onClick = onKeyGuide) {
+                        Text(text = stringResource(R.string.general_guide_action))
+                    }
+                }
+            }
+        } else null,
+    )
+}
+
+@Composable
+private fun KeyField(
+    label: String,
     description: String,
     keyValue: ByteArray?,
     onKeyChange: (ByteArray?) -> Unit,
-    onKeyGuide: () -> Unit,
+    onValidityChange: (Boolean) -> Unit,
+    enabled: Boolean,
 ) {
-    val keyRegex = remember { Regex("^([0-9A-Fa-f]{2}[- ]){15}[0-9A-Fa-f]{2}$") }
+    val keyRegex = remember { Regex("^([0-9A-Fa-f]{2}[- ]?){15}[0-9A-Fa-f]{2}$") }
     val exampleKey = "FE-D0-1C-54-11-81-BC-BC-87-D2-C4-3F-31-64-5F-EE"
 
     var textFieldValue by rememberSaveable { mutableStateOf(keyValue?.toHex() ?: "") }
     var keyError by rememberSaveable { mutableStateOf<String?>(null) }
 
-    // Sync from external state changes (e.g. profile load)
-    LaunchedEffect(keyValue) {
-        val externalHex = keyValue?.toHex() ?: ""
+    // Sync from external state changes (e.g. profile load). Keyed by content: every state emission
+    // carries a fresh ByteArray, and an identity key would reset a draft the user is still typing.
+    val externalHex = keyValue?.toHex() ?: ""
+    LaunchedEffect(externalHex) {
         if (textFieldValue.replace(" ", "").replace("-", "") !=
             externalHex.replace(" ", "").replace("-", "")
         ) {
             textFieldValue = externalHex
             keyError = null
+            onValidityChange(true)
         }
     }
+    // A draft that leaves the screen with a collapsed card no longer blocks saving.
+    DisposableEffect(Unit) { onDispose { onValidityChange(true) } }
 
     val invalidFormatLabel = stringResource(R.string.profiles_key_invalid_format)
     val expectedFormatLabel = stringResource(R.string.profiles_key_expected_format, exampleKey)
 
-    // Derive chip state from local validation, not from external keyValue
-    val isConfigured = textFieldValue.isNotEmpty() && keyError == null
+    OutlinedTextField(
+        value = textFieldValue,
+        onValueChange = { text ->
+            textFieldValue = text
+            when {
+                text.isEmpty() -> {
+                    keyError = null
+                    onValidityChange(true)
+                    onKeyChange(null)
+                }
 
-    ProfileSectionCard(
-        icon = Icons.TwoTone.Key,
-        title = title,
-        description = description,
-        headerEnd = {
-            ProfileStatusChip(
-                label = stringResource(
-                    if (isConfigured) R.string.profiles_key_status_configured
-                    else R.string.profiles_key_status_not_set
-                ),
-                isPositive = isConfigured,
-            )
-        },
-    ) {
-        OutlinedTextField(
-            value = textFieldValue,
-            onValueChange = { text ->
-                textFieldValue = text
-                when {
-                    text.isEmpty() -> {
-                        keyError = null
-                        onKeyChange(null)
-                    }
-
-                    text.matches(keyRegex) -> {
-                        keyError = null
-                        try {
-                            val normalized = text
-                                .replace(" ", "")
-                                .replace("-", "")
-                                .chunked(2)
-                                .map { it.toInt(16).toByte() }
-                                .toByteArray()
-                            onKeyChange(normalized)
-                        } catch (_: Exception) {
-                            keyError = invalidFormatLabel
-                        }
-                    }
-
-                    else -> {
-                        keyError = expectedFormatLabel
-                        onKeyChange(null)
+                text.matches(keyRegex) -> {
+                    keyError = null
+                    try {
+                        val normalized = text
+                            .replace(" ", "")
+                            .replace("-", "")
+                            .chunked(2)
+                            .map { it.toInt(16).toByte() }
+                            .toByteArray()
+                        onValidityChange(true)
+                        onKeyChange(normalized)
+                    } catch (_: Exception) {
+                        keyError = invalidFormatLabel
+                        onValidityChange(false)
                     }
                 }
-            },
-            label = {
-                Text(
-                    text = stringResource(R.string.general_example_label, exampleKey),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            },
-            isError = keyError != null,
-            supportingText = keyError?.let { { Text(text = it) } },
-            singleLine = true,
-            textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
-            modifier = Modifier.fillMaxWidth(),
-        )
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Row(modifier = Modifier.fillMaxWidth()) {
-            Spacer(modifier = Modifier.weight(1f))
-            OutlinedButton(
-                onClick = onKeyGuide,
-            ) {
-                Text(text = stringResource(R.string.general_guide_action))
+                // Leaves the stored key alone: a typo must not delete it, but it blocks saving.
+                else -> {
+                    keyError = expectedFormatLabel
+                    onValidityChange(false)
+                }
             }
-        }
-    }
+        },
+        label = { Text(text = label) },
+        placeholder = {
+            Text(
+                text = stringResource(R.string.general_example_label, exampleKey),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        isError = keyError != null,
+        enabled = enabled,
+        supportingText = { Text(text = keyError ?: description) },
+        singleLine = true,
+        textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 @Composable
 private fun SignalQualityCard(
     minimumSignalQuality: Float,
     onSignalQualityChange: (Float) -> Unit,
+    enabled: Boolean,
 ) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
     val clamped = minimumSignalQuality.coerceIn(0f, 1f)
     val percentage = (clamped * 100).toInt()
 
     ProfileSectionCard(
         icon = Icons.TwoTone.SettingsInputAntenna,
-        title = stringResource(R.string.profiles_signal_quality_title),
-        description = stringResource(R.string.profiles_signal_quality_description),
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Slider(
-                value = clamped * 100f,
-                onValueChange = { onSignalQualityChange(it / 100f) },
-                valueRange = 0f..100f,
-                modifier = Modifier.weight(1f),
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                text = "$percentage%",
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-        Row(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = stringResource(R.string.profiles_signal_quality_min_label),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(modifier = Modifier.weight(1f))
-            Text(
-                text = stringResource(R.string.profiles_signal_quality_max_label),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
+        title = stringResource(R.string.profiles_min_signal_quality_title),
+        description = stringResource(
+            if (expanded) R.string.profiles_signal_quality_description
+            else R.string.profiles_min_signal_quality_summary
+        ),
+        headerEnd = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ProfileStatusChip(label = "$percentage%", isPositive = false)
+                Spacer(modifier = Modifier.width(4.dp))
+                ExpandIndicator(expanded)
+            }
+        },
+        onHeaderClick = { expanded = !expanded },
+        content = if (expanded) {
+            {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Slider(
+                        value = clamped * 100f,
+                        onValueChange = { onSignalQualityChange(it / 100f) },
+                        valueRange = 0f..100f,
+                        enabled = enabled,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = "$percentage%",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = stringResource(R.string.profiles_signal_quality_min_label),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                    Text(
+                        text = stringResource(R.string.profiles_signal_quality_max_label),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        } else null,
+    )
 }
 
 @Composable
@@ -780,103 +1011,92 @@ private fun UnsavedChangesDialog(
     )
 }
 
+private val previewBondedItems = listOf(
+    DeviceProfileCreationViewModel.BondedDeviceItem(
+        device = BluetoothDevice2(address = "AA:BB:CC:DD:EE:FF", name = "AirPods Pro", seenFirstAt = java.time.Instant.EPOCH),
+        claimedByProfile = null,
+        isApple = true,
+    ),
+    DeviceProfileCreationViewModel.BondedDeviceItem(
+        device = BluetoothDevice2(address = "11:22:33:44:55:66", name = "Car Audio", seenFirstAt = java.time.Instant.EPOCH),
+        claimedByProfile = null,
+    ),
+)
+
+@Composable
+private fun PreviewScreen(state: DeviceProfileCreationViewModel.State) = DeviceProfileCreationScreen(
+    state = state,
+    onBack = {},
+    onSave = {},
+    onDelete = {},
+    onNameChange = {},
+    onModelChange = {},
+    onDeviceChange = {},
+    onIdentityKeyChange = {},
+    onEncryptionKeyChange = {},
+    onSignalQualityChange = {},
+    onKeyGuide = {},
+)
+
 @Preview2
 @Composable
-private fun DeviceProfileCreationScreenNewPreview() = PreviewWrapper {
-    DeviceProfileCreationScreen(
-        state = DeviceProfileCreationViewModel.State(
-            isEditMode = false,
-            name = "",
+private fun DeviceProfileCreationScreenUnpairedPreview() = PreviewWrapper {
+    PreviewScreen(
+        DeviceProfileCreationViewModel.State(
+            isEditMode = true,
+            name = "My Headphones",
             nameError = null,
-            selectedModel = null,
-            availableModels = PodModel.entries.filter { it != PodModel.UNKNOWN },
+            selectedModel = PodModel.UNKNOWN,
+            availableModels = PodModel.entries,
             identityKey = null,
             encryptionKey = null,
             selectedDevice = null,
-            bondedDeviceItems = emptyList(),
+            bondedDeviceItems = previewBondedItems,
             minimumSignalQuality = 0.15f,
             canSave = false,
-        ),
-        onBack = {},
-        onSave = {},
-        onDelete = {},
-        onNameChange = {},
-        onModelChange = {},
-        onDeviceChange = {},
-        onIdentityKeyChange = {},
-        onEncryptionKeyChange = {},
-        onSignalQualityChange = {},
-        onKeyGuide = {},
+        )
     )
 }
 
 @Preview2
 @Composable
-private fun DeviceProfileCreationScreenEditPreview() = PreviewWrapper {
-    DeviceProfileCreationScreen(
-        state = DeviceProfileCreationViewModel.State(
+private fun DeviceProfileCreationScreenSelectedPreview() = PreviewWrapper {
+    PreviewScreen(
+        DeviceProfileCreationViewModel.State(
             isEditMode = true,
-            name = "My AirPods Pro",
+            name = "AirPods Pro",
             nameError = null,
-            selectedModel = PodModel.AIRPODS_PRO2,
-            availableModels = PodModel.entries.filter { it != PodModel.UNKNOWN },
+            selectedModel = PodModel.UNKNOWN,
+            availableModels = PodModel.entries,
             identityKey = null,
             encryptionKey = null,
-            selectedDevice = null,
-            bondedDeviceItems = emptyList(),
-            minimumSignalQuality = 0.25f,
+            selectedDevice = previewBondedItems.first().device,
+            bondedDeviceItems = previewBondedItems,
+            minimumSignalQuality = 0.15f,
             canSave = true,
-        ),
-        onBack = {},
-        onSave = {},
-        onDelete = {},
-        onNameChange = {},
-        onModelChange = {},
-        onDeviceChange = {},
-        onIdentityKeyChange = {},
-        onEncryptionKeyChange = {},
-        onSignalQualityChange = {},
-        onKeyGuide = {},
+            deviceLink = DeviceProfileCreationViewModel.DeviceLinkStatus.LINK_ON_SAVE,
+        )
     )
 }
 
 @Preview2
 @Composable
-private fun DeviceProfileCreationScreenWithKeysPreview() = PreviewWrapper {
-    DeviceProfileCreationScreen(
-        state = DeviceProfileCreationViewModel.State(
+private fun DeviceProfileCreationScreenLinkedPreview() = PreviewWrapper {
+    PreviewScreen(
+        DeviceProfileCreationViewModel.State(
             isEditMode = true,
-            name = "My AirPods Pro",
+            name = "AirPods Pro",
             nameError = null,
             selectedModel = PodModel.AIRPODS_PRO2,
-            availableModels = PodModel.entries.filter { it != PodModel.UNKNOWN },
-            identityKey = byteArrayOf(
-                0xFE.toByte(), 0xD0.toByte(), 0x1C.toByte(), 0x54.toByte(),
-                0x11.toByte(), 0x81.toByte(), 0xBC.toByte(), 0xBC.toByte(),
-                0x87.toByte(), 0xD2.toByte(), 0xC4.toByte(), 0x3F.toByte(),
-                0x31.toByte(), 0x64.toByte(), 0x5F.toByte(), 0xEE.toByte(),
-            ),
-            encryptionKey = byteArrayOf(
-                0xAB.toByte(), 0xCD.toByte(), 0xEF.toByte(), 0x01.toByte(),
-                0x23.toByte(), 0x45.toByte(), 0x67.toByte(), 0x89.toByte(),
-                0xAB.toByte(), 0xCD.toByte(), 0xEF.toByte(), 0x01.toByte(),
-                0x23.toByte(), 0x45.toByte(), 0x67.toByte(), 0x89.toByte(),
-            ),
-            selectedDevice = null,
-            bondedDeviceItems = emptyList(),
+            availableModels = PodModel.entries,
+            identityKey = ByteArray(16) { it.toByte() },
+            encryptionKey = ByteArray(16) { (15 - it).toByte() },
+            selectedDevice = previewBondedItems.first().device,
+            bondedDeviceItems = previewBondedItems,
             minimumSignalQuality = 0.35f,
-            canSave = true,
-        ),
-        onBack = {},
-        onSave = {},
-        onDelete = {},
-        onNameChange = {},
-        onModelChange = {},
-        onDeviceChange = {},
-        onIdentityKeyChange = {},
-        onEncryptionKeyChange = {},
-        onSignalQualityChange = {},
-        onKeyGuide = {},
+            canSave = false,
+            deviceLink = DeviceProfileCreationViewModel.DeviceLinkStatus.LINKED,
+        )
     )
 }
 
@@ -901,3 +1121,6 @@ private fun DeleteConfirmationDialog(
         },
     )
 }
+
+private const val KEY_FIELD_IDENTITY = "identity"
+private const val KEY_FIELD_ENCRYPTION = "encryption"

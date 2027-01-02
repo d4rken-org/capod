@@ -131,6 +131,7 @@ internal fun AddProfileContent() = PreviewWrapper {
         DeviceProfileCreationViewModel.BondedDeviceItem(
             device = pairedAirPods,
             claimedByProfile = null,
+            isApple = true,
         ),
         DeviceProfileCreationViewModel.BondedDeviceItem(
             device = BluetoothDevice2(

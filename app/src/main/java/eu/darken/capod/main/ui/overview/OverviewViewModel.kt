@@ -350,8 +350,29 @@ class OverviewViewModel @Inject constructor(
         }
 
         val profiledDevices: List<PodDevice> by lazy {
-            devices.filter { it.profileId != null }.sortedWith(podDeviceTierComparator(profileOrder))
+            devices.filter { it.profileId != null }
+                .collapseUnselectedMatches()
+                .sortedWith(podDeviceTierComparator(profileOrder))
         }
+
+        /** Live matches per profile without a paired device, before [collapseUnselectedMatches]. */
+        private val unselectedMatchCounts: Map<String, Int> by lazy {
+            devices.filter { it.profileId != null && it.isLive && !it.hasSelectedPairedDevice }
+                .groupingBy { it.profileId!! }
+                .eachCount()
+        }
+
+        /** How many nearby pods [device]'s profile matched, for the card's select banner. */
+        fun nearbyCountFor(device: PodDevice): Int = device.profileId?.let { unselectedMatchCounts[it] } ?: 1
+
+        /** An expanded, live card of a profile without a paired device asks the user to pick one. */
+        val showsSelectAirPodsBanner: Boolean
+            get() = !isScanBlocked && isBluetoothEnabled && visibleProfiledDevices.withIndex().any { (index, device) ->
+                device.isLive &&
+                    !device.hasSelectedPairedDevice &&
+                    (device.hasDualPods || device.model != PodModel.UNKNOWN) &&
+                    isExpanded(device, index)
+            }
 
         /**
          * Truncate to the free limit of profiles without Pro. Every card of an allowed profile stays visible.
@@ -400,7 +421,7 @@ class OverviewViewModel @Inject constructor(
         /**
          * [MonitoringStatus.BACKGROUND_OFF] is deliberately not conditioned on the absence of device
          * cards: an address-less wildcard profile can still match an unrecognised Apple payload, and
-         * the resulting card carries neither the missing-paired-device banner nor an edit action.
+         * the resulting card carries neither the select banner nor an edit action.
          */
         val monitoringStatus: MonitoringStatus
             get() = when {
@@ -413,7 +434,7 @@ class OverviewViewModel @Inject constructor(
 
         /**
          * Whether the overview is currently showing a card that outranks the review prompt: a
-         * missing permission, a companion link banner, the troubleshooter hint, the
+         * missing permission, a companion link banner, a select banner, the troubleshooter hint, the
          * background-monitoring-off notice, the no-profiles setup card or the enable-Bluetooth prompt.
          * All of those ask the user to do something, so the review prompt stays hidden while any of
          * them is on screen.
@@ -421,6 +442,7 @@ class OverviewViewModel @Inject constructor(
         val hasHigherPriorityCard: Boolean
             get() = permissions.isNotEmpty() ||
                     showsCompanionLinkBanner ||
+                    showsSelectAirPodsBanner ||
                     showTroubleshootSuggestion ||
                     monitoringStatus == MonitoringStatus.BACKGROUND_OFF ||
                     !isBluetoothEnabled ||
@@ -484,12 +506,12 @@ class OverviewViewModel @Inject constructor(
 
     fun goToEditProfile(device: PodDevice) {
         val profileId = device.profileId ?: return
-        goToEditProfile(profileId)
+        goToEditProfile(profileId, openPairedDevicePicker = !device.hasSelectedPairedDevice)
     }
 
-    fun goToEditProfile(profileId: ProfileId) {
-        log(TAG, INFO) { "goToEditProfile(profileId=$profileId)" }
-        navTo(Nav.Main.DeviceProfileCreation(profileId = profileId))
+    fun goToEditProfile(profileId: ProfileId, openPairedDevicePicker: Boolean = false) {
+        log(TAG, INFO) { "goToEditProfile(profileId=$profileId, picker=$openPairedDevicePicker)" }
+        navTo(Nav.Main.DeviceProfileCreation(profileId = profileId, openPairedDevicePicker = openPairedDevicePicker))
     }
 
     fun onUpgrade() {
@@ -600,4 +622,15 @@ class OverviewViewModel @Inject constructor(
             return autoConnecting.isNotEmpty() && autoConnecting.all { it.address.orEmpty().uppercase() in linkedAddresses }
         }
     }
+}
+
+/**
+ * A profile without a paired device matches any nearby pods of its model, in a crowded place several
+ * strangers' at once. Only the strongest of those stays, so the dashboard shows one card per profile.
+ */
+internal fun List<PodDevice>.collapseUnselectedMatches(): List<PodDevice> {
+    val strongest = filter { !it.hasSelectedPairedDevice }
+        .groupBy { it.profileId }
+        .mapValues { (_, group) -> group.maxBy { it.signalQuality } }
+    return filter { it.hasSelectedPairedDevice || strongest[it.profileId] === it }
 }

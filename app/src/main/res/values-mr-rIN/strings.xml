@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">डिव्हाइसचे निरीक्षण सुरू आहे</string>
     <string name="overview_monitoring_active_description">तुमचे डिव्हाइस जवळ आणि सक्रिय असल्याची खात्री करा.</string>
     <string name="overview_monitoring_off_label">पार्श्वभूमी मॉनिटरिंग बंद आहे</string>
-    <string name="overview_monitoring_off_description">कोणत्याही प्रोफाइलचे पेअर केलेले Bluetooth डिव्हाइस नाही, म्हणून CAPod फक्त अ‍ॅप उघडलेले असताना अद्यतन होते. पार्श्वभूमी मॉनिटरिंग, सतत सूचना आणि प्रतिक्रिया सक्षम करण्यासाठी एक निवडा.</string>
-    <string name="overview_monitoring_off_action">जोडलेले डिव्हाइस निवडा</string>
     <string name="overview_troubleshoot_suggestion_label">जोडलेले, पण डेटा नाही</string>
     <string name="overview_troubleshoot_suggestion_description">तुमचे उपकरण जोडलेले आहे, पण CAPod त्याच्याकडून कोणताही थेट डेटा प्राप्त करत नाही. तुमच्या फोनला एका सुसंगतता पर्यायाची आवश्यकता असू शकते — समस्या निवारक आपोआप एक शोधण्याचा प्रयत्न करू शकतो.</string>
     <string name="overview_troubleshoot_suggestion_action">समस्या निवारक चालवा</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">प्रोफाइल हटवा</string>
     <string name="profiles_delete_message">तुम्हाला खात्री आहे की तुम्ही हे प्रोफाइल हटवू इच्छिता? ही क्रिया पूर्ववत केली जाऊ शकत नाही.</string>
     <string name="profiles_delete_action">हटवा</string>
-    <string name="profiles_basic_info_title">डिव्हाइस माहिती</string>
-    <string name="profiles_basic_info_description">तुमच्या डिव्हाइसचे नाव, मॉडेल आणि पर्यायी ब्लूटूथ जोडणी कॉन्फिगर करा.</string>
-    <string name="profiles_signal_quality_title">किमान सिग्नल गुणवत्ता</string>
     <string name="profiles_signal_quality_description">फक्त या मर्यादेपेक्षा जास्त सिग्नल शक्ती असलेले डिव्हाइस शोधा. कमी मूल्ये शोध श्रेणी वाढवतात पण चुकीचे परिणाम देऊ शकतात. हे खूप जास्त सेट करू नका - ब्लूटूथ रिसेप्शन सामान्यतः कमकुवत असते आणि अंतर आणि अडथळ्यांसह बदलते.</string>
-    <string name="profiles_identitykey_label">ओळख की</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods गोपनीयतेसाठी त्यांचा ब्लूटूथ पत्ता वारंवार बदलतात. IRK CAPod ला तुमचे डिव्हाइस ओळखण्यात मदत करते. तुम्हाला MacBook ला एक-वेळचा प्रवेश आवश्यक आहे.</string>
-    <string name="profiles_maindevice_encryptionkey_label">एन्क्रिप्शन की</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods एक स्थिती संदेश पाठवतात, ज्याचा एक भाग एन्क्रिप्ट केलेला असतो. एन्क्रिप्शन की CAPod ला पूर्ण संदेश डिक्रिप्ट करण्यास अनुमती देते. तुम्हाला MacBook ला एक-वेळचा प्रवेश आवश्यक आहे.</string>
     <string name="profiles_key_invalid_format">अवैध की स्वरूप</string>
     <string name="profiles_key_expected_format">अपेक्षित स्वरूप: %1$s</string>
-    <string name="profiles_key_status_configured">कॉन्फिगर केले</string>
-    <string name="profiles_key_status_not_set">सेट केलेले नाही</string>
     <string name="profiles_signal_quality_min_label">बंद</string>
     <string name="profiles_signal_quality_max_label">कठोर</string>
     <string name="profiles_priority_hint">प्रोफाइल क्रम प्राधान्यक्रम ठरवतो. प्रोफाइल पुनर्क्रमित करण्यासाठी ड्रॅग करा - सूचीत वर असलेल्या प्रोफाइलना अनेक डिव्हाइस जुळल्यावर प्राधान्य मिळते.</string>

@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">ഉപകരണങ്ങൾ നിരീക്ഷിക്കുന്നു</string>
     <string name="overview_monitoring_active_description">നിങ്ങളുടെ ഉപകരണം സമീപത്തും സജീവവുമാണെന്ന് ഉറപ്പാക്കുക.</string>
     <string name="overview_monitoring_off_label">പശ്ചാത്തലത്തിലെ നിരീക്ഷണ ഓഫ് ആണ്</string>
-    <string name="overview_monitoring_off_description">ഒരു പ്രൊഫൈലിനും ജോഡിച്ച Bluetooth ഉപകരണം നില്കുന്നില്ല, അതിനാൽ CAPod ആപ്പ് തുറന്നിരിക്കുമ്പോൾ മാത്രം അപ്‌ഡേറ്റ് ചെയ്യുന്നു. പശ്ചാത്തലത്തിലെ നിരീക്ഷണ, നിരന്തരമായ അറിയിപ്പ്, പ്രതികരണങ്ങൾ സജ്ജമാക്കാൻ ഒന്ന് തിരഞ്ഞെടുക്കുക.</string>
-    <string name="overview_monitoring_off_action">ജോഡിച്ച ഉപകരണം തിരഞ്ഞെടുക്കുക</string>
     <string name="overview_troubleshoot_suggestion_label">കണക്‌റ്റ് ചെയ്‌തു, എന്നാൽ ഡേറ്റ ഇല്ല</string>
     <string name="overview_troubleshoot_suggestion_description">നിങ്ങളുടെ ഉപകരണം കണക്‌റ്റ് ചെയ്‌തിരിക്കുന്നു, എന്നാൽ CAPod അതിൽ നിന്ന് തത്സമയ ഡേറ്റ സ്വീകരിക്കുന്നില്ല. നിങ്ങളുടെ ഫോണിന് ഒരു അനുയോജ്യതാ ഓപ്‌ഷൻ ആവശ്യമായി വന്നേക്കാം — ട്രബിൾഷൂട്ടറിന് ഒന്ന് സ്വയംചാലകമായി കണ്ടെത്താൻ ശ്രമിക്കാനാകും.</string>
     <string name="overview_troubleshoot_suggestion_action">ട്രബിൾഷൂട്ടർ പ്രവർത്തിപ്പിക്കുക</string>
@@ -297,18 +295,9 @@
     <string name="profiles_delete_title">പ്രൊഫൈൽ ഇല്ലാതാക്കുക</string>
     <string name="profiles_delete_message">ഈ പ്രൊഫൈൽ ഇല്ലാതാക്കണമെന്ന് നിങ്ങൾക്ക് ഉറപ്പാണോ? ഈ പ്രവൃത്തി പഴയപടിയാക്കാൻ കഴിയില്ല.</string>
     <string name="profiles_delete_action">ഇല്ലാതാക്കുക</string>
-    <string name="profiles_basic_info_title">ഉപകരണ വിവരങ്ങൾ</string>
-    <string name="profiles_basic_info_description">നിങ്ങളുടെ ഉപകരണത്തിന്റെ പേര്, മോഡൽ, ഓപ്ഷണൽ ബ്ലൂടൂത്ത് ജോഡിയാക്കൽ എന്നിവ ക്രമീകരിക്കുക.</string>
-    <string name="profiles_signal_quality_title">കുറഞ്ഞ സിഗ്നൽ നിലവാരം</string>
     <string name="profiles_signal_quality_description">ഈ പരിധിക്ക് മുകളിലുള്ള സിഗ്നൽ ശക്തിയുള്ള ഉപകരണങ്ങൾ മാത്രം കണ്ടെത്തുക. കുറഞ്ഞ മൂല്യങ്ങൾ കണ്ടെത്തൽ ശ്രേണി വർദ്ധിപ്പിക്കുന്നു, പക്ഷേ തെറ്റായ പോസിറ്റീവുകൾ ഉണ്ടാക്കിയേക്കാം. ഇത് വളരെ ഉയർന്നതായി സജ്ജമാക്കരുത് - ബ്ലൂടൂത്ത് റിസപ്ഷൻ സാധാരണയായി മോശമാണ്, ദൂരത്തിനും തടസ്സങ്ങൾക്കും അനുസരിച്ച് വ്യത്യാസപ്പെടുന്നു.</string>
-    <string name="profiles_identitykey_label">ഐഡന്റിറ്റി കീ</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods സ്വകാര്യതയ്ക്കായി അവയുടെ ബ്ലൂടൂത്ത് വിലാസം ഇടയ്ക്കിടെ മാറ്റുന്നു. IRK നിങ്ങളുടെ ഉപകരണം തിരിച്ചറിയാൻ CAPod-നെ സഹായിക്കുന്നു. നിങ്ങൾക്ക് ഒരു MacBook-ലേക്ക് ഒറ്റത്തവണ ആക്സസ് ആവശ്യമാണ്.</string>
-    <string name="profiles_maindevice_encryptionkey_label">എൻക്രിപ്ഷൻ കീ</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods ഒരു സ്റ്റാറ്റസ് സന്ദേശം അയയ്ക്കുന്നു, അതിന്റെ ഒരു ഭാഗം എൻക്രിപ്റ്റ് ചെയ്തിരിക്കുന്നു. എൻക്രിപ്ഷൻ കീ CAPod-നെ മുഴുവൻ സന്ദേശവും ഡീക്രിപ്റ്റ് ചെയ്യാൻ അനുവദിക്കുന്നു. നിങ്ങൾക്ക് ഒരു MacBook-ലേക്ക് ഒറ്റത്തവണ ആക്സസ് ആവശ്യമാണ്.</string>
     <string name="profiles_key_invalid_format">അസാധുവായ കീ ഫോർമാറ്റ്</string>
     <string name="profiles_key_expected_format">പ്രതീക്ഷിക്കുന്ന ഫോർമാറ്റ്: %1$s</string>
-    <string name="profiles_key_status_configured">കോൺഫിഗർ ചെയ്തു</string>
-    <string name="profiles_key_status_not_set">സജ്ജമാക്കിയിട്ടില്ല</string>
     <string name="profiles_signal_quality_min_label">ഓഫ്ഫ്</string>
     <string name="profiles_signal_quality_max_label">കർശനം</string>
     <string name="profiles_priority_hint">പ്രൊഫൈൽ ക്രമം മുൻഗണന നിർണ്ണയിക്കുന്നു. പ്രൊഫൈലുകൾ പുനഃക്രമീകരിക്കാൻ വലിക്കുക - ഒന്നിലധികം ഉപകരണങ്ങൾ പൊരുത്തപ്പെടുമ്പോൾ ലിസ്റ്റിൽ ഉയർന്ന പ്രൊഫൈലുകൾക്ക് മുൻഗണന ലഭിക്കുന്നു.</string>

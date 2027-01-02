@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">ກຳລັງຕິດຕາມອຸປະກອນ</string>
     <string name="overview_monitoring_active_description">ໃຫ້ແນ່ໃຈວ່າອຸປະກອນຂອງທ່ານຢູ່ໃກ້ ແລະ ເຮັດວຽກຢູ່.</string>
     <string name="overview_monitoring_off_label">ການຕິດຕາມພື້ນຫຼັງປິດ</string>
-    <string name="overview_monitoring_off_description">ບໍ່ມີໂປຣຟາຍໃດທີ່ມີອຸປະກອນ Bluetooth ທີ່ຈັບຄູ່, ດັ່ງນັ້ນ CAPod ຈຶ່ງອັບເດດໃນເວລາທີ່ແອັບພລິເຄຊັນເປີດເທົ່ານັ້ນ. ເລືອກອັນໜຶ່ງເພື່ອເປີດໃຊ້ການຕິດຕາມພື້ນຫຼັງ, ການແຈ້ງເຕືອນຢ່າງຕໍ່ເນື່ອງ ແລະປະຕິກິລິຍາ.</string>
-    <string name="overview_monitoring_off_action">ເລືອກອຸປະກອນທີ່ຈັບຄູ່ແລ້ວ</string>
     <string name="overview_troubleshoot_suggestion_label">ເຊື່ອມຕໍ່ແລ້ວ, ຜູ້ໃດ້ຂໍ້ມູນ</string>
     <string name="overview_troubleshoot_suggestion_description">ອຸປະກອນຂອງທ່ານເຊື່ອມຕໍ່ແລ້ວ, ຜູ້ໃດ້ CAPod ບໍ່ໄດ້ຮັບຂໍ້ມູນລິວໃດ້ຈາກມັນ. ໂທລະສັບຂອງທ່ານອາດຕ້ອງການຕົວເລືອກຄວາມເຂົ້າກັນໄດ້ — ຕົວແກ້ໄຂບັນຫາສາມາດພະຍາຍາມຫາຕົວເລືອກທີ່ເຫມາະສະຫມໂດຍອັດຕະໂນມັດ.</string>
     <string name="overview_troubleshoot_suggestion_action">ແລ່ນຕົວແກ້ໄຂບັນຫາ</string>
@@ -293,18 +291,9 @@
     <string name="profiles_delete_title">ລຶບໂປຣໄຟລ໌</string>
     <string name="profiles_delete_message">ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລຶບໂປຣໄຟລ໌ນີ້? ການກະທຳນີ້ບໍ່ສາມາດຍ້ອນກັບໄດ້.</string>
     <string name="profiles_delete_action">ລຶບ</string>
-    <string name="profiles_basic_info_title">ຂໍ້ມູນອຸປະກອນ</string>
-    <string name="profiles_basic_info_description">ຕັ້ງຄ່າຊື່ອຸປະກອນ, ຮຸ່ນ, ແລະ ການຈັບຄູ່ Bluetooth ທາງເລືອກ.</string>
-    <string name="profiles_signal_quality_title">ຄຸນນະພາບສັນຍານຂັ້ນຕໍ່າ</string>
     <string name="profiles_signal_quality_description">ກວດຈັບສະເພາະອຸປະກອນທີ່ມີຄວາມແຮງສັນຍານເກີນເກນນີ້. ຄ່າຕໍ່າກວ່າເພີ່ມຂອບເຂດການກວດຈັບແຕ່ອາດເຮັດໃຫ້ເກີດການກວດຈັບຜິດ. ຢ່າຕັ້ງສູງເກີນໄປ - ການຮັບ Bluetooth ໂດຍທົ່ວໄປແມ່ນບໍ່ດີ ແລະ ແຕກຕ່າງກັນຕາມໄລຍະ ແລະ ສິ່ງກີດຂວາງ.</string>
-    <string name="profiles_identitykey_label">ລະຫັດຕົວຕົນ</string>
-    <string name="profiles_maindevice_identitykey_explanation">AirPods ປ່ຽນທີ່ຢູ່ Bluetooth ເລື້ອຍໆເພື່ອຄວາມເປັນສ່ວນຕົວ. IRK ຊ່ວຍ CAPod ຮັບຮູ້ອຸປະກອນຂອງທ່ານ. ທ່ານຕ້ອງການການເຂົ້າເຖິງ MacBook ຄັ້ງດຽວ.</string>
-    <string name="profiles_maindevice_encryptionkey_label">ລະຫັດການເຂົ້າລະຫັດ</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods ສົ່ງຂໍ້ຄວາມສະຖານະ, ບາງສ່ວນຂອງມັນຖືກເຂົ້າລະຫັດ. ກະແຈເຂົ້າລະຫັດອະນຸຍາດໃຫ້ CAPod ຖອດລະຫັດຂໍ້ຄວາມທັງໝົດ. ທ່ານຕ້ອງການການເຂົ້າເຖິງ MacBook ຄັ້ງດຽວ.</string>
     <string name="profiles_key_invalid_format">ຮູບແບບກະແຈບໍ່ຖືກຕ້ອງ</string>
     <string name="profiles_key_expected_format">ຮູບແບບທີ່ຄາດໄວ້: %1$s</string>
-    <string name="profiles_key_status_configured">ຕັ້ງຄ່າແລ້ວ</string>
-    <string name="profiles_key_status_not_set">ຍັງບໍ່ໄດ້ຕັ້ງ</string>
     <string name="profiles_signal_quality_min_label">ປິດ</string>
     <string name="profiles_signal_quality_max_label">ເຂັ້ມງວດ</string>
     <string name="profiles_priority_hint">ລຳດັບໂປຣໄຟລ໌ກຳນົດຄວາມສຳຄັນ. ລາກໂປຣໄຟລ໌ເພື່ອຈັດລຳດັບໃໝ່ - ໂປຣໄຟລ໌ທີ່ຢູ່ສູງກວ່າໃນລາຍການມີຄວາມສຳຄັນກວ່າເມື່ອມີຫຼາຍອຸປະກອນກົງກັນ.</string>

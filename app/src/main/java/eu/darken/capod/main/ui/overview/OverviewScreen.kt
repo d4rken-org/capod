@@ -256,7 +256,8 @@ fun OverviewScreenHost(vm: OverviewViewModel = hiltViewModel()) {
             device.profileId?.let { vm.toggleDeviceExpansion(it) }
         },
         onSetupPairedDevice = {
-            currentState.soleProfileId?.let { vm.goToEditProfile(it) } ?: vm.goToDeviceManager()
+            currentState.soleProfileId?.let { vm.goToEditProfile(it, openPairedDevicePicker = true) }
+                ?: vm.goToDeviceManager()
         },
         onReviewNow = activity?.let { host -> { vm.reviewNow(host) } },
         onReviewDismiss = { vm.reviewDismiss() },
@@ -400,7 +401,10 @@ fun OverviewScreen(
 
             // 4. Profiled device cards (limited to 1 for free users)
             if (!state.isScanBlocked && state.isBluetoothEnabled) {
-                if (state.monitoringStatus == OverviewViewModel.MonitoringStatus.BACKGROUND_OFF) {
+                // Both ask for the paired device; one prompt is enough.
+                if (state.monitoringStatus == OverviewViewModel.MonitoringStatus.BACKGROUND_OFF &&
+                    !state.showsSelectAirPodsBanner
+                ) {
                     item(key = "monitoring_off") {
                         BackgroundMonitoringOffCard(onSetupPairedDevice = onSetupPairedDevice)
                     }
@@ -446,6 +450,7 @@ fun OverviewScreen(
                         onDismissCompanionLink = linkPrompt
                             ?.takeIf { !it.requiredForVolume }
                             ?.let { prompt -> { onDismissCompanionLink(prompt.profile) } },
+                        nearbyCount = state.nearbyCountFor(device),
                     )
                 }
 
@@ -524,6 +529,7 @@ private fun PodDeviceCard(
     onLinkCompanion: (() -> Unit)? = null,
     companionLinkRequiredForVolume: Boolean = false,
     onDismissCompanionLink: (() -> Unit)? = null,
+    nearbyCount: Int = 1,
 ) {
     when {
         device.hasDualPods -> DualPodsCard(
@@ -540,6 +546,7 @@ private fun PodDeviceCard(
             onLinkCompanion = onLinkCompanion,
             companionLinkRequiredForVolume = companionLinkRequiredForVolume,
             onDismissCompanionLink = onDismissCompanionLink,
+            nearbyCount = nearbyCount,
         )
         device.model != PodModel.UNKNOWN -> SinglePodsCard(
             device = device, isPro = isPro, showDebug = showDebug, now = now,
@@ -555,6 +562,7 @@ private fun PodDeviceCard(
             onLinkCompanion = onLinkCompanion,
             companionLinkRequiredForVolume = companionLinkRequiredForVolume,
             onDismissCompanionLink = onDismissCompanionLink,
+            nearbyCount = nearbyCount,
         )
         else -> UnknownPodDeviceCard(device = device, showDebug = showDebug)
     }

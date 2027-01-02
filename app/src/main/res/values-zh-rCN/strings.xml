@@ -183,8 +183,6 @@
     <string name="overview_monitoring_active_label">设备监测</string>
     <string name="overview_monitoring_active_description">请确保您的设备附近并处于活动状态。</string>
     <string name="overview_monitoring_off_label">后台监控已关闭</string>
-    <string name="overview_monitoring_off_description">没有配置文件与配对的蓝牙设备相关联，因此 CAPod 仅在应用打开时更新。选择一个以启用后台监控、持续通知和反应。</string>
-    <string name="overview_monitoring_off_action">选择配对设备</string>
     <string name="overview_troubleshoot_suggestion_label">已连接，但无数据</string>
     <string name="overview_troubleshoot_suggestion_description">设备已连接，但 CAPod 未收到任何实时数据。你的手机可能需要一个兼容选项——故障排除程序可以尝试自动找到一个。</string>
     <string name="overview_troubleshoot_suggestion_action">运行故障排除程序</string>
@@ -293,18 +291,9 @@
     <string name="profiles_delete_title">删除配置</string>
     <string name="profiles_delete_message">您确定要删除此配置文件吗？此操作无法撤消。</string>
     <string name="profiles_delete_action">删除</string>
-    <string name="profiles_basic_info_title">设备信息</string>
-    <string name="profiles_basic_info_description">配置您的设备名称、型号和可选的蓝牙配对。</string>
-    <string name="profiles_signal_quality_title">最低信号质量</string>
     <string name="profiles_signal_quality_description">仅检测信号强度高于此阈值的装置。值越低，检测范围越大，但可能会导致虚假检测。 不要设置太高――蓝牙接收率普遍很低，而且因距离和障碍而异。</string>
-    <string name="profiles_identitykey_label">身份密钥（Identity Key）</string>
-    <string name="profiles_maindevice_identitykey_explanation">出于隐私原因，AirPods 会经常更改其蓝牙地址。IRK 可帮助 CAPod 识别您的设备。您需要用到一次 MacBook。</string>
-    <string name="profiles_maindevice_encryptionkey_label">加密密钥（Encryption Key）</string>
-    <string name="profiles_maindevice_encryptionkey_explanation">AirPods 会发送状态消息，其中一部分是加密的。加密密钥允许 CAPod 解密完整的消息。您需要用到一次 MacBook。</string>
     <string name="profiles_key_invalid_format">无效的格式</string>
     <string name="profiles_key_expected_format">预期格式： %1$s</string>
-    <string name="profiles_key_status_configured">已配置</string>
-    <string name="profiles_key_status_not_set">未设置</string>
     <string name="profiles_signal_quality_min_label">关闭</string>
     <string name="profiles_signal_quality_max_label">严格</string>
     <string name="profiles_priority_hint">配置文件排序决定优先级。拖动配置文件以重新排序——当多个设备匹配时，列表中的配置文件优先于优先级别。</string>
