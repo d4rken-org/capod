@@ -132,10 +132,10 @@ fun DependencyHandlerScope.addDataStore() {
 
 fun DependencyHandlerScope.addWorkerManager() {
     // Resolved transitively via Glance today; declared explicitly so the safety-net worker does not
-    // depend on Glance's choice. work-runtime-ktx is NOT an empty shell at this version: at 2.7.1
-    // CoroutineWorker, OperationKt.await, OneTimeWorkRequestBuilder and workDataOf all live in the
-    // ktx artifact (they only moved into work-runtime on later releases).
-    val version = "2.7.1"
+    // depend on Glance's choice. work-runtime-ktx is NOT an empty shell at this version: at 2.8.1
+    // CoroutineWorker, OperationKt.await and workDataOf live in the ktx artifact (they only moved
+    // into work-runtime on later releases).
+    val version = "2.8.1"
     implementation("androidx.work:work-runtime:$version")
     implementation("androidx.work:work-runtime-ktx:$version")
     testImplementation("androidx.work:work-testing:$version")
