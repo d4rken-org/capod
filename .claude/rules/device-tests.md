@@ -18,8 +18,9 @@ are code constants, not resources.
 
 | Test | Flavor | Covers |
 |---|---|---|
-| `GoldenPathTest` | both | Onboarding, granting the dashboard's permissions through its cards and the system dialog, relaunch skips onboarding |
-| `PermissionDeniedTest` | both | A permission Android won't ask for again turns its card into Try again + Open app settings, and the button opens system settings. The state comes from `pm set-permission-flags ... user-set user-fixed` where `pm` supports it, and from denying the dialog twice on API 30, whose `pm` lacks that command |
+| `GoldenPathTest` | both | Setup's steps, granting its Bluetooth access through the cards and the system dialog, skipping the device step, relaunch skips setup |
+| `DashboardPermissionsTest` | both | Permissions revoked after setup (`pm revoke`) are granted again through the dashboard's cards |
+| `PermissionDeniedTest` | both | A permission Android won't ask for again turns its card into Try again + Open app settings, on setup's access step (which then offers Skip), on the device step reached through that Skip (the card replaces the paired-device picker, API 31+) and on the dashboard, and the dashboard's button opens system settings. The state comes from `pm set-permission-flags ... user-set user-fixed` where `pm` supports it, and from denying the dialog twice on API 30, whose `pm` lacks that command |
 | `SponsorPitchTest` | foss | The sponsor pitch is reachable from the dashboard, a locked setting and the upgrade status |
 | `UpgradeScreenTest` | gplay | Without a Play Store the upgrade screen reports Play as unavailable and settles on "prices unavailable" |
 | `UpgradeTest` | foss | State set up in an older release survives an in-place upgrade |
@@ -27,7 +28,7 @@ are code constants, not resources.
 An emulator never receives AirPods advertisements and cannot open an AAP session, so nothing that
 needs a device card, a reaction or the monitor service belongs here. A fresh install gets a profile
 without a paired device, which keeps background monitoring off; tests rely on that to reach a stable
-dashboard.
+dashboard. `CapodApp.completeOnboarding()` therefore skips setup's device step.
 
 `ANDROID_SERIAL` is mandatory: without it `connectedAndroidTest` installs and runs on every attached
 device, and the tests start with `pm clear eu.darken.capod`, which debug builds share with the release

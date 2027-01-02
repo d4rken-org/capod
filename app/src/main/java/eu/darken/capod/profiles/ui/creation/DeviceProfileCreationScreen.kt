@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -339,13 +340,15 @@ fun DeviceProfileCreationScreen(
     }
 }
 
+/** [leading] replaces the icon, e.g. with a progress indicator. */
 @Composable
-private fun ProfileSectionCard(
+internal fun ProfileSectionCard(
     icon: ImageVector,
     title: String,
     description: String,
     modifier: Modifier = Modifier,
     headerEnd: (@Composable () -> Unit)? = null,
+    leading: (@Composable () -> Unit)? = null,
     onHeaderClick: (() -> Unit)? = null,
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
@@ -355,12 +358,16 @@ private fun ProfileSectionCard(
                 modifier = if (onHeaderClick != null) Modifier.clickable(onClick = onHeaderClick) else Modifier,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
+                    if (leading != null) {
+                        Box(modifier = Modifier.size(20.dp), contentAlignment = Alignment.Center) { leading() }
+                    } else {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = title,
@@ -398,7 +405,7 @@ private fun ExpandIndicator(expanded: Boolean) {
 }
 
 @Composable
-private fun DeviceLinkCard(
+internal fun DeviceLinkCard(
     enabled: Boolean,
     status: DeviceProfileCreationViewModel.DeviceLinkStatus,
     unlinkStopsAudioControl: Boolean,
@@ -480,7 +487,7 @@ private fun DeviceLinkCard(
 }
 
 @Composable
-private fun ProfileStatusChip(
+internal fun ProfileStatusChip(
     label: String,
     isPositive: Boolean,
 ) {
@@ -500,8 +507,9 @@ private fun ProfileStatusChip(
     )
 }
 
+/** [openPicker] opens the picker once, the first time it is true. */
 @Composable
-private fun PairedDeviceCard(
+internal fun PairedDeviceCard(
     enabled: Boolean,
     selectedDevice: BluetoothDevice2?,
     bondedDeviceItems: List<DeviceProfileCreationViewModel.BondedDeviceItem>,
@@ -514,7 +522,14 @@ private fun PairedDeviceCard(
         title = stringResource(R.string.profiles_your_airpods_title),
         description = stringResource(R.string.profiles_your_airpods_description),
     ) {
-        var expanded by rememberSaveable { mutableStateOf(openPicker) }
+        var expanded by rememberSaveable { mutableStateOf(false) }
+        var autoOpened by rememberSaveable { mutableStateOf(false) }
+        LaunchedEffect(openPicker) {
+            if (openPicker && !autoOpened) {
+                autoOpened = true
+                expanded = true
+            }
+        }
         val focusManager = LocalFocusManager.current
         fun closePicker() {
             expanded = false

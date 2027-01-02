@@ -1,5 +1,9 @@
 package eu.darken.capod.main.ui.overview.cards
 
+import android.app.Activity
+import androidx.activity.compose.ManagedActivityResultLauncher
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -32,14 +36,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
 import eu.darken.capod.R
 import eu.darken.capod.common.compose.Preview2
 import eu.darken.capod.common.compose.PreviewWrapper
 import eu.darken.capod.common.permissions.Permission
 import eu.darken.capod.main.ui.overview.PermissionCardItem
 import eu.darken.capod.main.ui.overview.PermissionGroup
+import eu.darken.capod.main.ui.overview.afterPermissionResults
 import eu.darken.capod.main.ui.overview.toPermissionCards
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -48,6 +55,7 @@ fun PermissionCard(
     item: PermissionCardItem,
     onRequest: (PermissionCardItem) -> Unit,
     onOpenAppSettings: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val colors = if (item.isScanBlocking) {
         CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
@@ -56,9 +64,7 @@ fun PermissionCard(
     }
 
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(8.dp),
+        modifier = modifier.fillMaxWidth(),
         colors = colors,
     ) {
         Column(
@@ -120,6 +126,28 @@ fun PermissionCard(
                 }
             }
         }
+    }
+}
+
+/** Requests runtime permissions and reports the results in the shape [afterPermissionResults] takes. */
+@Composable
+fun rememberPermissionRequestLauncher(
+    onResult: (results: Map<Permission, Boolean>, shouldShowRationale: (Permission) -> Boolean) -> Unit,
+): ManagedActivityResultLauncher<Array<String>, Map<String, Boolean>> {
+    val context = LocalContext.current
+    return rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { results ->
+        val host = context as? Activity
+        onResult(
+            results.mapNotNull { (id, granted) ->
+                Permission.entries.firstOrNull { it.permissionId == id }?.let { it to granted }
+            }.toMap(),
+            // Without an Activity to ask, treat the denial as one Android would still ask about again.
+            { permission ->
+                host?.let { ActivityCompat.shouldShowRequestPermissionRationale(it, permission.permissionId) } ?: true
+            },
+        )
     }
 }
 

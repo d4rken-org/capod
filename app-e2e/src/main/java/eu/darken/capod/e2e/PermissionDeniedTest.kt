@@ -1,5 +1,6 @@
 package eu.darken.capod.e2e
 
+import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import org.junit.After
@@ -25,7 +26,7 @@ class PermissionDeniedTest {
     @Test
     fun permanentlyDeniedPermissionLeadsToAppSettings() {
         app.launch()
-        app.completeOnboarding()
+        app.continueUntil(app.text("onboarding_access_title"))
         // Scan-blocking cards come first, so the first Grant button is the Nearby devices (or location) card's.
         val grant = app.text("general_grant_permission_action")
         if (app.denyPermanently(app.scanPermissions)) {
@@ -37,6 +38,22 @@ class PermissionDeniedTest {
                 app.denyPermissionDialog()
             }
         }
+        // Setup can't continue without the permission, so it offers Skip instead.
+        app.await(app.text("permission_permanently_denied_description"))
+        app.click(app.text("onboarding_skip_action"))
+
+        app.await(app.text("onboarding_device_title"))
+        // The access step's own denied card must be gone, or the check below would find that one.
+        app.awaitGone(app.text("onboarding_access_title"))
+        // Below API 31 the scan permission is location, which keeps the picker (OnboardingScreenTest).
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            app.await(app.text("permission_permanently_denied_description"))
+            app.assertAbsent(app.text("profiles_paired_device_placeholder"))
+        }
+        app.completeOnboarding()
+
+        // The dashboard keeps asking, and finds out again that Android won't. Its scan-blocking card comes first too.
+        app.click(grant)
         app.await(app.text("permission_permanently_denied_description"))
         app.await(app.text("permission_try_again_action"))
 

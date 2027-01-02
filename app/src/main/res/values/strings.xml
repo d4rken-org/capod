@@ -206,6 +206,20 @@
     <string name="onboarding_privacy_title">Privacy</string>
     <string name="onboarding_privacy_read_action">Read privacy policy</string>
     <string name="onboarding_pro_title">CAPod Pro</string>
+    <string name="onboarding_access_title">Bluetooth access</string>
+    <string name="onboarding_access_message">CAPod reads the status your AirPods broadcast and connects to them. Android asks for this once.</string>
+    <string name="onboarding_access_done_title">Bluetooth access is set up</string>
+    <string name="onboarding_access_done_description">Continue to pick your AirPods.</string>
+    <string name="onboarding_device_title">Set up your AirPods</string>
+    <string name="onboarding_device_connection_waiting_description">Open the case next to your phone or put them in. CAPod then checks what this phone supports.</string>
+    <string name="onboarding_device_capability_title">What works on this phone</string>
+    <string name="onboarding_device_capability_battery_label">Battery levels and case popup</string>
+    <string name="onboarding_device_capability_play_pause_label">Automatic play and pause</string>
+    <string name="onboarding_device_capability_settings_label">Noise control and AirPods settings</string>
+    <string name="onboarding_device_capability_settings_missing_description">These need an additional Bluetooth feature.</string>
+    <string name="onboarding_device_capability_available_cd">Works</string>
+    <string name="onboarding_device_capability_unavailable_cd">Not available</string>
+    <string name="onboarding_device_capability_phones_action">Which phones work</string>
 
     <!-- Strings from app-common -->
     <string name="app_name">CAPod</string>

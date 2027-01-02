@@ -143,6 +143,7 @@ class DeviceProfileCreationViewModelTest : BaseTest() {
                 // One-shot like the real read: each call returns what is bonded at that moment.
                 every { bondedDevices() } answers { flowOf(bonded.toSet()) }
                 every { bondedDeviceAddresses } returns bondedAddresses
+                every { isBluetoothEnabled } returns flowOf(true)
             },
             webpageTool = mockk<WebpageTool>(relaxed = true),
             companionLinkManager = linkManager.also { every { it.isSupported } returns supported },

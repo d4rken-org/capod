@@ -1,6 +1,7 @@
 package eu.darken.capod.main.ui.devicesettings.cards
 
 import android.os.Build
+import androidx.annotation.StringRes
 import androidx.annotation.VisibleForTesting
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -194,6 +195,16 @@ internal fun AapRequirementBottomSheet(
     }
 }
 
+/** Why the direct connection may be missing on this phone. */
+@StringRes
+internal fun aapRequirementVersionHint(hadAapSessionBefore: Boolean, sdkInt: Int): Int = when {
+    hadAapSessionBefore -> R.string.device_settings_aap_requirement_worked_before
+    // Android 16 is API 36, Android 17 is API 37.
+    sdkInt < 36 -> R.string.device_settings_aap_requirement_android_old
+    sdkInt == 36 -> R.string.device_settings_aap_requirement_android_16
+    else -> R.string.device_settings_aap_requirement_android_new
+}
+
 @VisibleForTesting
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -218,15 +229,8 @@ internal fun AapRequirementContent(
             text = stringResource(R.string.device_settings_aap_requirement_intro),
             style = MaterialTheme.typography.bodyMedium,
         )
-        val versionHint = when {
-            hadAapSessionBefore -> R.string.device_settings_aap_requirement_worked_before
-            // Android 16 is API 36, Android 17 is API 37.
-            sdkInt < 36 -> R.string.device_settings_aap_requirement_android_old
-            sdkInt == 36 -> R.string.device_settings_aap_requirement_android_16
-            else -> R.string.device_settings_aap_requirement_android_new
-        }
         Text(
-            text = stringResource(versionHint),
+            text = stringResource(aapRequirementVersionHint(hadAapSessionBefore, sdkInt)),
             style = MaterialTheme.typography.bodyMedium,
         )
         Text(
